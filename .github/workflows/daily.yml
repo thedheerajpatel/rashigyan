@@ -1,0 +1,16 @@
+# रोज़ाना तारीख़-आधारित पेज (राशिफल, पंचांग) ताज़ा रखने हेतु रिबिल्ड
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: '45 0 * * *' # 06:15 IST
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Pages workflow
+        run: gh workflow run pages.yml --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

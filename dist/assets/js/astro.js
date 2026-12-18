@@ -1,0 +1,315 @@
+/*
+ * astro.js – सूर्य, चन्द्र तथा लग्न की स्थिति (निरयन / Lahiri ayanamsa)
+ * यह एक सरल, ऑफ़लाइन गणना है। सूर्य व लग्न की सटीकता अच्छी है;
+ * चन्द्र की स्थिति लगभग 0.3° तक शुद्ध है (नक्षत्र-सीमा के निकट अंतर संभव)।
+ * पेशेवर फलादेश हेतु पूर्ण ephemeris से मिलान आवश्यक है।
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Astro = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var RAD = Math.PI / 180;
+  var RASHIS = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+  var RASHIS_EN = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  var RASHI_SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+  var NAKSHATRAS = [
+    'अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा', 'पुनर्वसु', 'पुष्य', 'आश्लेषा',
+    'मघा', 'पूर्वा फाल्गुनी', 'उत्तरा फाल्गुनी', 'हस्त', 'चित्रा', 'स्वाती', 'विशाखा', 'अनुराधा', 'ज्येष्ठा',
+    'मूल', 'पूर्वाषाढ़ा', 'उत्तराषाढ़ा', 'श्रवण', 'धनिष्ठा', 'शतभिषा', 'पूर्वा भाद्रपद', 'उत्तरा भाद्रपद', 'रेवती'
+  ];
+  var NAKSHATRA_LORDS = [
+    'केतु', 'शुक्र', 'सूर्य', 'चन्द्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध',
+    'केतु', 'शुक्र', 'सूर्य', 'चन्द्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध',
+    'केतु', 'शुक्र', 'सूर्य', 'चन्द्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध'
+  ];
+  var TITHIS = [
+    'प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी',
+    'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', 'पूर्णिमा',
+    'प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी',
+    'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', 'अमावस्या'
+  ];
+  var WEEKDAYS = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+
+  function toJulian(date) {
+    // date: JS Date (UTC instant)
+    return date.getTime() / 86400000 + 2440587.5;
+  }
+
+  function fromJulian(jd) {
+    return new Date((jd - 2440587.5) * 86400000);
+  }
+
+  function norm360(x) {
+    x = x % 360;
+    return x < 0 ? x + 360 : x;
+  }
+
+  // Lahiri ayanamsa: 2000-01-01 के लगभग 23°51′25″ से प्रति वर्ष ~50.29″
+  function ayanamsa(jd) {
+    var years = (jd - 2451545.0) / 365.2425;
+    return 23.853 + years * (50.29 / 3600);
+  }
+
+  function sunTropical(jd) {
+    var n = jd - 2451545.0;
+    var L = norm360(280.460 + 0.9856474 * n);
+    var g = norm360(357.528 + 0.9856003 * n) * RAD;
+    return norm360(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+  }
+
+  function moonTropical(jd) {
+    var n = jd - 2451545.0;
+    var Lp = norm360(218.316 + 13.176396 * n);   // mean longitude
+    var M = norm360(134.963 + 13.064993 * n);    // mean anomaly
+    var F = norm360(93.272 + 13.229350 * n);     // argument of latitude
+    var D = norm360(297.850 + 12.190749 * n);    // mean elongation
+    var Ms = norm360(357.528 + 0.9856003 * n);   // sun mean anomaly
+    var m = M * RAD, f = F * RAD, d = D * RAD, ms = Ms * RAD;
+    var lon = Lp
+      + 6.289 * Math.sin(m)
+      + 1.274 * Math.sin(2 * d - m)
+      + 0.658 * Math.sin(2 * d)
+      + 0.214 * Math.sin(2 * m)
+      - 0.186 * Math.sin(ms)
+      - 0.114 * Math.sin(2 * f)
+      + 0.059 * Math.sin(2 * d - 2 * m)
+      + 0.057 * Math.sin(2 * d - ms - m)
+      + 0.053 * Math.sin(2 * d + m)
+      - 0.046 * Math.sin(ms - m)
+      - 0.041 * Math.sin(ms + m)
+      - 0.035 * Math.sin(d)
+      - 0.031 * Math.sin(m + f)
+      - 0.015 * Math.sin(2 * f - 2 * d)
+      + 0.011 * Math.sin(m - 4 * d);
+    return norm360(lon);
+  }
+
+  // स्थानीय नक्षत्र-काल (Local Sidereal Time) डिग्री में
+  function gmst(jd) {
+    var t = (jd - 2451545.0) / 36525;
+    return norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t - t * t * t / 38710000);
+  }
+
+  function ascendantTropical(jd, lat, lon) {
+    var ramc = norm360(gmst(jd) + lon) * RAD;
+    var eps = 23.4393 * RAD;
+    var phi = lat * RAD;
+    var y = Math.cos(ramc);
+    var x = -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps));
+    var asc = Math.atan2(y, x) / RAD;
+    return norm360(asc);
+  }
+
+  function position(jd) {
+    var ayan = ayanamsa(jd);
+    var sunSid = norm360(sunTropical(jd) - ayan);
+    var moonSid = norm360(moonTropical(jd) - ayan);
+    return { ayanamsa: ayan, sun: sunSid, moon: moonSid };
+  }
+
+  function rashiIndex(lon) { return Math.floor(norm360(lon) / 30); }
+  function nakshatraIndex(lon) { return Math.floor(norm360(lon) / (360 / 27)); }
+  function pada(lon) { return Math.floor(norm360(lon) / (360 / 108)) % 4 + 1; }
+
+  function tithiInfo(sun, moon) {
+    var elong = norm360(moon - sun);
+    var idx = Math.floor(elong / 12);
+    var paksha = idx < 15 ? 'शुक्ल' : 'कृष्ण';
+    return {
+      index: idx,
+      number: (idx % 15) + 1,
+      paksha: paksha,
+      name: TITHIS[idx],
+      label: paksha + ' ' + TITHIS[idx],
+      percent: (elong % 12) / 12
+    };
+  }
+
+  function compute(input) {
+    // input: { year, month, day, hour, minute, tzOffset (hours), lat, lon }
+    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - input.tzOffset * 3600000;
+    var date = new Date(utcMs);
+    var jd = toJulian(date);
+    var pos = position(jd);
+    var ascTrop = ascendantTropical(jd, input.lat, input.lon);
+    var ascSid = norm360(ascTrop - pos.ayanamsa);
+    var moonNak = nakshatraIndex(pos.moon);
+    var sunNak = nakshatraIndex(pos.sun);
+    return {
+      jd: jd,
+      utc: date,
+      local: new Date(utcMs + input.tzOffset * 3600000),
+      ayanamsa: pos.ayanamsa,
+      sun: pos.sun,
+      moon: pos.moon,
+      asc: ascSid,
+      sunRashi: rashiIndex(pos.sun),
+      moonRashi: rashiIndex(pos.moon),
+      ascRashi: rashiIndex(ascSid),
+      moonNakshatra: moonNak,
+      moonPada: pada(pos.moon),
+      sunNakshatra: sunNak,
+      tithi: tithiInfo(pos.sun, pos.moon),
+      weekday: WEEKDAYS[date.getUTCDay()]
+    };
+  }
+
+  /* ---------- ग्रह स्थिति (सरल केप्लरियन गणना, Schlyter) ---------- */
+  function planetHelio(N, i, w, a, e, M) {
+    N *= RAD; i *= RAD; w *= RAD; M *= RAD;
+    var E = M;
+    for (var k = 0; k < 12; k++) {
+      E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    }
+    var xv = a * (Math.cos(E) - e);
+    var yv = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    var v = Math.atan2(yv, xv), r = Math.sqrt(xv * xv + yv * yv);
+    var xh = r * (Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i));
+    var yh = r * (Math.sin(N) * Math.cos(v + w) + Math.cos(N) * Math.sin(v + w) * Math.cos(i));
+    var zh = r * (Math.sin(v + w) * Math.sin(i));
+    var lonecl = Math.atan2(yh, xh) / RAD;
+    return { x: xh, y: yh, z: zh, lon: norm360(lonecl), r: r, v: v / RAD };
+  }
+
+  function sunMc(d) {
+    // Earth's (Sun's apparent) orbit for geocentric conversion
+    var w = 282.9404 + 4.70935e-5 * d;
+    var e = 0.016709 - 1.151e-9 * d;
+    var M = norm360(356.0470 + 0.9856002585 * d);
+    var E = M * RAD;
+    for (var k = 0; k < 10; k++) E = E - (E - e * Math.sin(E) - M * RAD) / (1 - e * Math.cos(E));
+    var xv = Math.cos(E) - e, yv = Math.sqrt(1 - e * e) * Math.sin(E);
+    var v = Math.atan2(yv, xv);
+    var lonsun = norm360(w + v / RAD);
+    var r = Math.hypot(xv, yv);
+    // geocentric Sun's position = negative of Earth's heliocentric = lonsun (already geocentric apparent)
+    return { xs: r * Math.cos(lonsun * RAD), ys: r * Math.sin(lonsun * RAD), lonsun: lonsun, r: r };
+  }
+
+  function heliocentricPlanet(name, d) {
+    // orbital elements per Schlyter (epoch 2000 Jan 0.0 = JD 2451543.5)
+    switch (name) {
+      case 'बुध': return planetHelio(48.3313 + 3.24587e-5 * d, 7.0047 + 5.00e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d);
+      case 'शुक्र': return planetHelio(76.6799 + 2.46590e-5 * d, 3.3946 + 2.75e-8 * d, 54.8910 + 1.38374e-5 * d, 0.723330, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d);
+      case 'मंगल': return planetHelio(49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d);
+      case 'गुरु': return planetHelio(100.4542 + 2.76854e-5 * d, 1.3030 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.8950 + 0.0830853001 * d);
+      case 'शनि': return planetHelio(113.6634 + 2.38980e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.9670 + 0.0334442282 * d);
+    }
+    return null;
+  }
+
+  function planetGeoLon(name, d) {
+    var s = sunMc(d);
+    var p = heliocentricPlanet(name, d);
+    if (!p) return null;
+    var xg = p.x + s.xs, yg = p.y + s.ys;
+    return norm360(Math.atan2(yg, xg) / RAD);
+  }
+
+  var DASHA_SEQUENCE = [
+    ['केतु', 7], ['शुक्र', 20], ['सूर्य', 6], ['चन्द्र', 10], ['मंगल', 7],
+    ['राहु', 18], ['गुरु', 16], ['शनि', 19], ['बुध', 17]
+  ];
+
+  function computeAll(input) {
+    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - input.tzOffset * 3600000;
+    var date = new Date(utcMs);
+    var jd = toJulian(date);
+    var ayan = ayanamsa(jd);
+    var d = jd - 2451543.5;
+    var sunLon = norm360(sunTropical(jd) - ayan);
+    var moonLon = norm360(moonTropical(jd) - ayan);
+    var ascSid = norm360(ascendantTropical(jd, input.lat, input.lon) - ayan);
+    var rahuLon = norm360((125.1228 - 0.0529538083 * d) - ayan);
+    var ketuLon = norm360(rahuLon + 180);
+
+    var raw = [
+      { name: 'सूर्य', abbr: 'सू', lon: sunLon, speed: 'मध्यम', nature: 'आत्मा, पिता, साहस' },
+      { name: 'चन्द्र', abbr: 'चं', lon: moonLon, speed: 'शीघ्र', nature: 'मन, माता, भावना' },
+      { name: 'मंगल', abbr: 'मं', lon: norm360(planetGeoLon('मंगल', d) - ayan), speed: 'मध्यम', nature: 'ऊर्जा, साहस, भाई' },
+      { name: 'बुध', abbr: 'बु', lon: norm360(planetGeoLon('बुध', d) - ayan), speed: 'शीघ्र', nature: 'बुद्धि, वाणी, व्यापार' },
+      { name: 'गुरु', abbr: 'गु', lon: norm360(planetGeoLon('गुरु', d) - ayan), speed: 'धीमा', nature: 'ज्ञान, भाग्य, गुरु' },
+      { name: 'शुक्र', abbr: 'शु', lon: norm360(planetGeoLon('शुक्र', d) - ayan), speed: 'मध्यम', nature: 'प्रेम, कला, सुख' },
+      { name: 'शनि', abbr: 'श', lon: norm360(planetGeoLon('शनि', d) - ayan), speed: 'धीमा', nature: 'कर्म, अनुशासन, धैर्य' },
+      { name: 'राहु', abbr: 'रा', lon: rahuLon, speed: 'वक्री (छाया)', nature: 'महत्वाकांक्षा, भ्रम' },
+      { name: 'केतु', abbr: 'के', lon: ketuLon, speed: 'वक्री (छाया)', nature: 'वैराग्य, अध्यात्म' }
+    ];
+
+    var ascRashi = rashiIndex(ascSid);
+    var planets = raw.map(function (p) {
+      var lon = norm360(p.lon);
+      var rIdx = rashiIndex(lon);
+      var house = ((rIdx - ascRashi + 12) % 12) + 1;
+      return {
+        name: p.name, abbr: p.abbr, lon: lon, rashi: rIdx, house: house,
+        degInSign: lon - rIdx * 30, nakshatra: nakshatraIndex(lon), pada: pada(lon),
+        nature: p.nature, speed: p.speed
+      };
+    });
+
+    // विंशोत्तरी महादशा (चन्द्र नक्षत्र से)
+    var moonNak = nakshatraIndex(moonLon);
+    var nakSize = 360 / 27;
+    var frac = (moonLon % nakSize) / nakSize;
+    var lordIdx = null;
+    var NAK_LORDS_ORDER = ['केतु', 'शुक्र', 'सूर्य', 'चन्द्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध'];
+    var seqIdx = NAK_LORDS_ORDER.indexOf(NAKSHATRA_LORDS[moonNak]);
+    var balanceYears = DASHA_SEQUENCE[seqIdx][1] * (1 - frac);
+    var now = Date.now();
+    var t = utcMs;
+    var dashas = [];
+    var first = true;
+    for (var i = 0; i < 12; i++) {
+      var item = DASHA_SEQUENCE[(seqIdx + i) % 9];
+      var yrs = first ? balanceYears : item[1];
+      first = false;
+      var end = t + yrs * 365.2425 * 86400000;
+      dashas.push({ lord: item[0], start: new Date(t), end: new Date(end), active: now >= t && now < end });
+      t = end;
+    }
+    var current = dashas.filter(function (x) { return x.active; })[0] || dashas[0];
+
+    // मंगल दोष (लग्न व चन्द्र से)
+    var mars = planets.filter(function (p) { return p.name === 'मंगल'; })[0];
+    var moon = planets.filter(function (p) { return p.name === 'चन्द्र'; })[0];
+    var mangoDoshaHouses = [1, 2, 4, 7, 8, 12];
+    var fromLagna = mangoDoshaHouses.indexOf(mars.house) !== -1;
+    var fromMoonHouse = ((mars.rashi - moon.rashi + 12) % 12) + 1;
+    var dosha = fromLagna || mangoDoshaHouses.indexOf(fromMoonHouse) !== -1;
+
+    return {
+      jd: jd, ayanamsa: ayan, asc: ascSid, ascRashi: ascRashi,
+      moonNakshatra: moonNak, moonPada: pada(moonLon),
+      moonFrac: frac, moonRashi: rashiIndex(moonLon), sunRashi: rashiIndex(sunLon),
+      tithi: tithiInfo(sunLon, moonLon), planets: planets,
+      dashas: dashas, currentDasha: current, marsDosha: dosha,
+      marsFromLagna: fromLagna, marsFromMoonHouse: fromMoonHouse,
+      utc: date, local: new Date(utcMs + input.tzOffset * 3600000)
+    };
+  }
+
+  return {
+    RASHIS: RASHIS,
+    RASHIS_EN: RASHIS_EN,
+    RASHI_SYMBOLS: RASHI_SYMBOLS,
+    NAKSHATRAS: NAKSHATRAS,
+    NAKSHATRA_LORDS: NAKSHATRA_LORDS,
+    WEEKDAYS: WEEKDAYS,
+    toJulian: toJulian,
+    fromJulian: fromJulian,
+    ayanamsa: ayanamsa,
+    sunTropical: sunTropical,
+    moonTropical: moonTropical,
+    ascendantTropical: ascendantTropical,
+    position: position,
+    rashiIndex: rashiIndex,
+    nakshatraIndex: nakshatraIndex,
+    pada: pada,
+    tithiInfo: tithiInfo,
+    compute: compute,
+    computeAll: computeAll,
+    norm360: norm360
+  };
+});
