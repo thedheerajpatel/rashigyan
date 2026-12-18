@@ -90,7 +90,7 @@ export function page(opts) {
 
   const fullTitle = title === SITE.name ? `${SITE.name} – ${SITE.tagline}` : `${title} | ${SITE.name}`;
   const canonical = SITE.url.replace(/\/$/, '') + (pathName === '/' ? '/' : pathName);
-  const css = fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
   const navHtml = NAV.map(([href, label]) =>
     `<a href="${href}" class="${pathName.startsWith(href) ? 'is-active' : ''}">${label}</a>`).join('');
 
@@ -135,9 +135,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta name="twitter:description" content="${description}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
 <style>
 ${css}
