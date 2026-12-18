@@ -3,13 +3,13 @@ export const COMMON = {
   hi: {
     brand: 'राशिज्ञान', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
     skip: 'मुख्य सामग्री पर जाएँ', homeLabel: 'होम', navAria: 'मुख्य मेन्यू', langAria: 'भाषा चुनें',
-    nav: [['/rashifal/', 'राशिफल'], ['/kundli/', 'कुंडली'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा'], ['/nakshatra/', 'नक्षत्र']],
+    nav: [['/rashifal/', 'राशिफल'], ['/kundli/', 'कुंडली'], ['/milan/', 'मिलान'], ['/panchang/', 'पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']],
     adLabel: 'विज्ञापन', soon: 'जल्द उपलब्ध', see: 'देखें →',
     tags: { gemstones: 'रत्न', rudraksha: 'रुद्राक्ष', puja: 'पूजा' },
     footerAbout: 'राशिफल, कुंडली और ज्योतिषीय मार्गदर्शन – सरल हिन्दी में। हमारा उद्देश्य परंपरा को आधुनिक, साफ़ और समझने योग्य रूप में रखना है।',
     footerCols: [
-      ['ज्योतिष', [['/rashifal/', 'आज का राशिफल'], ['/kundli/', 'कुंडली बनाएँ'], ['/nakshatra/', '27 नक्षत्र']]],
-      ['उपाय', [['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']]],
+      ['ज्योतिष', [['/rashifal/', 'आज का राशिफल'], ['/kundli/', 'कुंडली बनाएँ'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/nakshatra/', '27 नक्षत्र']]],
+      ['टूल्स और उपाय', [['/numerology/', 'अंक ज्योतिष'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']]],
       ['जानकारी', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
@@ -31,6 +31,10 @@ export const COMMON = {
       toolsEyebrow: 'मुफ़्त टूल और गाइड', toolsH2: 'ज्योतिष, बिना उलझन के',
       toolsP: 'जो काम आपके काम आए – सिर्फ़ वही। हर पेज साफ़ भाषा में, मोबाइल पर भी आसानी से पढ़ने योग्य।',
       tools: [
+        ['/panchang/', 'आज का पंचांग', 'किसी भी तारीख व शहर के लिए तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और चौघड़िया।', 'दैनिक · मुफ़्त'],
+        ['/milan/', 'कुंडली मिलान', 'वर-वधू की जन्म तिथि से 36 गुण अष्टकूट मिलान और मंगल दोष का संकेत।', 'मुफ़्त · 36 गुण'],
+        ['/sadesati/', 'साढ़े साती कैलकुलेटर', 'चन्द्र राशि से जानें शनि की साढ़े साती और ढैया की अवधियाँ – अभी और आगे।', 'शनि गोचर'],
+        ['/numerology/', 'अंक ज्योतिष', 'जन्म तिथि और नाम से मूलांक, भाग्यांक, नामांक, स्वभाव और सरल उपाय।', 'मुफ़्त · अंक'],
         ['/kundli/', 'कुंडली कैलकुलेटर', 'जन्म तिथि, समय और स्थान से लग्न, चन्द्र राशि, नक्षत्र, दशा और मंगल दोष की तुरंत गणना।', 'मुफ़्त · ऑफ़लाइन गणना'],
         ['/rashifal/', 'आज का राशिफल', 'हर राशि के लिए प्रेम, करियर, धन और स्वास्थ्य का दैनिक फलादेश।', 'प्रतिदिन नया'],
         ['/nakshatra/', '27 नक्षत्र गाइड', 'जन्म नक्षत्र का स्वभाव, देवता और जीवन पर प्रभाव – सरल हिन्दी में।', 'ज्योतिष ज्ञान'],
@@ -87,13 +91,13 @@ export const COMMON = {
   en: {
     brand: 'RashiGyan', tagline: 'Astrology, in plain language', htmlLang: 'en', inLanguage: 'en-IN',
     skip: 'Skip to main content', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Choose language',
-    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja'], ['/nakshatra/', 'Nakshatras']],
+    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
     adLabel: 'Advertisement', soon: 'Coming soon', see: 'View →',
     tags: { gemstones: 'Gemstone', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Daily rashifal, kundli and practical astrology guidance in plain language. Our aim is to present tradition in a modern, clear and understandable way.',
     footerCols: [
-      ['Astrology', [['/rashifal/', "Today's Rashifal"], ['/kundli/', 'Create Kundli'], ['/nakshatra/', '27 Nakshatras']]],
-      ['Remedies', [['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
+      ['Astrology', [['/rashifal/', "Today's Rashifal"], ['/kundli/', 'Create Kundli'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatras']]],
+      ['Tools & Remedies', [['/numerology/', 'Numerology'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
       ['Info', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -115,6 +119,10 @@ export const COMMON = {
       toolsEyebrow: 'Free tools & guides', toolsH2: 'Astrology without the confusion',
       toolsP: 'Only what is genuinely useful – every page written clearly and built to read comfortably on mobile.',
       tools: [
+        ['/panchang/', "Today's Panchang", 'Tithi, nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya for any date and city.', 'Daily · free'],
+        ['/milan/', 'Kundli Milan', '36-guna Ashtakoot match and Mangal Dosha indication from the couple\'s birth details.', 'Free · 36 gunas'],
+        ['/sadesati/', 'Sade Sati Calculator', 'See Saturn\'s Sade Sati and Dhaiya periods from your moon sign – now and ahead.', 'Shani transit'],
+        ['/numerology/', 'Numerology', 'Mulank, Bhagyank, Namank, nature and simple remedies from your birth date and name.', 'Free · numbers'],
         ['/kundli/', 'Kundli Calculator', 'Instantly calculate lagna, moon sign, nakshatra, dasha and Mangal Dosha from your birth details.', 'Free · offline calculation'],
         ['/rashifal/', "Today's Rashifal", 'Daily predictions for love, career, money and health for every rashi.', 'New every day'],
         ['/nakshatra/', '27 Nakshatra Guide', 'Birth nakshatra nature, deity and life influence explained simply.', 'Jyotish knowledge'],
@@ -171,13 +179,13 @@ export const COMMON = {
   hg: {
     brand: 'RashiGyan', tagline: 'Jyotish, simple bhasha me', htmlLang: 'hi-Latn', inLanguage: 'hi-Latn',
     skip: 'Seedha content par jaayein', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Language choose karein',
-    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja'], ['/nakshatra/', 'Nakshatra']],
+    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
     adLabel: 'Advertisement', soon: 'Jald uplabdh', see: 'Dekhein →',
     tags: { gemstones: 'Ratna', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Rashifal, kundli aur jyotish guidance – simple Hinglish me. Hamara aim hai tradition ko modern, saaf aur samajhne layak roop me rakhna.',
     footerCols: [
-      ['Jyotish', [['/rashifal/', 'Aaj ka rashifal'], ['/kundli/', 'Kundli banayein'], ['/nakshatra/', '27 Nakshatra']]],
-      ['Upay', [['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
+      ['Jyotish', [['/rashifal/', 'Aaj ka rashifal'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatra']]],
+      ['Tools aur Upay', [['/numerology/', 'Numerology'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
       ['Jaankari', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -199,6 +207,10 @@ export const COMMON = {
       toolsEyebrow: 'Free tools aur guides', toolsH2: 'Jyotish, bina uljhan ke',
       toolsP: 'Jo sach me kaam aaye – sirf wahi. Har page saaf bhasha me, mobile par bhi easily padhne layak.',
       tools: [
+        ['/panchang/', 'Aaj ka Panchang', 'Kisi bhi date aur city ke liye tithi, nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya.', 'Daily · free'],
+        ['/milan/', 'Kundli Milan', 'Var-vadhu ki birth details se 36 guna Ashtakoot match aur Mangal Dosha ka indication.', 'Free · 36 gunas'],
+        ['/sadesati/', 'Sade Sati Calculator', 'Moon sign se jaano Shani ki Sade Sati aur Dhaiya ki periods – abhi aur aage.', 'Shani transit'],
+        ['/numerology/', 'Numerology', 'Birth date aur naam se Mulank, Bhagyank, Namank, swabhav aur simple upay.', 'Free · numbers'],
         ['/kundli/', 'Kundli Calculator', 'Birth date, time aur place se lagna, moon sign, nakshatra, dasha aur Mangal Dosha ki turant calculation.', 'Free · offline calculation'],
         ['/rashifal/', 'Aaj ka Rashifal', 'Har rashi ke liye love, career, paisa aur health ka daily forecast.', 'Roz naya'],
         ['/nakshatra/', '27 Nakshatra Guide', 'Birth nakshatra ka nature, deity aur life par asar – simple bhasha me.', 'Jyotish gyaan'],

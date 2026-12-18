@@ -526,6 +526,137 @@ strong { font-weight: 600; }
 .page-head h1 { margin-bottom: 10px; }
 .page-head .lead { max-width: 46em; margin: 0; }
 
+/* ---------- Tool pages: shared ---------- */
+.tool-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 12px; }
+.copy-status { font-size: .82rem; color: var(--green); font-weight: 600; }
+
+/* Panchang */
+.pc-today { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
+.pc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.stat span { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.stat strong { font-family: var(--serif); font-weight: 400; font-size: 1.22rem; line-height: 1.25; color: var(--ink); }
+.pc-table td:first-child { white-space: nowrap; }
+.pc-table td:nth-child(2) { font-weight: 600; }
+.pc-table td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.time-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.time-row:last-child { border-bottom: 0; }
+.time-row > div { display: flex; flex-direction: column; min-width: 0; }
+.time-row strong { font-size: .95rem; }
+.time-row small { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.time-row__val { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
+.time-row--gold { background: linear-gradient(90deg, rgba(234,182,74,.14), transparent); padding: 10px 12px; border-radius: var(--radius-sm); border-bottom-color: transparent; }
+.time-row--gold strong { color: #7a520d; }
+.chog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.chog { border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; background: #fff; min-width: 0; }
+.chog strong { font-size: .95rem; }
+.chog span { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chog em { font-style: normal; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+.chog--good { border-top-color: var(--green); background: #f3f8f4; }
+.chog--good em { color: var(--green); }
+.chog--bad { border-top-color: var(--maroon); background: #fbf4f4; }
+.chog--bad em { color: var(--maroon); }
+
+/* Kundli Milan */
+.milan-people { align-items: stretch; }
+.person-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 16px; margin: 0; background: var(--paper); min-width: 0; }
+.person-card legend { font-family: var(--serif); font-size: 1.15rem; padding: 0 8px; color: var(--ink); }
+.score-hero { display: flex; align-items: center; gap: clamp(18px, 4vw, 34px); flex-wrap: wrap; background: linear-gradient(135deg, var(--night) 0%, var(--night-2) 70%, #2a1e4a 100%); color: #f6f1e6; border: 0; }
+.score-hero h2 { color: #fbf6ea; font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 6px; }
+.score-hero p.muted { color: rgba(246,241,230,.72); }
+.score-hero .chip { background: rgba(246,241,230,.08); border-color: rgba(246,241,230,.18); color: #f6f1e6; }
+.score-hero__copy { flex: 1 1 240px; min-width: 0; }
+.score-ring { position: relative; width: 132px; height: 132px; flex: 0 0 auto; }
+.score-ring svg { width: 100%; height: 100%; display: block; }
+.score-ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ring-bg { stroke: rgba(246,241,230,.14); }
+.ring--excellent { stroke: #6fd39a; }
+.ring--good { stroke: var(--gold-2); }
+.ring--average { stroke: #f0a54a; }
+.ring--poor { stroke: #e2717f; }
+.score-ring__num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+.score-ring__num strong { font-family: var(--serif); font-weight: 400; font-size: 2.2rem; color: #fff; }
+.score-ring__num span { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(246,241,230,.65); }
+.koota-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.koota { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--paper); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.koota__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.koota__head strong { font-size: .98rem; }
+.koota__head .badge { white-space: nowrap; }
+.koota__meaning { font-size: .8rem; color: var(--muted); margin: 0; line-height: 1.5; }
+.koota__bar { height: 7px; border-radius: 999px; background: #e9e0ce; overflow: hidden; }
+.koota__fill { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+.koota__fill.is-full { background: var(--green); }
+.koota__fill.is-mid { background: var(--gold); }
+.koota__fill.is-low { background: var(--maroon); }
+.koota__people { display: flex; flex-direction: column; gap: 2px; font-size: .82rem; color: var(--ink-2); line-height: 1.45; }
+.mangal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 4px; }
+.mangal-card { border: 1px solid var(--line); border-left-width: 3px; border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--paper); min-width: 0; }
+.mangal-card .eyebrow { display: block; margin: 0 0 2px; font-size: .72rem; }
+.mangal-card strong { font-size: 1rem; }
+.mangal-card .small { font-size: .8rem; line-height: 1.45; }
+.mangal-card.is-yes { border-left-color: var(--maroon); background: #fbf4f4; }
+.mangal-card.is-yes strong { color: var(--maroon); }
+.mangal-card.is-no { border-left-color: var(--green); background: #f3f8f4; }
+.mangal-card.is-no strong { color: var(--green); }
+.notes-list { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 8px; font-size: .9rem; color: var(--ink-2); }
+.notes-list li::marker { color: var(--gold); }
+
+/* Sade Sati */
+.ss-status { display: flex; justify-content: space-between; gap: clamp(16px, 3vw, 32px); flex-wrap: wrap; }
+.ss-status > div { min-width: 0; }
+.ss-status > div:first-child { flex: 1 1 280px; }
+.ss-status > div:last-child { flex: 1 1 240px; }
+.ss-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.ss-dates > div { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-direction: column; }
+.ss-dates span { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.ss-dates strong { font-size: .93rem; line-height: 1.35; }
+.progress { height: 8px; background: #e9e0ce; border-radius: 999px; overflow: hidden; margin-top: 14px; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); border-radius: 999px; }
+.ss-progress-label { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ss-list { display: flex; flex-direction: column; gap: 8px; }
+.ss-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); flex-wrap: wrap; }
+.ss-item > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; align-items: flex-start; }
+.ss-item .badge { align-self: flex-start; }
+.ss-item strong { font-size: .95rem; }
+.ss-item .muted { font-size: .8rem; line-height: 1.45; }
+.ss-item__len { font-size: .82rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; background: #fff; border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; }
+.ss-item.is-now { border-color: var(--gold); background: #fffaf0; box-shadow: 0 2px 10px rgba(200,146,42,.12); }
+.ss-item.is-past { opacity: .72; }
+.badge--mute { background: var(--paper-2); color: var(--muted); }
+.ss-nexts { display: flex; flex-direction: column; gap: 8px; }
+.ss-next { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-direction: column; }
+.ss-next span { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.ss-next strong { font-size: .95rem; line-height: 1.35; }
+
+/* Numerology */
+.num-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.num-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 16px; background: var(--paper); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.num-card__label { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--saffron); font-weight: 700; }
+.num-card__num { font-family: var(--serif); font-weight: 400; font-size: 2.3rem; line-height: 1.1; color: var(--ink); }
+.num-card__planet { font-size: .82rem; color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
+.num-card p { font-size: .88rem; color: var(--muted); margin: 0; line-height: 1.55; }
+.num-card small { font-size: .78rem; line-height: 1.45; display: block; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.num-card--empty { justify-content: center; opacity: .82; }
+.lucky-list { display: flex; flex-direction: column; }
+.lucky-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
+.lucky-row:last-child { border-bottom: 0; }
+.lucky-row span { font-size: .85rem; color: var(--muted); }
+.lucky-row strong { font-size: .98rem; color: var(--ink); }
+.num-digit-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.num-cell { aspect-ratio: 1; border-radius: var(--radius-sm); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; background: #fff; min-width: 0; }
+.num-cell b { font-family: var(--serif); font-weight: 400; font-size: 1.08rem; color: var(--ink); }
+.num-cell small { font-size: .64rem; color: var(--muted); white-space: nowrap; }
+.num-cell.is-on { background: var(--gold-soft); border-color: #e3c378; }
+.num-cell.is-on b { color: #5a3d06; }
+.num-cell.is-on small { color: #7a5c14; }
+.num-cell.is-empty { background: var(--paper); opacity: .62; }
+.remedy-item { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.remedy-item:first-child { padding-top: 0; }
+.remedy-item:last-of-type { border-bottom: 0; }
+.remedy-item .eyebrow { display: block; margin-bottom: 4px; font-size: .74rem; }
+.remedy-item p { margin: 0; font-size: .9rem; color: var(--ink-2); line-height: 1.55; }
+#nm-detail .note-box { margin-top: 10px; }
+
 /* Responsive */
 @media (max-width: 960px) {
   .grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -563,6 +694,14 @@ strong { font-weight: 600; }
   .cta-band__inner { flex-direction: column; align-items: flex-start; }
   .rashi-card { padding: 16px 8px 14px; }
   .rashi-card__icon { font-size: 1.7rem; }
+  .chog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .koota-grid { grid-template-columns: 1fr; }
+  .mangal-grid { grid-template-columns: 1fr; }
+  .num-grid { grid-template-columns: 1fr; }
+  .num-digit-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ss-dates { grid-template-columns: 1fr 1fr; }
+  .score-ring { width: 112px; height: 112px; }
+  .time-row { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -592,7 +731,7 @@ strong { font-weight: 600; }
       <span class="brand__text"><strong>RashiGyan</strong><small>Jyotish, simple bhasha me</small></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main menu">
-      <a href="/hinglish/rashifal/" class="">Rashifal</a><a href="/hinglish/kundli/" class="">Kundli</a><a href="/hinglish/ratna/" class="">Ratna</a><a href="/hinglish/rudraksha/" class="">Rudraksha</a><a href="/hinglish/puja/" class="">Puja</a><a href="/hinglish/nakshatra/" class="">Nakshatra</a>
+      <a href="/hinglish/rashifal/" class="">Rashifal</a><a href="/hinglish/kundli/" class="">Kundli</a><a href="/hinglish/milan/" class="">Milan</a><a href="/hinglish/panchang/" class="">Panchang</a><a href="/hinglish/sadesati/" class="">Sade Sati</a><a href="/hinglish/ratna/" class="">Ratna</a><a href="/hinglish/rudraksha/" class="">Rudraksha</a><a href="/hinglish/puja/" class="">Puja</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language choose karein"><a href="/disclaimer/" data-lang-switch="hi" lang="hi" hreflang="hi">हिंदी</a><a href="/en/disclaimer/" data-lang-switch="en" lang="en" hreflang="en">English</a><a href="/hinglish/disclaimer/" data-lang-switch="hg" lang="hi-Latn" hreflang="hi-Latn" class="is-active" aria-current="true">Hinglish</a></div>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
@@ -607,7 +746,7 @@ strong { font-weight: 600; }
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/hinglish/">Home</a></li><li><span aria-current="page">Disclaimer</span></li></ol></nav>
     <h1>Disclaimer</h1>
     <p class="lead">RashiGyan par di gayi jaankari ke use se juda important clarification.</p>
-    <p class="muted" style="font-size:.82rem;margin-top:8px">Last updated: 18 December 2026</p>
+    <p class="muted" style="font-size:.82rem;margin-top:8px">Last updated: 19 December 2026</p>
   </div>
 </section>
 <section class="section--tight">
@@ -642,7 +781,7 @@ strong { font-weight: 600; }
       </a>
       <p>Rashifal, kundli aur jyotish guidance – simple Hinglish me. Hamara aim hai tradition ko modern, saaf aur samajhne layak roop me rakhna.</p>
     </div>
-    <div class="footer-col"><h3>Jyotish</h3><a href="/hinglish/rashifal/">Aaj ka rashifal</a><a href="/hinglish/kundli/">Kundli banayein</a><a href="/hinglish/nakshatra/">27 Nakshatra</a></div><div class="footer-col"><h3>Upay</h3><a href="/hinglish/ratna/">Ratna</a><a href="/hinglish/rudraksha/">Rudraksha</a><a href="/hinglish/puja/">Puja</a></div><div class="footer-col"><h3>Jaankari</h3><a href="/hinglish/about/">Hamare baare me</a><a href="/hinglish/contact/">Contact</a><a href="/hinglish/privacy-policy/">Privacy Policy</a><a href="/hinglish/terms/">Terms</a><a href="/hinglish/disclaimer/">Disclaimer</a></div>
+    <div class="footer-col"><h3>Jyotish</h3><a href="/hinglish/rashifal/">Aaj ka rashifal</a><a href="/hinglish/kundli/">Kundli banayein</a><a href="/hinglish/milan/">Kundli Milan</a><a href="/hinglish/panchang/">Aaj ka Panchang</a><a href="/hinglish/sadesati/">Sade Sati</a><a href="/hinglish/nakshatra/">27 Nakshatra</a></div><div class="footer-col"><h3>Tools aur Upay</h3><a href="/hinglish/numerology/">Numerology</a><a href="/hinglish/ratna/">Ratna</a><a href="/hinglish/rudraksha/">Rudraksha</a><a href="/hinglish/puja/">Puja</a></div><div class="footer-col"><h3>Jaankari</h3><a href="/hinglish/about/">Hamare baare me</a><a href="/hinglish/contact/">Contact</a><a href="/hinglish/privacy-policy/">Privacy Policy</a><a href="/hinglish/terms/">Terms</a><a href="/hinglish/disclaimer/">Disclaimer</a></div>
   </div>
   <div class="wrap footer-bottom">
     <p>© 2026 RashiGyan · All rights reserved</p>

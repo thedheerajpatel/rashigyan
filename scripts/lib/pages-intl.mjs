@@ -132,6 +132,169 @@ export const PAGES_EN = {
     seoDesc: 'Navagraha Shanti, Mangal Dosha Nivaran, Shani Shanti and Lakshmi puja – which puja to do in which situation, plus simple home remedies.'
   },
 
+  panchang: {
+    crumb: "Today's Panchang",
+    eyebrow: 'Daily Panchang · By city',
+    h1: "Today's Panchang – Tithi, Nakshatra, Rahu Kaal and Choghadiya",
+    lead: 'See tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat and the day\'s Choghadiya for any date and city in one place. Calculated in your browser as per Indian Standard Time (IST).',
+    labels: {
+      date: 'Date', city: 'City', cityPh: 'e.g. Delhi, Mumbai, Jaipur…', submit: 'View Panchang',
+      cityFallback: 'If your city is not in the list, the calculation uses Varanasi latitude and longitude – sunrise may differ by a few minutes.',
+      tzNote: 'Sunrise-sunset for your selected city · IST'
+    },
+    todayTitle: "Today's Panchang", todayNote: 'As at sunrise · Delhi',
+    staticLabels: { sunrise: 'Sunrise', sunset: 'Sunset', tithi: 'Tithi', nakshatra: 'Nakshatra', yoga: 'Yoga', karana: 'Karana', rahu: 'Rahu Kaal', moonRashi: 'Moon sign' },
+    result: {
+      statsTitle: "Day at a glance", coreTitle: 'Tithi, Nakshatra, Yoga and Karana', coreHead: ['Element', 'Name', 'Ends (IST)'],
+      kaalTitle: 'Rahu Kaal, Yamaganda, Gulika and Abhijit', chogTitle: "Day's Choghadiya",
+      share: 'Copy link',
+      resultNote: 'Tithi, nakshatra, yoga and karana at sunrise are taken as the panchang of the day; their end times are computed from that instant. Changing the city may shift times by a few minutes. For major events like marriage or griha pravesh, have the muhurat fixed by a qualified pandit.'
+    },
+    explainEyebrow: 'Understanding the panchang', explainH2: 'Key elements of the panchang',
+    cards: [
+      ['Tithi', 'Every 12° increase between the Moon and the Sun forms one tithi – 15 in Shukla Paksha (Pratipada to Purnima) and 15 in Krishna Paksha (Pratipada to Amavasya).'],
+      ['Nakshatra', 'The lunar mansion of the day among the 27 nakshatras, its pada and end time – used in muhurats for marriage, naming and travel.'],
+      ['Yoga and Karana', 'The 27 yogas and 11 karanas formed by the Sun-Moon positions – the traditional markers of a day\'s auspicious or inauspicious character.'],
+      ['Rahu Kaal', 'An inauspicious period obtained by dividing the day into eight equal parts, varying by weekday. Tradition advises avoiding new beginnings and travel in this window.'],
+      ['Abhijit Muhurat', 'About 48 minutes around the midpoint between sunrise and sunset – the auspicious midday muhurat considered suitable for general good work.'],
+      ['Choghadiya', 'The span from sunrise to sunset divided into eight parts, each named – Amrit, Labh and Shubh are auspicious, while Kaal, Rog, Udveg and Chal are inauspicious.']
+    ],
+    faqs: [
+      ['What is a panchang?', 'A panchang has five elements – vara (weekday), tithi, nakshatra, yoga and karana. Along with sunrise-sunset, Rahu Kaal and Choghadiya, it is used to plan the day\'s activities.'],
+      ['What should be avoided during Rahu Kaal?', 'Tradition advises postponing new beginnings, auspicious work, travel and major purchases during Rahu Kaal. It lasts about 90 minutes each day and changes by weekday. It is not treated as a barrier for prayer or work already in progress.'],
+      ['How are sunrise and sunset calculated?', 'From astronomical formulas using your selected city\'s latitude and longitude in Indian Standard Time. They are accurate to about 1–2 minutes; local terrain can shift sunrise or sunset by a few minutes.'],
+      ['Is the panchang the same for every city?', 'Tithi, nakshatra, yoga and karana change at nearly the same instant across the country, but sunrise-sunset – and therefore Rahu Kaal and Choghadiya timings – differ by a few minutes from city to city.']
+    ],
+    seoTitle: "Today's Panchang – Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya",
+    seoDesc: "Today's panchang in plain English – tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat and Choghadiya for your city. Free daily panchang."
+  },
+
+  milan: {
+    crumb: 'Kundli Milan',
+    eyebrow: 'Ashtakoot Guna Milan · 36 Gunas',
+    h1: 'Kundli Milan – 36 Guna Ashtakoot Match for Marriage',
+    lead: 'Enter the groom\'s and bride\'s birth date, time and place to instantly see the traditional 36-guna Ashtakoot match – Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot and Nadi – along with an initial Mangal Dosha indication.',
+    boyTitle: "Groom's (Boy's) details", girlTitle: "Bride's (Girl's) details",
+    labels: {
+      name: 'Name (optional)', namePh: 'e.g. Rahul', date: 'Date of birth', time: 'Time of birth',
+      city: 'Birth place (city)', cityPh: 'e.g. Delhi', submit: 'Check Guna Milan',
+      note: 'The more accurate the birth time, the more accurate the moon sign and nakshatra.',
+      privacy: 'Neither person\'s details are sent anywhere – the entire calculation runs in your browser.'
+    },
+    result: {
+      kootasTitle: 'Ashtakoot breakdown', mangalTitle: 'Mangal Dosha (preliminary check)',
+      mangalNote: 'This is only a preliminary indication from Lagna and the Moon. Have the full chart reviewed by an astrologer for Mars\'s sign, aspects and the rules of exception.',
+      notesTitle: 'Points to note and simple remedies', share: 'Copy link', reset: 'New calculation', copied: 'Link copied',
+      resultNote: 'Ashtakoot matching is traditional guidance, not a final verdict. 18–24 gunas is average, 25–31 good and 32–36 excellent; the full chart, dasha and dosha exceptions are also considered alongside the score.'
+    },
+    remedyEyebrow: 'Remedies and shanti', remedyH: 'Options for Mangal Dosha and planetary peace',
+    remedyP: 'When a dosha shows in the match, tradition first prescribes simple remedies – Hanuman puja, mantra japa and charity – and then a shanti puja. Consult a qualified astrologer before fixing a wedding date.',
+    remedyCards: [
+      ['puja', 'Mangal Dosha Nivaran Puja', 'Special ritual for marriage delays and Manglik dosha.', 'From ₹1,499'],
+      ['puja', 'Navagraha Shanti Puja', 'Navagraha ritual for planetary peace in both charts.', 'From ₹999'],
+      ['puja', 'Shani Shanti Puja', 'Shanti ritual for Shani Sade Sati or Dhaiya.', 'From ₹1,299']
+    ],
+    remedyNote: 'Links above may be affiliate links – we may earn a small commission on bookings at no extra cost to you.',
+    remedyMore: 'See all pujas and home remedies →',
+    explainEyebrow: 'Understanding Ashtakoot', explainH2: 'The eight kootas of 36 gunas',
+    cards: [
+      ['Varna (1 guna)', 'Equality of temperament and values based on the moon sign. Tradition considers the groom\'s varna equal to or higher than the bride\'s as favourable.'],
+      ['Vashya (2 gunas)', 'Mutual influence and harmony based on the sign. 2 gunas in the same vashya group, 1 or 1.5 in some combinations.'],
+      ['Tara (3 gunas)', 'The tara count between the birth nakshatras. Full 3 gunas when both directions fall in favourable taras (Sampat, Kshema, Sadhaka, Mitra, Ati-Mitra).'],
+      ['Yoni (4 gunas)', 'The 14 yonis derived from the birth nakshatra and their mutual compatibility – a traditional indicator of physical and emotional intimacy.'],
+      ['Graha Maitri (5 gunas)', 'Friendship between the lords of the moon signs. Full 5 gunas for friend or neutral lords, less or zero for enemies.'],
+      ['Gana (6 gunas)', 'Deva, Manushya or Rakshasa gana from the birth nakshatra. More gunas for the same or compatible gana; it reveals temperament.'],
+      ['Bhakoot (7 gunas)', 'The relative distance between the moon signs. 2/12, 5/9 or 6/8 positions form Bhakoot dosha and score zero.'],
+      ['Nadi (8 gunas)', 'Adi (Vata), Madhya (Pitta) and Antya (Kapha) nadi from the birth nakshatra. Full 8 gunas for different nadi; the same nadi is Nadi dosha.']
+    ],
+    faqs: [
+      ['How are the 36 gunas counted in kundli milan?', 'The eight kootas have different maximum marks – Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7 and Nadi 8 – adding up to 36. Here the calculation is based on both persons\' moon sign and nakshatra at their birth time.'],
+      ['How many gunas are considered good?', 'Tradition rates 18–24 as average, 25–31 as good and 32–36 as excellent. Below 18, a full chart review and dosha parihara check are considered necessary before marriage.'],
+      ['Does Nadi or Bhakoot dosha mean marriage is not possible?', 'No. Tradition describes parihara and shanti remedies for them, and many conditions cancel the dosha – for example, the same nakshatra with different signs. Only a qualified astrologer can give a final view after seeing the full charts.'],
+      ['What is Mangal Dosha (Manglik)?', 'When Mars is in the 1st, 4th, 7th, 8th or 12th house from Lagna or the Moon, it is called Mangal Dosha. It is only one factor – Mars\'s sign, aspects, strength and the matching of both charts reduce or increase its effect.']
+    ],
+    seoTitle: 'Kundli Milan – 36 Guna Ashtakoot Guna Milan Calculator',
+    seoDesc: 'Free kundli milan from the groom\'s and bride\'s birth date, time and place – Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot and Nadi gunas (36), Nadi/Bhakoot dosha and Mangal Dosha in plain English.'
+  },
+
+  sadesati: {
+    crumb: 'Sade Sati Calculator',
+    eyebrow: 'Shani transit · Sade Sati and Dhaiya',
+    h1: 'Sade Sati and Dhaiya Calculator – When It Starts, When It Ends',
+    lead: 'Select your moon sign to see when Saturn\'s Sade Sati (rising, peak, setting) and Dhaiya periods begin and end, which phase is running now and what comes next. Based on Saturn\'s actual sidereal transit (Lahiri ayanamsa).',
+    labels: {
+      selectLabel: 'Select your Moon sign', placeholder: '— Select Moon sign —', submit: 'View status',
+      note: 'Not sure of your moon sign? Find the Moon\'s sign at your birth in a minute with the <a href="/kundli/">free kundli calculator</a>.',
+      tzNote: 'Saturn\'s sidereal motion, Lahiri · periods from 1985–2070'
+    },
+    result: {
+      ssTitle: 'Sade Sati periods', dhaiyaTitle: 'Dhaiya periods',
+      ssNote: 'In each period Saturn transits the 12th, 1st and 2nd house from the moon sign in turn – these are the rising, peak and setting phases.',
+      dhaiyaNote: 'In Dhaiya, Saturn stays in the 4th house (first dhaiya) or 8th house (second dhaiya) from the moon sign, for about two and a half years each.',
+      share: 'Copy link',
+      resultNote: 'The effect of Sade Sati and Dhaiya is not decided by the sign alone – lagna, Saturn\'s position in the chart, dasha and other planetary combinations increase or reduce it. This calendar shows only the timing; Saturn is the planet of discipline, service and patience, so focus on steady effort and simple remedies instead of worry.'
+    },
+    remedyEyebrow: 'Simple remedies for Shani', remedyH: 'What to do during Sade Sati',
+    remedyP: 'Tradition considers a regular routine, service and charity the safest remedies for Saturn – donating black sesame or oil on Saturdays, reciting Hanuman Chalisa, helping those in need and chanting Shani mantras. Consult a qualified astrologer before any puja or gemstone.',
+    remedyCards: [
+      ['puja', 'Shani Shanti Puja', 'Shani shanti ritual for Sade Sati and Dhaiya.', 'From ₹1,299'],
+      ['puja', 'Navagraha Shanti Puja', 'Navagraha shanti ritual for multiple unfavourable planetary influences.', 'From ₹999'],
+      ['rudraksha', '5 Mukhi Rudraksha Mala', 'The most popular rudraksha for Shiva\'s grace and mental peace.', 'From ₹299']
+    ],
+    remedyNote: 'Links above may be affiliate links – we may earn a small commission on purchases or bookings at no extra cost to you.',
+    remedyMore: 'See all pujas and home remedies →',
+    explainEyebrow: 'Understanding Sade Sati', explainH2: 'Sade Sati, Dhaiya and Saturn\'s transit',
+    cards: [
+      ['What is Sade Sati?', 'When Saturn transits the 12th, 1st and 2nd houses from your moon sign in succession, it forms a period of about seven and a half years known as Sade Sati.'],
+      ['Three phases', 'In the first phase (rising) Saturn is in the 12th from the Moon, in the second (peak) it is on the moon sign, and in the third (setting) it is in the 2nd. The peak phase demands the most attention.'],
+      ['What is Dhaiya?', 'Saturn\'s transit in the 4th house from the moon sign is the first Dhaiya and in the 8th house the second Dhaiya – about two and a half years each. It is considered a milder period than Sade Sati.'],
+      ['When does Saturn change signs?', 'Saturn stays in a sign for about two and a half years on average, but when retrograde it sometimes returns to the previous sign. That is why a period may look split or longer in the calendar.'],
+      ['What precautions help during Sade Sati?', 'Avoid hasty big decisions, take care of health and sleep, keep spending balanced and stay away from disputes. This period tests discipline, effort and patience – the right habits become stronger here.'],
+      ['Is Sade Sati always harmful?', 'No. If Saturn is strong or well placed, the same period can bring the reward of hard work, promotion, responsibility and lasting success. Its effect should always be judged from the full chart and dasha.']
+    ],
+    faqs: [
+      ['How many years does Sade Sati last?', 'Usually about seven and a half years (7.5 years) – each phase around two and a half years. Due to Saturn\'s retrograde motion, the period can be a few months longer for some signs; this calculator shows those actual transit dates.'],
+      ['Is Sade Sati seen from the moon sign or the sun sign?', 'Tradition reads Sade Sati and Dhaiya from the moon sign, because the Moon governs the mind and emotions. Some also look from the lagna, but the primary calculation is from the moon sign.'],
+      ['What is the difference between Dhaiya and Sade Sati?', 'Sade Sati is a ~7.5-year period spread over three houses (12th, 1st and 2nd), while Dhaiya is a ~2.5-year period in a single house (4th or 8th). They occur at different times.'],
+      ['Should I wear a gemstone during Sade Sati?', 'Do not wear any gemstone, including Blue Sapphire, without examining the full chart and advice from a qualified astrologer. It is considered better to first prioritise safer remedies such as charity, service, mantra japa and puja.']
+    ],
+    seoTitle: 'Sade Sati Calculator – Shani Sade Sati and Dhaiya Dates',
+    seoDesc: 'Select your moon sign to see when Sade Sati starts and ends, which phase is running now and your Dhaiya periods – with simple remedies for Shani.'
+  },
+
+  numerology: {
+    crumb: 'Numerology',
+    eyebrow: 'Numerology · Mulank, Bhagyank, Namank',
+    h1: 'Numerology Calculator – Mulank, Bhagyank and Namank',
+    lead: 'Enter your date of birth and (optionally) your name to see your Mulank, Bhagyank, Namank, ruling planet, nature, lucky number-colour-day and simple remedies. Calculated instantly in your browser.',
+    labels: {
+      nameLabel: 'Name (in English letters – for Namank, optional)', namePh: 'e.g. DHEERAJ', dateLabel: 'Date of birth', submit: 'Read my numbers',
+      note: 'For Namank, write the name in English letters (A=1, B=2 … I=9, then the pattern repeats).',
+      privacy: 'Your date of birth and name are never sent anywhere – the calculation runs in your browser.'
+    },
+    result: {
+      mainTitle: 'Your core numbers', luckyTitle: 'Lucky indicators', gridTitle: 'Digit grid of your birth date',
+      detailTitle: 'Nature and remedies', share: 'Copy link', copied: 'Link copied',
+      resultNote: 'Numerology is traditional guidance – a simple way to understand your nature and lucky indicators, not a final verdict on destiny. For major decisions, consult the full kundli and a qualified astrologer.'
+    },
+    explainEyebrow: 'Understanding numerology', explainH2: 'Difference between Mulank, Bhagyank and Namank',
+    cards: [
+      ['Mulank (Psychic Number)', 'The birth day reduced to a single digit – e.g. for the 18th, 1+8=9. It describes natural temperament, attitude and everyday thinking.'],
+      ['Bhagyank (Destiny Number)', 'The sum of all digits of the full birth date – day, month and year. It indicates the life path, destiny and long-term direction.'],
+      ['Namank (Name Number)', 'The number derived from the English letters of your name, with A=1 to I=9. It reflects outer identity, expression and first impressions.'],
+      ['Ruling planet and lucky indicators', 'Each number 1–9 has a ruling planet – Sun, Moon, Jupiter, Rahu, Mercury, Venus, Ketu, Saturn and Mars. Lucky colours, days and simple remedies follow from it.'],
+      ['Why does the same number keep returning?', 'Digits are reduced to a single number (digital root), so 9, 18 and 27 all give Mulank 9. The count of digits in the birth date also shows which number repeats most in a person\'s life.']
+    ],
+    faqs: [
+      ['What is the difference between Mulank and Bhagyank?', 'Mulank is formed only from the birth day and shows natural temperament; Bhagyank is formed from the full birth date (day+month+year) and indicates life path and destiny. Together they give a fuller picture of personality.'],
+      ['How is Namank calculated?', 'The letters of the English name are added in the order A=1, B=2 … I=9, J=1 … R=9, S=1 … Z=8, and the digits are then reduced to one number. Changing the spelling of the name can change the Namank.'],
+      ['Do lucky numbers, colours and days really work?', 'These are traditional indicators people use to support confidence and daily routine. Treat them as psychological anchors – do not base any major decision, investment or treatment on numerology alone.'],
+      ['Do I need to change my name?', 'No. Numerology often suggests changing the spelling of a name to "fix" the Namank, but it is optional. It is more practical to focus on your positive traits and remedies than on changing your name.']
+    ],
+    seoTitle: 'Numerology Calculator – Find Mulank, Bhagyank and Namank',
+    seoDesc: 'Free numerology from your date of birth and name – Mulank, Bhagyank, Namank, ruling planet, nature, lucky number, colour, day and simple remedies in plain English.'
+  },
+
   about: {
     crumb: 'About Us',
     title: 'About Us',
@@ -385,6 +548,169 @@ export const PAGES_HG = {
     note: 'Upar ke links affiliate ho sakte hain – booking par hume chhota commission mil sakta hai, aapko koi extra charge nahi.',
     seoTitle: 'Puja aur Graha Shanti Upay – Navagraha, Mangal Dosha, Shani Shanti',
     seoDesc: 'Navagraha Shanti, Mangal Dosha Nivaran, Shani Shanti aur Lakshmi puja – kis situation me kaun si puja karein aur simple ghar ke upay, Hinglish me.'
+  },
+
+  panchang: {
+    crumb: 'Aaj ka Panchang',
+    eyebrow: 'Daily Panchang · City ke hisaab se',
+    h1: 'Aaj ka Panchang – Tithi, Nakshatra, Rahu Kaal aur Choghadiya',
+    lead: 'Kisi bhi date aur city ke liye tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat aur din ka Choghadiya ek jagah dekho. Calculation aapke browser me, Indian Standard Time (IST) ke hisaab se hoti hai.',
+    labels: {
+      date: 'Date', city: 'City', cityPh: 'jaise: Delhi, Mumbai, Jaipur…', submit: 'Panchang dekhein',
+      cityFallback: 'List me city na ho to calculation Varanasi ke latitude-longitude se hogi – sunrise me kuch minutes ka farak ho sakta hai.',
+      tzNote: 'Sunrise-sunset aapki chuni city ke hisaab se · IST'
+    },
+    todayTitle: 'Aaj ka Panchang', todayNote: 'Sunrise ke time ke hisaab se · Delhi',
+    staticLabels: { sunrise: 'Sunrise', sunset: 'Sunset', tithi: 'Tithi', nakshatra: 'Nakshatra', yoga: 'Yoga', karana: 'Karana', rahu: 'Rahu Kaal', moonRashi: 'Chandra rashi' },
+    result: {
+      statsTitle: 'Din ka saar', coreTitle: 'Tithi, Nakshatra, Yoga aur Karana', coreHead: ['Ang', 'Naam', 'Khatam (IST)'],
+      kaalTitle: 'Rahu Kaal, Yamaganda, Gulik aur Abhijit', chogTitle: 'Din ka Choghadiya',
+      share: 'Link copy karein',
+      resultNote: 'Tithi, nakshatra, yoga aur karana sunrise ke moment ke hisaab se din ka panchang maane jaate hain; unka end time usi moment se nikala gaya hai. City badalne par kuch minutes ka farak aa sakta hai. Shaadi ya griha pravesh jaise bade kaam ka muhurat qualified pandit se fix karayein.'
+    },
+    explainEyebrow: 'Panchang ko samjho', explainH2: 'Panchang ke main ang',
+    cards: [
+      ['Tithi', 'Moon aur Sun ke beech ka antar 12° badhne par ek tithi banti hai – Shukla Paksha me 15 (Pratipada se Purnima) aur Krishna Paksha me 15 (Pratipada se Amavasya).'],
+      ['Nakshatra', '27 nakshatro me se din ka nakshatra, uska pada aur khatam hone ka time – shaadi, naamkaran aur travel ke muhurat me dekha jata hai.'],
+      ['Yoga aur Karana', 'Sun-Moon ki position se bante 27 yoga aur 11 karana – din ke shubh-ashubh nature ki traditional pehchan.'],
+      ['Rahu Kaal', 'Din ko 8 barabar hisso me baant kar nikala gaya ashubh time, jo vaar ke hisaab se badalta hai. Is time me nayi shuruaat aur travel taalne ki parampara hai.'],
+      ['Abhijit Muhurat', 'Sunrise aur sunset ke beech ke lagbhag 48 minutes – din ka shubh muhurat, jo general mangalik kaamo ke liye suitable maana gaya hai.'],
+      ['Choghadiya', 'Sunrise se sunset tak ke 8 hisso me har hisse ka ek naam – Amrit, Labh aur Shubh shubh hain, jabki Kaal, Rog, Udveg aur Chal ashubh maane jaate hain.']
+    ],
+    faqs: [
+      ['Panchang kya hota hai?', 'Panchang me paanch ang hote hain – vaar, tithi, nakshatra, yoga aur karana. Inke saath sunrise-sunset, Rahu Kaal aur Choghadiya dekh kar din ke kaamo ki planning ki jaati hai.'],
+      ['Rahu Kaal me kya shubh kaam nahi karne chahiye?', 'Parampara me Rahu Kaal me nayi shuruaat, shubh kaam, travel aur badi kharidari taalne ki salah hai. Ye har din lagbhag 90 minutes ka hota hai aur vaar ke hisaab se badalta hai. Puja-paath ya pehle se chal rahe kaam ke liye ise rok nahi maana jata.'],
+      ['Sunrise aur sunset ki calculation kaise hoti hai?', 'Ye aapki chuni city ke latitude-longitude aur Indian Standard Time par based astronomical calculation hai. Ye lagbhag 1–2 minute tak accurate rehti hai; local terrain se minutes ka farak ho sakta hai.'],
+      ['Kya panchang sabhi cities ke liye same hota hai?', 'Tithi, nakshatra, yoga aur karana lagbhag poore desh me ek hi time par badalte hain, par sunrise-sunset aur isliye Rahu Kaal aur Choghadiya ke timings city ke hisaab se kuch minutes badal jaate hain.']
+    ],
+    seoTitle: 'Aaj ka Panchang – Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya',
+    seoDesc: 'Aaj ka panchang simple Hinglish me – tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat aur Choghadiya, aapki city ke hisaab se. Free daily panchang.'
+  },
+
+  milan: {
+    crumb: 'Kundli Milan',
+    eyebrow: 'Ashtakoot Guna Milan · 36 Gunas',
+    h1: 'Kundli Milan – 36 Guna Ashtakoot se Shaadi Match',
+    lead: 'Var aur vadhu ki birth date, time aur place bharo aur traditional 36 guno ka Ashtakoot match – Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot aur Nadi – saat hi Mangal Dosha ka initial indication turant dekho.',
+    boyTitle: 'Var (Boy) ki details', girlTitle: 'Vadhu (Girl) ki details',
+    labels: {
+      name: 'Naam (optional)', namePh: 'jaise: Rahul', date: 'Janm tithi', time: 'Janm samay',
+      city: 'Janm sthan (city)', cityPh: 'jaise: Delhi', submit: 'Guna Milan karein',
+      note: 'Birth time jitna accurate hoga, moon sign aur nakshatra utne hi sahi aayenge.',
+      privacy: 'Dono ki details kahin send nahi hoti – poori calculation aapke browser me hi hoti hai.'
+    },
+    result: {
+      kootasTitle: 'Ashtakoot breakdown', mangalTitle: 'Mangal Dosha (initial check)',
+      mangalNote: 'Ye sirf Lagna aur Moon se initial indication hai. Mars ki rashi, drishti aur parihara ke rules ke liye poori kundli astrologer se check karayein.',
+      notesTitle: 'Dhyan dene wali baatein aur simple upay', share: 'Link copy karein', reset: 'Nayi ganana', copied: 'Link copy ho gaya',
+      resultNote: 'Ashtakoot matching traditional guidance hai, final decision nahi. 18–24 gunas average, 25–31 achha aur 32–36 uttam maane jaate hain; guno ke saath poori kundli, dasha aur dosha-parihara bhi dekhe jaate hain.'
+    },
+    remedyEyebrow: 'Upay aur shanti', remedyH: 'Mangal Dosha aur graha shanti ke options',
+    remedyP: 'Match me dosha dikhne par parampara me pehle simple upay – Hanuman puja, mantra jaap, daan – aur phir shanti puja batayi jaati hai. Shaadi ki date fix karne se pehle qualified astrologer se salah lein.',
+    remedyCards: [
+      ['puja', 'Mangal Dosha Nivaran Puja', 'Shaadi me delay ya Manglik dosha ke liye special anushthan.', '₹1,499 se'],
+      ['puja', 'Navagraha Shanti Puja', 'Dono kundliyo me graho ki shanti ke liye Navagraha anushthan.', '₹999 se'],
+      ['puja', 'Shani Shanti Puja', 'Shani ki Sade Sati ya Dhaiya me shanti ke liye.', '₹1,299 se']
+    ],
+    remedyNote: 'Upar ke links affiliate ho sakte hain – booking par hume chhota commission mil sakta hai, aapko koi extra charge nahi.',
+    remedyMore: 'Sab puja aur ghar ke upay dekhein →',
+    explainEyebrow: 'Ashtakoot ko samjho', explainH2: '36 guno ke aath koota',
+    cards: [
+      ['Varna (1 guna)', 'Moon sign se tay swabhav aur values ki samanta. Parampara me var ka varna vadhu se same ya higher hona favourable maana gaya hai.'],
+      ['Vashya (2 gunas)', 'Rashi ke base par ek-dusre par prabhav aur harmony. Same vashya group me 2 gunas, kuch combinations me 1 ya 1.5.'],
+      ['Tara (3 gunas)', 'Var aur vadhu ke birth nakshatro ke beech ki tara sankhya. Dono directions se shubh tara (Sampat, Kshema, Sadhaka, Mitra, Ati-Mitra) milne par poore 3 gunas.'],
+      ['Yoni (4 gunas)', 'Birth nakshatra se tay 14 yoniyaan aur unki mutual compatibility – physical aur emotional closeness ka traditional sanket.'],
+      ['Graha Maitri (5 gunas)', 'Moon sign ke lords ki friendship. Friend ya neutral lords ke liye poore 5 gunas, enemy me kam ya zero.'],
+      ['Gana (6 gunas)', 'Birth nakshatra se Deva, Manushya ya Rakshasa gana. Same ya compatible gana me zyada gunas; gana milan swabhav ki samajh deta hai.'],
+      ['Bhakoot (7 gunas)', 'Moon signs ke beech ki doori. 2/12, 5/9 ya 6/8 position me Bhakoot dosha maana jata hai aur gunas zero aate hain.'],
+      ['Nadi (8 gunas)', 'Birth nakshatra se Adi (Vata), Madhya (Pitta) aur Antya (Kapha) nadi. Alag nadi me poore 8 gunas; same nadi par Nadi dosha hota hai.']
+    ],
+    faqs: [
+      ['Kundli milan me 36 gunas kaise count hote hain?', 'Aath kooto ke alag-alag maximum marks hain – Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7 aur Nadi 8 – total 36. Yahan calculation dono ke birth time ke moon sign aur nakshatra par based hai.'],
+      ['Kitne gunas achhe maane jaate hain?', 'Parampara me 18–24 average, 25–31 achha aur 32–36 uttam maana jata hai. 18 se kam guno par shaadi se pehle poori kundli aur dosha-parihara ki jaanch zaroori maani jaati hai.'],
+      ['Kya Nadi ya Bhakoot dosha se shaadi nahi ho sakti?', 'Aisa nahi. Parampara me inke parihara aur shanti upay bataye gaye hain, aur kai situations me dosha cancel bhi ho jata hai – jaise same nakshatra par alag rashi. Final decision poori kundli dekh kar qualified astrologer hi de sakta hai.'],
+      ['Mangal Dosha (Manglik) kya hai?', 'Jab Mars Lagna se ya Moon se 1, 4, 7, 8 ya 12ve bhav me ho to use Mangal Dosha kehte hain. Ye sirf ek factor hai – Mars ki rashi, drishti, strength aur dono kundliyo ke mel se iska asar kam ya zyada hota hai.']
+    ],
+    seoTitle: 'Kundli Milan – 36 Guna Ashtakoot Guna Milan Calculator',
+    seoDesc: 'Var aur vadhu ki birth date, time aur place se free kundli milan – Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot aur Nadi ke 36 gunas, Nadi/Bhakoot dosha aur Mangal Dosha simple Hinglish me.'
+  },
+
+  sadesati: {
+    crumb: 'Sade Sati Calculator',
+    eyebrow: 'Shani transit · Sade Sati aur Dhaiya',
+    h1: 'Sade Sati aur Dhaiya Calculator – Kab Shuru, Kab Khatam',
+    lead: 'Apni moon sign chuno aur jaano ki Shani ki Sade Sati (rising, peak, setting) aur Dhaiya ki periods kab shuru hui, abhi kaunsa phase chal raha hai aur aage kab hai. Calculation Shani ke actual sidereal transit (Lahiri ayanamsa) par based hai.',
+    labels: {
+      selectLabel: 'Apni Moon sign chunein', placeholder: '— Moon sign chunein —', submit: 'Status dekhein',
+      note: 'Moon sign nahi pata? <a href="/kundli/">Free kundli calculator</a> se janm ke time ki Chandra rashi ek minute me jaanein.',
+      tzNote: 'Shani ki sidereal motion, Lahiri · 1985–2070 ki periods'
+    },
+    result: {
+      ssTitle: 'Sade Sati periods', dhaiyaTitle: 'Dhaiya periods',
+      ssNote: 'Har period me Shani moon sign se 12ve, pehle aur dusre bhav me turn by turn transit karta hai – yahi rising, peak aur setting phases hain.',
+      dhaiyaNote: 'Dhaiya me Shani moon sign se 4th bhav (pehla dhaiya) ya 8th bhav (dusra dhaiya) me rehta hai, har ek lagbhag dhai saal.',
+      share: 'Link copy karein',
+      resultNote: 'Sade Sati aur Dhaiya ka asar sirf rashi se tay nahi hota – lagna, kundli me Shani ki position, dasha aur dusre graho ke combinations se effect kam ya zyada hota hai. Ye calendar sirf timing batata hai; Shani discipline, seva aur patience ke grah hain, isliye ghabrane ke bajaye regular effort aur simple upayo par dhyan dein.'
+    },
+    remedyEyebrow: 'Shani ke simple upay', remedyH: 'Sade Sati me kya karein',
+    remedyP: 'Parampara me Shani ke liye sabse safe upay regular routine, seva aur daan maane gaye hain – Shanivar ko kaale til ya tel ka daan, Hanuman Chalisa, zarooratmand ki madad aur Shani mantra ka jaap. Kisi bhi puja ya ratna se pehle qualified astrologer se salah lein.',
+    remedyCards: [
+      ['puja', 'Shani Shanti Puja', 'Sade Sati aur Dhaiya ke liye Shani shanti anushthan.', '₹1,299 se'],
+      ['puja', 'Navagraha Shanti Puja', 'Kai graho ke unfavourable effect me Navagraha shanti anushthan.', '₹999 se'],
+      ['rudraksha', '5 Mukhi Rudraksha Mala', 'Shiv kripa aur mental peace ke liye sabse popular rudraksha.', '₹299 se']
+    ],
+    remedyNote: 'Upar ke links affiliate ho sakte hain – kharid ya booking par hume chhota commission mil sakta hai, aapko koi extra charge nahi.',
+    remedyMore: 'Sab puja aur ghar ke upay dekhein →',
+    explainEyebrow: 'Sade Sati ko samjho', explainH2: 'Sade Sati, Dhaiya aur Shani transit',
+    cards: [
+      ['Sade Sati kya hai?', 'Jab Shani aapki moon sign se 12ve, pehle aur dusre bhav me lagataar transit karta hai to lagbhag saadhe saat saal ki ye period banti hai. Ise Shani ki Sade Sati kehte hain.'],
+      ['Teen phases', 'Pehle phase (rising) me Shani Moon se 12ve bhav me, dusre (peak) me moon sign par aur teesre (setting) me 2nd bhav me rehta hai. Peak phase sabse zyada dhyan maangta hai.'],
+      ['Dhaiya kya hai?', 'Shani ka moon sign se 4th bhav me transit pehla Dhaiya aur 8th bhav me dusra Dhaiya kehlata hai – har ek lagbhag dhai saal. Ise Sade Sati se halka period maana jata hai.'],
+      ['Shani kab rashi badalta hai?', 'Shani ek rashi me average dhai saal rehta hai, par retrograde hone par kabhi-kabhi pichhli rashi me laut aata hai. Isliye calendar me kabhi period beech me toota hua ya lamba dikhta hai.'],
+      ['Sade Sati me kya precautions rakhein?', 'Bade decisions jaldbaazi me na lein, health aur neend ka dhyan rakhein, kharch balanced rakhein aur vivad se bachein. Ye time discipline, mehnat aur patience ko test karta hai – sahi habits yahin se strong hoti hain.'],
+      ['Kya Sade Sati hamesha nuksan deti hai?', 'Nahi. Shani strong ya shubh position me ho to yahi period mehnat ka phal, promotion, responsibility aur lasting success bhi deta hai. Effect hamesha poori kundli aur dasha dekh kar hi aanka jana chahiye.']
+    ],
+    faqs: [
+      ['Sade Sati kitne saal ki hoti hai?', 'Aam taur par lagbhag saadhe saat saal (7.5 years) – har phase lagbhag dhai saal ka. Shani ki retrograde motion ke karan kuch rashiyo ke liye period kuch mahine lamba ho sakta hai; ye calculator unhi actual transit dates ko dikhata hai.'],
+      ['Sade Sati moon sign se dekhi jaati hai ya sun sign se?', 'Parampara me Sade Sati aur Dhaiya moon sign se dekhi jaati hai, kyunki mann aur emotions ka karak Chandra hai. Kuch log lagna se bhi dekhte hain, par main calculation moon sign se hi hoti hai.'],
+      ['Dhaiya aur Sade Sati me kya farak hai?', 'Sade Sati teen bhavo (12th, 1st aur 2nd) me faili ~7.5 saal ki period hai, jabki Dhaiya ek hi bhav (4th ya 8th) me ~2.5 saal ki period hai. Dono alag-alag time par aati hain.'],
+      ['Kya Sade Sati ke dauran ratna pehnna chahiye?', 'Neelam sameth koi bhi ratna poori kundli aur qualified astrologer ki salah ke bina na pehnein. Pehle daan, seva, mantra jaap aur puja jaise safe upayo ko priority dena behtar maana jata hai.']
+    ],
+    seoTitle: 'Sade Sati Calculator – Shani Sade Sati aur Dhaiya ki Dates',
+    seoDesc: 'Apni moon sign se jaanein Sade Sati kab shuru aur kab khatam hogi, abhi kaunsa phase chal raha hai aur Dhaiya ki periods – saath me Shani ke simple upay.'
+  },
+
+  numerology: {
+    crumb: 'Numerology',
+    eyebrow: 'Numerology · Mulank, Bhagyank, Namank',
+    h1: 'Numerology Calculator – Mulank, Bhagyank aur Namank',
+    lead: 'Birth date aur (optionally) naam bharo aur apna Mulank, Bhagyank, Namank, ruling planet, swabhav, lucky number-colour-day aur simple upay jaano. Calculation turant aapke browser me hoti hai.',
+    labels: {
+      nameLabel: 'Naam (English letters me – Namank ke liye, optional)', namePh: 'jaise: DHEERAJ', dateLabel: 'Janm tithi', submit: 'Numerology dekhein',
+      note: 'Namank ke liye naam English letters me likhein (A=1, B=2 … I=9, phir yahi pattern repeat hota hai).',
+      privacy: 'Aapki birth date aur naam kahin send nahi hote – calculation aapke browser me hi hoti hai.'
+    },
+    result: {
+      mainTitle: 'Aapke core numbers', luckyTitle: 'Lucky indicators', gridTitle: 'Birth date ke digits ka grid',
+      detailTitle: 'Swabhav aur upay', share: 'Link copy karein', copied: 'Link copy ho gaya',
+      resultNote: 'Numerology traditional guidance hai – apna swabhav aur lucky indicators samajhne ka simple tareeka, destiny ka final verdict nahi. Bade decisions ke liye poori kundli aur qualified astrologer se salah lein.'
+    },
+    explainEyebrow: 'Numerology ko samjho', explainH2: 'Mulank, Bhagyank aur Namank me farak',
+    cards: [
+      ['Mulank (Psychic Number)', 'Birth day ki date ko ek digit tak jod kar – jaise 18 tareekh ko 1+8=9. Ye natural swabhav, attitude aur rozmarra ki soch batata hai.'],
+      ['Bhagyank (Destiny Number)', 'Poori birth date ke sabhi digits ka sum – din, mahina aur saal. Ye life path, bhagya aur long-term direction ka sanket deta hai.'],
+      ['Namank (Name Number)', 'Naam ke English letters ko A=1 se I=9 tak jod kar nikla number. Ye outer identity, expression aur dusro par pehla impression dikhata hai.'],
+      ['Ruling planet aur lucky indicators', 'Har number 1–9 ka ek ruling planet hai – Sun, Moon, Guru, Rahu, Budh, Shukra, Ketu, Shani aur Mangal. Isi se lucky colour, day aur simple upay jude hain.'],
+      ['Ek hi number baar-baar kyun laut-ta hai?', 'Digits ko single number tak reduce kiya jata hai (digital root), isliye 9, 18, 27 – sabka Mulank 9 banta hai. Birth date me aaye digits ki count dekh kar ye bhi samjha jata hai ki kaunsa number zyada repeat ho raha hai.']
+    ],
+    faqs: [
+      ['Mulank aur Bhagyank me kya farak hai?', 'Mulank sirf birth day se banta hai aur natural swabhav batata hai; Bhagyank poori birth date (din+mahina+saal) se banta hai aur life path aur bhagya ka sanket deta hai. Dono milkar personality ki poori tasveer banate hain.'],
+      ['Namank ki calculation kaise hoti hai?', 'English naam ke letters ko A=1, B=2 … I=9, J=1 … R=9, S=1 … Z=8 ke order me joda jata hai aur phir digits ko ek number tak reduce kiya jata hai. Naam ki spelling badalne par Namank bhi badal sakta hai.'],
+      ['Kya lucky number, colour aur day sach me kaam karte hain?', 'Ye traditional indicators hain jinhe log apni confidence aur daily routine support karne ke liye use karte hain. Inhe psychological anchor maanein – kisi bhi bade decision, investment ya treatment ka base sirf numerology na banayein.'],
+      ['Kya naam badalna zaroori hai?', 'Nahi. Numerology me naam ki spelling badal kar Namank "theek" karne ki salah di jaati hai, par ye optional hai. Naam badalne se zyada apne positive traits aur upayo par dhyan dena practical hai.']
+    ],
+    seoTitle: 'Numerology Calculator – Mulank, Bhagyank aur Namank Jaanein',
+    seoDesc: 'Birth date aur naam se free numerology – Mulank, Bhagyank, Namank, ruling planet, swabhav, lucky number, colour, day aur simple upay simple Hinglish me.'
   },
 
   about: {

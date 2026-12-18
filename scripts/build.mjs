@@ -20,6 +20,7 @@ import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
+const J = require('../assets/js/jyotish.js');
 
 const DIST = path.join(ROOT, 'dist');
 const TODAY = new Date();
@@ -891,6 +892,416 @@ ${ctaBand(L.lang)}
   });
 }
 
+/* ---------------- नए टूल्स: पंचांग / मिलान / साढ़े साती / अंक ज्योतिष ---------------- */
+const TITHI_HI = ['प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', 'पूर्णिमा'];
+const PAKSHA_HI = ['शुक्ल पक्ष', 'कृष्ण पक्ष'];
+
+function withToolsScripts(html, pageScript) {
+  return html.replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/astro.js" defer></script>\n' +
+    '<script src="/assets/js/jyotish.js" defer></script>\n' +
+    '<script src="/assets/js/kundli-i18n.js" defer></script>\n' +
+    '<script src="/assets/js/tools-i18n.js" defer></script>\n' +
+    '<script src="/assets/js/tools-common.js" defer></script>\n' +
+    `<script src="/assets/js/${pageScript}" defer></script>\n` +
+    '<script src="/assets/js/site.js" defer></script>');
+}
+
+function toolFaqLd(faqs, lang) {
+  return {
+    '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: COMMON[lang].inLanguage,
+    mainEntity: faqs.map(([q, a]) => ({
+      '@type': 'Question', name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') }
+    }))
+  };
+}
+
+function toolAppLd(name, pathKey, lang) {
+  return {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name,
+    applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', inLanguage: COMMON[lang].inLanguage,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    url: `${SITE.url}${pathFor(lang, pathKey)}`
+  };
+}
+
+function faqHtml(faqs) {
+  return faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ');
+}
+
+function explainSection(c, gridCls = 'grid--3') {
+  const cards = c.cards.map(([h3, p]) =>
+    `<div class="card"><h3>${h3}</h3><p class="muted" style="font-size:.93rem;margin-bottom:0">${p}</p></div>`).join('');
+  return `<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div><span class="eyebrow">${c.explainEyebrow}</span><h2>${c.explainH2}</h2></div></div>
+    <div class="grid ${gridCls}">${cards}</div>
+    <div class="faq" style="margin-top:26px">
+      ${faqHtml(c.faqs)}
+    </div>
+  </div>
+</section>`;
+}
+
+function remedySection(L, c) {
+  const cards = c.remedyCards.map(([kind, title, text, price]) => affiliateCard(kind, title, text, price, L.lang)).join('');
+  return `<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head"><div><span class="eyebrow">${c.remedyEyebrow}</span><h2>${c.remedyH}</h2><p>${c.remedyP}</p></div></div>
+    <div class="product-grid">${cards}</div>
+    <p class="form-note">${c.remedyNote}</p>
+  </div>
+</section>`;
+}
+
+function cityDatalist(L) {
+  return `<datalist id="cities">${L.copy.kundli.cities.map(x => `<option value="${x}"></option>`).join('')}</datalist>`;
+}
+
+/* ---- पंचांग ---- */
+function panchangPage(L) {
+  const c = L.copy.panchang, r = c.result, l = c.labels, sl = c.staticLabels;
+  const items = [['/', L.t.homeLabel], ['/panchang/', c.crumb]];
+  const p = J.panchang({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1, day: TODAY.getDate(), tzOffset: 5.5, lat: 28.6139, lon: 77.209 });
+  const tName = p.tithi.index === 29
+    ? (L.lang === 'hi' ? 'अमावस्या' : 'Amavasya')
+    : (L.lang === 'hi' ? TITHI_HI[p.tithi.nameIdx] : TITHI_NAMES[p.tithi.nameIdx]);
+  const paksha = L.lang === 'hi' ? PAKSHA_HI[p.tithi.paksha] : (p.tithi.paksha === 0 ? 'Shukla Paksha' : 'Krishna Paksha');
+  const staticChips = [
+    [sl.sunrise, p.sunrise], [sl.sunset, p.sunset], [sl.tithi, paksha + ' ' + tName],
+    [sl.nakshatra, L.naks[p.nakshatra.index][0] + ' (' + (L.lang === 'hi' ? 'चरण' : 'pada') + ' ' + p.nakshatra.pada + ')'],
+    [sl.rahu, p.rahu.startLabel + ' – ' + p.rahu.endLabel], [sl.moonRashi, L.rashiNames[p.moonRashi]]
+  ].map(([k, v]) => `<span class="chip"><strong>${k}:</strong> ${v}</span>`).join('');
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<section class="section--tight" style="padding-top:0">
+  <div class="wrap">
+    <div class="card card--flat pc-today">
+      <div><span class="eyebrow" style="margin:0">${c.todayTitle} · ${L.dateLabel}</span><small class="muted" style="display:block;font-size:.78rem;margin-top:2px">${c.todayNote}</small></div>
+      <div class="chip-row">${staticChips}</div>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="panchang-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="pc-date">${l.date}</label>
+          <input id="pc-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="pc-city">${l.city}</label>
+          <input id="pc-city" type="text" list="cities" placeholder="${l.cityPh}" value="${L.copy.kundli.defaultCity}" autocomplete="off">
+          <small>${l.cityFallback}</small>
+        </div>
+      </div>
+      ${cityDatalist(L)}
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn--gold" type="submit">${l.submit}</button>
+        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+      </div>
+    </form>
+  </div>
+
+  <section class="result-panel" id="panchang-result" hidden aria-live="polite">
+    <div class="tool-bar">
+      <button class="btn btn--line btn--sm" type="button" id="pc-share">${r.share}</button>
+      <span class="copy-status" id="pc-copied" role="status"></span>
+    </div>
+    <div class="card">
+      <h2>${r.statsTitle}</h2>
+      <div class="pc-stats" id="pc-stats"></div>
+    </div>
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <h2>${r.coreTitle}</h2>
+        <div class="table-scroll">
+          <table class="planet-table pc-table">
+            <thead><tr>${r.coreHead.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+            <tbody id="pc-core"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>${r.kaalTitle}</h2>
+        <div id="pc-kaal"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>${r.chogTitle}</h2>
+      <div class="chog-grid" id="pc-choghadiya"></div>
+    </div>
+    <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
+  </section>
+</div>
+${adSlot('bottom', L.lang)}
+${explainSection(c, 'grid--3')}
+${ctaBand(L.lang)}
+`;
+
+  return withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/panchang/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/panchang/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'panchang.js');
+}
+
+/* ---- कुंडली मिलान ---- */
+function milanPage(L) {
+  const c = L.copy.milan, r = c.result, l = c.labels;
+  const items = [['/', L.t.homeLabel], ['/milan/', c.crumb]];
+  const defCity = L.copy.kundli.defaultCity;
+
+  function personFields(p, title) {
+    return `<fieldset class="person-card">
+        <legend>${title}</legend>
+        <div class="form-grid">
+          <div class="field field--full">
+            <label for="${p}-name">${l.name}</label>
+            <input id="${p}-name" type="text" placeholder="${l.namePh}" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="${p}-date">${l.date}</label>
+            <input id="${p}-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="${p}-time">${l.time}</label>
+            <input id="${p}-time" type="time" required>
+          </div>
+          <div class="field field--full">
+            <label for="${p}-city">${l.city}</label>
+            <input id="${p}-city" type="text" list="cities" placeholder="${l.cityPh}" value="${defCity}" autocomplete="off">
+          </div>
+        </div>
+      </fieldset>`;
+  }
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="milan-form" novalidate>
+      <div class="grid grid--2 milan-people">
+        ${personFields('ml-b', c.boyTitle)}
+        ${personFields('ml-g', c.girlTitle)}
+      </div>
+      ${cityDatalist(L)}
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn--gold" type="submit">${l.submit}</button>
+        <span class="muted" style="font-size:.85rem">${l.note}</span>
+      </div>
+    </form>
+    <p class="form-note">${l.privacy}</p>
+  </div>
+
+  <section class="result-panel" id="milan-result" hidden aria-live="polite">
+    <div class="tool-bar">
+      <button class="btn btn--line btn--sm" type="button" id="ml-share">${r.share}</button>
+      <button class="btn btn--line btn--sm" type="button" id="ml-reset">${r.reset}</button>
+      <span class="copy-status" id="ml-copied" role="status"></span>
+    </div>
+    <div class="card score-hero" id="ml-score"></div>
+    <div class="card" style="margin-top:18px">
+      <h2>${r.kootasTitle}</h2>
+      <div class="koota-grid" id="ml-kootas"></div>
+    </div>
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <h2>${r.mangalTitle}</h2>
+        <div class="mangal-grid" id="ml-mangal"></div>
+        <p class="form-note">${r.mangalNote}</p>
+      </div>
+      <div class="card">
+        <h2>${r.notesTitle}</h2>
+        <div id="ml-notes"></div>
+        <p style="margin:12px 0 0"><a href="/puja/">${c.remedyMore}</a></p>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
+  </section>
+</div>
+${adSlot('bottom', L.lang)}
+${explainSection(c, 'grid--4')}
+${remedySection(L, c)}
+${ctaBand(L.lang)}
+`;
+
+  return withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/milan/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/milan/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'milan.js');
+}
+
+/* ---- साढ़े साती / ढैया ---- */
+function sadesatiPage(L) {
+  const c = L.copy.sadesati, r = c.result, l = c.labels;
+  const items = [['/', L.t.homeLabel], ['/sadesati/', c.crumb]];
+  const opts = L.rashiNames.map((name, i) => `<option value="${SLUGS[i]}">${name}</option>`).join('');
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="ss-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="ss-rashi">${l.selectLabel}</label>
+          <select id="ss-rashi" required>
+            <option value="">${l.placeholder}</option>
+            ${opts}
+          </select>
+          <small>${l.note}</small>
+        </div>
+      </div>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn--gold" type="submit">${l.submit}</button>
+        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+      </div>
+    </form>
+  </div>
+
+  <section class="result-panel" id="ss-result" hidden aria-live="polite">
+    <div class="tool-bar">
+      <button class="btn btn--line btn--sm" type="button" id="ss-share">${r.share}</button>
+      <span class="copy-status" id="ss-copied" role="status"></span>
+    </div>
+    <div class="card" id="ss-status"></div>
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <h2>${r.ssTitle}</h2>
+        <div id="ss-ss-list"></div>
+        <p class="form-note">${r.ssNote}</p>
+      </div>
+      <div class="card">
+        <h2>${r.dhaiyaTitle}</h2>
+        <div id="ss-dhaiya-list"></div>
+        <p class="form-note">${r.dhaiyaNote}</p>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
+  </section>
+</div>
+${adSlot('bottom', L.lang)}
+${explainSection(c, 'grid--3')}
+${remedySection(L, c)}
+${ctaBand(L.lang)}
+`;
+
+  return withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/sadesati/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/sadesati/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'sadesati.js');
+}
+
+/* ---- अंक ज्योतिष ---- */
+function numerologyPage(L) {
+  const c = L.copy.numerology, r = c.result, l = c.labels;
+  const items = [['/', L.t.homeLabel], ['/numerology/', c.crumb]];
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="num-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nm-date">${l.dateLabel}</label>
+          <input id="nm-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="nm-name">${l.nameLabel}</label>
+          <input id="nm-name" type="text" placeholder="${l.namePh}" autocomplete="off" spellcheck="false">
+          <small>${l.note}</small>
+        </div>
+      </div>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn--gold" type="submit">${l.submit}</button>
+      </div>
+      <p class="form-note">${l.privacy}</p>
+    </form>
+  </div>
+
+  <section class="result-panel" id="num-result" hidden aria-live="polite">
+    <div class="tool-bar">
+      <button class="btn btn--line btn--sm" type="button" id="nm-share">${r.share}</button>
+      <span class="copy-status" id="nm-copied" role="status"></span>
+    </div>
+    <div class="card">
+      <h2>${r.mainTitle}</h2>
+      <div class="num-grid" id="nm-main"></div>
+    </div>
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <h2>${r.luckyTitle}</h2>
+        <div id="nm-lucky"></div>
+        <h3 style="margin:20px 0 10px;font-size:1.12rem">${r.gridTitle}</h3>
+        <div class="num-digit-grid" id="nm-grid"></div>
+      </div>
+      <div class="card">
+        <h2>${r.detailTitle}</h2>
+        <div id="nm-detail"></div>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
+  </section>
+</div>
+${adSlot('bottom', L.lang)}
+${explainSection(c, 'grid--3')}
+${ctaBand(L.lang)}
+`;
+
+  return withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/numerology/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/numerology/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'numerology.js');
+}
+
 /* ---------------- स्टैटिक पेज ---------------- */
 function simplePage(L, copy, pathKey) {
   const items = [['/', L.t.homeLabel], [pathKey, copy.crumb]];
@@ -976,6 +1387,10 @@ function sitemap() {
     ['/rashifal/', '0.95', 'daily'],
     ...SLUGS.map(s => [`/rashifal/${s}/`, '0.85', 'daily']),
     ['/kundli/', '0.9', 'monthly'],
+    ['/milan/', '0.85', 'monthly'],
+    ['/panchang/', '0.9', 'daily'],
+    ['/sadesati/', '0.8', 'monthly'],
+    ['/numerology/', '0.8', 'monthly'],
     ['/nakshatra/', '0.7', 'monthly'],
     ['/ratna/', '0.7', 'monthly'],
     ['/rudraksha/', '0.7', 'monthly'],
@@ -1024,6 +1439,10 @@ function build() {
     write(`${base}rashifal/index.html`, rashifalHub(L));
     L.rashis.forEach((_, i) => write(`${base}rashifal/${SLUGS[i]}/index.html`, rashiPage(L, i)));
     write(`${base}kundli/index.html`, kundliPage(L));
+    write(`${base}milan/index.html`, milanPage(L));
+    write(`${base}panchang/index.html`, panchangPage(L));
+    write(`${base}sadesati/index.html`, sadesatiPage(L));
+    write(`${base}numerology/index.html`, numerologyPage(L));
     write(`${base}nakshatra/index.html`, nakshatraPage(L));
     write(`${base}ratna/index.html`, ratnaPage(L));
     write(`${base}rudraksha/index.html`, rudrakshaPage(L));

@@ -59,31 +59,90 @@
     return norm360(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
   }
 
+  // Meeus, Astronomical Algorithms Ch. 47 (ELP-2000/82 truncated, 60 longitude terms) – सटीकता ~10"
+var MOON_LR = [
+  [0, 0, 1, 0, 6288774],
+  [2, 0, -1, 0, 1274027],
+  [2, 0, 0, 0, 658314],
+  [0, 0, 2, 0, 213618],
+  [0, 1, 0, 0, -185116],
+  [0, 0, 0, 2, -114332],
+  [2, 0, -2, 0, 58793],
+  [2, -1, -1, 0, 57066],
+  [2, 0, 1, 0, 53322],
+  [2, -1, 0, 0, 45758],
+  [0, 1, -1, 0, -40923],
+  [1, 0, 0, 0, -34720],
+  [0, 1, 1, 0, -30383],
+  [2, 0, 0, -2, 15327],
+  [0, 0, 1, 2, -12528],
+  [0, 0, 1, -2, 10980],
+  [4, 0, -1, 0, 10675],
+  [0, 0, 3, 0, 10034],
+  [4, 0, -2, 0, 8548],
+  [2, 1, -1, 0, -7888],
+  [2, 1, 0, 0, -6766],
+  [1, 0, -1, 0, -5163],
+  [1, 1, 0, 0, 4987],
+  [2, -1, 1, 0, 4036],
+  [2, 0, 2, 0, 3994],
+  [4, 0, 0, 0, 3861],
+  [2, 0, -3, 0, 3665],
+  [0, 1, -2, 0, -2689],
+  [2, 0, -1, 2, -2602],
+  [2, -1, -2, 0, 2390],
+  [1, 0, 1, 0, -2348],
+  [2, -2, 0, 0, 2236],
+  [0, 1, 2, 0, -2120],
+  [0, 2, 0, 0, -2069],
+  [2, -2, -1, 0, 2048],
+  [2, 0, 1, -2, -1773],
+  [2, 0, 0, 2, -1595],
+  [4, -1, -1, 0, 1215],
+  [0, 0, 2, 2, -1110],
+  [3, 0, -1, 0, -892],
+  [2, 1, 1, 0, -810],
+  [4, -1, -2, 0, 759],
+  [0, 2, -1, 0, -713],
+  [2, 2, -1, 0, -700],
+  [2, 1, -2, 0, 691],
+  [2, -1, 0, -2, 596],
+  [4, 0, 1, 0, 549],
+  [0, 0, 4, 0, 537],
+  [4, -1, 0, 0, 520],
+  [1, 0, -2, 0, -487],
+  [2, 1, 0, -2, -399],
+  [0, 0, 2, -2, -381],
+  [1, 1, 1, 0, 351],
+  [3, 0, -2, 0, -340],
+  [4, 0, -3, 0, 330],
+  [2, -1, 2, 0, 327],
+  [0, 2, 1, 0, -323],
+  [1, 1, -1, 0, 299],
+  [2, 0, 3, 0, 294]
+];
+
   function moonTropical(jd) {
-    var n = jd - 2451545.0;
-    var Lp = norm360(218.316 + 13.176396 * n);   // mean longitude
-    var M = norm360(134.963 + 13.064993 * n);    // mean anomaly
-    var F = norm360(93.272 + 13.229350 * n);     // argument of latitude
-    var D = norm360(297.850 + 12.190749 * n);    // mean elongation
-    var Ms = norm360(357.528 + 0.9856003 * n);   // sun mean anomaly
-    var m = M * RAD, f = F * RAD, d = D * RAD, ms = Ms * RAD;
-    var lon = Lp
-      + 6.289 * Math.sin(m)
-      + 1.274 * Math.sin(2 * d - m)
-      + 0.658 * Math.sin(2 * d)
-      + 0.214 * Math.sin(2 * m)
-      - 0.186 * Math.sin(ms)
-      - 0.114 * Math.sin(2 * f)
-      + 0.059 * Math.sin(2 * d - 2 * m)
-      + 0.057 * Math.sin(2 * d - ms - m)
-      + 0.053 * Math.sin(2 * d + m)
-      - 0.046 * Math.sin(ms - m)
-      - 0.041 * Math.sin(ms + m)
-      - 0.035 * Math.sin(d)
-      - 0.031 * Math.sin(m + f)
-      - 0.015 * Math.sin(2 * f - 2 * d)
-      + 0.011 * Math.sin(m - 4 * d);
-    return norm360(lon);
+    var t = (jd - 2451545.0) / 36525;
+    var Lp = 218.3164477 + (481267.88123421 + (-0.0015786 + (1 / 538841 - t / 65194000) * t) * t) * t;
+    var D = 297.8501921 + (445267.1114034 + (-0.0018819 + (1 / 545868 - t / 113065000) * t) * t) * t;
+    var M = 357.5291092 + (35999.0502909 + (-0.0001536 + t / 24490000) * t) * t;
+    var Mp = 134.9633964 + (477198.8675055 + (0.0087414 + (1 / 69699 - t / 14712000) * t) * t) * t;
+    var F = 93.2720950 + (483202.0175233 + (-0.0036539 + (-1 / 3526000 + t / 863310000) * t) * t) * t;
+    var A1 = 119.75 + 131.849 * t, A2 = 53.09 + 479264.290 * t;
+    var E = 1 - 0.002516 * t - 0.0000074 * t * t;
+    var dr = D * RAD, mr = M * RAD, mpr = Mp * RAD, fr = F * RAD;
+    var sl = 0;
+    for (var i = 0; i < MOON_LR.length; i++) {
+      var row = MOON_LR[i];
+      var ang = row[0] * dr + row[1] * mr + row[2] * mpr + row[3] * fr;
+      var c = row[4];
+      var am = Math.abs(row[1]);
+      if (am === 1) c *= E; else if (am === 2) c *= E * E;
+      sl += c * Math.sin(ang);
+    }
+    sl += 3958 * Math.sin(A1 * RAD) + 1962 * Math.sin((Lp - F) * RAD) + 318 * Math.sin(A2 * RAD);
+    return norm360(Lp + sl / 1000000);
   }
 
   // स्थानीय नक्षत्र-काल (Local Sidereal Time) डिग्री में
@@ -200,12 +259,53 @@
     return null;
   }
 
+  function planetPerturb(name, d, lon) {
+    // Jupiter–Saturn great inequality आदि (Schlyter / Meeus low-precision perturbations)
+    var Mj = 19.8950 + 0.0830853001 * d, Ms = 316.9670 + 0.0334442282 * d;
+    var R = RAD, c = 0;
+    if (name === 'गुरु') {
+      c = -0.332 * Math.sin(2 * Mj * R - 5 * Ms * R - 67.6 * R)
+        - 0.056 * Math.sin(2 * Mj * R - 2 * Ms * R + 21 * R)
+        + 0.042 * Math.sin(3 * Mj * R - 5 * Ms * R + 21 * R)
+        - 0.036 * Math.sin(Mj * R - 2 * Ms * R)
+        + 0.022 * Math.cos(Mj * R - Ms * R)
+        + 0.023 * Math.sin(2 * Mj * R - 3 * Ms * R + 52 * R)
+        - 0.016 * Math.sin(Mj * R - 5 * Ms * R - 69 * R);
+    } else if (name === 'शनि') {
+      c = 0.812 * Math.sin(2 * Mj * R - 5 * Ms * R - 67.6 * R)
+        - 0.229 * Math.cos(2 * Mj * R - 4 * Ms * R - 2 * R)
+        + 0.119 * Math.sin(Mj * R - 2 * Ms * R - 3 * R)
+        + 0.046 * Math.sin(2 * Mj * R - 6 * Ms * R - 69 * R)
+        + 0.014 * Math.sin(Mj * R - 3 * Ms * R + 32 * R);
+    }
+    return norm360(lon + c);
+  }
+
   function planetGeoLon(name, d) {
     var s = sunMc(d);
     var p = heliocentricPlanet(name, d);
     if (!p) return null;
-    var xg = p.x + s.xs, yg = p.y + s.ys;
+    var lonp = planetPerturb(name, d, p.lon) * RAD;
+    var xg = p.r * Math.cos(lonp) + s.xs, yg = p.r * Math.sin(lonp) + s.ys;
     return norm360(Math.atan2(yg, xg) / RAD);
+  }
+
+  var PLANET_KEYS = { sun: 'सूर्य', moon: 'चन्द्र', mars: 'मंगल', mercury: 'बुध', jupiter: 'गुरु', venus: 'शुक्र', saturn: 'शनि' };
+  function planetTropical(key, jd) {
+    var d = jd - 2451543.5;
+    if (key === 'sun') return sunTropical(jd);
+    if (key === 'moon') return moonTropical(jd);
+    var nm = PLANET_KEYS[key];
+    return nm ? planetGeoLon(nm, d) : null;
+  }
+  function norm180(x) { x = norm360(x); return x > 180 ? x - 360 : x; }
+  function planetSidereal(key, jd) {
+    var lon = planetTropical(key, jd);
+    return lon === null ? null : norm360(lon - ayanamsa(jd));
+  }
+  function planetSpeed(key, jd) {
+    var a = planetTropical(key, jd - 0.5), b = planetTropical(key, jd + 0.5);
+    return norm180(b - a);
   }
 
   var DASHA_SEQUENCE = [
@@ -226,15 +326,15 @@
     var ketuLon = norm360(rahuLon + 180);
 
     var raw = [
-      { name: 'सूर्य', abbr: 'सू', lon: sunLon, speed: 'मध्यम', nature: 'आत्मा, पिता, साहस' },
-      { name: 'चन्द्र', abbr: 'चं', lon: moonLon, speed: 'शीघ्र', nature: 'मन, माता, भावना' },
-      { name: 'मंगल', abbr: 'मं', lon: norm360(planetGeoLon('मंगल', d) - ayan), speed: 'मध्यम', nature: 'ऊर्जा, साहस, भाई' },
-      { name: 'बुध', abbr: 'बु', lon: norm360(planetGeoLon('बुध', d) - ayan), speed: 'शीघ्र', nature: 'बुद्धि, वाणी, व्यापार' },
-      { name: 'गुरु', abbr: 'गु', lon: norm360(planetGeoLon('गुरु', d) - ayan), speed: 'धीमा', nature: 'ज्ञान, भाग्य, गुरु' },
-      { name: 'शुक्र', abbr: 'शु', lon: norm360(planetGeoLon('शुक्र', d) - ayan), speed: 'मध्यम', nature: 'प्रेम, कला, सुख' },
-      { name: 'शनि', abbr: 'श', lon: norm360(planetGeoLon('शनि', d) - ayan), speed: 'धीमा', nature: 'कर्म, अनुशासन, धैर्य' },
-      { name: 'राहु', abbr: 'रा', lon: rahuLon, speed: 'वक्री (छाया)', nature: 'महत्वाकांक्षा, भ्रम' },
-      { name: 'केतु', abbr: 'के', lon: ketuLon, speed: 'वक्री (छाया)', nature: 'वैराग्य, अध्यात्म' }
+      { name: 'सूर्य', abbr: 'सू', lon: sunLon, speed: 'मध्यम', nature: 'आत्मा, पिता, साहस', key: 'sun' },
+      { name: 'चन्द्र', abbr: 'चं', lon: moonLon, speed: 'शीघ्र', nature: 'मन, माता, भावना', key: 'moon' },
+      { name: 'मंगल', abbr: 'मं', lon: norm360(planetGeoLon('मंगल', d) - ayan), speed: 'मध्यम', nature: 'ऊर्जा, साहस, भाई', key: 'mars' },
+      { name: 'बुध', abbr: 'बु', lon: norm360(planetGeoLon('बुध', d) - ayan), speed: 'शीघ्र', nature: 'बुद्धि, वाणी, व्यापार', key: 'mercury' },
+      { name: 'गुरु', abbr: 'गु', lon: norm360(planetGeoLon('गुरु', d) - ayan), speed: 'धीमा', nature: 'ज्ञान, भाग्य, गुरु', key: 'jupiter' },
+      { name: 'शुक्र', abbr: 'शु', lon: norm360(planetGeoLon('शुक्र', d) - ayan), speed: 'मध्यम', nature: 'प्रेम, कला, सुख', key: 'venus' },
+      { name: 'शनि', abbr: 'श', lon: norm360(planetGeoLon('शनि', d) - ayan), speed: 'धीमा', nature: 'कर्म, अनुशासन, धैर्य', key: 'saturn' },
+      { name: 'राहु', abbr: 'रा', lon: rahuLon, speed: 'वक्री (छाया)', nature: 'महत्वाकांक्षा, भ्रम', key: 'rahu' },
+      { name: 'केतु', abbr: 'के', lon: ketuLon, speed: 'वक्री (छाया)', nature: 'वैराग्य, अध्यात्म', key: 'ketu' }
     ];
 
     var ascRashi = rashiIndex(ascSid);
@@ -242,10 +342,11 @@
       var lon = norm360(p.lon);
       var rIdx = rashiIndex(lon);
       var house = ((rIdx - ascRashi + 12) % 12) + 1;
+      var spd = (p.key === 'rahu' || p.key === 'ketu') ? -0.05295 : (p.key ? planetSpeed(p.key, jd) : 0);
       return {
-        name: p.name, abbr: p.abbr, lon: lon, rashi: rIdx, house: house,
+        name: p.name, abbr: p.abbr, key: p.key, lon: lon, rashi: rIdx, house: house,
         degInSign: lon - rIdx * 30, nakshatra: nakshatraIndex(lon), pada: pada(lon),
-        nature: p.nature, speed: p.speed
+        nature: p.nature, speed: p.speed, speedDeg: spd, retro: spd < 0
       };
     });
 
@@ -281,6 +382,7 @@
 
     return {
       jd: jd, ayanamsa: ayan, asc: ascSid, ascRashi: ascRashi,
+      sunLon: sunLon, moonLon: moonLon,
       moonNakshatra: moonNak, moonPada: pada(moonLon),
       moonFrac: frac, moonRashi: rashiIndex(moonLon), sunRashi: rashiIndex(sunLon),
       tithi: tithiInfo(sunLon, moonLon), planets: planets,
@@ -310,6 +412,10 @@
     tithiInfo: tithiInfo,
     compute: compute,
     computeAll: computeAll,
+    planetSidereal: planetSidereal,
+    planetTropical: planetTropical,
+    planetSpeed: planetSpeed,
+    gmst: gmst,
     norm360: norm360
   };
 });
