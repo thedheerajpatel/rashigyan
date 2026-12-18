@@ -45,11 +45,18 @@ check('2000-01-01 चन्द्र स्वाती नक्षत्र', 
 console.log('बिल्ड आउटपुट:');
 const htmlFiles = [];
 (function walk(dir) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) htmlFiles.push(p); } })(DIST);
-check('25+ HTML पेज बने', htmlFiles.length >= 25, String(htmlFiles.length));
-for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'nakshatra/index.html', 'ratna/index.html', 'rudraksha/index.html', 'puja/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt']) {
+check('75+ HTML पेज बने (3 भाषाएँ)', htmlFiles.length >= 75, String(htmlFiles.length));
+for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'nakshatra/index.html', 'ratna/index.html', 'rudraksha/index.html', 'puja/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt',
+  'en/index.html', 'en/rashifal/mesh/index.html', 'en/kundli/index.html', 'en/about/index.html',
+  'hinglish/index.html', 'hinglish/rashifal/meen/index.html', 'hinglish/kundli/index.html', 'hinglish/disclaimer/index.html']) {
   check('फ़ाइल मौजूद: ' + needed, fs.existsSync(path.join(DIST, needed)));
 }
-const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+const rawHome = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+const bm = rawHome.match(/(?:href|src)="(\/[^"]*?)\/assets\//);
+const BASE = bm ? bm[1] : '';
+const norm = s => BASE ? s.split(BASE + '/').join('/') : s;
+const readHTML = rel => norm(fs.readFileSync(path.join(DIST, rel), 'utf8'));
+const home = norm(rawHome);
 check('होम पर title व description', home.includes('<title>') && home.includes('name="description"'));
 check('होम पर JSON-LD', home.includes('application/ld+json'));
 check('होम पर canonical', home.includes('rel="canonical"'));
@@ -57,11 +64,11 @@ const rash = fs.readFileSync(path.join(DIST, 'rashifal', 'mesh', 'index.html'), 
 check('मेष राशिफल में __RASHIFAL__ डेटा', rash.includes('window.__RASHIFAL__'));
 check('मेष राशिफल में आज की तिथि', /\d{4}-\d{2}-\d{2}/.test(rash));
 const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
-check('sitemap में 12 राशिफल URL', (sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length >= 12);
+check('sitemap में 36+ राशिफल URL (3 भाषाएँ)', (sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length >= 36, String((sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length));
 // कोई टूटा इंटरनल लिंक न हो
 const missing = new Set();
 for (const f of htmlFiles) {
-  const html = fs.readFileSync(f, 'utf8');
+  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<div class="lang-switch"[\s\S]*?<\/div>/, '');
   const refs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1]);
   for (const r of refs) {
     const clean = r.split('#')[0].split('?')[0];
@@ -72,6 +79,43 @@ for (const f of htmlFiles) {
   }
 }
 check('कोई टूटा इंटरनल लिंक नहीं', missing.size === 0, [...missing].slice(0, 8).join(', '));
+
+// बहुभाषी जाँच
+const enHome = readHTML('en/index.html');
+const hgHome = readHTML('hinglish/index.html');
+check('en होम lang="en"', enHome.includes('<html lang="en">'));
+check('hinglish होम lang="hi-Latn"', hgHome.includes('<html lang="hi-Latn">'));
+check('en होम पर अंग्रेज़ी हेडिंग', enHome.includes('Know your rashi'));
+check('hinglish होम पर Hinglish हेडिंग', hgHome.includes('Apni rashi jaano'));
+check('भाषा स्विचर लिंक होम पर', home.includes('href="/en/" data-lang-switch="en"') && home.includes('href="/hinglish/" data-lang-switch="hg"'));
+check('en होम पर हिन्दी भाषा स्विचर', enHome.includes('href="/" data-lang-switch="hi"'));
+check('en canonical /en/', enHome.includes('rel="canonical" href="https://rashigyan.in/en/"'));
+const enRash = readHTML('en/rashifal/mesh/index.html');
+check('en मेष राशिफल हेडिंग', enRash.includes('Aries Rashifal'));
+check('en राशिफल में __RASHIFAL__ + English pool', enRash.includes('window.__RASHIFAL__') && enRash.includes('new beginnings'));
+check('en राशिफल में pooled English overall', enRash.includes('"overall":["Today is favourable for new beginnings'));
+const hgRash = readHTML('hinglish/rashifal/kark/index.html');
+check('hinglish कर्क पेज', hgRash.includes('Kark Rashifal') && hgRash.includes('Kark rashi walon'));
+check('hinglish राशिफल पूल', hgRash.includes('Aaj ka din nayi shuruaat'));
+const enKundli = readHTML('en/kundli/index.html');
+check('en कुंडली पेज्स स्क्रिप्ट्स', enKundli.includes('astro.js') && enKundli.includes('kundli-i18n.js') && enKundli.includes('kundli.js'));
+check('en कुंडली फ़ॉर्म अंग्रेज़ी में', enKundli.includes('Birth day') && enKundli.includes('Calculate kundli'));
+check('en पूजा पेज', readHTML('en/puja/index.html').includes('Navagraha Shanti Puja'));
+check('hinglish रत्न पेज', readHTML('hinglish/ratna/index.html').includes('Manikya'));
+// en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
+const enBad = [];
+for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {
+  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<div class="lang-switch"[\s\S]*?<\/div>/, '');
+  const refs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1]);
+  for (const r of refs) {
+    if (r.startsWith('/en/') || r.startsWith('/hinglish/')) continue;
+    if (r === '/en' || r === '/hinglish') continue;
+    if (/\.(?:js|css|svg|json|woff2)$/.test(r) || r.startsWith('/assets/') || r === '/favicon.svg' || r === '/manifest.json') continue;
+    enBad.push(path.relative(DIST, f) + ' → ' + r);
+  }
+}
+check('en/hinglish पेजों में लिंक प्रीफ़िक्स सही', enBad.length === 0, enBad.slice(0, 6).join(' | '));
+
 
 if (failed) { console.log(`\n✗ ${failed} टेस्ट विफल`); process.exit(1); }
 console.log('\n✓ सभी टेस्ट पास');

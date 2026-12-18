@@ -1,17 +1,29 @@
 # राशिज्ञान (RashiGyan)
 
-हिन्दी ज्योतिष वेबसाइट – दैनिक राशिफल, मुफ़्त कुंडली कैलकुलेटर, 27 नक्षत्र, रत्न, रुद्राक्ष और पूजा गाइड।
+बहुभाषी ज्योतिष वेबसाइट – हिन्दी (डिफ़ॉल्ट), English और Hinglish में दैनिक राशिफल, मुफ़्त कुंडली कैलकुलेटर, 27 नक्षत्र, रत्न, रुद्राक्ष और पूजा गाइड।
+
+## भाषाएँ व URL
+| भाषा | `lang` | पाथ | उदाहरण |
+|---|---|---|---|
+| हिन्दी (डिफ़ॉल्ट) | `hi` | `/` | `/rashifal/mesh/`, `/kundli/` |
+| English | `en` | `/en/` | `/en/rashifal/mesh/`, `/en/kundli/` |
+| Hinglish | `hi-Latn` | `/hinglish/` | `/hinglish/rashifal/mesh/`, `/hinglish/kundli/` |
+
+- हेडर के भाषा स्विचर (`हिंदी | English | Hinglish`) से हर पेज का समान पेज दूसरी भाषा में खुलता है; `hreflang` + `x-default` सेट हैं।
+- अनुवाद: `scripts/lib/i18n.mjs`, `scripts/lib/data-intl.mjs`, `scripts/lib/pools-intl.mjs`, `scripts/lib/pages-intl.mjs` (हिन्दी पेज-कॉपी `scripts/lib/pages-hi.mjs`), क्लाइंट स्ट्रिंग्स `assets/js/kundli-i18n.js`।
 
 ## तकनीक
 - 100% स्टैटिक HTML/CSS/JS – कोई सर्वर नहीं चाहिए (Cloudflare Pages / GitHub Pages / Netlify पर मुफ़्त होस्ट)
-- `scripts/build.mjs` – साइट जनरेटर (होम, 12 राशिफल पेज, कुंडली, नक्षत्र, रत्न, रुद्राक्ष, पूजा, लीगल पेज, sitemap, robots)
+- `scripts/build.mjs` – साइट जनरेटर (तीनों भाषाओं में होम, 12 राशिफल पेज, कुंडली, नक्षत्र, रत्न, रुद्राक्ष, पूजा, लीगल पेज, sitemap, robots)
 - `assets/js/astro.js` – सूर्य/चन्द्र/लग्न + 9 ग्रह + विंशोत्तरी दशा + मंगल दोष की ब्राउज़र-आधारित गणना (लाहिड़ी अयनांश)
 - दैनिक राशिफल: तारीख़-आधारित deterministic पूल; पेज पर बेक किया हुआ + `site.js` ब्राउज़र में आज की तारीख़ से अपडेट करता है
 
-## बिल्ड
+## बिल्ड व टेस्ट
 ```bash
-node scripts/build.mjs            # → dist/
+node scripts/build.mjs            # → dist/ (75 पेज, 3 भाषाएँ)
 BASE_PATH=/rashigyan node scripts/build.mjs   # सबपाथ प्रीव्यू (GitHub Pages)
+node scripts/test.mjs             # बिल्ड + आंतरिक लिंक + भाषा जाँच
+node scripts/test-kundli.mjs      # तीनों भाषाओं में कुंडली submit → render फ़्लो
 ```
 हर दिन (या हर बिल्ड पर) चलाने से राशिफल की तारीख़ व पंचांग ताज़ा रहते हैं। रोज़ाना ऑटो-रिबिल्ड के लिए `.github/workflows/daily.yml` देखें।
 
@@ -21,5 +33,5 @@ BASE_PATH=/rashigyan node scripts/build.mjs   # सबपाथ प्रीव�
 - `affiliate.gemstones / rudraksha / puja`: EarnKaro / Amazon आदि साझेदार लिंक (`#` रहने पर कार्ड "जल्द उपलब्ध" दिखाते हैं)
 
 ## लाइव
-- प्रीव्यू: https://thedheerajpatel.github.io/rashigyan/
+- प्रीव्यू: https://thedheerajpatel.github.io/rashigyan/ · [/en/](https://thedheerajpatel.github.io/rashigyan/en/) · [/hinglish/](https://thedheerajpatel.github.io/rashigyan/hinglish/)
 - प्रोडक्शन डोमेन (खरीदना बाकी): rashigyan.in (config में `SITE.url` बदलें)

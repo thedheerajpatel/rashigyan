@@ -25,7 +25,7 @@ jobs:
       - name: Build site (subpath for GitHub Pages)
         run: BASE_PATH=/rashigyan node scripts/build.mjs
       - name: Run sanity tests
-        run: node scripts/test.mjs
+        run: node scripts/test.mjs && node scripts/test-kundli.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

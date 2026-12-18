@@ -1,13 +1,11 @@
-// पेज का साँचा – हेडर, फुटर, SEO और साझा खंड
+// पेज का साँचा – हेडर, फुटर, SEO, भाषा-स्विचर और साझा खंड (hi / en / hg)
 import fs from 'node:fs';
 import path from 'node:path';
+import { COMMON } from './i18n.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 export const SITE = {
-  name: 'राशिज्ञान',
-  nameEn: 'RashiGyan',
-  tagline: 'ज्योतिष, सरल भाषा में',
   url: 'https://rashigyan.in',
   email: 'hello@rashigyan.in',
   adsenseClient: '', // उदा. 'ca-pub-1234567890123456'
@@ -19,10 +17,23 @@ export const SITE = {
   }
 };
 
-export const HINDI_MONTHS = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितम्बर', 'अक्टूबर', 'नवम्बर', 'दिसम्बर'];
+export const LANGS = ['hi', 'en', 'hg'];
+export const LANG_PREFIX = { hi: '', en: '/en', hg: '/hinglish' };
+export const LANG_LABEL = { hi: 'हिंदी', en: 'English', hg: 'Hinglish' };
 
-export function hindiDate(date) {
-  return `${date.getDate()} ${HINDI_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+export function pathFor(lang, pathKey) {
+  const prefix = LANG_PREFIX[lang] || '';
+  if (pathKey === '/' || pathKey === '') return prefix + '/';
+  return prefix + pathKey;
+}
+
+export const HINDI_MONTHS = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितम्बर', 'अक्टूबर', 'नवम्बर', 'दिसम्बर'];
+export const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS = { hi: HINDI_MONTHS, en: EN_MONTHS, hg: EN_MONTHS };
+
+export function dateFor(lang, date) {
+  const m = MONTHS[lang] || HINDI_MONTHS;
+  return `${date.getDate()} ${m[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 export function isoDate(date) {
@@ -31,14 +42,6 @@ export function isoDate(date) {
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
-
-const NAV = [
-  ['/rashifal/', 'राशिफल'],
-  ['/kundli/', 'कुंडली'],
-  ['/ratna/', 'रत्न'],
-  ['/rudraksha/', 'रुद्राक्ष'],
-  ['/puja/', 'पूजा']
-];
 
 export function logoMark() {
   return `<svg viewBox="0 0 40 40" aria-hidden="true" class="logo-mark">
@@ -54,52 +57,78 @@ export function logoMark() {
   </svg>`;
 }
 
-export function adSlot(placement, label = 'विज्ञापन') {
+// lang !== hi के लिए root-absolute internal links (§ prefix जोड़ें
+export function localizeLinks(html, lang) {
+  if (lang === 'hi') return html;
+  const prefix = LANG_PREFIX[lang];
+  return html.replace(/(href|src)="\/(?!\/)(?!(?:en|hinglish)\/)([^"]*)"/g, (m, attr, rest) => {
+    const first = rest.split('/')[0];
+    if (['assets', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', '404.html'].includes(first)) return m;
+    return `${attr}="${prefix}/${rest}"`;
+  });
+}
+
+export function adSlot(placement, lang = 'hi', label) {
+  const t = COMMON[lang] || COMMON.hi;
+  const lbl = label || t.adLabel;
   if (!SITE.adsenseClient) {
-    return `<!-- AdSense स्थान (${placement}): ${SITE.adsenseClient ? '' : 'data-ad-client और data-ad-slot भरने पर यहाँ विज्ञापन दिखेगा'} -->
-<div class="ad-slot ad-slot--${placement}" aria-hidden="true"><span>${label}</span></div>`;
+    return `<!-- AdSense स्थान (${placement}): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
+<div class="ad-slot ad-slot--${placement}"><span>${lbl}</span></div>`;
   }
   return `<div class="ad-slot ad-slot--${placement}">
-  <span class="ad-label">${label}</span>
+  <span class="ad-label">${lbl}</span>
   <ins class="adsbygoogle" style="display:block" data-ad-client="${SITE.adsenseClient}" data-ad-slot="${SITE.adsenseSlots[placement] || ''}" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 </div>`;
 }
 
-export function affiliateCard(kind, title, text, price) {
+export function affiliateCard(kind, title, text, price, lang = 'hi') {
+  const t = COMMON[lang] || COMMON.hi;
   const href = SITE.affiliate[kind] || '#';
   const disabled = href === '#';
   return `<a class="product-card${disabled ? ' product-card--soon' : ''}" href="${href}" ${disabled ? 'aria-disabled="true" onclick="return false"' : 'rel="sponsored nofollow noopener" target="_blank"'}>
-    <span class="product-card__tag">${kind === 'gemstones' ? 'रत्न' : kind === 'rudraksha' ? 'रुद्राक्ष' : 'पूजा'}</span>
+    <span class="product-card__tag">${t.tags[kind] || kind}</span>
     <strong>${title}</strong>
     <span class="product-card__text">${text}</span>
-    <span class="product-card__foot">${price ? `<span class="product-card__price">${price}</span>` : ''}<span class="product-card__cta">${disabled ? 'जल्द उपलब्ध' : 'देखें →'}</span></span>
+    <span class="product-card__foot">${price ? `<span class="product-card__price">${price}</span>` : ''}<span class="product-card__cta">${disabled ? t.soon : t.see}</span></span>
   </a>`;
 }
 
 export function stars(pct) {
   const filled = Math.round(pct / 20);
-  return `<span class="stars" aria-label="${pct}%">${'★'.repeat(filled)}<span class="stars__off">${'★'.repeat(5 - filled)}</span></span>`;
+  return `<span class="stars" aria-hidden="true">${'★'.repeat(filled)}<span class="stars__off">${'★'.repeat(5 - filled)}</span></span>`;
 }
 
 export function page(opts) {
   const {
-    title, description, pathName = '/', content, bodyClass = '',
-    jsonLd = [], noindex = false, ogType = 'website', extraHead = ''
+    title, description, pathKey = '/', content, bodyClass = '',
+    jsonLd = [], noindex = false, ogType = 'website', extraHead = '', lang = 'hi', isHome = false
   } = opts;
-
-  const fullTitle = title === SITE.name ? `${SITE.name} – ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const canonical = SITE.url.replace(/\/$/, '') + (pathName === '/' ? '/' : pathName);
+  const t = COMMON[lang] || COMMON.hi;
+  const prefix = LANG_PREFIX[lang] || '';
+  const pathName = pathFor(lang, pathKey);
+  const fullTitle = title === t.brand ? `${t.brand} – ${t.tagline}` : `${title} | ${t.brand}`;
+  const canonical = SITE.url.replace(/\/$/, '') + pathName;
+  const base = SITE.url.replace(/\/$/, '');
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
-  const navHtml = NAV.map(([href, label]) =>
-    `<a href="${href}" class="${pathName.startsWith(href) ? 'is-active' : ''}">${label}</a>`).join('');
+
+  const navHtml = t.nav.map(([href, label]) =>
+    `<a href="${prefix}${href}" class="${pathKey.startsWith(href) ? 'is-active' : ''}">${label}</a>`).join('');
+
+  const switcher = LANGS.map(l => {
+    const href = pathFor(l, pathKey);
+    const active = l === lang;
+    return `<a href="${href}" data-lang-switch="${l}" lang="${COMMON[l].htmlLang}" hreflang="${l === 'hg' ? 'en-IN' : l}"${active ? ' class="is-active" aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`;
+  }).join('');
+
+  const footerCols = t.footerCols.map(([heading, links]) =>
+    `<div class="footer-col"><h3>${heading}</h3>${links.map(([href, label]) => `<a href="${prefix}${href}">${label}</a>`).join('')}</div>`).join('');
 
   const ld = [
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: SITE.name,
-      alternateName: SITE.nameEn,
+      name: t.brand,
       url: SITE.url,
       logo: SITE.url + '/favicon.svg',
       email: SITE.email
@@ -107,29 +136,33 @@ export function page(opts) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: SITE.name,
-      url: SITE.url,
-      inLanguage: 'hi-IN'
+      name: t.brand,
+      url: SITE.url + prefix + '/',
+      inLanguage: t.inLanguage
     },
     ...jsonLd
   ];
 
+  const hreflangs = LANGS.filter(l => l !== 'hg').map(l =>
+    `<link rel="alternate" hreflang="${l}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('hi', pathKey)}">`;
+
   return `<!DOCTYPE html>
-<html lang="hi">
+<html lang="${t.htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${canonical}">
+${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
 <meta name="theme-color" content="#0b0d2a">
 <meta property="og:type" content="${ogType}">
-<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:site_name" content="${t.brand}">
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:locale" content="hi_IN">
+<meta property="og:locale" content="${lang === 'hi' ? 'hi_IN' : 'en_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
 <meta name="twitter:description" content="${description}">
@@ -142,59 +175,40 @@ ${css}
 </style>
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>
-<body class="${bodyClass}">
-<a class="skip-link" href="#main">मुख्य सामग्री पर जाएँ</a>
+<body class="${bodyClass}" data-lang="${lang}"${isHome ? ' data-root="1"' : ''}>
+<a class="skip-link" href="#main">${t.skip}</a>
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href="/" aria-label="${SITE.name} – होम">
+    <a class="brand" href="${prefix}/" aria-label="${t.brand} – home">
       ${logoMark()}
-      <span class="brand__text"><strong>${SITE.name}</strong><small>${SITE.tagline}</small></span>
+      <span class="brand__text"><strong>${t.brand}</strong><small>${t.tagline}</small></span>
     </a>
-    <nav class="nav" id="site-nav" aria-label="मुख्य मेन्यू">
+    <nav class="nav" id="site-nav" aria-label="${t.navAria}">
       ${navHtml}
-      <a href="/nakshatra/">नक्षत्र</a>
     </nav>
-    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="मेन्यू खोलें">
+    <div class="lang-switch" role="group" aria-label="${t.langAria}">${switcher}</div>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
   </div>
 </header>
 <main id="main">
-${content}
+${localizeLinks(content, lang)}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="brand brand--footer" href="/">
+      <a class="brand brand--footer" href="${prefix}/">
         ${logoMark()}
-        <span class="brand__text"><strong>${SITE.name}</strong><small>${SITE.tagline}</small></span>
+        <span class="brand__text"><strong>${t.brand}</strong><small>${t.tagline}</small></span>
       </a>
-      <p>राशिफल, कुंडली और ज्योतिषीय मार्गदर्शन – सरल हिन्दी में। हमारा उद्देश्य परंपरा को आधुनिक, साफ़ और समझने योग्य रूप में रखना है।</p>
+      <p>${t.footerAbout}</p>
     </div>
-    <div class="footer-col">
-      <h3>ज्योतिष</h3>
-      <a href="/rashifal/">आज का राशिफल</a>
-      <a href="/kundli/">कुंडली बनाएँ</a>
-      <a href="/nakshatra/">27 नक्षत्र</a>
-    </div>
-    <div class="footer-col">
-      <h3>उपाय</h3>
-      <a href="/ratna/">रत्न</a>
-      <a href="/rudraksha/">रुद्राक्ष</a>
-      <a href="/puja/">पूजा</a>
-    </div>
-    <div class="footer-col">
-      <h3>जानकारी</h3>
-      <a href="/about/">हमारे बारे में</a>
-      <a href="/contact/">संपर्क</a>
-      <a href="/privacy-policy/">गोपनीयता नीति</a>
-      <a href="/terms/">नियम</a>
-      <a href="/disclaimer/">अस्वीकरण</a>
-    </div>
+    ${footerCols}
   </div>
   <div class="wrap footer-bottom">
-    <p>© ${new Date().getFullYear()} ${SITE.name} · सभी अधिकार सुरक्षित</p>
-    <p class="footer-note">ज्योतिषीय जानकारी मार्गदर्शन के लिए है, चिकित्सा या कानूनी सलाह नहीं।</p>
+    <p>© ${new Date().getFullYear()} ${t.brand} · ${t.copyright}</p>
+    <p class="footer-note">${t.footerNote}</p>
   </div>
 </footer>
 <script src="/assets/js/site.js" defer></script>
@@ -202,15 +216,17 @@ ${content}
 </html>`;
 }
 
-export function breadcrumbs(items) {
+export function breadcrumbs(items, lang = 'hi') {
+  const prefix = LANG_PREFIX[lang] || '';
   const lis = items.map(([href, label], i) => {
     const isLast = i === items.length - 1;
-    return `<li>${isLast ? `<span aria-current="page">${label}</span>` : `<a href="${href}">${label}</a>`}</li>`;
+    const url = href === '/' ? prefix + '/' : prefix + href;
+    return `<li>${isLast ? `<span aria-current="page">${label}</span>` : `<a href="${url}">${label}</a>`}</li>`;
   }).join('');
-  return `<nav class="crumbs" aria-label="ब्रेडक्रम्ब"><ol>${lis}</ol></nav>`;
+  return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${lis}</ol></nav>`;
 }
 
-export function breadcrumbLd(items) {
+export function breadcrumbLd(items, lang = 'hi') {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -218,19 +234,25 @@ export function breadcrumbLd(items) {
       '@type': 'ListItem',
       position: i + 1,
       name: label,
-      item: SITE.url.replace(/\/$/, '') + (href || '/')
+      item: SITE.url.replace(/\/$/, '') + pathFor(lang, href)
     }))
   };
 }
 
-export function ctaBand() {
+export function ctaBand(lang = 'hi') {
+  const t = COMMON[lang] || COMMON.hi;
+  const prefix = LANG_PREFIX[lang] || '';
   return `<section class="cta-band">
   <div class="wrap cta-band__inner">
     <div>
-      <h2>अपनी कुंडली से शुरुआत करें</h2>
-      <p>जन्म तिथि, समय और स्थान भरें – राशि, नक्षत्र, लग्न और तिथि की तुरंत जानकारी पाएँ। पूरी रिपोर्ट हिन्दी में।</p>
+      <h2>${t.ctaH2}</h2>
+      <p>${t.ctaP}</p>
     </div>
-    <a class="btn btn--gold" href="/kundli/">मुफ़्त कुंडली बनाएँ</a>
+    <a class="btn btn--gold" href="${prefix}/kundli/">${t.ctaBtn}</a>
   </div>
 </section>`;
+}
+
+export function fmt(str, vars) {
+  return String(str).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
 }
