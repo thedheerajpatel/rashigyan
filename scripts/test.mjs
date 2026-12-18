@@ -90,6 +90,7 @@ check('hinglish होम पर Hinglish हेडिंग', hgHome.includes('
 check('भाषा स्विचर लिंक होम पर', home.includes('href="/en/" data-lang-switch="en"') && home.includes('href="/hinglish/" data-lang-switch="hg"'));
 check('en होम पर हिन्दी भाषा स्विचर', enHome.includes('href="/" data-lang-switch="hi"'));
 check('en canonical /en/', enHome.includes('rel="canonical" href="https://rashigyan.in/en/"'));
+check('hreflang alternates तीनों भाषाएँ (hi-Latn)', enHome.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/"') && enHome.includes('hreflang="x-default" href="https://rashigyan.in/"'));
 const enRash = readHTML('en/rashifal/mesh/index.html');
 check('en मेष राशिफल हेडिंग', enRash.includes('Aries Rashifal'));
 check('en राशिफल में __RASHIFAL__ + English pool', enRash.includes('window.__RASHIFAL__') && enRash.includes('new beginnings'));

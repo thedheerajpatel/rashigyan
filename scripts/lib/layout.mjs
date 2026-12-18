@@ -118,7 +118,7 @@ export function page(opts) {
   const switcher = LANGS.map(l => {
     const href = pathFor(l, pathKey);
     const active = l === lang;
-    return `<a href="${href}" data-lang-switch="${l}" lang="${COMMON[l].htmlLang}" hreflang="${l === 'hg' ? 'en-IN' : l}"${active ? ' class="is-active" aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`;
+    return `<a href="${href}" data-lang-switch="${l}" lang="${COMMON[l].htmlLang}" hreflang="${COMMON[l].htmlLang}"${active ? ' class="is-active" aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`;
   }).join('');
 
   const footerCols = t.footerCols.map(([heading, links]) =>
@@ -143,8 +143,8 @@ export function page(opts) {
     ...jsonLd
   ];
 
-  const hreflangs = LANGS.filter(l => l !== 'hg').map(l =>
-    `<link rel="alternate" hreflang="${l}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('hi', pathKey)}">`;
+  const hreflangs = LANGS.map(l =>
+    `<link rel="alternate" hreflang="${COMMON[l].htmlLang}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('hi', pathKey)}">`;
 
   return `<!DOCTYPE html>
 <html lang="${t.htmlLang}">
@@ -162,7 +162,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:locale" content="${lang === 'hi' ? 'hi_IN' : 'en_IN'}">
+<meta property="og:locale" content="${lang === 'en' ? 'en_IN' : 'hi_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
 <meta name="twitter:description" content="${description}">
