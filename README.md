@@ -44,4 +44,6 @@ node scripts/test-jyotish.mjs     # ज्योतिष इंजन (पं�
 - प्रोजेक्ट: `rashigyan` (GitHub `thedheerajpatel/rashigyan`, branch `main` से जुड़ा — हर push पर ऑटो बिल्ड/डिप्लॉय)
 - Build command: `node scripts/build.mjs` · Output directory: `dist` · Root: `/`
 - Env var: `SITE_URL=https://rashigyan.pages.dev` (कस्टम डोमेन आने पर बदलें; canonical, hreflang, sitemap, robots इसी से बनते हैं)
-- स्थानीय रूप से जाँच: `SITE_URL=https://rashigyan.pages.dev node scripts/build.mjs` (फिर सामान्य `node scripts/build.mjs` से `dist/` वापस डिफ़ॉल्ट पर)
+- रोज़ाना रिबिल्ड: `.github/workflows/daily.yml` → Cloudflare deploy hook (repo secret `CLOUDFLARE_DEPLOY_HOOK`) + GitHub Pages preview dispatch
+- GitHub Actions का `pages.yml` भी `SITE_URL` repo variable (fallback `https://rashigyan.pages.dev`) से बिल्ड/टेस्ट करता है
+- स्थानीय रूप से जाँच: `SITE_URL=https://rashigyan.pages.dev node scripts/build.mjs && SITE_URL=https://rashigyan.pages.dev node scripts/test.mjs` (फिर सामान्य `node scripts/build.mjs` से `dist/` वापस डिफ़ॉल्ट पर)

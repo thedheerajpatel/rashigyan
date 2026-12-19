@@ -6,6 +6,8 @@ const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+// canonical/sitemap/hreflang का ओरिजिन – बिल्ड के SITE_URL env से मेल खाना चाहिए
+const ORIGIN = (process.env.SITE_URL || 'https://rashigyan.in').replace(/\/+$/, '');
 
 let failed = 0;
 function check(name, cond, extra = '') {
@@ -89,8 +91,8 @@ check('en होम पर अंग्रेज़ी हेडिंग', enHo
 check('hinglish होम पर Hinglish हेडिंग', hgHome.includes('Apni rashi jaano'));
 check('भाषा स्विचर लिंक होम पर', home.includes('href="/en/" data-lang-switch="en"') && home.includes('href="/hinglish/" data-lang-switch="hg"'));
 check('en होम पर हिन्दी भाषा स्विचर', enHome.includes('href="/" data-lang-switch="hi"'));
-check('en canonical /en/', enHome.includes('rel="canonical" href="https://rashigyan.in/en/"'));
-check('hreflang alternates तीनों भाषाएँ (hi-Latn)', enHome.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/"') && enHome.includes('hreflang="x-default" href="https://rashigyan.in/"'));
+check('en canonical /en/', enHome.includes(`rel="canonical" href="${ORIGIN}/en/"`), ORIGIN);
+check('hreflang alternates तीनों भाषाएँ (hi-Latn)', enHome.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/"`) && enHome.includes(`hreflang="x-default" href="${ORIGIN}/"`), ORIGIN);
 const enRash = readHTML('en/rashifal/mesh/index.html');
 check('en मेष राशिफल हेडिंग', enRash.includes('Aries Rashifal'));
 check('en राशिफल में __RASHIFAL__ + English pool', enRash.includes('window.__RASHIFAL__') && enRash.includes('new beginnings'));
@@ -144,12 +146,12 @@ check('KP फ़ॉर्म (hi) — कुंडली + होररी 249',
 check('en KP कॉपी', enKp.includes('KP Astrology Calculator – Krishnamurti Paddhati Birth Chart') && enKp.includes('Create KP chart') && enKp.includes('KP Horary 249') && enKp.includes('Placidus'));
 check('hg KP कॉपी', hgKp.includes('KP Jyotish Calculator – Krishnamurti Paddhati se Kundli') && hgKp.includes('KP kundli banayein') && hgKp.includes('KP Horary 249'));
 check('नए टूल पेज FAQPage + WebApplication JSON-LD', hiPanchang.includes('"FAQPage"') && hiPanchang.includes('"WebApplication"') && hiMilan.includes('"FAQPage"') && hiSS.includes('"FAQPage"') && hiNum.includes('"FAQPage"') && hiKp.includes('"FAQPage"') && hiKp.includes('"WebApplication"') && enKp.includes('"FAQPage"'));
-check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/panchang/"') && enPanchang.includes('rel="canonical" href="https://rashigyan.in/en/panchang/"') && enPanchang.includes('hreflang="x-default" href="https://rashigyan.in/panchang/"') && enKp.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/kp/"') && enKp.includes('rel="canonical" href="https://rashigyan.in/en/kp/"') && enKp.includes('hreflang="x-default" href="https://rashigyan.in/kp/"'));
+check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/panchang/"`) && enPanchang.includes(`rel="canonical" href="${ORIGIN}/en/panchang/"`) && enPanchang.includes(`hreflang="x-default" href="${ORIGIN}/panchang/"`) && enKp.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/kp/"`) && enKp.includes(`rel="canonical" href="${ORIGIN}/en/kp/"`) && enKp.includes(`hreflang="x-default" href="${ORIGIN}/kp/"`), ORIGIN);
 check('होम नेव में नए टूल लिंक (hi)', ['/milan/', '/panchang/', '/sadesati/', '/numerology/', '/kp/'].every(p => home.includes(`href="${p}"`)));
 check('en होम नेव/फुटर में /en/ लिंक', ['/en/milan/', '/en/panchang/', '/en/sadesati/', '/en/numerology/', '/en/kp/'].every(p => enHome.includes(`href="${p}"`)));
 check('hinglish होम में /hinglish/ लिंक', ['/hinglish/milan/', '/hinglish/panchang/', '/hinglish/sadesati/', '/hinglish/numerology/', '/hinglish/kp/'].every(p => hgHome.includes(`href="${p}"`)));
 check('होम टूल्स ग्रिड में पंचांग/मिलान/साढ़े साती/अंक ज्योतिष/KP कार्ड', ['आज का पंचांग', 'कुंडली मिलान', 'साढ़े साती कैलकुलेटर', 'अंक ज्योतिष', 'KP ज्योतिष'].every(t => home.includes(t)));
-check('sitemap में नए टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/numerology/', '/en/numerology/', '/hinglish/numerology/', '/kp/', '/en/kp/', '/hinglish/kp/'].every(p => sitemap.includes(`https://rashigyan.in${p}<`)));
+check('sitemap में नए टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/numerology/', '/en/numerology/', '/hinglish/numerology/', '/kp/', '/en/kp/', '/hinglish/kp/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)), ORIGIN);
 check('sitemap में 87+ URL (404 को छोड़कर 29×3)', (sitemap.match(/<loc>/g) || []).length >= 87, String((sitemap.match(/<loc>/g) || []).length));
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
 const enBad = [];

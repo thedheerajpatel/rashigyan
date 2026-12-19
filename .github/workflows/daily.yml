@@ -1,4 +1,6 @@
 # रोज़ाना तारीख़-आधारित पेज (राशिफल, पंचांग) ताज़ा रखने हेतु रिबिल्ड
+# – Cloudflare Pages production build: deploy hook (repo secret CLOUDFLARE_DEPLOY_HOOK)
+# – GitHub Pages preview (वैकल्पिक): pages.yml workflow dispatch
 name: Daily rebuild
 
 on:
@@ -10,10 +12,19 @@ permissions:
   actions: write
 
 jobs:
-  ping:
+  rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Pages workflow
+      - name: Trigger Cloudflare Pages production build
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::warning::CLOUDFLARE_DEPLOY_HOOK secret missing – Cloudflare Pages rebuild skipped"
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+      - name: Trigger GitHub Pages preview workflow
         run: gh workflow run pages.yml --repo "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ github.token }}
