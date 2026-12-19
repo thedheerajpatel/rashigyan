@@ -17,6 +17,12 @@
 <meta property="og:title" content="404 – Page nahi mila | RashiGyan">
 <meta property="og:description" content="Requested page nahi mila.">
 <meta property="og:url" content="https://rashigyan.in/hinglish/404.html">
+<meta property="og:image" content="https://rashigyan.in/assets/og-image-hinglish.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RashiGyan – Jyotish, simple bhasha me">
+<meta name="twitter:image" content="https://rashigyan.in/assets/og-image-hinglish.png">
 <meta property="og:locale" content="hi_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="404 – Page nahi mila | RashiGyan">
@@ -244,6 +250,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+::selection { background: var(--gold-soft); color: var(--ink); }
 body {
   margin: 0;
   font-family: var(--sans);
@@ -256,7 +263,7 @@ body {
     radial-gradient(circle at 88% 0%, rgba(139,42,60,.05), transparent 24%);
   overflow-x: hidden;
 }
-h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; line-height: 1.3; color: var(--ink); margin: 0 0 .5em; letter-spacing: 0; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; line-height: 1.3; color: var(--ink); margin: 0 0 .5em; letter-spacing: 0; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: clamp(1.9rem, 4.6vw, 3rem); }
 h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
 h3 { font-size: 1.25rem; }
@@ -265,6 +272,8 @@ a { color: var(--maroon); text-decoration-thickness: 1px; text-underline-offset:
 a:hover { color: var(--saffron); }
 img, svg { max-width: 100%; }
 strong { font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.section[id], section[id] { scroll-margin-top: 84px; }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
 .skip-link { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--gold); color: var(--ink); padding: 8px 16px; border-radius: 8px; }
 .skip-link:focus { left: 8px; }
@@ -274,14 +283,17 @@ strong { font-weight: 600; }
 .site-header {
   position: sticky; top: 0; z-index: 50;
   background: #0b0d2a;
-  background: rgba(11,13,42,.97);
+  background: rgba(11,13,42,.94);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
   border-bottom: 1px solid rgba(234,182,74,.18);
   color: #f6f1e6;
 }
-.site-header__inner { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+.site-header__inner { display: flex; align-items: center; gap: 16px; min-height: 66px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #f8f3e7; flex: 0 0 auto; }
 .brand:hover { color: var(--gold-2); }
-.logo-mark { width: 38px; height: 38px; color: var(--gold-2); flex: 0 0 auto; }
+.logo-mark { width: 38px; height: 38px; color: var(--gold-2); flex: 0 0 auto; transition: transform .5s cubic-bezier(.2,.7,.3,1); }
+.brand:hover .logo-mark { transform: rotate(30deg); }
 .brand__text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand__text strong { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; letter-spacing: .01em; }
 .brand__text small { font-size: .68rem; color: rgba(246,241,230,.62); letter-spacing: .04em; letter-spacing: .02em; }
@@ -298,6 +310,9 @@ strong { font-weight: 600; }
 .lang-switch a.is-active { color: var(--night); background: var(--gold-2); }
 .nav-toggle { display: none; margin-left: auto; background: none; border: 0; padding: 8px; cursor: pointer; }
 .nav-toggle span { display: block; width: 24px; height: 2px; background: #f6f1e6; margin: 5px 0; border-radius: 2px; transition: transform .2s, opacity .2s; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -319,35 +334,45 @@ strong { font-weight: 600; }
     radial-gradient(1.1px 1.1px at 38% 86%, #fff, transparent),
     radial-gradient(1.3px 1.3px at 70% 12%, #fff, transparent);
   background-repeat: no-repeat;
+  animation: twinkle 7s ease-in-out infinite alternate;
 }
-.hero__inner { position: relative; padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 9vw, 104px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+@keyframes twinkle { from { opacity: .35; } to { opacity: .7; } }
+@keyframes heroRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero__inner { position: relative; padding: clamp(42px, 7vw, 88px) 0 clamp(66px, 10vw, 116px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.hero .hero__copy { animation: heroRise .6s cubic-bezier(.2,.7,.3,1) both; }
+.hero .wheel-wrap { animation: heroRise .7s .08s cubic-bezier(.2,.7,.3,1) both; }
 .hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2); font-weight: 600; margin-bottom: 18px; }
 .hero__eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--gold-2); }
-.hero h1 { color: #fbf6ea; margin-bottom: 18px; }
+.hero h1 { color: #fbf6ea; margin-bottom: 18px; font-size: clamp(2.05rem, 4.8vw, 3.2rem); line-height: 1.32; }
 .hero h1 em { font-style: normal; color: var(--gold-2); }
 .hero__lead { font-size: clamp(1.05rem, 1.8vw, 1.2rem); color: rgba(246,241,230,.82); max-width: 34em; margin-bottom: 30px; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero__trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 30px; font-size: .86rem; color: rgba(246,241,230,.62); }
-.hero__trust span { display: inline-flex; align-items: center; gap: 6px; }
-.hero__trust span::before { content: "✦"; color: var(--gold-2); font-size: .8em; }
+.hero__trust { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; font-size: .82rem; color: rgba(246,241,230,.72); }
+.hero__trust span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(246,241,230,.13); background: rgba(246,241,230,.04); }
+.hero__trust span::before { content: "✦"; color: var(--gold-2); font-size: .78em; }
 
-/* Rashi wheel decorative */
+/* Rashi wheel – 12 rashi links around the centre */
 .wheel-wrap { position: relative; display: grid; place-items: center; }
 .wheel {
-  width: min(100%, 380px); aspect-ratio: 1; border-radius: 50%; position: relative;
+  width: min(100%, 390px); aspect-ratio: 1; border-radius: 50%; position: relative;
   background: radial-gradient(circle at 50% 50%, rgba(234,182,74,.12), rgba(11,13,42,.2) 70%);
   border: 1px solid rgba(234,182,74,.35);
-  box-shadow: 0 0 0 10px rgba(234,182,74,.05), 0 0 0 11px rgba(234,182,74,.18), inset 0 0 60px rgba(234,182,74,.1);
-  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr);
-  padding: 12px;
+  box-shadow: 0 0 0 10px rgba(234,182,74,.05), 0 0 0 11px rgba(234,182,74,.18), 0 30px 80px rgba(0,0,0,.35), inset 0 0 60px rgba(234,182,74,.1);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+  padding: 10px; gap: 2px;
 }
-.wheel__cell { display: grid; place-items: center; font-family: var(--serif); font-size: clamp(1rem, 2vw, 1.35rem); color: rgba(246,241,230,.86); position: relative; }
-.wheel__cell:nth-child(odd) { color: var(--gold-2); }
+.wheel__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 12px; min-width: 0; text-decoration: none; }
+.wheel__cell--empty { pointer-events: none; }
+.wheel__cell--link { color: rgba(246,241,230,.88); transition: background .18s, transform .18s, color .18s; }
+.wheel__cell--link .wheel__sym { font-family: var(--serif); font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1; }
+.wheel__cell--link small { font-family: var(--sans); font-size: .56rem; letter-spacing: .02em; color: rgba(246,241,230,.62); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wheel__cell--link:hover, .wheel__cell--link:focus-visible { background: rgba(234,182,74,.16); color: #fff; transform: scale(1.05); }
+.wheel__cell--link:hover small { color: var(--gold-2); }
 .wheel__center {
-  position: absolute; inset: 28%; border-radius: 50%;
+  position: absolute; inset: 29%; border-radius: 50%; pointer-events: none; z-index: 1;
   background: radial-gradient(circle at 35% 30%, #f3d27f, #c8922a 65%, #8f5f12);
   color: #1a1305; display: grid; place-items: center; text-align: center;
-  font-family: var(--serif); font-size: clamp(.8rem, 1.6vw, 1.05rem); line-height: 1.2;
+  font-family: var(--serif); font-size: clamp(.85rem, 1.6vw, 1.1rem); line-height: 1.2;
   box-shadow: 0 12px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.45);
 }
 .wheel__center small { display: block; font-family: var(--sans); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
@@ -360,6 +385,7 @@ strong { font-weight: 600; }
   border: 1px solid transparent; transition: transform .15s, box-shadow .15s, background .15s, color .15s;
 }
 .btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
 .btn--gold { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1305; box-shadow: 0 8px 22px rgba(200,146,42,.35); }
 .btn--gold:hover { color: #1a1305; box-shadow: 0 10px 28px rgba(200,146,42,.45); }
 .btn--ghost { color: #f6f1e6; border-color: rgba(246,241,230,.35); background: rgba(246,241,230,.04); }
@@ -392,14 +418,58 @@ strong { font-weight: 600; }
 .card p:last-child { margin-bottom: 0; }
 .card-link { display: block; color: inherit; text-decoration: none; transition: transform .16s, box-shadow .16s, border-color .16s; }
 .card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--gold); color: inherit; }
+.card-link:active { transform: translateY(0); }
+
+/* Today's panchang card (home) – overlaps the hero edge */
+.today-section { position: relative; z-index: 3; margin-top: -38px; }
+.today-card { background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); padding: clamp(16px, 2.4vw, 24px); box-shadow: var(--shadow-lg); position: relative; overflow: hidden; animation: heroRise .6s .16s cubic-bezier(.2,.7,.3,1) both; }
+.today-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--saffron), var(--gold-2), var(--maroon)); }
+.today-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.today-card__head .eyebrow { display: block; margin-bottom: 2px; }
+.today-card__date { font-family: var(--serif); font-weight: 400; font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.3; color: var(--ink); }
+.today-card__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.today-stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.today-stat span { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; line-height: 1.3; }
+.today-stat strong { font-family: var(--serif); font-weight: 400; font-size: clamp(.98rem, 1.5vw, 1.12rem); line-height: 1.35; color: var(--ink); overflow-wrap: break-word; }
+.today-stat--alert { background: #fbf4f4; border-color: #ead2d6; }
+.today-stat--alert strong { color: var(--maroon); }
+.today-card__note { margin: 10px 0 0; font-size: .78rem; line-height: 1.5; color: var(--muted); }
 
 /* Rashi grid home */
-.rashi-card { text-align: center; padding: 20px 12px 18px; position: relative; overflow: hidden; }
-.rashi-card__icon { font-size: 2rem; line-height: 1; color: var(--maroon); display: block; margin-bottom: 8px; }
-.rashi-card__name { font-family: var(--serif); font-size: 1.15rem; display: block; color: var(--ink); }
-.rashi-card__meta { font-size: .78rem; color: var(--muted); display: block; margin-top: 2px; }
+.rashi-card { padding: 20px 14px 18px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.rashi-card__score { position: absolute; top: 10px; right: 10px; font-size: .7rem; padding: 2px 8px; background: #fdf5e3; border: 1px solid #f0debb; color: #6b4a08; }
+.rashi-card__icon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; line-height: 1; color: var(--maroon); background: var(--paper); border: 1px solid var(--line); margin-bottom: 8px; transition: transform .2s, background .2s, border-color .2s; }
+.rashi-card:hover .rashi-card__icon { transform: translateY(-2px) scale(1.04); background: var(--gold-soft); border-color: #ecd28a; }
+.rashi-card__name { font-family: var(--serif); font-size: 1.18rem; display: block; color: var(--ink); line-height: 1.3; }
+.rashi-card__meta { font-size: .76rem; color: var(--muted); display: block; margin-top: 2px; }
+.rashi-card__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: .82rem; line-height: 1.55; color: var(--ink-2); width: 100%; }
 .rashi-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); transform: scaleX(0); transition: transform .2s; }
 .rashi-card:hover::after { transform: scaleX(1); }
+
+/* Tool & guide cards */
+.tool-card { display: flex; flex-direction: column; padding: 22px 22px 20px; position: relative; overflow: hidden; }
+.tool-card .eyebrow { margin-bottom: 8px; font-size: .7rem; letter-spacing: .08em; }
+.tool-card h3 { font-size: 1.32rem; margin-bottom: 6px; transition: color .18s; }
+.tool-card p { font-size: .93rem; line-height: 1.65; margin: 0; }
+.tool-card:hover h3 { color: var(--maroon); }
+.tool-card::after { content: "→"; position: absolute; right: 20px; top: 16px; font-size: 1rem; color: var(--gold); opacity: 0; transform: translateX(-4px); transition: opacity .18s, transform .18s; }
+.tool-card:hover::after { opacity: 1; transform: none; }
+.grid--guides { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.grid--guides .tool-card { padding: 18px 18px 16px; background: linear-gradient(180deg, #fff, var(--paper)); }
+.grid--guides .tool-card h3 { font-size: 1.15rem; }
+.grid--guides .tool-card p { font-size: .88rem; }
+
+/* Share bar */
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.share-row__label { font-size: .82rem; color: var(--muted); font-weight: 600; margin-right: 4px; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: .84rem; font-weight: 600; line-height: 1.2; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); text-decoration: none; cursor: pointer; transition: transform .15s, border-color .15s, background .15s, color .15s; }
+.share-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.share-btn:hover { transform: translateY(-1px); border-color: var(--gold); color: var(--ink); }
+.share-btn:active { transform: translateY(0); }
+.share-btn--wa { background: #e9f7ef; border-color: #bfe3cd; color: #16643a; }
+.share-btn--wa:hover { background: #dff3e7; border-color: #25d366; color: #0f5130; }
+.copy-status { font-size: .8rem; color: var(--green); font-weight: 600; }
+.copy-status:empty { display: none; }
 
 /* Rashi sign card */
 .rashi-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(16px, 3vw, 28px); align-items: center; padding: clamp(22px, 4vw, 34px); border-radius: var(--radius); background: linear-gradient(135deg, var(--night) 0%, var(--night-2) 70%, #2a1e4a 100%); color: #f6f1e6; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
@@ -676,12 +746,18 @@ strong { font-weight: 600; }
 .kp-horary__num { flex: 0 0 auto; min-width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: var(--gold-2); font-family: var(--serif); font-size: 1.25rem; }
 .kp-horary .def-list { flex: 1; }
 
+/* Mobile quick dock (shown ≤1040px) */
+.dock { display: none; }
+@keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
 /* Responsive */
 @media (max-width: 960px) {
   .grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid--guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-card__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero__inner { grid-template-columns: 1fr; }
-  .wheel-wrap { order: -1; justify-items: start; }
-  .wheel { width: min(72vw, 300px); }
+  .wheel-wrap { order: -1; justify-items: center; }
+  .wheel { width: min(78vw, 320px); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .kundli-top { grid-template-columns: 1fr; }
 }
@@ -700,18 +776,35 @@ strong { font-weight: 600; }
     background: #0b0d2a; border-bottom: 1px solid rgba(234,182,74,.2);
     padding: 10px clamp(16px, 4vw, 32px) 18px; box-shadow: 0 18px 32px rgba(0,0,0,.25);
   }
-  .nav.is-open { display: flex; }
+  .nav.is-open { display: flex; animation: navDrop .18s ease-out; }
   .nav a { padding: 11px 14px; border-radius: var(--radius-sm); font-size: 1rem; }
   .nav a.is-active { color: var(--night); }
   .site-header__inner { position: relative; }
   .lang-switch { margin-left: auto; }
   .nav-toggle { margin-left: 0; }
+
+  /* नीचे का तीन-बटन डॉक: राशिफल · कुंडली (मुख्य) · पंचांग */
+  .dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(11,13,42,.96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid rgba(234,182,74,.22); padding: 5px 10px calc(5px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(11,13,42,.22); }
+  .dock__inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; }
+  .dock__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; padding: 5px 4px; color: rgba(246,241,230,.72); text-decoration: none; font-size: .72rem; font-weight: 600; line-height: 1.2; border-radius: 12px; transition: color .15s; }
+  .dock__item:hover, .dock__item:focus-visible, .dock__item.is-active { color: var(--gold-2); }
+  .dock__icon { width: 22px; height: 22px; flex: 0 0 auto; }
+  .dock__item--primary { color: #f6f1e6; }
+  .dock__item--primary .dock__icon { width: 48px; height: 48px; padding: 10px; margin-top: -18px; border-radius: 50%; background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1305; border: 3px solid #0b0d2a; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .dock__item--primary:hover, .dock__item--primary.is-active { color: var(--gold-2); }
+  .site-footer { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 640px) {
   body { font-size: 16.5px; }
   .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid--3 { grid-template-columns: 1fr; }
   .grid--2 { grid-template-columns: 1fr; }
+  .grid--guides { grid-template-columns: 1fr; }
+  .today-section { margin-top: -24px; }
+  .today-card__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-stat { padding: 8px 10px; }
+  .share-row__label { width: 100%; margin: 0; }
+  .tool-card::after { display: none; }
   .product-grid { grid-template-columns: 1fr; }
   .form-grid, .form-grid--3 { grid-template-columns: 1fr; }
   .def-list { grid-template-columns: 1fr; }
@@ -727,8 +820,10 @@ strong { font-weight: 600; }
   .rashi-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .rashi-hero__meta { justify-content: center; }
   .cta-band__inner { flex-direction: column; align-items: flex-start; }
-  .rashi-card { padding: 16px 8px 14px; }
-  .rashi-card__icon { font-size: 1.7rem; }
+  .rashi-card { padding: 16px 10px 14px; }
+  .rashi-card__score { top: 8px; right: 8px; font-size: .66rem; padding: 1px 6px; }
+  .rashi-card__icon { width: 40px; height: 40px; font-size: 1.35rem; margin-bottom: 6px; }
+  .rashi-card__line { -webkit-line-clamp: 2; line-clamp: 2; font-size: .78rem; margin-top: 7px; padding-top: 7px; }
   .chog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .koota-grid { grid-template-columns: 1fr; }
   .mangal-grid { grid-template-columns: 1fr; }
@@ -746,11 +841,11 @@ strong { font-weight: 600; }
   .lang-switch a { padding: 3px 4px; font-size: .62rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  *, *::before, *::after { animation: none !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
 }
 @media print {
-  .site-header, .site-footer, .cta-band, .ad-slot, .nav-toggle { display: none !important; }
+  .site-header, .site-footer, .cta-band, .ad-slot, .nav-toggle, .dock { display: none !important; }
   body { background: #fff; }
 }
 
@@ -775,7 +870,7 @@ strong { font-weight: 600; }
       <a href="/hinglish/rashifal/" class="">Rashifal</a><a href="/hinglish/kundli/" class="">Kundli</a><a href="/hinglish/milan/" class="">Milan</a><a href="/hinglish/panchang/" class="">Panchang</a><a href="/hinglish/sadesati/" class="">Sade Sati</a><a href="/hinglish/kp/" class="">KP</a><a href="/hinglish/ratna/" class="">Ratna</a><a href="/hinglish/rudraksha/" class="">Rudraksha</a><a href="/hinglish/puja/" class="">Puja</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language choose karein"><a href="/404.html" data-lang-switch="hi" lang="hi" hreflang="hi">हिंदी</a><a href="/en/404.html" data-lang-switch="en" lang="en" hreflang="en">English</a><a href="/hinglish/404.html" data-lang-switch="hg" lang="hi-Latn" hreflang="hi-Latn" class="is-active" aria-current="true">Hinglish</a></div>
-    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu kholein ya band karein">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -814,6 +909,22 @@ strong { font-weight: 600; }
     <p class="footer-note">Jyotish jaankari sirf guidance ke liye hai, medical ya legal advice nahi.</p>
   </div>
 </footer>
+<nav class="dock" aria-label="Quick tools">
+  <div class="dock__inner">
+    <a class="dock__item" href="/hinglish/rashifal/">
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <span>Rashifal</span>
+    </a>
+    <a class="dock__item dock__item--primary" href="/hinglish/kundli/">
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 8.2 15.8 12 12 15.8 8.2 12z"/></svg>
+      <span>Kundli</span>
+    </a>
+    <a class="dock__item" href="/hinglish/panchang/">
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2"/></svg>
+      <span>Panchang</span>
+    </a>
+  </div>
+</nav>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

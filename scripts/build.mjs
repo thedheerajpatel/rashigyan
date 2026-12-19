@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import {
-  SITE, ROOT, page, pathFor, breadcrumbs, breadcrumbLd, adSlot, affiliateCard, ctaBand,
+  SITE, ROOT, page, pathFor, breadcrumbs, breadcrumbLd, adSlot, affiliateCard, ctaBand, shareRow,
   stars, dateFor, isoDate, LANGS, fmt
 } from './lib/layout.mjs';
 import { COMMON } from './lib/i18n.mjs';
@@ -107,10 +107,24 @@ function dispName(L, r) {
   return L.lang === 'en' ? r.en : r.name;
 }
 
-function tithiLabel(L, t) {
-  if (L.lang === 'hi') return t.label;
-  const n = t.index === 29 ? 'Amavasya' : TITHI_NAMES[t.index % 15];
-  return (t.index < 15 ? 'Shukla ' : 'Krishna ') + n;
+/* ---------------- आज का पंचांग ---------------- */
+// होम के "आज का पंचांग" कार्ड हेतु – पंचांग पेज जैसी ही गणना (सूर्योदय आधारित, दिल्ली)
+function todayPanchang(L) {
+  const p = J.panchang({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1, day: TODAY.getDate(), tzOffset: 5.5, lat: 28.6139, lon: 77.2090 });
+  const tName = p.tithi.index === 29
+    ? (L.lang === 'hi' ? 'अमावस्या' : 'Amavasya')
+    : (L.lang === 'hi' ? TITHI_HI[p.tithi.nameIdx] : TITHI_NAMES[p.tithi.nameIdx]);
+  const paksha = L.lang === 'hi' ? PAKSHA_HI[p.tithi.paksha] : (p.tithi.paksha === 0 ? 'Shukla Paksha' : 'Krishna Paksha');
+  return {
+    weekday: L.lang === 'hi' ? WEEKDAYS_HI[p.weekday] : WEEKDAYS_EN[p.weekday],
+    tithi: `${paksha} ${tName}`,
+    nakshatra: L.naks[p.nakshatra.index][0],
+    sunRashi: L.rashiNames[p.sunRashi],
+    moonRashi: L.rashiNames[p.moonRashi],
+    sunrise: p.sunrise,
+    sunset: p.sunset,
+    rahu: `${p.rahu.startLabel} – ${p.rahu.endLabel}`
+  };
 }
 
 /* ---------------- लिखने के हेल्पर ---------------- */
@@ -146,43 +160,37 @@ function dailyFor(L, idx) {
   };
 }
 
-/* ---------------- आज का पंचांग ---------------- */
-function todayPanchang(L) {
-  const r = A.compute({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1, day: TODAY.getDate(), hour: 9, minute: 0, tzOffset: 5.5, lat: 28.6139, lon: 77.2090 });
-  const wdIdx = WEEKDAYS_HI.indexOf(r.weekday);
-  const weekday = L.lang === 'hi' ? r.weekday : (WEEKDAYS_EN[wdIdx] || WEEKDAYS_EN[TODAY.getDay()]);
-  return {
-    tithi: tithiLabel(L, r.tithi),
-    nakshatra: L.naks[r.moonNakshatra][0],
-    sunRashi: L.rashiNames[r.sunRashi],
-    moonRashi: L.rashiNames[r.moonRashi],
-    weekday
-  };
-}
-
 /* ---------------- होम ---------------- */
 function homePage(L) {
   const h = L.t.home;
   const pan = todayPanchang(L);
+  const sl = L.copy.panchang.staticLabels;
   const wheel = (() => {
     const map = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 10, 7: 4, 8: 11, 11: 5, 12: 9, 13: 8, 14: 7, 15: 6 };
     let out = '';
     for (let i = 0; i < 16; i++) {
-      if (map[i] === undefined) out += '<span class="wheel__cell" aria-hidden="true"></span>';
-      else out += `<span class="wheel__cell" title="${L.rashis[map[i]].name}">${L.rashis[map[i]].symbol}</span>`;
+      if (map[i] === undefined) { out += '<span class="wheel__cell wheel__cell--empty" aria-hidden="true"></span>'; continue; }
+      const idx = map[i], r = L.rashis[idx], name = dispName(L, r);
+      out += `<a class="wheel__cell wheel__cell--link" href="/rashifal/${SLUGS[idx]}/" aria-label="${name} ${L.rashifalWord}"><span class="wheel__sym" aria-hidden="true">${r.symbol}</span><small>${name}</small></a>`;
     }
-    return `<div class="wheel" aria-hidden="true">${out}<div class="wheel__center"><span>${h.wheel[0]}<small>${h.wheel[1]}</small></span></div></div>`;
+    return `<nav class="wheel" aria-label="${h.rashiH2}">${out}<div class="wheel__center" aria-hidden="true"><span>${h.wheel[0]}<small>${h.wheel[1]}</small></span></div></nav>`;
   })();
 
-  const rashiCards = L.rashis.map((r, i) =>
-    `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
+  const rashiCards = L.rashis.map((r, i) => {
+    const d = dailyFor(L, i), name = dispName(L, r);
+    return `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
+      <span class="badge rashi-card__score">${d.ratings.overall}%<span class="sr-only"> ${h.scoreLabel}</span></span>
       <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
-      <span class="rashi-card__name">${r.name}</span>
+      <span class="rashi-card__name">${name}</span>
       <span class="rashi-card__meta">${h.rashiMeta} ${r.lord} · ${r.element}</span>
-    </a>`).join('');
+      <span class="rashi-card__line">${d.overall}</span>
+    </a>`;
+  }).join('');
 
-  const tools = h.tools.map(([href, title, text, tag]) =>
-    `<a class="card card-link" href="${href}"><span class="eyebrow">${tag}</span><h3>${title}</h3><p class="muted">${text}</p></a>`).join('');
+  const toolCard = ([href, title, text, tag]) =>
+    `<a class="card card-link tool-card" href="${href}"><span class="eyebrow">${tag}</span><h3>${title}</h3><p class="muted">${text}</p></a>`;
+  const tools = h.tools.slice(0, 6).map(toolCard).join('');
+  const guides = h.tools.slice(6).map(toolCard).join('');
 
   const faqs = h.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
@@ -207,16 +215,27 @@ function homePage(L) {
   </div>
 </section>
 
-<section class="section--tight" aria-label="${h.panchang}">
+<section class="today-section" aria-label="${h.panchang}">
   <div class="wrap">
-    <div class="card card--flat" style="display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between">
-      <div><span class="eyebrow" style="margin:0">${h.panchang} · ${L.dateLabel}</span></div>
-      <div class="chip-row">
-        ${h.pLabels.map((lbl, i) => {
-          const val = [pan.weekday, pan.tithi, pan.nakshatra, pan.sunRashi, pan.moonRashi][i];
-          return `<span class="chip"><strong>${lbl}:</strong> ${val}</span>`;
-        }).join('\n        ')}
+    <div class="today-card">
+      <div class="today-card__head">
+        <div>
+          <span class="eyebrow">${h.panchang}</span>
+          <strong class="today-card__date">${L.dateLabel} · ${pan.weekday}</strong>
+        </div>
+        <a class="btn btn--line btn--sm" href="/panchang/">${h.panchangLink}</a>
       </div>
+      <div class="today-card__grid">
+        ${[
+          [sl.tithi, pan.tithi],
+          [sl.nakshatra, pan.nakshatra],
+          [sl.moonRashi, pan.moonRashi],
+          [sl.sunrise, pan.sunrise],
+          [sl.sunset, pan.sunset],
+          [sl.rahu, pan.rahu]
+        ].map(([label, val], i) => `<div class="today-stat${i === 5 ? ' today-stat--alert' : ''}"><span>${label}</span><strong>${val}</strong></div>`).join('\n        ')}
+      </div>
+      <p class="today-card__note">${h.panchangNote}</p>
     </div>
   </div>
 </section>
@@ -247,6 +266,19 @@ ${adSlot('mid', L.lang)}
       </div>
     </div>
     <div class="grid grid--3">${tools}</div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">${h.guidesEyebrow}</span>
+        <h2>${h.guidesH2}</h2>
+        <p>${h.guidesP}</p>
+      </div>
+    </div>
+    <div class="grid grid--guides">${guides}</div>
   </div>
 </section>
 
@@ -307,7 +339,7 @@ function rashifalHub(L) {
     return `<a class="card card-link" href="/rashifal/${SLUGS[i]}/">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span style="font-size:1.6rem;color:var(--maroon)" aria-hidden="true">${r.symbol}</span>
-        <div><h3 style="margin:0">${r.name}</h3><span class="muted" style="font-size:.8rem">${r.lord} · ${r.element}</span></div>
+        <div><h3 style="margin:0">${dispName(L, r)}</h3><span class="muted" style="font-size:.8rem">${r.lord} · ${r.element}</span></div>
         <span class="badge" style="margin-left:auto">${d.ratings.overall}%</span>
       </div>
       <p class="muted" style="font-size:.92rem">${d.overall.slice(0, 100)}…</p>
@@ -316,6 +348,7 @@ function rashifalHub(L) {
   }).join('');
 
   const items = [['/', t.homeLabel], ['/rashifal/', hub.crumb]];
+  const hubTitle = fmt(hub.seoTitle, { date: L.dateLabel });
   const content = `
 <section class="page-head">
   <div class="wrap">
@@ -325,6 +358,7 @@ function rashifalHub(L) {
     <p class="lead">${hub.lead}</p>
   </div>
 </section>
+<div class="wrap">${shareRow(L.lang, '/rashifal/', hubTitle)}</div>
 ${adSlot('top', L.lang)}
 <section class="section--tight">
   <div class="wrap">
@@ -340,7 +374,7 @@ ${ctaBand(L.lang)}
 `;
 
   return page({
-    title: fmt(hub.seoTitle, { date: L.dateLabel }),
+    title: hubTitle,
     description: fmt(hub.seoDesc, { date: L.dateLabel }),
     pathKey: '/rashifal/',
     content,
@@ -348,7 +382,7 @@ ${ctaBand(L.lang)}
     jsonLd: [breadcrumbLd(items, L.lang), {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: hub.crumb, inLanguage: t.inLanguage,
       hasPart: L.rashis.map((r, i) => ({
-        '@type': 'WebPage', name: `${r.name} ${L.rashifalWord}`,
+        '@type': 'WebPage', name: `${dispName(L, r)} ${L.rashifalWord}`,
         url: `${SITE.url}${pathFor(L.lang, `/rashifal/${SLUGS[i]}/`)}`
       }))
     }]
@@ -363,12 +397,13 @@ function rashiPage(L, idx) {
   const d = dailyFor(L, idx);
   const slug = SLUGS[idx];
   const url = `/rashifal/${slug}/`;
+  const shareTitle = fmt(rs.seoTitle, { name: disp, date: L.dateLabel });
 
   const rateRow = (key) =>
     `<div class="rating-row"><span class="rating-row__label">${rs.rLabels[key]}</span><span class="rating-row__val">${stars(d.ratings[key])}<span class="badge">${d.ratings[key]}%</span></span></div>`;
 
   const otherRashis = L.rashis.map((x, i) => i === idx ? '' :
-    `<a class="chip" href="/rashifal/${SLUGS[i]}/">${x.symbol} ${x.name}</a>`).join('');
+    `<a class="chip" href="/rashifal/${SLUGS[i]}/">${x.symbol} ${dispName(L, x)}</a>`).join('');
 
   const cardHtml = rs.cards;
   const gemCard = affiliateCard(
@@ -397,7 +432,7 @@ function rashiPage(L, idx) {
   ].map(([ico, title, id, text]) =>
     `<div class="card"><h2 style="font-size:1.25rem">${ico} ${title}</h2><p id="${id}">${text}</p></div>`).join('');
 
-  const items = [['/', t.homeLabel], ['/rashifal/', t.hub.crumb], [url, r.name]];
+  const items = [['/', t.homeLabel], ['/rashifal/', t.hub.crumb], [url, disp]];
   const content = `
 <section class="page-head">
   <div class="wrap">
@@ -416,6 +451,7 @@ function rashiPage(L, idx) {
       </div>
     </div>
   </div>
+  ${shareRow(L.lang, url, shareTitle)}
 </div>
 ${adSlot('top', L.lang)}
 
@@ -502,7 +538,7 @@ ${adSlot('mid', L.lang)}
     pools: L.pools
   };
 
-  const seoTitle = fmt(rs.seoTitle, { name: disp, date: L.dateLabel });
+  const seoTitle = shareTitle;
   const seoDesc = fmt(rs.seoDesc, { name: disp, en: r.en, date: L.dateLabel });
 
   const jsonLd = [

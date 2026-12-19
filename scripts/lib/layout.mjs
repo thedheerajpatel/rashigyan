@@ -114,6 +114,14 @@ export function page(opts) {
   const fullTitle = title === t.brand ? `${t.brand} – ${t.tagline}` : `${title} | ${t.brand}`;
   const canonical = SITE.url.replace(/\/$/, '') + pathName;
   const base = SITE.url.replace(/\/$/, '');
+  // भाषा-अनुसार OG इमेज (न मिले तो डिफ़ॉल्ट हिन्दी वाली)
+  const ogNames = lang === 'en'
+    ? ['og-image-en.png', 'og-image.png']
+    : lang === 'hg'
+      ? ['og-image-hinglish.png', 'og-image.png']
+      : ['og-image.png'];
+  const ogFile = ogNames.map(f => path.join(ROOT, 'assets', f)).find(f => fs.existsSync(f)) || '';
+  const ogImage = ogFile ? `${base}/assets/${path.basename(ogFile)}` : '';
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
 
   const navHtml = t.nav.map(([href, label]) =>
@@ -166,7 +174,12 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:locale" content="${lang === 'en' ? 'en_IN' : 'hi_IN'}">
+${ogImage ? `<meta property="og:image" content="${ogImage}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${t.brand} – ${t.tagline}">
+<meta name="twitter:image" content="${ogImage}">\n` : ''}<meta property="og:locale" content="${lang === 'en' ? 'en_IN' : 'hi_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
 <meta name="twitter:description" content="${description}">
@@ -191,7 +204,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
       ${navHtml}
     </nav>
     <div class="lang-switch" role="group" aria-label="${t.langAria}">${switcher}</div>
-    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="${t.menuLabel}">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -215,6 +228,22 @@ ${localizeLinks(content, lang)}
     <p class="footer-note">${t.footerNote}</p>
   </div>
 </footer>
+<nav class="dock" aria-label="${t.dockAria}">
+  <div class="dock__inner">
+    <a class="dock__item${pathKey.startsWith('/rashifal') ? ' is-active' : ''}" href="${prefix}/rashifal/"${pathKey.startsWith('/rashifal') ? ' aria-current="page"' : ''}>
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <span>${t.nav[0][1]}</span>
+    </a>
+    <a class="dock__item dock__item--primary${pathKey.startsWith('/kundli') ? ' is-active' : ''}" href="${prefix}/kundli/"${pathKey.startsWith('/kundli') ? ' aria-current="page"' : ''}>
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 8.2 15.8 12 12 15.8 8.2 12z"/></svg>
+      <span>${t.nav[1][1]}</span>
+    </a>
+    <a class="dock__item${pathKey.startsWith('/panchang') ? ' is-active' : ''}" href="${prefix}/panchang/"${pathKey.startsWith('/panchang') ? ' aria-current="page"' : ''}>
+      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2"/></svg>
+      <span>${t.nav[3][1]}</span>
+    </a>
+  </div>
+</nav>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>`;
@@ -255,6 +284,26 @@ export function ctaBand(lang = 'hi') {
     <a class="btn btn--gold" href="${prefix}/kundli/">${t.ctaBtn}</a>
   </div>
 </section>`;
+}
+
+// शेयर बार – WhatsApp (भारत में सबसे आम) + लिंक कॉपी। URL बिल्ड के ओरिजिन से बनता है।
+export function shareRow(lang = 'hi', urlPath = '/', title = '') {
+  const t = COMMON[lang] || COMMON.hi;
+  const s = t.share;
+  const url = SITE.url.replace(/\/$/, '') + pathFor(lang, urlPath);
+  const text = encodeURIComponent(`${title} | ${t.brand} – ${url}`);
+  return `<div class="share-row">
+  <span class="share-row__label">${s.label}</span>
+  <a class="share-btn share-btn--wa" href="https://wa.me/?text=${text}" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9.6 9.6 0 0 0-8.3 14.4L2 22l5.7-1.5A9.6 9.6 0 1 0 12 2Zm0 17.4a7.8 7.8 0 0 1-4-1.1l-.3-.2-3.4.9.9-3.3-.2-.3a7.8 7.8 0 1 1 7 4Z"/><path d="M16.7 14.2c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.6 4.1 5.3 5.3 0 0 0 3.2.6 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.2-.3-.3-.6-.4Z"/></svg>
+    ${s.whatsapp}
+  </a>
+  <button class="share-btn" type="button" data-copy-link="${url}" data-copied="${s.copied}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    ${s.copy}
+  </button>
+  <span class="copy-status" data-copy-status role="status" aria-live="polite"></span>
+</div>`;
 }
 
 export function fmt(str, vars) {

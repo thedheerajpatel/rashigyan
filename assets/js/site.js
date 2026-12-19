@@ -3,13 +3,63 @@
   'use strict';
 
   // मोबाइल नेविगेशन
-  var toggle = document.querySelector('.nav-toggle');
+  var toggle = document.querySelector ? document.querySelector('.nav-toggle') : null;
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
+    var setNav = function (open) {
+      nav.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    toggle.addEventListener('click', function (e) {
+      if (e) e.stopPropagation();
+      setNav(!nav.classList.contains('is-open'));
     });
+    nav.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a')) setNav(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) setNav(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && nav.classList.contains('is-open')) {
+        setNav(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  // शेयर बटन: लिंक कॉपी (Clipboard API + पुराना fallback)
+  var copyBtns = document.querySelectorAll ? document.querySelectorAll('[data-copy-link]') : [];
+  var copyText = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  };
+  for (var i = 0; i < copyBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-copy-link') || location.href;
+        var msg = btn.getAttribute('data-copied') || 'Copied';
+        var status = btn.parentNode && btn.parentNode.querySelector ? btn.parentNode.querySelector('[data-copy-status]') : null;
+        copyText(url).then(function () {
+          if (status) { status.textContent = msg; status.classList.add('is-visible'); }
+        }, function () {
+          if (status) { status.textContent = url; status.classList.add('is-visible'); }
+        });
+      });
+    })(copyBtns[i]);
   }
 
   // दैनिक राशिफल: यदि पेज पुरानी तारीख़ का बना है तो ब्राउज़र में आज का फलादेश बदल दें
@@ -38,7 +88,7 @@
       set('rf-remedy', 'remedy', 'r');
       var dateEl = document.getElementById('rf-date');
       if (dateEl) dateEl.textContent = now.getDate() + ' ' + data.months[now.getMonth()] + ' ' + now.getFullYear();
-      var chips = document.querySelector('[data-rf-chips]');
+      var chips = document.querySelector ? document.querySelector('[data-rf-chips]') : null;
       if (chips) {
         var color = pick(data.colors, h(base + '|color'));
         var num = (h(base) % 9) + 1;
