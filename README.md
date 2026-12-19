@@ -36,5 +36,12 @@ node scripts/test-jyotish.mjs     # ज्योतिष इंजन (पं�
 - `affiliate.gemstones / rudraksha / puja`: EarnKaro / Amazon आदि साझेदार लिंक (`#` रहने पर कार्ड "जल्द उपलब्ध" दिखाते हैं)
 
 ## लाइव
-- प्रीव्यू: https://thedheerajpatel.github.io/rashigyan/ · [/en/](https://thedheerajpatel.github.io/rashigyan/en/) · [/hinglish/](https://thedheerajpatel.github.io/rashigyan/hinglish/)
-- प्रोडक्शन डोमेन (खरीदना बाकी): rashigyan.in (config में `SITE.url` बदलें)
+- **प्रोडक्शन (Cloudflare Pages, ऑटो-डिप्लॉय `main` पर):** https://rashigyan.pages.dev · [/en/](https://rashigyan.pages.dev/en/) · [/hinglish/](https://rashigyan.pages.dev/hinglish/)
+- GitHub Pages प्रीव्यू (वैकल्पिक): https://thedheerajpatel.github.io/rashigyan/ · [/en/](https://thedheerajpatel.github.io/rashigyan/en/) · [/hinglish/](https://thedheerajpatel.github.io/rashigyan/hinglish/)
+- कस्टम डोमेन (खरीदना बाकी): `rashigyan.in` — डोमेन मिलने पर Cloudflare Pages प्रोजेक्ट `rashigyan` में Custom domain जोड़ें और `SITE_URL` env var हटाएँ/`https://rashigyan.in` करें (डिफ़ॉल्ट वही है)। बिल्ड सेटिंग: command `node scripts/build.mjs`, output `dist`।
+
+### Cloudflare Pages
+- प्रोजेक्ट: `rashigyan` (GitHub `thedheerajpatel/rashigyan`, branch `main` से जुड़ा — हर push पर ऑटो बिल्ड/डिप्लॉय)
+- Build command: `node scripts/build.mjs` · Output directory: `dist` · Root: `/`
+- Env var: `SITE_URL=https://rashigyan.pages.dev` (कस्टम डोमेन आने पर बदलें; canonical, hreflang, sitemap, robots इसी से बनते हैं)
+- स्थानीय रूप से जाँच: `SITE_URL=https://rashigyan.pages.dev node scripts/build.mjs` (फिर सामान्य `node scripts/build.mjs` से `dist/` वापस डिफ़ॉल्ट पर)
