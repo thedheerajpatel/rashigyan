@@ -1547,9 +1547,9 @@ ${urls.map(u => `  <url>
 }
 
 function robotsTxt() {
+  // CSS/JS /assets/ को ब्लॉक नहीं करते – Googlebot को रेंडरिंग के लिए ज़रूरी है
   return `User-agent: *
 Allow: /
-Disallow: /assets/
 Sitemap: ${SITE.url}/sitemap.xml
 `;
 }

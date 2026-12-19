@@ -155,6 +155,8 @@ check('sitemap में नए टूल URL (तीनों भाषाए�
 check('sitemap में 87+ URL (404 को छोड़कर 29×3)', (sitemap.match(/<loc>/g) || []).length >= 87, String((sitemap.match(/<loc>/g) || []).length));
 const hdrFile = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
 check('_headers: security हेडर + unversioned assets revalidate (immutable नहीं)', hdrFile.includes('X-Content-Type-Options: nosniff') && hdrFile.includes('Permissions-Policy') && hdrFile.includes('/assets/*') && hdrFile.includes('max-age=0, must-revalidate') && !hdrFile.includes('immutable'), hdrFile);
+const robotsFile = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
+check('robots.txt: assets खुले, Sitemap सही ओरिजिन', robotsFile.includes('Allow: /') && !robotsFile.includes('Disallow:') && robotsFile.includes(`Sitemap: ${ORIGIN}/sitemap.xml`), robotsFile);
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
 const enBad = [];
 for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {
