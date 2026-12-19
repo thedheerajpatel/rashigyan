@@ -1589,7 +1589,8 @@ function build() {
   write('manifest.json', manifest());
   write('sitemap.xml', sitemap());
   write('robots.txt', robotsTxt());
-  write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+  // URL में कंटेंट-हैश नहीं है, इसलिए immutable लंबा कैश नहीं – हर बार ETag से रीवैलिडेट
+  write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/*\n  Cache-Control: public, max-age=0, must-revalidate\n`);
 
   // प्रीव्यू बिल्ड: BASE_PATH (जैसे /rashigyan) से root-absolute URL रीराइट करें
   const BASE = process.env.BASE_PATH || '';

@@ -153,6 +153,8 @@ check('hinglish होम में /hinglish/ लिंक', ['/hinglish/milan/
 check('होम टूल्स ग्रिड में पंचांग/मिलान/साढ़े साती/अंक ज्योतिष/KP कार्ड', ['आज का पंचांग', 'कुंडली मिलान', 'साढ़े साती कैलकुलेटर', 'अंक ज्योतिष', 'KP ज्योतिष'].every(t => home.includes(t)));
 check('sitemap में नए टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/numerology/', '/en/numerology/', '/hinglish/numerology/', '/kp/', '/en/kp/', '/hinglish/kp/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)), ORIGIN);
 check('sitemap में 87+ URL (404 को छोड़कर 29×3)', (sitemap.match(/<loc>/g) || []).length >= 87, String((sitemap.match(/<loc>/g) || []).length));
+const hdrFile = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
+check('_headers: security हेडर + unversioned assets revalidate (immutable नहीं)', hdrFile.includes('X-Content-Type-Options: nosniff') && hdrFile.includes('Permissions-Policy') && hdrFile.includes('/assets/*') && hdrFile.includes('max-age=0, must-revalidate') && !hdrFile.includes('immutable'), hdrFile);
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
 const enBad = [];
 for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {
