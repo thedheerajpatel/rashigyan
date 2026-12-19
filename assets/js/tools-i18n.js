@@ -72,6 +72,22 @@ window.TOOLS_I18N = {
       sameNum: 'दोनों अंक समान हैं – स्वभाव और जीवन-पथ एक ही दिशा में हैं, इसलिए अपने गुणों पर संयम रखना अधिक ज़रूरी है।',
       diffNum: 'मूलांक {a} और भाग्यांक {b} मिलकर स्वभाव व कर्म को दो रंग देते हैं – दोनों के सकारात्मक गुणों को साधें।'
     },
+    kp: {
+      dateLabel: 'जन्म तिथि', timeLabel: 'जन्म समय', cityLabel: 'जन्म स्थान', nameLabel: 'नाम (वैकल्पिक)',
+      alertDateTime: 'कृपया जन्म तिथि और समय भरें।', errCalc: 'गणना में कुछ गड़बड़ हुई – विवरण जाँचें।',
+      ayanamsa: 'KP अयनांश', lagna: 'लग्न', moonSign: 'चन्द्र राशि', birthStar: 'जन्म नक्षत्र', pada: 'पद',
+      houseSystem: 'भाव पद्धति', placidus: 'प्लैसिडस',
+      thPlanets: ['ग्रह', 'अंश', 'राशि', 'नक्षत्र', 'नक्षत्र स्वामी', 'उप स्वामी', 'उप-उप स्वामी', 'भाव', 'गति'],
+      thCusps: ['भाव', 'कस्प अंश', 'राशि', 'राशि स्वामी', 'नक्षत्र', 'नक्षत्र स्वामी', 'उप स्वामी', 'उप-उप स्वामी'],
+      retro: 'वक्री', direct: 'मार्गी',
+      roles: { ascSign: 'लग्न राशि स्वामी', ascStar: 'लग्न नक्षत्र स्वामी', ascSub: 'लग्न उप स्वामी', moonSign: 'चन्द्र राशि स्वामी', moonStar: 'चन्द्र नक्षत्र स्वामी', moonSub: 'चन्द्र उप स्वामी', day: 'दिन स्वामी' },
+      times: 'बार',
+      sig: { a: 'A · निवासियों के नक्षत्र स्वामी', b: 'B · भाव में स्थित ग्रह', c: 'C · भावेश के नक्षत्र स्वामी', d: 'D · भावेश' },
+      fallback: 'ऊँचे अक्षांश पर प्लैसिडस भाव नहीं बन सके, इसलिए 30° के समान भाव कस्प दिखाए गए हैं – भाव-स्थिति और भाव-सूचक इस स्थिति में सन्निकट हैं।',
+      cuspNote: 'प्लैसिडस कस्प · KP अयनांश · राहु-केतु माध्य नोड',
+      horary: { title: 'होररी खंड', sign: 'राशि', signLord: 'राशि स्वामी', star: 'नक्षत्र', starLord: 'नक्षत्र स्वामी', sub: 'उप स्वामी', subSub: 'उप-उप स्वामी', range: 'अंश सीमा', alert: '1 से 249 के बीच अंक भरें।' },
+      share: 'लिंक कॉपी करें', copied: 'लिंक कॉपी हो गया'
+    },
     alertDate: 'कृपया तिथि भरें।', copied: 'कॉपी हो गया'
   },
   en: {
@@ -146,6 +162,22 @@ window.TOOLS_I18N = {
       sameNum: 'Both numbers are the same – temperament and life path point in one direction, so discipline matters more.',
       diffNum: 'Mulank {a} and Bhagyank {b} combine two colours of temperament and karma – nurture the positive traits of both.'
     },
+    kp: {
+      dateLabel: 'Date of birth', timeLabel: 'Time of birth', cityLabel: 'Place of birth', nameLabel: 'Name (optional)',
+      alertDateTime: 'Please fill in the date and time of birth.', errCalc: 'Something went wrong in the calculation – please check the details.',
+      ayanamsa: 'KP ayanamsa', lagna: 'Lagna', moonSign: 'Moon sign', birthStar: 'Birth nakshatra', pada: 'pada',
+      houseSystem: 'House system', placidus: 'Placidus',
+      thPlanets: ['Planet', 'Degree', 'Sign', 'Nakshatra', 'Star lord', 'Sub lord', 'Sub-sub lord', 'House', 'Motion'],
+      thCusps: ['House', 'Cusp degree', 'Sign', 'Sign lord', 'Nakshatra', 'Star lord', 'Sub lord', 'Sub-sub lord'],
+      retro: 'Retro', direct: 'Direct',
+      roles: { ascSign: 'Lagna sign lord', ascStar: 'Lagna star lord', ascSub: 'Lagna sub lord', moonSign: 'Moon sign lord', moonStar: 'Moon star lord', moonSub: 'Moon sub lord', day: 'Day lord' },
+      times: '×',
+      sig: { a: 'A · Star lords of occupants', b: 'B · Occupants', c: 'C · Star lord of house lord', d: 'D · House lord' },
+      fallback: 'Placidus houses could not be cast at this high latitude, so equal 30° cusps are shown – house positions and significators are approximate in this case.',
+      cuspNote: 'Placidus cusps · KP ayanamsa · mean Rahu-Ketu',
+      horary: { title: 'Horary segment', sign: 'Sign', signLord: 'Sign lord', star: 'Nakshatra', starLord: 'Star lord', sub: 'Sub lord', subSub: 'Sub-sub lord', range: 'Degree range', alert: 'Enter a number between 1 and 249.' },
+      share: 'Copy link', copied: 'Link copied'
+    },
     alertDate: 'Please fill in the date.', copied: 'Copied'
   },
   hg: {
@@ -219,6 +251,22 @@ window.TOOLS_I18N = {
       traits: 'Swabhav', remedy: 'Upay', compat: 'Mulank aur Bhagyank ka mel',
       sameNum: 'Dono numbers same hain – swabhav aur life path ek hi direction me hain, isliye discipline zyada zaroori hai.',
       diffNum: 'Mulank {a} aur Bhagyank {b} milkar do colours dete hain – dono ke positive traits ko sadhein.'
+    },
+    kp: {
+      dateLabel: 'Janm tithi', timeLabel: 'Janm samay', cityLabel: 'Janm sthan', nameLabel: 'Naam (optional)',
+      alertDateTime: 'Please janm tithi aur samay bharein.', errCalc: 'Calculation me kuch gadbad hui – details check karein.',
+      ayanamsa: 'KP ayanamsa', lagna: 'Lagna', moonSign: 'Chandra rashi', birthStar: 'Janm nakshatra', pada: 'pada',
+      houseSystem: 'House system', placidus: 'Placidus',
+      thPlanets: ['Grah', 'Degree', 'Rashi', 'Nakshatra', 'Star lord', 'Sub lord', 'Sub-sub lord', 'House', 'Motion'],
+      thCusps: ['House', 'Cusp degree', 'Rashi', 'Rashi lord', 'Nakshatra', 'Star lord', 'Sub lord', 'Sub-sub lord'],
+      retro: 'Retro', direct: 'Direct',
+      roles: { ascSign: 'Lagna sign lord', ascStar: 'Lagna star lord', ascSub: 'Lagna sub lord', moonSign: 'Moon sign lord', moonStar: 'Moon star lord', moonSub: 'Moon sub lord', day: 'Day lord' },
+      times: '×',
+      sig: { a: 'A · Occupants ke star lords', b: 'B · Occupants', c: 'C · House lord ke star lord', d: 'D · House lord' },
+      fallback: 'High latitude par Placidus houses nahi ban sake, isliye 30° ke equal cusps dikhaye gaye hain – house positions aur significators is case me approximate hain.',
+      cuspNote: 'Placidus cusps · KP ayanamsa · mean Rahu-Ketu',
+      horary: { title: 'Horary segment', sign: 'Rashi', signLord: 'Rashi lord', star: 'Nakshatra', starLord: 'Nakshatra lord', sub: 'Sub lord', subSub: 'Sub-sub lord', range: 'Degree range', alert: '1 se 249 ke beech number bharein.' },
+      share: 'Link copy karein', copied: 'Link copy ho gaya'
     },
     alertDate: 'Please date bharein.', copied: 'Copy ho gaya'
   }

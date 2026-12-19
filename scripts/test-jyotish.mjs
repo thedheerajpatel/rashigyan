@@ -109,6 +109,50 @@ console.log('\nअंक ज्योतिष इंजन:');
   check('2000-01-01: मूलांक 1, भाग्यांक 4', n2.mulank === 1 && n2.bhagyank === 4, `${n2.mulank}/${n2.bhagyank}`);
 }
 
+console.log('\nKP ज्योतिष इंजन:');
+{
+  const jd0 = A.toJulian(new Date(Date.UTC(2000, 0, 1, 0, 0, 0)));
+  const kp0 = J.kpAyanamsa(jd0), lah0 = A.ayanamsa(jd0);
+  check('KP अयनांश = लाहिड़ी − 5°48′40″ (J2000 ≈ 23.756°)', Math.abs((lah0 - kp0) - 5.8111 / 60) < 1e-9 && Math.abs(kp0 - 23.7561) < 0.002, kp0.toFixed(5));
+  check('KP अयनांश Swiss Ephemeris KP से 0.005° के भीतर (J2000)', Math.abs(kp0 - 23.760221) < 0.005, (kp0 - 23.760221).toFixed(5));
+
+  const L0 = J.kpLords(0), Lb = J.kpLords(13.333333), L5 = J.kpLords(40);
+  check('0° अश्विनी: केतु–केतु–केतु', L0.rashi === 0 && L0.nakshatra === 0 && L0.starLord === 'ketu' && L0.subLord === 'ketu' && L0.subSubLord === 'ketu', JSON.stringify(L0));
+  check('13°20′ सीमा पर अगला उप स्वामी (बुध)', Lb.nakshatra === 0 && Lb.starLord === 'ketu' && Lb.subLord === 'mercury', `${Lb.starLord}/${Lb.subLord}`);
+  check('40° रोहिणी: चन्द्र–चन्द्र–चन्द्र, राशि वृषभ', L5.rashi === 1 && L5.nakshatra === 3 && L5.starLord === 'moon' && L5.subLord === 'moon' && L5.subSubLord === 'moon', JSON.stringify(L5));
+
+  const tbl = J.kpHoraryTable();
+  const sumW = tbl.reduce((s, x) => s + (x.end - x.start), 0);
+  check('होररी तालिका 249 खंड, कुल 360°', tbl.length === 249 && Math.abs(sumW - 360) < 1e-9, `${tbl.length}/${sumW}`);
+  check('खंड 1–249 क्रमागत व अटूट', tbl.every((x, i) => x.n === i + 1 && (i === 0 ? x.start === 0 : Math.abs(x.start - tbl[i - 1].end) < 1e-9)) && Math.abs(tbl[248].end - 360) < 1e-9);
+  check('खंड 1: मेष/अश्विनी/केतु; खंड 249: मीन/रेवती/शनि', tbl[0].sign === 0 && tbl[0].star === 0 && tbl[0].subLord === 'ketu' && tbl[248].sign === 11 && tbl[248].star === 26 && tbl[248].subLord === 'saturn' && tbl[248].subSubLord === 'venus', JSON.stringify([tbl[0].subLord, tbl[248].starLord, tbl[248].subLord]));
+  check('kpHorary(1)/(249) व सीमा बाहर null', J.kpHorary(1).n === 1 && J.kpHorary(249).n === 249 && J.kpHorary(0) === null && J.kpHorary(250) === null);
+
+  const input = { year: 1994, month: 6, day: 12, hour: 6, minute: 30, lat: 28.6139, lon: 77.209 };
+  const c = J.kpChart(input);
+  check('नमूना कुंडली: 9 ग्रह, 12 कस्प, fallback नहीं', c.planets.length === 9 && c.cusps.length === 12 && c.fallback === false);
+  check('प्लैसिडस कस्प 1 ≈ 71.78°, 10 ≈ 327.98° (SE से 0.02° के भीतर)', Math.abs(c.cusps[0].lon - 71.774) < 0.02 && Math.abs(c.cusps[9].lon - 327.977) < 0.02, `${c.cusps[0].lon.toFixed(3)}/${c.cusps[9].lon.toFixed(3)}`);
+  check('कस्प 1 = लग्न (ascendantTropical − KP अयनांश)', Math.abs(c.cusps[0].lon - A.norm360(A.ascendantTropical(c.jd, input.lat, input.lon) - c.ayanamsa)) < 1e-6);
+  const byKey = Object.fromEntries(c.planets.map(p => [p.key, p]));
+  check('चन्द्र 88.06° मिथुन, पुनर्वसु, भाव 1 (प्लैसिडस)', byKey.moon.rashi === 2 && byKey.moon.nakshatra === 6 && byKey.moon.house === 1, `${byKey.moon.rashi}/${byKey.moon.house}`);
+  check('सूर्य भाव 12, शनि भाव 9, गुरु व राहु वक्री', byKey.sun.house === 12 && byKey.saturn.house === 9 && byKey.jupiter.retro && byKey.rahu.retro && !byKey.sun.retro);
+  check('सभी ग्रह भाव 1–12 में, राशि/नक्षत्र मान्य', c.planets.every(p => p.house >= 1 && p.house <= 12 && p.rashi >= 0 && p.rashi < 12 && p.nakshatra >= 0 && p.nakshatra < 27 && p.lon >= 0 && p.lon < 360));
+  check('राहु-केतु 180° दूर व दोनों वक्री', Math.abs(A.norm360(byKey.rahu.lon - byKey.ketu.lon) - 180) < 1e-9 && byKey.rahu.retro && byKey.ketu.retro);
+
+  check('12 भाव-सूचक, भावेश = कस्प राशि स्वामी', c.sig.length === 12 && c.sig.every((s, h) => s.house === h + 1 && s.lord === J.KP_RASHI_LORD[c.cusps[h].rashi]));
+  check('भाव 1 में B = चन्द्र, बुध, शुक्र; D = बुध', c.sig[0].b.join(',') === 'moon,mercury,venus' && c.sig[0].d.join(',') === 'mercury', JSON.stringify(c.sig[0]));
+  check('भाव-सूचक A = निवासियों के नक्षत्र स्वामी', c.sig.every(s => s.a.every(l => c.planets.some(p => s.b.includes(p.key) && p.starLord === l))));
+
+  const rp = J.kpRuling(input);
+  check('RP 7 कारक, बुध 2 बार शीर्ष पर, दिन स्वामी सूर्य (रविवार)', rp.items.length === 7 && rp.list[0].lord === 'mercury' && rp.list[0].count === 2 && rp.items.find(i => i.role === 'day').lord === 'sun', JSON.stringify(rp.list));
+  check('RP कुल गिनती 7, सभी ग्रह मान्य', rp.list.reduce((s, x) => s + x.count, 0) === 7 && rp.list.every(x => J.KP_PLANETS.includes(x.lord)));
+
+  const hi = J.kpChart({ ...input, lat: 70, lon: 20 });
+  check('ऊँचा अक्षांश (>62°): fallback चेतावनी व समान भाव', hi.fallback === true && hi.cusps.every((cp, i) => Math.abs(A.norm360(cp.lon - hi.cusps[0].lon) - i * 30) < 1e-6));
+  const syd = J.kpChart({ ...input, lat: -33.8688, lon: 151.2093 });
+  check('दक्षिणी गोलार्ध: प्लैसिडस कस्प मान्य, fallback नहीं', syd.fallback === false && syd.cusps.every(cp => isFinite(cp.lon)) && syd.planets.every(p => p.house >= 1 && p.house <= 12));
+}
+
 /* ================= 2. क्लाइंट पेज DOM-शिम ================= */
 const jsDir = path.join(ROOT, 'assets/js');
 const src = f => fs.readFileSync(path.join(jsDir, f), 'utf8');
@@ -120,7 +164,8 @@ const SRC = {
   panchang: src('panchang.js'),
   milan: src('milan.js'),
   sadesati: src('sadesati.js'),
-  numerology: src('numerology.js')
+  numerology: src('numerology.js'),
+  kp: src('kp.js')
 };
 // tools-i18n.js को एक बार चलाकर अपेक्षित संदेश निकालें
 const i18nBox = { window: {} };
@@ -300,6 +345,66 @@ for (const { lang, prefix } of LANGS) {
       els['num-form']._handlers.submit({ preventDefault() {} });
       check('बिना नाम → num-card--empty व 2 num-card', (els['nm-main'].innerHTML.match(/num-card--empty/g) || []).length === 1 && (els['nm-main'].innerHTML.match(/class="num-card"/g) || []).length === 2 && els['nm-main'].innerHTML.includes(N.noLatin));
     }
+
+    /* ---- KP ज्योतिष ---- */
+    console.log(`\nKP ज्योतिष पेज ${tag}`);
+    {
+      const els = {
+        'kp-form': mkEl('kp-form'),
+        'kp-name': mkEl('kp-name', { value: '' }), 'kp-date': mkEl('kp-date', { value: '' }),
+        'kp-time': mkEl('kp-time', { value: '10:00' }), 'kp-city': mkEl('kp-city', { value: 'Delhi' }),
+        'kp-result': mkEl('kp-result', { hidden: true }),
+        'kp-summary': mkEl('kp-summary'), 'kp-planets': mkEl('kp-planets'),
+        'kp-cusps': mkEl('kp-cusps'), 'kp-cusp-note': mkEl('kp-cusp-note'),
+        'kp-rp-chips': mkEl('kp-rp-chips'), 'kp-rp-roles': mkEl('kp-rp-roles'),
+        'kp-house': mkEl('kp-house', { value: '1' }), 'kp-sig': mkEl('kp-sig'),
+        'kp-share': mkEl('kp-share'), 'kp-copied': mkEl('kp-copied'),
+        'kph-form': mkEl('kph-form'), 'kph-num': mkEl('kph-num', { value: '' }),
+        'kph-result': mkEl('kph-result', { hidden: true })
+      };
+      const { historyUrls, alerts } = runClient({ lang, pathname: `${base}${prefix}/kp/`, pageScript: SRC.kp, els });
+      const P = TI[lang].kp, K = KI[lang], L = TI[lang].vals.lord;
+      check('शुरू में परिणाम व होररी छिपे', els['kp-result'].hidden === true && els['kph-result'].hidden === true);
+      els['kp-form']._handlers.submit({ preventDefault() {} });
+      check('बिना तिथि → localized alert', alerts.length === 1 && alerts[0] === P.alertDateTime && els['kp-result'].hidden === true, alerts[0]);
+      alerts.length = 0;
+      els['kp-date'].value = '1994-06-12'; els['kp-time'].value = '06:30'; els['kp-name'].value = 'Rahul';
+      els['kp-form']._handlers.submit({ preventDefault() {} });
+      const sum = els['kp-summary'].innerHTML, pl = els['kp-planets'].innerHTML, cu = els['kp-cusps'].innerHTML;
+      check('परिणाम दिखा, कोई alert नहीं', alerts.length === 0 && isHidden(els['kp-result']), alerts.join(' | '));
+      check('URL: name, dob, bt, city', historyUrls[historyUrls.length - 1] === `${urlBase}/kp/?name=Rahul&dob=1994-06-12&bt=06%3A30&city=Delhi`, historyUrls[historyUrls.length - 1]);
+      check('सार: अयनांश, मिथुन लग्न, पुनर्वसु पद 3, नाम', sum.includes(P.ayanamsa) && sum.includes(K.rashis[2]) && sum.includes(K.nakshatras[6]) && sum.includes(P.pada + ' 3') && sum.includes('Rahul') && sum.includes(P.placidus), sum.slice(0, 200));
+      check('ग्रह तालिका: 9 पंक्तियाँ, 9 शीर्षक', (pl.match(/<tr>/g) || []).length === 10 && (pl.match(/<th>/g) || []).length === 9, String((pl.match(/<tr>/g) || []).length));
+      check('ग्रह तालिका में स्थानीय ग्रह-स्वामी नाम', pl.includes(L.Mercury) && pl.includes(L.Saturn) && pl.includes(L.Rahu));
+      check('गति बैज: 3 वक्री, 6 मार्गी', (pl.match(new RegExp('badge--red">' + P.retro, 'g')) || []).length === 3 && (pl.match(new RegExp('badge--green">' + P.direct, 'g')) || []).length === 6);
+      check('कस्प तालिका: 12 पंक्तियाँ, 8 शीर्षक, पहला 11° 46′', (cu.match(/<tr>/g) || []).length === 13 && (cu.match(/<th>/g) || []).length === 8 && cu.includes('11° 46′') && cu.includes(P.thCusps[0]), cu.slice(0, 160));
+      check('कस्प नोट प्लैसिडस (fallback नहीं)', els['kp-cusp-note'].textContent === P.cuspNote && P.cuspNote.includes(P.placidus), els['kp-cusp-note'].textContent);
+      check('RP: 6 चिप, बुध ×2, 7 भूमिका पंक्तियाँ', (els['kp-rp-chips'].innerHTML.match(/class="chip /g) || []).length === 6 && els['kp-rp-chips'].innerHTML.includes(L.Mercury) && els['kp-rp-chips'].innerHTML.includes('2') && (els['kp-rp-roles'].innerHTML.match(/class="kp-role"/g) || []).length === 7 && els['kp-rp-roles'].innerHTML.includes(P.roles.day) && els['kp-rp-roles'].innerHTML.includes(L.Sun), els['kp-rp-chips'].innerHTML.slice(0, 140));
+      const sig1 = els['kp-sig'].innerHTML;
+      check('भाव-सूचक 4 स्तर (A–D), भाव 1: चन्द्र/बुध/शुक्र', (sig1.match(/class="kp-sig-row"/g) || []).length === 4 && sig1.includes(P.sig.a) && sig1.includes(P.sig.d) && sig1.includes(L.Moon) && sig1.includes(L.Mercury) && sig1.includes(L.Venus), sig1.slice(0, 180));
+      els['kp-house'].value = '5';
+      els['kp-house']._handlers.change();
+      const sig5 = els['kp-sig'].innerHTML;
+      check('भाव बदलने पर सूचक बदलते हैं (भाव 5: गुरु/राहु)', sig5 !== sig1 && sig5.includes(L.Jupiter) && sig5.includes(L.Rahu) && (sig5.match(/class="kp-sig-row"/g) || []).length === 4, sig5.slice(0, 160));
+      // होररी
+      els['kph-form']._handlers.submit({ preventDefault() {} });
+      check('खाली होररी → localized alert', alerts.length === 1 && alerts[0] === P.horary.alert && els['kph-result'].hidden === true, alerts[0]);
+      alerts.length = 0;
+      els['kph-num'].value = '1';
+      els['kph-form']._handlers.submit({ preventDefault() {} });
+      const h1 = els['kph-result'].innerHTML;
+      check('होररी 1: मेष, अश्विनी, केतु, सीमा 0°–0°46′40″ व URL h=1', isHidden(els['kph-result']) && h1.includes('#1') && h1.includes(K.rashis[0]) && h1.includes(K.nakshatras[0]) && h1.includes(L.Ketu) && h1.includes('0° 46′ 40″') && h1.includes(P.horary.range) && historyUrls[historyUrls.length - 1].endsWith('&h=1'), historyUrls[historyUrls.length - 1]);
+      els['kph-num'].value = '250';
+      els['kph-form']._handlers.submit({ preventDefault() {} });
+      check('होररी 250 → alert', alerts.length === 1 && alerts[0] === P.horary.alert, alerts[0]);
+      alerts.length = 0;
+      els['kph-num'].value = '249';
+      els['kph-form']._handlers.submit({ preventDefault() {} });
+      const h249 = els['kph-result'].innerHTML;
+      check('होररी 249: मीन, रेवती, उप शनि, सीमा 30°00′ तक', h249.includes('#249') && h249.includes(K.rashis[11]) && h249.includes(K.nakshatras[26]) && h249.includes(L.Saturn) && h249.includes('30° 00′ 00″'), h249.slice(0, 220));
+      check('कोई undefined/NaN नहीं', noUndef(sum + pl + cu + els['kp-rp-chips'].innerHTML + els['kp-rp-roles'].innerHTML + sig1 + sig5 + h1 + h249), ((sum + pl + cu + h249).match(/undefined|NaN|\{[a-zA-Z]+\}/g) || []).slice(0, 5).join(','));
+      check('साझा बटन हैंडलर मौजूद', typeof els['kp-share']._handlers.click === 'function');
+    }
   }
 }
 
@@ -330,6 +435,12 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
   const r = runClient({ lang: 'en', pathname: '/numerology/', search: '?dob=1994-06-12&name=DHEERAJ', pageScript: SRC.numerology, els });
   check('?dob&name → auto-run (3 num-card)', r.alerts.length === 0 && els['num-result'].hidden === false && (els['nm-main'].innerHTML.match(/class="num-card"/g) || []).length === 3);
 }
+{
+  // KP: ?dob&bt&city&h → auto-run KP + होररी, /rashigyan प्रीफ़िक्स
+  const els = { 'kp-form': mkEl('kp-form'), 'kp-name': mkEl('kp-name', { value: '' }), 'kp-date': mkEl('kp-date', { value: '' }), 'kp-time': mkEl('kp-time', { value: '10:00' }), 'kp-city': mkEl('kp-city', { value: 'दिल्ली' }), 'kp-result': mkEl('kp-result', { hidden: true }), 'kp-summary': mkEl('kp-summary'), 'kp-planets': mkEl('kp-planets'), 'kp-cusps': mkEl('kp-cusps'), 'kp-cusp-note': mkEl('kp-cusp-note'), 'kp-rp-chips': mkEl('kp-rp-chips'), 'kp-rp-roles': mkEl('kp-rp-roles'), 'kp-house': mkEl('kp-house', { value: '1' }), 'kp-sig': mkEl('kp-sig'), 'kp-share': mkEl('kp-share'), 'kp-copied': mkEl('kp-copied'), 'kph-form': mkEl('kph-form'), 'kph-num': mkEl('kph-num', { value: '' }), 'kph-result': mkEl('kph-result', { hidden: true }) };
+  const r = runClient({ lang: 'en', pathname: '/rashigyan/en/kp/', search: '?dob=1994-06-12&bt=06:30&city=Delhi&h=100', pageScript: SRC.kp, els });
+  check('?dob&bt&city&h → auto-run KP + होररी, प्रीफ़िक्स', r.alerts.length === 0 && els['kp-result'].hidden === false && els['kph-result'].hidden === false && els['kp-city'].value === 'Delhi' && els['kph-result'].innerHTML.includes('#100') && r.historyUrls[0] === 'https://rashigyan.in/rashigyan/en/kp/?dob=1994-06-12&bt=06%3A30&city=Delhi&h=100', r.historyUrls[0]);
+}
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }
-console.log('\n✓ ज्योतिष इंजन व चारों टूल पेज (hi/en/hg) सही');
+console.log('\n✓ ज्योतिष इंजन व पाँचों टूल पेज (hi/en/hg) सही');

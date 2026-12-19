@@ -45,10 +45,10 @@ check('2000-01-01 चन्द्र स्वाती नक्षत्र', 
 console.log('बिल्ड आउटपुट:');
 const htmlFiles = [];
 (function walk(dir) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) htmlFiles.push(p); } })(DIST);
-check('87+ HTML पेज बने (3 भाषाएँ)', htmlFiles.length >= 87, String(htmlFiles.length));
-for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'panchang/index.html', 'milan/index.html', 'sadesati/index.html', 'numerology/index.html', 'nakshatra/index.html', 'ratna/index.html', 'rudraksha/index.html', 'puja/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt',
-  'en/index.html', 'en/rashifal/mesh/index.html', 'en/kundli/index.html', 'en/panchang/index.html', 'en/milan/index.html', 'en/sadesati/index.html', 'en/numerology/index.html', 'en/about/index.html',
-  'hinglish/index.html', 'hinglish/rashifal/meen/index.html', 'hinglish/kundli/index.html', 'hinglish/panchang/index.html', 'hinglish/milan/index.html', 'hinglish/sadesati/index.html', 'hinglish/numerology/index.html', 'hinglish/disclaimer/index.html']) {
+check('90+ HTML पेज बने (3 भाषाएँ)', htmlFiles.length >= 90, String(htmlFiles.length));
+for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'panchang/index.html', 'milan/index.html', 'sadesati/index.html', 'numerology/index.html', 'kp/index.html', 'nakshatra/index.html', 'ratna/index.html', 'rudraksha/index.html', 'puja/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt',
+  'en/index.html', 'en/rashifal/mesh/index.html', 'en/kundli/index.html', 'en/panchang/index.html', 'en/milan/index.html', 'en/sadesati/index.html', 'en/numerology/index.html', 'en/kp/index.html', 'en/about/index.html',
+  'hinglish/index.html', 'hinglish/rashifal/meen/index.html', 'hinglish/kundli/index.html', 'hinglish/panchang/index.html', 'hinglish/milan/index.html', 'hinglish/sadesati/index.html', 'hinglish/numerology/index.html', 'hinglish/kp/index.html', 'hinglish/disclaimer/index.html']) {
   check('फ़ाइल मौजूद: ' + needed, fs.existsSync(path.join(DIST, needed)));
 }
 const rawHome = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -117,8 +117,11 @@ const hgSS = readHTML('hinglish/sadesati/index.html');
 const hiNum = readHTML('numerology/index.html');
 const enNum = readHTML('en/numerology/index.html');
 const hgNum = readHTML('hinglish/numerology/index.html');
+const hiKp = readHTML('kp/index.html');
+const enKp = readHTML('en/kp/index.html');
+const hgKp = readHTML('hinglish/kp/index.html');
 const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js']];
-for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi sadesati', hiSS, 'sadesati.js'], ['en sadesati', enSS, 'sadesati.js'], ['hg sadesati', hgSS, 'sadesati.js'], ['hi numerology', hiNum, 'numerology.js'], ['en numerology', enNum, 'numerology.js'], ['hg numerology', hgNum, 'numerology.js']]) {
+for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi sadesati', hiSS, 'sadesati.js'], ['en sadesati', enSS, 'sadesati.js'], ['hg sadesati', hgSS, 'sadesati.js'], ['hi numerology', hiNum, 'numerology.js'], ['en numerology', enNum, 'numerology.js'], ['hg numerology', hgNum, 'numerology.js'], ['hi kp', hiKp, 'kp.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js']]) {
   const all = [...toolScripts[0], own];
   const missingJs = all.filter(s => !html.includes(`<script src="/assets/js/${s}" defer></script>`));
   check(`${name}: ज़रूरी स्क्रिप्ट्स`, missingJs.length === 0, missingJs.join(','));
@@ -137,14 +140,17 @@ check('hg साढ़े साती कॉपी', hgSS.includes('Sade Sati a
 check('अंक ज्योतिष फ़ॉर्म (hi)', hiNum.includes('id="num-form"') && hiNum.includes('id="nm-date"') && hiNum.includes('id="nm-name"') && hiNum.includes('अंक ज्योतिष कैलकुलेटर – मूलांक, भाग्यांक और नामांक') && hiNum.includes('मूलांक (Psychic Number)'));
 check('en अंक ज्योतिष कॉपी', enNum.includes('Numerology Calculator – Mulank, Bhagyank and Namank') && enNum.includes('Read my numbers'));
 check('hg अंक ज्योतिष कॉपी', hgNum.includes('Numerology Calculator – Mulank, Bhagyank aur Namank') && hgNum.includes('Numerology dekhein'));
-check('नए टूल पेज FAQPage + WebApplication JSON-LD', hiPanchang.includes('"FAQPage"') && hiPanchang.includes('"WebApplication"') && hiMilan.includes('"FAQPage"') && hiSS.includes('"FAQPage"') && hiNum.includes('"FAQPage"'));
-check('नए टूल पेज hreflang (en पंचांग)', enPanchang.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/panchang/"') && enPanchang.includes('rel="canonical" href="https://rashigyan.in/en/panchang/"') && enPanchang.includes('hreflang="x-default" href="https://rashigyan.in/panchang/"'));
-check('होम नेव में नए टूल लिंक (hi)', ['/milan/', '/panchang/', '/sadesati/', '/numerology/'].every(p => home.includes(`href="${p}"`)));
-check('en होम नेव/फुटर में /en/ लिंक', ['/en/milan/', '/en/panchang/', '/en/sadesati/', '/en/numerology/'].every(p => enHome.includes(`href="${p}"`)));
-check('hinglish होम में /hinglish/ लिंक', ['/hinglish/milan/', '/hinglish/panchang/', '/hinglish/sadesati/', '/hinglish/numerology/'].every(p => hgHome.includes(`href="${p}"`)));
-check('होम टूल्स ग्रिड में पंचांग/मिलान/साढ़े साती/अंक ज्योतिष कार्ड', ['आज का पंचांग', 'कुंडली मिलान', 'साढ़े साती कैलकुलेटर', 'अंक ज्योतिष'].every(t => home.includes(t)));
-check('sitemap में नए टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/numerology/', '/en/numerology/', '/hinglish/numerology/'].every(p => sitemap.includes(`https://rashigyan.in${p}<`)));
-check('sitemap में 84+ URL (404 को छोड़कर 28×3)', (sitemap.match(/<loc>/g) || []).length >= 84, String((sitemap.match(/<loc>/g) || []).length));
+check('KP फ़ॉर्म (hi) — कुंडली + होररी 249', hiKp.includes('id="kp-form"') && hiKp.includes('id="kp-date"') && hiKp.includes('id="kp-time"') && hiKp.includes('id="kp-city"') && hiKp.includes('id="kph-form"') && hiKp.includes('id="kph-num"') && hiKp.includes('KP ज्योतिष कैलकुलेटर – कृष्णमूर्ति पद्धति से कुंडली') && hiKp.includes('KP होररी 249') && hiKp.includes('प्लैसिडस'));
+check('en KP कॉपी', enKp.includes('KP Astrology Calculator – Krishnamurti Paddhati Birth Chart') && enKp.includes('Create KP chart') && enKp.includes('KP Horary 249') && enKp.includes('Placidus'));
+check('hg KP कॉपी', hgKp.includes('KP Jyotish Calculator – Krishnamurti Paddhati se Kundli') && hgKp.includes('KP kundli banayein') && hgKp.includes('KP Horary 249'));
+check('नए टूल पेज FAQPage + WebApplication JSON-LD', hiPanchang.includes('"FAQPage"') && hiPanchang.includes('"WebApplication"') && hiMilan.includes('"FAQPage"') && hiSS.includes('"FAQPage"') && hiNum.includes('"FAQPage"') && hiKp.includes('"FAQPage"') && hiKp.includes('"WebApplication"') && enKp.includes('"FAQPage"'));
+check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/panchang/"') && enPanchang.includes('rel="canonical" href="https://rashigyan.in/en/panchang/"') && enPanchang.includes('hreflang="x-default" href="https://rashigyan.in/panchang/"') && enKp.includes('hreflang="hi-Latn" href="https://rashigyan.in/hinglish/kp/"') && enKp.includes('rel="canonical" href="https://rashigyan.in/en/kp/"') && enKp.includes('hreflang="x-default" href="https://rashigyan.in/kp/"'));
+check('होम नेव में नए टूल लिंक (hi)', ['/milan/', '/panchang/', '/sadesati/', '/numerology/', '/kp/'].every(p => home.includes(`href="${p}"`)));
+check('en होम नेव/फुटर में /en/ लिंक', ['/en/milan/', '/en/panchang/', '/en/sadesati/', '/en/numerology/', '/en/kp/'].every(p => enHome.includes(`href="${p}"`)));
+check('hinglish होम में /hinglish/ लिंक', ['/hinglish/milan/', '/hinglish/panchang/', '/hinglish/sadesati/', '/hinglish/numerology/', '/hinglish/kp/'].every(p => hgHome.includes(`href="${p}"`)));
+check('होम टूल्स ग्रिड में पंचांग/मिलान/साढ़े साती/अंक ज्योतिष/KP कार्ड', ['आज का पंचांग', 'कुंडली मिलान', 'साढ़े साती कैलकुलेटर', 'अंक ज्योतिष', 'KP ज्योतिष'].every(t => home.includes(t)));
+check('sitemap में नए टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/numerology/', '/en/numerology/', '/hinglish/numerology/', '/kp/', '/en/kp/', '/hinglish/kp/'].every(p => sitemap.includes(`https://rashigyan.in${p}<`)));
+check('sitemap में 87+ URL (404 को छोड़कर 29×3)', (sitemap.match(/<loc>/g) || []).length >= 87, String((sitemap.match(/<loc>/g) || []).length));
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
 const enBad = [];
 for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {

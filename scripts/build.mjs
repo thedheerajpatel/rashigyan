@@ -1302,6 +1302,132 @@ ${ctaBand(L.lang)}
   }), 'numerology.js');
 }
 
+/* ---- KP ज्योतिष ---- */
+function kpPage(L) {
+  const c = L.copy.kp, r = c.result, l = c.labels, h = c.horary;
+  const items = [['/', L.t.homeLabel], ['/kp/', c.crumb]];
+  const cities = L.copy.kundli.cities;
+  const houseOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="kp-form" novalidate>
+      <div class="form-grid form-grid--3">
+        <div class="field">
+          <label for="kp-name">${l.name}</label>
+          <input id="kp-name" name="name" type="text" placeholder="${l.namePh}" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="kp-date">${l.date}</label>
+          <input id="kp-date" name="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="kp-time">${l.time}</label>
+          <input id="kp-time" name="time" type="time" required value="10:00">
+        </div>
+        <div class="field field--full">
+          <label for="kp-city">${l.city}</label>
+          <input id="kp-city" name="city" type="text" list="kp-cities" placeholder="${l.cityPh}" value="${c.defaultCity}">
+          <datalist id="kp-cities">${cities.map(x => `<option value="${x}"></option>`).join('')}</datalist>
+          <small>${l.cityFallback}</small>
+        </div>
+      </div>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn--gold" type="submit">${l.submit}</button>
+        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+      </div>
+      <p class="form-note">${l.privacy}</p>
+    </form>
+  </div>
+
+  <section class="result-panel" id="kp-result" hidden aria-live="polite">
+    <div class="tool-bar">
+      <button class="btn btn--line btn--sm" type="button" id="kp-share">${r.share}</button>
+      <span class="copy-status" id="kp-copied" role="status"></span>
+    </div>
+    <div class="card">
+      <h2>${r.summaryTitle}</h2>
+      <div id="kp-summary"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>${r.planetsTitle}</h2>
+      <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
+      <p class="form-note">${r.planetsNote}</p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>${r.cuspsTitle}</h2>
+      <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
+      <p class="form-note" id="kp-cusp-note"></p>
+    </div>
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <h2>${r.rpTitle}</h2>
+        <div class="chip-row" id="kp-rp-chips"></div>
+        <div class="kp-roles" id="kp-rp-roles"></div>
+        <p class="form-note">${r.rpNote}</p>
+      </div>
+      <div class="card">
+        <h2>${r.sigTitle}</h2>
+        <div class="field" style="max-width:180px">
+          <label for="kp-house">${r.houseLabel}</label>
+          <select id="kp-house">${houseOpts}</select>
+        </div>
+        <div id="kp-sig" style="margin-top:12px"></div>
+        <p class="form-note">${r.sigNote}</p>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
+  </section>
+</div>
+${adSlot('bottom', L.lang)}
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="card">
+      <span class="eyebrow">${h.eyebrow}</span>
+      <h2>${h.h2}</h2>
+      <p>${h.p}</p>
+      <form id="kph-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="kph-num">${l.horaryNum}</label>
+            <input id="kph-num" name="num" type="number" min="1" max="249" inputmode="numeric" required>
+            <small>${l.horaryHint}</small>
+          </div>
+          <div class="field" style="justify-content:flex-end">
+            <button class="btn btn--gold" type="submit">${l.horarySubmit}</button>
+          </div>
+        </div>
+      </form>
+      <div id="kph-result" hidden aria-live="polite" style="margin-top:18px"></div>
+      <p class="form-note">${h.note}</p>
+    </div>
+  </div>
+</section>
+
+${explainSection(c, 'grid--3')}
+${ctaBand(L.lang)}
+`;
+
+  return withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/kp/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'kp.js');
+}
+
 /* ---------------- स्टैटिक पेज ---------------- */
 function simplePage(L, copy, pathKey) {
   const items = [['/', L.t.homeLabel], [pathKey, copy.crumb]];
@@ -1391,6 +1517,7 @@ function sitemap() {
     ['/panchang/', '0.9', 'daily'],
     ['/sadesati/', '0.8', 'monthly'],
     ['/numerology/', '0.8', 'monthly'],
+    ['/kp/', '0.8', 'monthly'],
     ['/nakshatra/', '0.7', 'monthly'],
     ['/ratna/', '0.7', 'monthly'],
     ['/rudraksha/', '0.7', 'monthly'],
@@ -1443,6 +1570,7 @@ function build() {
     write(`${base}panchang/index.html`, panchangPage(L));
     write(`${base}sadesati/index.html`, sadesatiPage(L));
     write(`${base}numerology/index.html`, numerologyPage(L));
+    write(`${base}kp/index.html`, kpPage(L));
     write(`${base}nakshatra/index.html`, nakshatraPage(L));
     write(`${base}ratna/index.html`, ratnaPage(L));
     write(`${base}rudraksha/index.html`, rudrakshaPage(L));

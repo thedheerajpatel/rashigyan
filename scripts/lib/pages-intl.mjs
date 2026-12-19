@@ -295,6 +295,59 @@ export const PAGES_EN = {
     seoDesc: 'Free numerology from your date of birth and name – Mulank, Bhagyank, Namank, ruling planet, nature, lucky number, colour, day and simple remedies in plain English.'
   },
 
+  kp: {
+    crumb: 'KP Astrology',
+    eyebrow: 'Krishnamurti Paddhati · Star-sub lords · Placidus houses',
+    h1: 'KP Astrology Calculator – Krishnamurti Paddhati Birth Chart',
+    lead: 'Enter your birth date, time and place to get your KP ayanamsa, lagna, rashi and nakshatra, star-sub-sub lords of the planets, Placidus cusps, significators, ruling planets and the KP Horary 249 lookup. Everything is calculated in your browser.',
+    labels: {
+      name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
+      date: 'Date of birth', time: 'Time of birth', city: 'Place of birth', cityPh: 'e.g. Delhi, Mumbai, Jaipur…',
+      cityFallback: 'If your city is not in the list, the calculation uses Varanasi longitude – lagna and cusps may differ by a few minutes.',
+      submit: 'Create KP chart',
+      tzNote: 'Indian Standard Time (IST) · KP ayanamsa (Lahiri − 5°48′40″) · Placidus houses',
+      privacy: 'Your birth details are never sent to a server – the whole calculation runs on your phone or computer.',
+      horaryNum: 'Horary number (1–249)', horaryHint: 'Hold your question in mind and pick a number from 1 to 249.',
+      horarySubmit: 'Show horary segment', horaryAlert: 'Please enter a number between 1 and 249.'
+    },
+    defaultCity: 'Delhi',
+    result: {
+      summaryTitle: 'KP chart summary',
+      planetsTitle: 'Planetary positions in KP',
+      cuspsTitle: 'House cusps – Placidus',
+      rpTitle: 'Ruling planets',
+      sigTitle: 'House significators',
+      houseLabel: 'Choose house',
+      share: 'Copy link', copied: 'Link copied',
+      planetsNote: 'Houses are fixed by Placidus cusps, not by signs. Rahu and Ketu are mean nodes; a negative speed is shown as retrograde.',
+      sigNote: 'A: star lords of occupants · B: occupants · C: star lord of the house lord · D: house lord. Rahu and Ketu act as agents of their sign, star and sub lords.',
+      rpNote: 'Sign, star and sub lords of the lagna and Moon, plus the day lord – a planet that appears more often is considered stronger.',
+      resultNote: 'The KP ayanamsa here is Lahiri minus 5°48′40″, which stays very close to the Swiss Ephemeris Krishnamurti value. Planetary positions are approximate – have a full chart checked by a qualified KP astrologer before deciding anything. This tool is for information only, not a prediction or guarantee.'
+    },
+    horary: {
+      eyebrow: 'KP Horary',
+      h2: 'KP Horary 249 – sign, nakshatra and sub lord from a number',
+      p: 'The horary table has 249 segments – star-sub divisions cut at sign boundaries. Hold your question, choose a number and see its sign, sign lord, nakshatra, star lord, sub lord and sub-sub lord.',
+      note: 'This is only a lookup of the horary table. A real KP horary reading also weighs the question house, significators, ruling planets and dasha – consult a qualified astrologer.'
+    },
+    explainEyebrow: 'Understanding KP', explainH2: 'What KP astrology is and how to read it',
+    cards: [
+      ['KP ayanamsa and Placidus houses', 'KP uses an ayanamsa about 5°48′ less than Lahiri and Placidus house cusps. House boundaries can therefore fall away from sign boundaries, and a planet may sit in a house outside its own sign.'],
+      ['Nakshatra, sub and sub-sub lords', 'Each nakshatra spans 13°20′ and is divided into nine sub parts in Vimshottari proportion. The sub lord shows the direction a matter takes; the sub-sub lord gives a finer clue.'],
+      ['Ruling planets (RP)', 'The sign, star and sub lords of the lagna and Moon, together with the day lord, form the ruling planets. A planet that appears more than once is stronger – KP horary uses this to confirm the answer.'],
+      ['House significators', 'Which planets carry a house\'s work is read at four levels: star lords of the occupants (A), the occupants themselves (B), the star lord of the house lord (C) and the house lord (D).'],
+      ['KP Horary 249', 'The horary table has 249 segments cut at sign boundaries. A number gives its sign, sign lord, nakshatra, star lord, sub lord and sub-sub lord – the starting point of horary analysis.']
+    ],
+    faqs: [
+      ['What is the main difference between KP and traditional Vedic astrology?', 'KP judges through star-sub lords and Placidus houses, while traditional Parashari astrology leans more on sign houses, yogas and dasha. Both are valid within their own tradition; the reading can point in different directions.'],
+      ['How accurate is the KP ayanamsa used here?', 'We subtract 5°48′40″ from the Lahiri ayanamsa, which stays within about 0.005° of the Swiss Ephemeris Krishnamurti value. Planetary positions come from an approximate ephemeris, so a difference of a few arc-minutes is possible.'],
+      ['Why do the house cusps not match the signs?', 'KP uses Placidus cusps, which do not fall on 30° sign boundaries. House 1 may begin at the end of Gemini instead of Cancer – that is normal in KP, and significators are built from these cusps.'],
+      ['Does horary 249 directly give a yes or no?', 'No. The horary number gives the sign, nakshatra and sub lords; the yes/no judgement combines the question house, significators, ruling planets and dasha. This tool only provides the table and basic details.']
+    ],
+    seoTitle: 'KP Astrology Calculator – Krishnamurti Chart, Sub Lords and Horary 249',
+    seoDesc: 'Free KP astrology calculator: KP ayanamsa, Placidus house cusps, star-sub-sub lords of the planets, significators, ruling planets and KP Horary 249 – calculated in your browser.'
+  },
+
   about: {
     crumb: 'About Us',
     title: 'About Us',
@@ -711,6 +764,59 @@ export const PAGES_HG = {
     ],
     seoTitle: 'Numerology Calculator – Mulank, Bhagyank aur Namank Jaanein',
     seoDesc: 'Birth date aur naam se free numerology – Mulank, Bhagyank, Namank, ruling planet, swabhav, lucky number, colour, day aur simple upay simple Hinglish me.'
+  },
+
+  kp: {
+    crumb: 'KP Jyotish',
+    eyebrow: 'Krishnamurti Paddhati · Star-sub lords · Placidus houses',
+    h1: 'KP Jyotish Calculator – Krishnamurti Paddhati se Kundli',
+    lead: 'Birth date, time aur place bharo aur pao: KP ayanamsa, lagna, rashi-nakshatra, grahon ke nakshatra-sub-sub lords, Placidus house cusps, significators, ruling planets aur KP Horary 249 lookup. Poori calculation aapke browser me.',
+    labels: {
+      name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
+      date: 'Janm tithi', time: 'Janm samay', city: 'Janm sthan', cityPh: 'jaise: Delhi, Mumbai, Jaipur…',
+      cityFallback: 'Agar city list me nahi hai to calculation Varanasi longitude se hogi – lagna aur cusps me kuch minute ka farak ho sakta hai.',
+      submit: 'KP kundli banayein',
+      tzNote: 'Indian Standard Time (IST) · KP ayanamsa (Lahiri − 5°48′40″) · Placidus houses',
+      privacy: 'Aapki birth details kisi server par nahi bheji jaati – poori calculation aapke phone/computer me hoti hai.',
+      horaryNum: 'Horary number (1–249)', horaryHint: 'Man me sawal rakh kar 1 se 249 ke beech koi number chuno.',
+      horarySubmit: 'Horary segment dekhein', horaryAlert: 'Kripya 1 se 249 ke beech number bharein.'
+    },
+    defaultCity: 'Delhi',
+    result: {
+      summaryTitle: 'KP kundli ka summary',
+      planetsTitle: 'Grahon ki KP position',
+      cuspsTitle: 'House cusps – Placidus',
+      rpTitle: 'Ruling planets',
+      sigTitle: 'House significators',
+      houseLabel: 'House chuno',
+      share: 'Link copy karein', copied: 'Link copy ho gaya',
+      planetsNote: 'Houses Placidus cusps se tay hote hain, rashi se nahi. Rahu-Ketu mean nodes hain; negative speed par retrograde dikhaye jaate hain.',
+      sigNote: 'A: occupants ke star lords · B: occupants · C: house lord ke star lord · D: house lord. Rahu-Ketu apne sign, star aur sub lord ke agent ki tarah kaam karte hain.',
+      rpNote: 'Lagna aur Moon ke sign-star-sub lords, plus day lord – jo grah jitni baar aaye, wo utna strong maana jata hai.',
+      resultNote: 'Yahan KP ayanamsa Lahiri minus 5°48′40″ se nikala jata hai, jo Swiss Ephemeris Krishnamurti value ke bahut kareeb hai. Grah positions approximate hain – koi bhi decision se pehle poori kundli qualified KP astrologer se check karayein. Ye tool sirf jaankari ke liye hai, prediction ya guarantee nahi.'
+    },
+    horary: {
+      eyebrow: 'KP Horary',
+      h2: 'KP Horary 249 – number se rashi, nakshatra aur sub lord',
+      p: 'Horary table me 249 segments hain – sign boundaries par kate star-sub divisions. Sawal man me rakh kar number chuno aur uska sign, sign lord, nakshatra, star lord, sub lord aur sub-sub lord dekho.',
+      note: 'Ye sirf horary table ka lookup hai. Asli KP horary reading me question house, significators, ruling planets aur dasha bhi dekhi jaati hai – qualified astrologer se salah lein.'
+    },
+    explainEyebrow: 'KP samjho', explainH2: 'KP Jyotish kya hai aur kaise padhein',
+    cards: [
+      ['KP ayanamsa aur Placidus houses', 'KP me Lahiri se lagbhag 5°48′ kam ayanamsa aur Placidus house cusps use hote hain. Isliye house boundaries sign boundaries se alag ho sakti hain, aur grah apni rashi ke bahar bhi house me baith sakta hai.'],
+      ['Nakshatra, sub aur sub-sub lords', 'Har nakshatra 13°20′ ka hota hai aur Vimshottari proportion me nau sub parts me bantta hai. Sub lord batata hai ki matter kis direction me jayega; sub-sub lord usse bhi finer clue deta hai.'],
+      ['Ruling planets (RP)', 'Lagna aur Moon ke sign, star aur sub lords, plus day lord milkar ruling planets banate hain. Jo grah ek se zyada baar aaye wo stronger maana jata hai – KP horary me isi se answer confirm kiya jata hai.'],
+      ['House significators', 'Kisi house ka kaam kaun se grahon se juda hai, ye chaar levels par dekha jata hai: occupants ke star lords (A), occupants (B), house lord ke star lord (C) aur house lord (D).'],
+      ['KP Horary 249', 'Horary table me sign boundaries par kate 249 segments hain. Number se sign, sign lord, nakshatra, star lord, sub lord aur sub-sub lord milte hain – yahi horary analysis ki shuruaat hai.']
+    ],
+    faqs: [
+      ['KP aur traditional Vedic astrology me main farak kya hai?', 'KP star-sub lords aur Placidus houses se judge karta hai, jabki traditional Parashari astrology sign houses, yogas aur dasha par zyada zor deta hai. Dono apni-apni tradition me valid hain; reading ki direction alag ho sakti hai.'],
+      ['Yahan ka KP ayanamsa kitna accurate hai?', 'Hum Lahiri ayanamsa se 5°48′40″ ghataate hain, jo Swiss Ephemeris Krishnamurti value se lagbhag 0.005° ke andar rehta hai. Grah positions approximate ephemeris se aate hain, isliye kuch arc-minutes ka farak possible hai.'],
+      ['House cusps rashi se match kyun nahi karte?', 'KP Placidus cusps use karta hai, jo 30° sign boundaries par nahi hote. House 1 Cancer ke bajaye Gemini ke end se shuru ho sakta hai – KP me ye normal hai aur significators inhi cusps se bante hain.'],
+      ['Kya horary 249 se seedha haan ya nahi pata chalta hai?', 'Nahi. Horary number se sign, nakshatra aur sub lords milte hain; haan/nahi ka judgement question house, significators, ruling planets aur dasha milkar karta hai. Ye tool sirf table aur basic details deta hai.']
+    ],
+    seoTitle: 'KP Jyotish Calculator – Krishnamurti Kundli, Sub Lords aur Horary 249',
+    seoDesc: 'Free KP astrology calculator: KP ayanamsa, Placidus house cusps, grahon ke star-sub-sub lords, significators, ruling planets aur KP Horary 249 – browser me calculation.'
   },
 
   about: {

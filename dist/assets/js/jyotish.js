@@ -382,6 +382,214 @@
     return { mulank: mulank, bhagyank: bhagyank, namank: namank, nameSum: nameSum, counts: counts };
   }
 
+  /* ================= KP पद्धति (कृष्णमूर्ति पद्धति) ================= */
+  // KP अयनांश = लाहिड़ी − 5°48′40″ (Swiss Ephemeris KP ayanamsa मानक; ~5.8111′)
+  var KP_AYAN_DIFF = 5.8111 / 60;
+  var KP_EPS = 23.4392911 * RAD;
+  var KP_SEQ = ['ketu', 'venus', 'sun', 'moon', 'mars', 'rahu', 'jupiter', 'saturn', 'mercury'];
+  var KP_YEARS = { ketu: 7, venus: 20, sun: 6, moon: 10, mars: 7, rahu: 18, jupiter: 16, saturn: 19, mercury: 17 };
+  var KP_PLANETS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
+  var KP_RASHI_LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+  var KP_DAY_LORD = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+  var KP_NAK_LEN = 360 / 27;
+
+  function kpAyanamsa(jd) { return A.ayanamsa(jd) - KP_AYAN_DIFF; }
+
+  // किसी निरयन (KP) देशांतर के लिए राशि, नक्षत्र, चरण, नक्षत्र स्वामी, उप स्वामी व उप-उप स्वामी
+  function kpLords(lon) {
+    lon = norm360(lon);
+    var nak = Math.min(26, Math.floor(lon / KP_NAK_LEN));
+    var pos = lon - nak * KP_NAK_LEN;
+    var starIdx = nak % 9;
+    var acc = 0, subK = 0, subStart = 0, subW = 0;
+    for (var k = 0; k < 9; k++) {
+      var l = KP_SEQ[(starIdx + k) % 9];
+      var w = KP_NAK_LEN * KP_YEARS[l] / 120;
+      if (pos < acc + w || k === 8) { subK = k; subStart = acc; subW = w; break; }
+      acc += w;
+    }
+    var subIdx = (starIdx + subK) % 9;
+    var subPos = pos - subStart;
+    var sAcc = 0, ssK = 0;
+    for (var s = 0; s < 9; s++) {
+      var l2 = KP_SEQ[(subIdx + s) % 9];
+      var w2 = subW * KP_YEARS[l2] / 120;
+      if (subPos < sAcc + w2 || s === 8) { ssK = s; break; }
+      sAcc += w2;
+    }
+    var rashi = Math.floor(lon / 30);
+    return {
+      rashi: rashi, degInSign: lon - rashi * 30,
+      nakshatra: nak, pada: Math.floor(pos / (KP_NAK_LEN / 4)) + 1,
+      starLord: KP_SEQ[starIdx], subLord: KP_SEQ[subIdx], subSubLord: KP_SEQ[(subIdx + ssK) % 9],
+      subStart: nak * KP_NAK_LEN + subStart, subEnd: nak * KP_NAK_LEN + subStart + subW
+    };
+  }
+
+  // RA (डिग्री) → क्रांतिवृत्त देशांतर (तropical)
+  function kpRaToLon(raDeg) {
+    var a = raDeg * RAD;
+    return norm360(Math.atan2(Math.sin(a), Math.cos(a) * Math.cos(KP_EPS)) / RAD);
+  }
+
+  // प्लैसिडस भाव कस्प (tropical, 12) – ध्रुवीय क्षेत्रों में null
+  function kpPlacidus(jd, lat, lon) {
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 62) return null;
+    var ramc = norm360(A.gmst(jd) + lon);
+    var asc = A.ascendantTropical(jd, lat, lon);
+    var mc = kpRaToLon(ramc);
+    var tanPhi = Math.tan(lat * RAD), sinE = Math.sin(KP_EPS);
+    var ok = true;
+    function cuspAt(initOff, fn) {
+      var ra = norm360(ramc + initOff);
+      for (var i = 0; i < 40; i++) {
+        var lam = kpRaToLon(ra);
+        var d = Math.asin(Math.max(-1, Math.min(1, sinE * Math.sin(lam * RAD))));
+        var v = tanPhi * Math.tan(d);
+        if (!isFinite(v) || v > 0.995 || v < -0.995) { ok = false; return 0; }
+        var x = Math.asin(v) / RAD;
+        var nra = norm360(ramc + fn(x));
+        var diff = Math.abs(norm360(nra - ra + 180) - 180);
+        ra = nra;
+        if (diff < 1e-8) break;
+      }
+      return kpRaToLon(ra);
+    }
+    var c11 = cuspAt(30, function (x) { return (90 + x) / 3; });
+    var c12 = cuspAt(60, function (x) { return 2 * (90 + x) / 3; });
+    var c2 = cuspAt(120, function (x) { return 120 + 2 * x / 3; });
+    var c3 = cuspAt(150, function (x) { return 150 + x / 3; });
+    if (!ok) return null;
+    return [asc, c2, c3, norm360(mc + 180), norm360(c11 + 180), norm360(c12 + 180),
+      norm360(asc + 180), norm360(c2 + 180), norm360(c3 + 180), mc, c11, c12];
+  }
+
+  function kpUtcMs(input) {
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    return Date.UTC(input.year, input.month - 1, input.day, input.hour || 0, input.minute || 0) - tz * 3600000;
+  }
+
+  // पूरी KP कुंडली: ग्रह, भाव कस्प (प्लैसिडस), भाव-सूचक, नोड प्रतिनिधित्व
+  function kpChart(input) {
+    var jd = A.toJulian(new Date(kpUtcMs(input)));
+    var ayan = kpAyanamsa(jd);
+    var d0 = jd - 2451543.5;
+    var rahuT = norm360(125.1228 - 0.0529538083 * d0);
+    var trop = {
+      sun: A.sunTropical(jd), moon: A.moonTropical(jd),
+      mars: A.planetTropical('mars', jd), mercury: A.planetTropical('mercury', jd), jupiter: A.planetTropical('jupiter', jd),
+      venus: A.planetTropical('venus', jd), saturn: A.planetTropical('saturn', jd),
+      rahu: rahuT, ketu: norm360(rahuT + 180)
+    };
+    var tropCusps = kpPlacidus(jd, input.lat, input.lon);
+    var fallback = false;
+    if (!tropCusps) {
+      fallback = true;
+      var ascT = A.ascendantTropical(jd, input.lat, input.lon);
+      tropCusps = [];
+      for (var q = 0; q < 12; q++) tropCusps.push(norm360(ascT + q * 30));
+    }
+    var cusps = tropCusps.map(function (c, i) {
+      var L = kpLords(norm360(c - ayan));
+      L.house = i + 1; L.lon = norm360(c - ayan); L.signLord = KP_RASHI_LORD[L.rashi];
+      return L;
+    });
+    function houseOf(lon) {
+      for (var h = 0; h < 12; h++) {
+        var a = cusps[h].lon, b = cusps[(h + 1) % 12].lon;
+        var rel = norm360(lon - a), span = norm360(b - a);
+        if (rel < span - 1e-9) return h + 1;
+      }
+      return 12;
+    }
+    var planets = KP_PLANETS.map(function (key) {
+      var lon = norm360(trop[key] - ayan);
+      var L = kpLords(lon);
+      var spd = (key === 'rahu' || key === 'ketu') ? -0.0529538083 : A.planetSpeed(key, jd);
+      L.key = key; L.lon = lon; L.speed = spd; L.retro = spd < 0;
+      L.signLord = KP_RASHI_LORD[L.rashi]; L.house = houseOf(lon);
+      return L;
+    });
+    var byKey = {};
+    planets.forEach(function (p) { byKey[p.key] = p; });
+    function starOf(key) { return byKey[key] ? byKey[key].starLord : null; }
+    function uniq(list) { return list.filter(function (x, i) { return x && list.indexOf(x) === i; }); }
+    function sortP(list) {
+      return list.slice().sort(function (a, b) { return KP_PLANETS.indexOf(a) - KP_PLANETS.indexOf(b); });
+    }
+    // भाव-सूचक: A) भाव-निवासियों के नक्षत्र स्वामी B) भाव में स्थित ग्रह C) भावेश के नक्षत्र स्वामी D) भावेश
+    var sig = cusps.map(function (c, h) {
+      var occupants = sortP(planets.filter(function (p) { return p.house === h + 1; }).map(function (p) { return p.key; }));
+      var lord = KP_RASHI_LORD[c.rashi];
+      return {
+        house: h + 1, rashi: c.rashi, lord: lord,
+        a: sortP(uniq(occupants.map(starOf))), b: occupants,
+        c: uniq([starOf(lord)]), d: [lord]
+      };
+    });
+    var nodes = ['rahu', 'ketu'].map(function (k) {
+      var p = byKey[k];
+      return { key: k, house: p.house, signLord: p.signLord, starLord: p.starLord, subLord: p.subLord, subSubLord: p.subSubLord };
+    });
+    return {
+      jd: jd, ayanamsa: ayan, ayanLahiri: A.ayanamsa(jd), fallback: fallback,
+      cusps: cusps, planets: planets, sig: sig, nodes: nodes
+    };
+  }
+
+  // रूलिंग प्लैनेट्स (RP): लग्न + चन्द्र के राशि/नक्षत्र/उप स्वामी और दिन स्वामी
+  function kpRuling(input) {
+    var jd = A.toJulian(new Date(kpUtcMs(input)));
+    var ayan = kpAyanamsa(jd);
+    var asc = kpLords(norm360(A.ascendantTropical(jd, input.lat, input.lon) - ayan));
+    var moon = kpLords(norm360(A.moonTropical(jd) - ayan));
+    var wd = new Date(Date.UTC(input.year, input.month - 1, input.day)).getUTCDay();
+    var items = [
+      { role: 'ascStar', lord: asc.starLord }, { role: 'ascSub', lord: asc.subLord }, { role: 'ascSign', lord: KP_RASHI_LORD[asc.rashi] },
+      { role: 'moonStar', lord: moon.starLord }, { role: 'moonSub', lord: moon.subLord }, { role: 'moonSign', lord: KP_RASHI_LORD[moon.rashi] },
+      { role: 'day', lord: KP_DAY_LORD[wd] }
+    ];
+    var count = {};
+    items.forEach(function (it) { count[it.lord] = (count[it.lord] || 0) + 1; });
+    var list = KP_PLANETS.filter(function (k) { return count[k]; }).map(function (k) { return { lord: k, count: count[k] }; });
+    list.sort(function (a, b) { return b.count - a.count || KP_PLANETS.indexOf(a.lord) - KP_PLANETS.indexOf(b.lord); });
+    return { items: items, list: list, weekday: wd, asc: asc, moon: moon };
+  }
+
+  // KP होररी टेबल 1–249: राशि-सीमाओं पर विभाजित (राशि + नक्षत्र + उप) खंड
+  var _kpHorary = null;
+  function kpHoraryTable() {
+    if (_kpHorary) return _kpHorary;
+    var list = [];
+    for (var n = 0; n < 27; n++) {
+      var starStart = n * KP_NAK_LEN, acc = 0, starIdx = n % 9;
+      for (var k = 0; k < 9; k++) {
+        var subL = KP_SEQ[(starIdx + k) % 9];
+        var w = KP_NAK_LEN * KP_YEARS[subL] / 120;
+        var a = starStart + acc, b = a + w;
+        var sA = Math.floor((a + 1e-9) / 30), sB = Math.floor((b - 1e-9) / 30);
+        var pieces = sA === sB ? [[a, b]] : [[a, (sA + 1) * 30], [(sA + 1) * 30, b]];
+        for (var pi = 0; pi < pieces.length; pi++) {
+          var pc = pieces[pi], mid = (pc[0] + pc[1]) / 2;
+          var L = kpLords(mid);
+          list.push({
+            n: list.length + 1, sign: Math.floor(mid / 30), signLord: KP_RASHI_LORD[Math.floor(mid / 30)],
+            star: n, starLord: L.starLord, subLord: L.subLord, subSubLord: L.subSubLord,
+            start: pc[0], end: pc[1]
+          });
+        }
+        acc += w;
+      }
+    }
+    _kpHorary = list;
+    return list;
+  }
+  function kpHorary(num) {
+    num = Math.floor(Number(num));
+    if (!(num >= 1 && num <= 249)) return null;
+    return kpHoraryTable()[num - 1];
+  }
+
   return {
     YOGA_NAMES: YOGA_NAMES,
     KARANA_NAMES: KARANA_NAMES,
@@ -402,6 +610,17 @@
     saturnIngresses: saturnIngresses,
     sadeSatiPlan: sadeSatiPlan,
     numerology: numerology,
-    digitalRoot: digitalRoot
+    digitalRoot: digitalRoot,
+    KP_SEQ: KP_SEQ,
+    KP_YEARS: KP_YEARS,
+    KP_PLANETS: KP_PLANETS,
+    KP_RASHI_LORD: KP_RASHI_LORD,
+    kpAyanamsa: kpAyanamsa,
+    kpLords: kpLords,
+    kpPlacidus: kpPlacidus,
+    kpChart: kpChart,
+    kpRuling: kpRuling,
+    kpHoraryTable: kpHoraryTable,
+    kpHorary: kpHorary
   };
 });
