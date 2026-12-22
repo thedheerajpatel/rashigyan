@@ -32,6 +32,8 @@
   var ayanEl = document.getElementById('kpc-ayanamsa');
   var nodeEl = document.getElementById('kpc-node-mode');
   var btrEl = document.getElementById('kpc-btr-toggle');
+  var btrEvTypeEl = document.getElementById('kpc-btr-event-type');
+  var btrEvDateEl = document.getElementById('kpc-btr-event-date');
 
   var hNumEl = document.getElementById('kpc-h-num');
   var hDateEl = document.getElementById('kpc-h-date');
@@ -120,7 +122,7 @@
     }
   }
 
-  function serializeChart(mode, meta, res, rp, dasha, btrWindows) {
+  function serializeChart(mode, meta, res, rp, dasha, btrWindows, liveTransit, btrEventWindows) {
     var byGoalSer = null;
     if (res.gemstoneAudit && res.gemstoneAudit.byGoal) {
       byGoalSer = {};
@@ -132,6 +134,44 @@
         };
       });
     }
+    var pmSer = null;
+    if (res.promiseMatrix) {
+      pmSer = {};
+      Object.keys(res.promiseMatrix).forEach(function (k) {
+        var m = res.promiseMatrix[k];
+        pmSer[k] = {
+          cusp: m.cusp,
+          subLord: cap(m.subLord),
+          starLord: cap(m.starLord),
+          tenancy: m.tenancy,
+          retro: !!m.retro,
+          supportHits: m.supportHits,
+          opposeHits: m.opposeHits,
+          score: m.score,
+          verdict: m.verdict
+        };
+      });
+    }
+    var ltSer = null;
+    if (liveTransit && Array.isArray(liveTransit.planets)) {
+      ltSer = {
+        asOf: liveTransit.asOf,
+        planets: liveTransit.planets.map(function (p) {
+          return {
+            planet: cap(p.key),
+            natalHouse: p.natalHouse,
+            sign: EN_RASHIS[p.rashi],
+            starLord: cap(p.starLord),
+            subLord: cap(p.subLord),
+            retro: !!p.retro
+          };
+        }),
+        tripleLocks: (liveTransit.tripleLocks || []).map(function (t) {
+          return { planet: cap(t.planet), natalHouse: t.natalHouse, match: t.match };
+        })
+      };
+    }
+    var yr = Number(String(meta.date || '').slice(0, 4)) || 2026;
     var out = {
       mode: mode,
       settings: {
@@ -144,7 +184,9 @@
         time: meta.time,
         city: meta.city,
         ayanamsa: dms(res.ayanamsa, false),
-        houseSystem: res.fallback ? 'Equal (polar fallback)' : 'Placidus'
+        houseSystem: res.fallback ? 'Equal (polar fallback)' : 'Placidus',
+        ephemeris: 'Meeus ELP2000/82 + Ch.22/25 + True Obliquity',
+        deltaTSec: (window.Astro && window.Astro.deltaT) ? Number(window.Astro.deltaT(yr).toFixed(1)) : null
       },
       cusps: res.cusps.map(function (c) {
         return {
@@ -296,6 +338,21 @@
         })
       }
     };
+    if (pmSer) out.promiseMatrix = pmSer;
+    if (ltSer) out.liveTransit = ltSer;
+    if (Array.isArray(btrEventWindows) && btrEventWindows.length) {
+      out.btrEventWindows = btrEventWindows.map(function (w) {
+        return {
+          range: w.fromTime + '–' + w.toTime + ' IST',
+          offsetMin: w.fromOffsetMin + ' to ' + w.toOffsetMin + ' min',
+          ascSubLord: cap(w.ascSubLord),
+          cuspSubLord: cap(w.cuspSubLord),
+          eventDba: w.eventDba,
+          rpMatches: w.rpMatches,
+          score: w.score
+        };
+      });
+    }
     if (Array.isArray(btrWindows) && btrWindows.length) {
       out.btrWindows = btrWindows.map(function (w) {
         return {
@@ -323,7 +380,7 @@
     return out;
   }
 
-  function renderSummary(mode, res, rp, dasha) {
+  function renderSummary(mode, res, rp, dasha, liveTransit) {
     if (statusEl) {
       statusEl.textContent = mode === 'horary'
         ? L.chartLoadedHorary.replace('{n}', String(res.horary.n))
@@ -351,6 +408,12 @@
     }
     if (res.fortuna) {
       items.push([L.fortuna || 'Fortuna (Fo)', 'H' + res.fortuna.house + ' · ' + rashiDisplay(res.fortuna.rashi) + ' (' + lordDisplay(res.fortuna.subLord) + ')']);
+    }
+    if (liveTransit && Array.isArray(liveTransit.tripleLocks) && liveTransit.tripleLocks.length) {
+      var tlTxt = liveTransit.tripleLocks.slice(0, 2).map(function (t) {
+        return lordDisplay(t.planet) + ' H' + t.natalHouse;
+      }).join(', ');
+      items.push(['Gochar Lock', tlTxt]);
     }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
@@ -407,19 +470,27 @@
         };
         var res = J.kpChart(input, opts);
         var rp = J.kpRuling(input);
-        var btrWindows = (btrEl && btrEl.checked && J.kpBtrCheck)
-          ? J.kpBtrCheck(input, 10, rp.list.map(function (x) { return x.lord; }), opts)
+        var btrOn = !!(btrEl && btrEl.checked);
+        var rpLords = rp.list.map(function (x) { return x.lord; });
+        var btrWindows = (btrOn && J.kpBtrCheck)
+          ? J.kpBtrCheck(input, 15, rpLords, opts)
+          : null;
+        var evDate = btrEvDateEl && btrEvDateEl.value;
+        var evType = (btrEvTypeEl && btrEvTypeEl.value) || 'marriage';
+        var btrEventWindows = (btrOn && evDate && J.kpEventBtr)
+          ? J.kpEventBtr(input, evDate, evType, 15, rpLords, opts)
           : null;
         var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
         var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
         var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
+        var liveTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dasha, opts) : null;
 
-        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows);
+        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows, liveTransit, btrEventWindows);
         state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
         if (name) state.urlParams.name = name;
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-        renderSummary('birth', res, rp, dasha);
+        renderSummary('birth', res, rp, dasha, liveTransit);
         resetConversation();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
@@ -455,11 +526,12 @@
         var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
         var res = J.kpHoraryChart(n, input);
         if (!res) { alert(L.alertHorary); return; }
-        state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha);
+        var hTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), res.dasha) : null;
+        state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null);
         state.urlParams = { mode: 'horary', h: n, city: city };
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-        renderSummary('horary', res, res.ruling, res.dasha);
+        renderSummary('horary', res, res.ruling, res.dasha, hTransit);
         resetConversation();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);

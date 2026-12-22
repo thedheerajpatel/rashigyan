@@ -41,7 +41,7 @@ console.log('पंचांग इंजन:');
 }
 {
   const p = J.panchang({ year: 2024, month: 1, day: 25, tzOffset: 5.5, ...DELHI });
-  check('2024-01-25 पूर्णिमा (nameIdx 14) समाप्ति 23:26', p.tithi.index === 14 && p.tithi.nameIdx === 14 && p.tithi.endLabel === '23:26', JSON.stringify(p.tithi));
+  check('2024-01-25 पूर्णिमा (nameIdx 14) समाप्ति 23:25 (Meeus Ch.25)', p.tithi.index === 14 && p.tithi.nameIdx === 14 && p.tithi.endLabel === '23:25', JSON.stringify(p.tithi));
   check('2024-01-25 पुष्य (6) चरण 4', p.nakshatra.index === 6 && p.nakshatra.pada === 4, JSON.stringify(p.nakshatra));
   check('2024-01-25 विष्कुम्भ योग, विष्टि करण', p.yoga.index === 0 && p.yoga.key === 'Vishkambha' && p.karana.nameIdx === 7 && p.karana.key === 'Vishti', JSON.stringify([p.yoga, p.karana]));
 }
@@ -616,6 +616,25 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   const rp = J.kpRuling(pIn);
   const btr = J.kpBtrCheck(pIn, 10, rp.list.map(x => x.lord), { ayanamsaMode: 'newcomb' });
   check('kpBtrCheck ±10 min: वैध विंडो व signLord/starLord/subLord/rpMatches', Array.isArray(btr) && btr.length >= 1 && btr.every(w => !!w.signLord && !!w.starLord && !!w.subLord && w.rpMatches >= 0 && w.rpMatches <= 3 && /^\d{2}:\d{2}$/.test(w.fromTime)), JSON.stringify(btr[0]));
+
+  // All 5 Next-Level Accuracy Upgrades (Ephemeris, Promise Matrix, Live Transit, Event BTR, Topic Rulebook)
+  const nut = A.nutation(jd0);
+  const epsT = A.obliquityTrue(jd0);
+  const dt2026 = A.deltaT(2026);
+  check('Ephemeris upgrade: nutation, obliquityTrue (~23.44°), deltaT (~69–75s)', isFinite(nut.dPsi) && isFinite(nut.dEps) && epsT > 23.4 && epsT < 23.5 && dt2026 > 68 && dt2026 < 80, `${epsT.toFixed(5)} / ${dt2026.toFixed(1)}`);
+
+  const pm = cMean.promiseMatrix;
+  check('Promise Matrix: 9 life areas + verdict/cusp/subLord/score', pm && ['marriage', 'job', 'business', 'wealth', 'property', 'foreign', 'children', 'health', 'litigation'].every(k => pm[k] && pm[k].cusp >= 1 && pm[k].cusp <= 12 && !!pm[k].subLord && typeof pm[k].score === 'number' && !!pm[k].verdict), JSON.stringify(pm && pm.marriage));
+
+  const lt = J.kpLiveTransit(cMean, Date.UTC(2026, 11, 22, 12, 0), d5, { ayanamsaMode: 'newcomb', nodeMode: 'mean' });
+  check('Live Transit (Gochar): 9 ग्रह वैध natalHouse + tripleLocks array', lt && lt.planets.length === 9 && lt.planets.every(p => p.natalHouse >= 1 && p.natalHouse <= 12 && !!p.starLord && !!p.subLord) && Array.isArray(lt.tripleLocks) && lt.asOf.includes('IST'), lt && lt.asOf);
+
+  const evBtr = J.kpEventBtr(pIn, '2016-05-20', 'job', 10, rp.list.map(x => x.lord), { ayanamsaMode: 'newcomb' });
+  check('Event-Based BTR (kpEventBtr): ranked windows + eventDba + score', Array.isArray(evBtr) && evBtr.length >= 1 && evBtr.every(w => !!w.eventDba && !!w.cuspSubLord && typeof w.score === 'number') && (evBtr.length < 2 || evBtr[0].score >= evBtr[1].score), JSON.stringify(evBtr[0]));
+
+  const kpFn = await import(path.join(ROOT, 'functions/api/kp-chat.js'));
+  const det = kpFn.detectTopics('Meri shaadi kab hogi aur career ke liye best gemstone kaunsa hai?');
+  check('Topic-Aware KP Rulebook: detectTopics marriage+career+remedy', det.includes('marriage') && det.includes('career') && det.includes('remedy'), JSON.stringify(det));
 }
 
 /* ================= 4. PlacePicker व /api/places जाँच ================= */

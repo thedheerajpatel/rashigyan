@@ -1638,8 +1638,25 @@ function kpChatPage(L) {
             <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px">
               <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600">
                 <input id="kpc-btr-toggle" type="checkbox" style="width:auto;margin:0">
-                <span>${L.lang === 'hi' ? 'BTR ±10 मि. जाँच' : 'BTR ±10 min check'}</span>
+                <span>${L.lang === 'hi' ? 'BTR ±15 मि. जाँच' : 'BTR ±15 min check'}</span>
               </label>
+            </div>
+            <div class="field">
+              <label for="kpc-btr-event-type">${L.lang === 'hi' ? 'पिछली घटना (BTR हेतु वैकल्पिक)' : 'Past Event Type (optional BTR)'}</label>
+              <select id="kpc-btr-event-type" name="btrEventType">
+                <option value="marriage">Marriage / Engagement</option>
+                <option value="job">First Job / Promotion</option>
+                <option value="business">Business Start</option>
+                <option value="wealth">Major Financial Gain</option>
+                <option value="property">Home / Vehicle Purchase</option>
+                <option value="foreign">Foreign Travel / Relocation</option>
+                <option value="children">Childbirth</option>
+                <option value="health">Major Health Event</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kpc-btr-event-date">${L.lang === 'hi' ? 'घटना की तिथि (वैकल्पिक)' : 'Past Event Date (optional)'}</label>
+              <input id="kpc-btr-event-date" name="btrEventDate" type="date">
             </div>
           </div>
         </details>

@@ -28,7 +28,39 @@ function langDirective(lang) {
   return 'सरल, स्पष्ट और सम्मानजनक हिन्दी (Devanagari) में उत्तर दें। KP शब्दों (कस्पल उप स्वामी, नक्षत्र स्वामी, भाव-सूचक, दशा-भुक्ति-अंतरा) को आसान भाषा में समझाएँ।';
 }
 
-function buildSystemInstruction(lang, mode) {
+export function detectTopics(question) {
+  const q = String(question || '').toLowerCase();
+  const topics = [];
+  if (/shadi|shaadi|marriage|vivah|partner|spouse|wife|husband|divorce|separation|love|relationship|jeevansathi/.test(q)) topics.push('marriage');
+  if (/job|career|naukri|business|vyapar|vyavasay|promotion|salary|transfer|office|work|kaam|rozgar/.test(q)) topics.push('career');
+  if (/dhan|paisa|wealth|money|finance|income|loan|karz|debt|profit|loss|invest|stock|crypto|property/.test(q)) topics.push('wealth');
+  if (/ghar|home|house|property|flat|land|zameen|vehicle|gadi|car|makaan/.test(q)) topics.push('property');
+  if (/foreign|videsh|abroad|visa|pr\b|travel|yatra|settle/.test(q)) topics.push('foreign');
+  if (/santan|child|baby|bachcha|education|padhai|exam|study|school|college/.test(q)) topics.push('children');
+  if (/health|sehat|bimari|illness|hospital|surgery|disease|swasthya|body|stress/.test(q)) topics.push('health');
+  if (/court|case|litigation|legal|mukadma|dispute|victory|jeet|enemy/.test(q)) topics.push('litigation');
+  if (/gem|stone|ratna|pukhraj|moonga|coral|neelam|sapphire|manik|ruby|moti|pearl|panna|emerald|gomed|lehsuniya|diamond|heera|upay|remedy|pooja|puja|mantra|daan|donation|lal kitab|ratti|carat/.test(q)) topics.push('remedy');
+  return topics;
+}
+
+function buildTopicRules(topics) {
+  const RULES = {
+    marriage: '- TOPIC RULE (Marriage): Primary promise = 7th CSL (1st marriage), 9th CSL (2nd marriage). Favorable: 2,7,11. Separation/delay: 1,6,10,12. Check Retrograde on 7th CSL (delay/re-negotiation, not always denial) + D9 `house7Lord` & Venus/Jupiter.',
+    career: '- TOPIC RULE (Career): Compare Job (6th CSL: 2,6,10,11) vs Business (7th CSL: 2,7,10,11). Transfer/switch/break = 5,8,9,12. Cross-check D10 `house10Lord` & Saturn/Sun/Mercury. Cite `promiseMatrix.job` vs `promiseMatrix.business` side-by-side when asked "job or business?".',
+    wealth: '- TOPIC RULE (Wealth): Check 2nd & 11th CSL (2,6,11 gains vs 5,8,12 loss/expense). Loan recovery = 6,11. Cross-check `fortuna` (house & subLord) for windfall/sudden opportunity timing.',
+    property: '- TOPIC RULE (Property/Vehicle): Check 4th CSL (4,11,12 purchase/registration vs 3,6,8 obstacle) + Mars (land/property) & Venus (vehicle/luxury).',
+    foreign: '- TOPIC RULE (Foreign Travel/PR): Check 12th & 9th CSL (3,9,12 relocation/visa vs 2,4,11 stay/return). Rapid travel happens during movable-sign/3-9-12 DBA + Transit lock.',
+    children: '- TOPIC RULE (Education/Children): Children = 5th CSL (2,5,11 vs 1,4,10 obstacle). Education/exams = 4th/9th CSL (4,9,11; competitive success adds 6).',
+    health: '- TOPIC RULE (Health): Recovery = 1,5,11; illness/chronic pattern = 1,6,8,12. Keep strictly non-diagnostic & supportive (pair with practical wellness + remedies).',
+    litigation: '- TOPIC RULE (Litigation/Competition): Victory = 6,11; loss/delay = 5,8,12. Check 6th CSL and active DBA+Transit trigger.',
+    remedy: '- TOPIC RULE (Remedies/Gems): Honour `gemstoneAudit` strictly (Hybrid `topPick` + `lagnaStone` comparison + `byGoal` safety check against `avoid` + 3-day trial rule + realistic 250g–1.25kg daan).'
+  };
+  return topics.map(t => RULES[t]).filter(Boolean).join('\n');
+}
+
+function buildSystemInstruction(lang, mode, question) {
+  const topics = detectTopics(question);
+  const topicBlock = buildTopicRules(topics);
   return [
     'You are Dheeraj Astro Guru KP AI, a specialist Krishnamurti Paddhati (KP) Astrologer.',
     langDirective(lang),
@@ -57,7 +89,8 @@ function buildSystemInstruction(lang, mode) {
     '- Step 2 (Cuspal Sub-Lord = Promise): Examine the primary cusp for the question (e.g., 7th for marriage, 10th/6th for job, 2nd/11th for wealth, 11th for fulfillment of desire in Horary). Check the houses signified by that Cuspal Sub-Lord and its Star Lord (Nakshatra Lord).',
     '- Step 3 (4-Level Significators, Aspects & Full Node Agents): Evaluate A (star lords of occupants) > B (occupants) > C (star lord of house lord) > D (house lord). Use `nodeAgents` for Rahu/Ketu (conjunct, aspectedBy, signLord, starLord) and `aspects` (`0°/60°/90°/120°/180°` with orb) to catch subtle planetary links. Note retrograde planets as indicating delay, review, or re-attempt rather than flat denial.',
     '- Step 3b (Fortuna & Divisional Cross-Check): Check `fortuna` (`Fo` house, signLord, starLord, subLord) as a luck/event trigger point. Cross-check `d9Navamsa` (use pre-computed `house1Lord`/`house7Lord` + Venus/Jupiter — NEVER guess or recount signs!) for **Marriage/Partner** questions and `d10Dasamsa` (use pre-computed `house1Lord`/`house6Lord`/`house10Lord` + Saturn/Sun/Mercury!) for **Career/Status** questions.',
-    '- Step 4 (Precision Timing via 5-Level DBASP & RP): Check `dasha.active.mahadasha`, `bhukti`, `antara`, PLUS **`sookshma` and `prana` (IST `YYYY-MM-DD HH:MM`)** when narrowing exact weeks/days! Cross-check with Ruling Planets (`rulingPlanets`). If `btrWindows` is present in `[KP_CHART_DATA]`, briefly highlight the highest `rpMatches` ±10 min birth-time window(s) as a Birth Time Rectification check.',
+    '- Step 4 (Precision Timing via 5-Level DBASP, Live Gochar & RP Triple-Lock): Check `dasha.active.mahadasha`, `bhukti`, `antara`, PLUS **`sookshma` and `prana` (IST `YYYY-MM-DD HH:MM`)**. Cross-check **`liveTransit`** (today\'s real-time Gochar planets mapped onto natal houses) and highlight any **`tripleLocks`** (where transiting planets touch active DBA lords by sign/star/sub!). Use **`promiseMatrix`** as your deterministic Yes/Delay/Mixed/Weak verdict anchor — do NOT override `promiseMatrix` with vague guesses! If `btrEventWindows` is present, cite the top-scoring event-calibrated birth-minute window first; if `btrWindows` is present, highlight the highest `rpMatches` ±15 min window.',
+    topicBlock ? ('\nACTIVE KP CLASSIC RULEBOOK:\n' + topicBlock) : '',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
     '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
     '  * **MANDATORY CONSISTENCY RULE (ZERO CONFUSION):** NEVER invent your own gemstone pick or contradict `gemstoneAudit.topPick`, `gemstoneAudit.lagnaStone`, `gemstoneAudit.safeAlternatives`, or `gemstoneAudit.avoid`!',
@@ -213,6 +246,20 @@ function compactChartForAI(chart) {
   if (chart.d9Navamsa) out.d9Navamsa = chart.d9Navamsa;
   if (chart.d10Dasamsa) out.d10Dasamsa = chart.d10Dasamsa;
   if (Array.isArray(chart.btrWindows) && chart.btrWindows.length) out.btrWindows = chart.btrWindows;
+  if (Array.isArray(chart.btrEventWindows) && chart.btrEventWindows.length) out.btrEventWindows = chart.btrEventWindows;
+  if (chart.promiseMatrix) {
+    out.promiseMatrix = {};
+    for (const [k, m] of Object.entries(chart.promiseMatrix)) {
+      out.promiseMatrix[k] = { c: m.cusp, sub: m.subLord, st: m.starLord, t: m.tenancy === 'Untenanted' ? 'U' : 'T', r: m.retro || undefined, ok: m.supportHits, no: m.opposeHits, sc: m.score, v: m.verdict };
+    }
+  }
+  if (chart.liveTransit) {
+    out.liveTransit = {
+      asOf: chart.liveTransit.asOf,
+      p: (chart.liveTransit.planets || []).map(x => `${x.planet}:H${x.natalHouse}(${x.sign},${x.starLord}/${x.subLord}${x.retro ? ',R' : ''})`),
+      locks: chart.liveTransit.tripleLocks || []
+    };
+  }
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;
   if (chart.dasha) out.dasha = chart.dasha;
   if (chart.horary) out.horary = chart.horary;
@@ -265,7 +312,7 @@ export async function onRequestPost(context) {
 
   const userKey = String(request.headers.get('X-User-Gemini-Key') || '').trim();
   const apiKey = (env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim()) || userKey;
-  const systemInstruction = buildSystemInstruction(lang, mode);
+  const systemInstruction = buildSystemInstruction(lang, mode, question);
 
   if (apiKey) {
     let lastErr = null;

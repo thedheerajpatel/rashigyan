@@ -563,12 +563,21 @@
       norm360(asc + 180), norm360(c2 + 180), norm360(c3 + 180), mc, c11, c12];
   }
 
-  // प्लैसिडस भाव कस्प (tropical, 12) – ध्रुवीय क्षेत्रों में null
+  // प्लैसिडस भाव कस्प (tropical, 12) – True Obliquity + Apparent Sidereal Time (GAST)
   function kpPlacidus(jd, lat, lon) {
     if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 62) return null;
-    var ramc = norm360(A.gmst(jd) + lon);
+    var oldEps = KP_EPS;
+    var gast = A.gmst(jd);
+    if (A.obliquityTrue && A.nutation) {
+      var epsDeg = A.obliquityTrue(jd);
+      KP_EPS = epsDeg * RAD;
+      gast += A.nutation(jd).dPsi * Math.cos(KP_EPS);
+    }
+    var ramc = norm360(gast + lon);
     var asc = A.ascendantTropical(jd, lat, lon);
-    return kpPlacidusFromRamc(ramc, lat, asc);
+    var cusps = kpPlacidusFromRamc(ramc, lat, asc);
+    KP_EPS = oldEps;
+    return cusps;
   }
 
   function kpUtcMs(input) {
@@ -743,13 +752,15 @@
     });
     var divisional = kpBuildDivisional(planets, cusps[0].lon);
     var gemstoneAudit = kpGemstoneAudit({ cusps: cusps, scripts: scripts });
+    var promiseMatrix = kpPromiseMatrix(cusps, scripts);
     return {
       jd: jd, ayanamsa: ayan, ayanamsaMode: ayanamsaMode, nodeMode: nodeMode,
       ayanLahiri: A.ayanamsa(jd), fallback: fallback,
       cusps: cusps, planets: planets, sig: sig, scripts: scripts, nodes: nodes,
       nodeAgents: nodeAgents, fortuna: fortuna, aspects: aspects.slice(0, 18),
       d9: divisional.d9, d10: divisional.d10,
-      gemstoneAudit: gemstoneAudit
+      gemstoneAudit: gemstoneAudit,
+      promiseMatrix: promiseMatrix
     };
   }
 
@@ -886,6 +897,216 @@
       byGoal: byGoal,
       rankings: rankings
     };
+  }
+
+  // Deterministic Life-Area KP Promise Matrix (9 core domains)
+  var KP_EVENT_RULES = {
+    marriage:   { cusp: 7,  support: [2, 7, 11],     oppose: [1, 6, 10, 12] },
+    job:        { cusp: 6,  support: [2, 6, 10, 11], oppose: [5, 8, 9, 12] },
+    business:   { cusp: 7,  support: [2, 7, 10, 11], oppose: [5, 8, 12] },
+    wealth:     { cusp: 2,  support: [2, 6, 11],     oppose: [5, 8, 12] },
+    property:   { cusp: 4,  support: [4, 11, 12],    oppose: [3, 6, 8] },
+    foreign:    { cusp: 12, support: [3, 9, 12],     oppose: [2, 4, 11] },
+    children:   { cusp: 5,  support: [2, 5, 11],     oppose: [1, 4, 10] },
+    health:     { cusp: 1,  support: [1, 5, 11],     oppose: [6, 8, 12] },
+    litigation: { cusp: 6,  support: [6, 11],        oppose: [5, 8, 12] }
+  };
+
+  function kpPromiseMatrix(cusps, scripts) {
+    var byP = {};
+    (scripts || []).forEach(function (s) { byP[s.key] = s; });
+    var out = {};
+    Object.keys(KP_EVENT_RULES).forEach(function (area) {
+      var rule = KP_EVENT_RULES[area];
+      var cuspObj = cusps[rule.cusp - 1];
+      if (!cuspObj) return;
+      var sc = byP[cuspObj.subLord];
+      var supSet = {}, oppSet = {};
+      rule.support.forEach(function (h) { supSet[h] = 1; });
+      rule.oppose.forEach(function (h) { oppSet[h] = 1; });
+      var supHits = [], oppHits = [];
+      function addH(arr, w) {
+        var pts = 0;
+        (arr || []).forEach(function (h) {
+          if (supSet[h]) {
+            pts += (h === 11 ? w + 2 : w);
+            if (supHits.indexOf(h) === -1) supHits.push(h);
+          }
+          if (oppSet[h]) {
+            pts -= (h === 12 ? w : Math.max(1, w - 1));
+            if (oppHits.indexOf(h) === -1) oppHits.push(h);
+          }
+        });
+        return pts;
+      }
+      var score = 0;
+      if (sc) {
+        score += addH(sc.planetHouses, sc.untenanted ? 6 : 4);
+        score += addH(sc.starLordHouses, 6);
+        score += addH(sc.subLordHouses, 8);
+        if (sc.untenanted && supHits.length > oppHits.length) score += 4;
+        if (sc.retro) score -= 3;
+      }
+      supHits.sort(function (a, b) { return a - b; });
+      oppHits.sort(function (a, b) { return a - b; });
+      var verdict = score >= 14 ? (sc && sc.retro ? 'Yes with Delay' : 'Strong Yes')
+        : score >= 5 ? (sc && sc.retro ? 'Yes with Delay' : 'Moderate / Conditional')
+        : score >= -4 ? 'Mixed / Conditional'
+        : 'Weak / Challenging';
+      out[area] = {
+        cusp: rule.cusp,
+        subLord: cuspObj.subLord,
+        starLord: sc ? sc.starLord : cuspObj.starLord,
+        tenancy: sc ? (sc.untenanted ? 'Untenanted' : 'Tenanted') : 'Unknown',
+        retro: sc ? !!sc.retro : false,
+        supportHits: supHits,
+        opposeHits: oppHits,
+        score: score,
+        verdict: verdict
+      };
+    });
+    return out;
+  }
+
+  // Real-time Gochar (Transit) mapped onto natal Placidus cusps + DBA × Transit Triple Lock
+  function kpLiveTransit(natalChart, nowMs, dasha, opts) {
+    opts = opts || {};
+    var ts = nowMs == null ? Date.now() : nowMs;
+    var nodeMode = opts.nodeMode === 'true' ? 'true' : (natalChart.nodeMode || 'mean');
+    var ayanMode = opts.ayanamsaMode || natalChart.ayanamsaMode || 'newcomb';
+    var jd = A.toJulian(new Date(ts));
+    var ayan = kpAyanamsa(jd, ayanMode);
+    var d0 = jd - 2451543.5;
+    var rahuT = nodeMode === 'true' ? kpTrueNodeTropical(jd) : norm360(125.1228 - 0.0529538083 * d0);
+    var cusps = natalChart.cusps;
+    function houseOf(lon) {
+      for (var h = 0; h < 12; h++) {
+        var a = cusps[h].lon, b = cusps[(h + 1) % 12].lon;
+        var span = norm360(b - a), off = norm360(lon - a);
+        if (off < span) return h + 1;
+      }
+      return 1;
+    }
+    var dbaSet = {};
+    if (dasha) {
+      if (dasha.currentMaha) dbaSet[dasha.currentMaha.lord] = 'MD';
+      if (dasha.currentBhukti) dbaSet[dasha.currentBhukti.lord] = dbaSet[dasha.currentBhukti.lord] ? dbaSet[dasha.currentBhukti.lord] + '+AD' : 'AD';
+      if (dasha.currentAntara) dbaSet[dasha.currentAntara.lord] = dbaSet[dasha.currentAntara.lord] ? dbaSet[dasha.currentAntara.lord] + '+PD' : 'PD';
+    }
+    var planets = KP_PLANETS.map(function (key) {
+      var trop = key === 'rahu' ? rahuT : (key === 'ketu' ? norm360(rahuT + 180) : A.planetTropical(key, jd));
+      var lon = norm360(trop - ayan);
+      var l = kpLords(lon);
+      var spd = (key === 'rahu' || key === 'ketu') ? -0.05295 : A.planetSpeed(key, jd);
+      return {
+        key: key,
+        lon: lon,
+        rashi: l.rashi,
+        signLord: KP_RASHI_LORD[l.rashi],
+        starLord: l.starLord,
+        subLord: l.subLord,
+        subSubLord: l.subSubLord,
+        natalHouse: houseOf(lon),
+        retro: spd < 0
+      };
+    });
+    var tripleLocks = [];
+    planets.forEach(function (tp) {
+      var tags = [];
+      if (dbaSet[tp.signLord]) tags.push('signLord=' + tp.signLord + '[' + dbaSet[tp.signLord] + ']');
+      if (dbaSet[tp.starLord]) tags.push('starLord=' + tp.starLord + '[' + dbaSet[tp.starLord] + ']');
+      if (dbaSet[tp.subLord]) tags.push('subLord=' + tp.subLord + '[' + dbaSet[tp.subLord] + ']');
+      if (tags.length >= 2) {
+        tripleLocks.push({ planet: tp.key, natalHouse: tp.natalHouse, match: tags.join(', ') });
+      }
+    });
+    return {
+      asOf: kpIsoDateTime(ts) + ' IST',
+      planets: planets,
+      tripleLocks: tripleLocks
+    };
+  }
+
+  // Event-Based BTR: scans ±rangeMin minutes using a real past life event date + type
+  function kpEventBtr(input, eventDateStr, eventType, rangeMin, targetRpList, opts) {
+    opts = opts || {};
+    var rule = KP_EVENT_RULES[eventType];
+    if (!rule || !eventDateStr) return [];
+    var parts = String(eventDateStr).split('-');
+    if (parts.length !== 3) return [];
+    var eMs = Date.UTC(+parts[0], +parts[1] - 1, +parts[2], 6, 30); // midday IST
+    if (!isFinite(eMs)) return [];
+    var span = Math.max(2, Math.min(20, Math.floor(rangeMin || 15)));
+    var baseMs = kpUtcMs(input);
+    var rpSet = {};
+    (targetRpList || []).forEach(function (k) { rpSet[String(k).toLowerCase()] = true; });
+    var supSet = {}, oppSet = {};
+    rule.support.forEach(function (h) { supSet[h] = 1; });
+    rule.oppose.forEach(function (h) { oppSet[h] = 1; });
+
+    function scoreHouses(arr) {
+      var s = 0;
+      (arr || []).forEach(function (h) {
+        if (supSet[h]) s += (h === 11 ? 3 : 2);
+        if (oppSet[h]) s -= 1;
+      });
+      return s;
+    }
+
+    var windows = [];
+    for (var m = -span; m <= span; m++) {
+      var ms = baseMs + m * 60000;
+      var d = new Date(ms);
+      var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+      var loc = new Date(ms + tz * 3600000);
+      var shifted = {
+        year: loc.getUTCFullYear(), month: loc.getUTCMonth() + 1, day: loc.getUTCDate(),
+        hour: loc.getUTCHours(), minute: loc.getUTCMinutes(), second: loc.getUTCSeconds(),
+        tzOffset: tz, lat: input.lat, lon: input.lon
+      };
+      var ch = kpChart(shifted, opts);
+      var cusp = ch.cusps[rule.cusp - 1];
+      var byP = {};
+      ch.scripts.forEach(function (s) { byP[s.key] = s; });
+      var moon = ch.planets.filter(function (p) { return p.key === 'moon'; })[0];
+      var eDasha = kpDasha(moon.lon, ms, eMs);
+      var cslSc = byP[cusp.subLord];
+      var mdSc = byP[eDasha.currentMaha.lord];
+      var bhSc = byP[eDasha.currentBhukti.lord];
+      var anSc = byP[eDasha.currentAntara.lord];
+      var ascSignL = KP_RASHI_LORD[ch.cusps[0].rashi];
+      var rpMatches = (rpSet[ascSignL] ? 1 : 0) + (rpSet[ch.cusps[0].starLord] ? 1 : 0) + (rpSet[ch.cusps[0].subLord] ? 1 : 0);
+
+      var eventScore = rpMatches * 2
+        + (cslSc ? scoreHouses(cslSc.netHouses) : 0)
+        + (mdSc ? Math.round(scoreHouses(mdSc.netHouses) * 0.5) : 0)
+        + (bhSc ? scoreHouses(bhSc.netHouses) : 0)
+        + (anSc ? scoreHouses(anSc.netHouses) : 0);
+      var sig = [ch.cusps[0].subLord, cusp.subLord, eDasha.currentMaha.lord, eDasha.currentBhukti.lord, eDasha.currentAntara.lord].join('|');
+      var prev = windows[windows.length - 1];
+      if (prev && prev._sig === sig) {
+        prev.toOffsetMin = m;
+        prev.toTime = kpIsoDateTime(ms).slice(11);
+        if (eventScore > prev.score) prev.score = eventScore;
+      } else {
+        windows.push({
+          _sig: sig,
+          fromOffsetMin: m,
+          toOffsetMin: m,
+          fromTime: kpIsoDateTime(ms).slice(11),
+          toTime: kpIsoDateTime(ms).slice(11),
+          ascSubLord: ch.cusps[0].subLord,
+          cuspSubLord: cusp.subLord,
+          eventDba: eDasha.currentMaha.lord + '/' + eDasha.currentBhukti.lord + '/' + eDasha.currentAntara.lord,
+          rpMatches: rpMatches,
+          score: eventScore
+        });
+      }
+    }
+    return windows
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 5)
+      .map(function (w) { delete w._sig; return w; });
   }
 
   // पूरी KP कुंडली: ग्रह, भाव कस्प (प्लैसिडस), भाव-सूचक, नोड प्रतिनिधित्व, Fortuna, Aspects, D9/D10
@@ -1205,7 +1426,10 @@
     kpHorary: kpHorary,
     kpHoraryChart: kpHoraryChart,
     kpGemstoneAudit: kpGemstoneAudit,
+    kpPromiseMatrix: kpPromiseMatrix,
+    kpLiveTransit: kpLiveTransit,
     kpBtrCheck: kpBtrCheck,
+    kpEventBtr: kpEventBtr,
     kpTrueNodeTropical: kpTrueNodeTropical
   };
 });

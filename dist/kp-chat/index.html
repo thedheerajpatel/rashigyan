@@ -133,8 +133,25 @@
             <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px">
               <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600">
                 <input id="kpc-btr-toggle" type="checkbox" style="width:auto;margin:0">
-                <span>BTR ±10 मि. जाँच</span>
+                <span>BTR ±15 मि. जाँच</span>
               </label>
+            </div>
+            <div class="field">
+              <label for="kpc-btr-event-type">पिछली घटना (BTR हेतु वैकल्पिक)</label>
+              <select id="kpc-btr-event-type" name="btrEventType">
+                <option value="marriage">Marriage / Engagement</option>
+                <option value="job">First Job / Promotion</option>
+                <option value="business">Business Start</option>
+                <option value="wealth">Major Financial Gain</option>
+                <option value="property">Home / Vehicle Purchase</option>
+                <option value="foreign">Foreign Travel / Relocation</option>
+                <option value="children">Childbirth</option>
+                <option value="health">Major Health Event</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kpc-btr-event-date">घटना की तिथि (वैकल्पिक)</label>
+              <input id="kpc-btr-event-date" name="btrEventDate" type="date">
             </div>
           </div>
         </details>

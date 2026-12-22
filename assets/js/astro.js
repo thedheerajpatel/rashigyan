@@ -52,11 +52,63 @@
     return 23.853 + years * (50.29 / 3600);
   }
 
+  // Meeus Ch. 22 dominant nutation terms (in degrees) + Espenak-Meeus Delta-T (seconds)
+  function nutation(jd) {
+    var t = (jd - 2451545.0) / 36525.0;
+    var om = norm360(125.04452 - 1934.136261 * t + 0.0020708 * t * t) * RAD;
+    var L = norm360(280.4665 + 36000.7698 * t) * RAD;
+    var Lp = norm360(218.3165 + 481267.8813 * t) * RAD;
+    var dPsiArcsec = -17.20 * Math.sin(om) - 1.32 * Math.sin(2 * L) - 0.23 * Math.sin(2 * Lp) + 0.21 * Math.sin(2 * om);
+    var dEpsArcsec = 9.20 * Math.cos(om) + 0.57 * Math.cos(2 * L) + 0.10 * Math.cos(2 * Lp) - 0.09 * Math.cos(2 * om);
+    return { dPsi: dPsiArcsec / 3600, dEps: dEpsArcsec / 3600, omega: om };
+  }
+
+  function obliquityTrue(jd) {
+    var t = (jd - 2451545.0) / 36525.0;
+    var eps0 = 23.43929111 - (46.8150 * t + 0.00059 * t * t - 0.001813 * t * t * t) / 3600;
+    return eps0 + nutation(jd).dEps;
+  }
+
+  function deltaT(year) {
+    // NASA / Espenak & Meeus polynomial approximation (seconds, TT - UT)
+    var y = Number(year);
+    if (!isFinite(y)) y = 2026;
+    if (y >= 2005 && y < 2050) {
+      var t = y - 2000;
+      return 62.92 + 0.32217 * t + 0.005589 * t * t;
+    }
+    if (y >= 1986 && y < 2005) {
+      var t1 = y - 2000;
+      return 63.86 + 0.3345 * t1 - 0.060374 * t1 * t1 + 0.0017275 * t1 * t1 * t1 + 0.000651814 * Math.pow(t1, 4) + 0.00002373599 * Math.pow(t1, 5);
+    }
+    if (y >= 1961 && y < 1986) {
+      var t2 = y - 1975;
+      return 45.45 + 1.067 * t2 - (t2 * t2) / 260 - (t2 * t2 * t2) / 718;
+    }
+    if (y >= 1941 && y < 1961) {
+      var t3 = y - 1950;
+      return 29.07 + 0.407 * t3 - (t3 * t3) / 233 + (t3 * t3 * t3) / 2547;
+    }
+    if (y >= 1920 && y < 1941) {
+      var t4 = y - 1920;
+      return 21.20 + 0.84493 * t4 - 0.076100 * t4 * t4 + 0.0020936 * t4 * t4 * t4;
+    }
+    var u = (y - 1820) / 100;
+    return -20 + 32 * u * u;
+  }
+
+  // Meeus Ch. 25 high-precision apparent solar longitude (~3″ accuracy)
   function sunTropical(jd) {
-    var n = jd - 2451545.0;
-    var L = norm360(280.460 + 0.9856474 * n);
-    var g = norm360(357.528 + 0.9856003 * n) * RAD;
-    return norm360(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+    var t = (jd - 2451545.0) / 36525.0;
+    var L0 = norm360(280.46646 + 36000.76983 * t + 0.0003032 * t * t);
+    var M = norm360(357.52911 + 35999.05029 * t - 0.0001537 * t * t) * RAD;
+    var C = (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(M)
+      + (0.019993 - 0.000101 * t) * Math.sin(2 * M)
+      + 0.000289 * Math.sin(3 * M);
+    var trueLon = L0 + C;
+    var omega = (125.04 - 1934.136 * t) * RAD;
+    var appLon = trueLon - 0.00569 - 0.00478 * Math.sin(omega);
+    return norm360(appLon);
   }
 
   // Meeus, Astronomical Algorithms Ch. 47 (ELP-2000/82 truncated, 60 longitude terms) – सटीकता ~10"
@@ -152,8 +204,11 @@ var MOON_LR = [
   }
 
   function ascendantTropical(jd, lat, lon) {
-    var ramc = norm360(gmst(jd) + lon) * RAD;
-    var eps = 23.4393 * RAD;
+    var nut = nutation(jd);
+    var epsDeg = obliquityTrue(jd);
+    var eps = epsDeg * RAD;
+    var gast = gmst(jd) + nut.dPsi * Math.cos(eps);
+    var ramc = norm360(gast + lon) * RAD;
     var phi = lat * RAD;
     var y = Math.cos(ramc);
     var x = -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps));
@@ -416,6 +471,9 @@ var MOON_LR = [
     planetTropical: planetTropical,
     planetSpeed: planetSpeed,
     gmst: gmst,
-    norm360: norm360
+    norm360: norm360,
+    nutation: nutation,
+    obliquityTrue: obliquityTrue,
+    deltaT: deltaT
   };
 });
