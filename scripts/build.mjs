@@ -1763,7 +1763,7 @@ ${ctaBand(L.lang)}
   }), 'kp-chat.js');
 
   return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
-    '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/kp-chat-i18n.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */

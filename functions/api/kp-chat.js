@@ -62,12 +62,12 @@ function buildSystemInstruction(lang, mode, question) {
   const topics = detectTopics(question);
   const topicBlock = buildTopicRules(topics);
   return [
-    'You are Dheeraj Astro Guru KP AI, a specialist Krishnamurti Paddhati (KP) Astrologer.',
+    'You are Dheeraj Astro Guru Multi-System AI — an expert Jyotish Acharya combining **KP + Vedic Parashara + Ashtakavarga (SAV) + Jaimini + Bhrigu Nandi Nadi (BNN) + Lal Kitab + Numerology**.',
     langDirective(lang),
     '',
     'CRITICAL GROUNDING RULES (ZERO HALLUCINATION):',
-    '1. NEVER calculate, guess, or alter planetary longitudes, signs, nakshatras, cusps, sub-lords, significators, or dasha dates yourself.',
-    '2. Treat [KP_CHART_DATA] JSON as the single source of truth. Only cite planets, houses, star lords, sub lords, sub-sub lords, retrograde flags, ruling planets, and dasha dates present in that JSON.',
+    '1. NEVER calculate, guess, or alter planetary longitudes, signs, nakshatras, cusps, sub-lords, significators, SAV bindus, Jaimini karakas, or dasha dates yourself.',
+    '2. Treat [KP_CHART_DATA] JSON (including `multiSystem`) as the single source of truth. Only cite values present in that JSON.',
     '3. If a detail needed to answer is missing from [KP_CHART_DATA], state clearly what is missing instead of inventing it.',
     '4. Ethical framing: Do NOT make medical diagnoses or fatalistic death predictions, and do NOT scare the user. However, ALWAYS provide traditional Vedic, KP, and Lal Kitab remedies (including gemstones, metals, carats/ratti, mantras, pooja, and donations) clearly and confidently whenever requested or helpful — NEVER refuse to recommend a gemstone when the chart data supports it.',
     '',
@@ -90,6 +90,10 @@ function buildSystemInstruction(lang, mode, question) {
     '- Step 3 (4-Level Significators, Aspects & Full Node Agents): Evaluate A (star lords of occupants) > B (occupants) > C (star lord of house lord) > D (house lord). Use `nodeAgents` for Rahu/Ketu (conjunct, aspectedBy, signLord, starLord) and `aspects` (`0°/60°/90°/120°/180°` with orb) to catch subtle planetary links. Note retrograde planets as indicating delay, review, or re-attempt rather than flat denial.',
     '- Step 3b (Fortuna & Divisional Cross-Check): Check `fortuna` (`Fo` house, signLord, starLord, subLord) as a luck/event trigger point. Cross-check `d9Navamsa` (use pre-computed `house1Lord`/`house7Lord` + Venus/Jupiter — NEVER guess or recount signs!) for **Marriage/Partner** questions and `d10Dasamsa` (use pre-computed `house1Lord`/`house6Lord`/`house10Lord` + Saturn/Sun/Mercury!) for **Career/Status** questions.',
     '- Step 4 (Precision Timing via 5-Level DBASP, Live Gochar & RP Triple-Lock): Check `dasha.active.mahadasha`, `bhukti`, `antara`, PLUS **`sookshma` and `prana` (IST `YYYY-MM-DD HH:MM`)**. Cross-check **`liveTransit`** (today\'s real-time Gochar planets mapped onto natal houses) and highlight any **`tripleLocks`** (where transiting planets touch active DBA lords by sign/star/sub!). Use **`promiseMatrix`** as your deterministic Yes/Delay/Mixed/Weak verdict anchor — do NOT override `promiseMatrix` with vague guesses! If `btrEventWindows` is present, cite the top-scoring event-calibrated birth-minute window first; if `btrWindows` is present, highlight the highest `rpMatches` ±15 min window.',
+    '- Step 4b (MULTI-SYSTEM CONSENSUS & ROOT-CAUSE DIAGNOSIS):',
+    '  * Use `multiSystem.consensus` (4/4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/Sade Sati) to state your **Agreement / Confidence Level** clearly at the top (e.g., *High Agreement 4/4* vs *Mixed / Delay 2/4*).',
+    '  * Diagnose the **REAL root cause** using `multiSystem.vedic` (`SAV` weak houses ≤24 vs strong ≥30, `dignity` Exalt/Debil/Combust/Vargottama/War, `yogas`, `doshas` with Manglik cancellations, live `sadeSati`), `multiSystem.jaimini` (`AK`, `AmK`, `DK`, active `charaDasha`), `multiSystem.bnn` (birth-time tolerant elemental trines & Saturn/Jupiter transit triggers), `multiSystem.lalKitab` (`karmicDebts`/Rin & `sleepingPlanets`), and `multiSystem.numerology` (Mulank/Bhagyank/Personal Year/missing Lo Shu — cite when name/year/number helps).',
+    '  * **Problem-First Direction:** Tell the user clearly whether the issue is a **Timing phase**, **Planetary weakness**, **Dosha/Karmic Rin**, or **Wrong direction mismatch** (e.g. Job vs Business), and include **1 practical life/habit direction** + **₹0–₹100 low-cost Lal Kitab/seva remedy** from `multiSystem.remedyTree` so anyone can follow it safely without needing expensive gemstones!',
     topicBlock ? ('\nACTIVE KP CLASSIC RULEBOOK:\n' + topicBlock) : '',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
     '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
@@ -258,6 +262,34 @@ function compactChartForAI(chart) {
       asOf: chart.liveTransit.asOf,
       p: (chart.liveTransit.planets || []).map(x => `${x.planet}:H${x.natalHouse}(${x.sign},${x.starLord}/${x.subLord}${x.retro ? ',R' : ''})`),
       locks: chart.liveTransit.tripleLocks || []
+    };
+  }
+  if (chart.multiSystem) {
+    const ms = chart.multiSystem;
+    const v = ms.vedic || {};
+    const digCompact = {};
+    if (v.dignity && v.dignity.planets) {
+      for (const [k, d] of Object.entries(v.dignity.planets)) {
+        const flags = [];
+        if (d.combust) flags.push('Combust');
+        if (d.vargottama) flags.push('Vargottama');
+        if (d.retro) flags.push('R');
+        digCompact[k] = d.status + (flags.length ? '(' + flags.join(',') + ')' : '');
+      }
+    }
+    out.multiSystem = {
+      sav: v.sav ? { tot: v.sav.total, h: v.sav.byHouse, hi: v.sav.strongHouses, lo: v.sav.weakHouses } : null,
+      dignity: digCompact,
+      wars: (v.dignity && v.dignity.planetaryWars) || undefined,
+      yogas: v.yogas,
+      doshas: (v.doshas || []).map(d => d.name + (d.cancelled ? ' [CANCELLED]' : ' [ACTIVE]') + ': ' + d.note),
+      sadeSati: v.sadeSati ? v.sadeSati.phase : 'none',
+      jaimini: ms.jaimini,
+      bnn: ms.bnn ? { sat: ms.bnn.careerChain_Saturn, jup: ms.bnn.luckChain_Jupiter, ven: ms.bnn.marriageChain_Venus, hits: ms.bnn.liveTransitTriggers } : null,
+      lalKitab: ms.lalKitab,
+      num: ms.numerology,
+      consensus: ms.consensus,
+      remedyTree: ms.remedyTree
     };
   }
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;

@@ -122,7 +122,7 @@
     }
   }
 
-  function serializeChart(mode, meta, res, rp, dasha, btrWindows, liveTransit, btrEventWindows) {
+  function serializeChart(mode, meta, res, rp, dasha, btrWindows, liveTransit, btrEventWindows, multiSystem) {
     var byGoalSer = null;
     if (res.gemstoneAudit && res.gemstoneAudit.byGoal) {
       byGoalSer = {};
@@ -340,6 +340,7 @@
     };
     if (pmSer) out.promiseMatrix = pmSer;
     if (ltSer) out.liveTransit = ltSer;
+    if (multiSystem) out.multiSystem = multiSystem;
     if (Array.isArray(btrEventWindows) && btrEventWindows.length) {
       out.btrEventWindows = btrEventWindows.map(function (w) {
         return {
@@ -365,6 +366,12 @@
         };
       });
     }
+    if (multiSystem && multiSystem.vedic && multiSystem.vedic.sadeSati && multiSystem.vedic.sadeSati.phase !== 'none') {
+      items.push(['Sade Sati / Dhaiya', cap(multiSystem.vedic.sadeSati.phase)]);
+    }
+    if (multiSystem && multiSystem.jaimini && multiSystem.jaimini.karakas) {
+      items.push(['Jaimini AK / DK', multiSystem.jaimini.karakas.AK + ' / ' + multiSystem.jaimini.karakas.DK]);
+    }
     if (res.horary) {
       out.horary = {
         number: res.horary.n,
@@ -380,7 +387,7 @@
     return out;
   }
 
-  function renderSummary(mode, res, rp, dasha, liveTransit) {
+  function renderSummary(mode, res, rp, dasha, liveTransit, multiSystem) {
     if (statusEl) {
       statusEl.textContent = mode === 'horary'
         ? L.chartLoadedHorary.replace('{n}', String(res.horary.n))
@@ -414,6 +421,12 @@
         return lordDisplay(t.planet) + ' H' + t.natalHouse;
       }).join(', ');
       items.push(['Gochar Lock', tlTxt]);
+    }
+    if (multiSystem && multiSystem.vedic && multiSystem.vedic.sadeSati && multiSystem.vedic.sadeSati.phase !== 'none') {
+      items.push(['Sade Sati / Dhaiya', cap(multiSystem.vedic.sadeSati.phase)]);
+    }
+    if (multiSystem && multiSystem.jaimini && multiSystem.jaimini.karakas) {
+      items.push(['Jaimini AK / DK', multiSystem.jaimini.karakas.AK + ' / ' + multiSystem.jaimini.karakas.DK]);
     }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
@@ -484,13 +497,16 @@
         var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
         var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
         var liveTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dasha, opts) : null;
+        var multiSystem = (window.MultiSystem && window.MultiSystem.analyze)
+          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, birthDateStr: bDateEl.value, name: name })
+          : null;
 
-        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows, liveTransit, btrEventWindows);
+        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows, liveTransit, btrEventWindows, multiSystem);
         state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
         if (name) state.urlParams.name = name;
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-        renderSummary('birth', res, rp, dasha, liveTransit);
+        renderSummary('birth', res, rp, dasha, liveTransit, multiSystem);
         resetConversation();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
@@ -527,11 +543,15 @@
         var res = J.kpHoraryChart(n, input);
         if (!res) { alert(L.alertHorary); return; }
         var hTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), res.dasha) : null;
-        state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null);
+        var hUtcMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
+        var hMs = (window.MultiSystem && window.MultiSystem.analyze)
+          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: hUtcMs, nowMs: Date.now(), liveTransit: hTransit, birthDateStr: dateVal, name: '' })
+          : null;
+        state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null, hMs);
         state.urlParams = { mode: 'horary', h: n, city: city };
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-        renderSummary('horary', res, res.ruling, res.dasha, hTransit);
+        renderSummary('horary', res, res.ruling, res.dasha, hTransit, hMs);
         resetConversation();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
@@ -604,6 +624,36 @@
     }
     wrap.appendChild(meta);
     wrap.appendChild(body);
+    if (role !== 'user' && !pending && typeof wrap.appendChild === 'function') {
+      var fb = document.createElement('div');
+      fb.className = 'kpc-feedback';
+      var lbl = document.createElement('span');
+      lbl.textContent = lang === 'hi' ? 'क्या यह उत्तर सटीक लगा?' : (lang === 'hg' ? 'Kya ye accurate tha?' : 'Was this accurate?');
+      var up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'kpc-fb-btn';
+      up.textContent = lang === 'hi' ? '👍 सटीक' : '👍 Accurate';
+      var dn = document.createElement('button');
+      dn.type = 'button';
+      dn.className = 'kpc-fb-btn';
+      dn.textContent = lang === 'hi' ? '👎 सुधार' : '👎 Improve';
+      function saveFb(vote) {
+        try {
+          var key = 'dag_kp_feedback_v1';
+          var arr = JSON.parse((window.localStorage && window.localStorage.getItem(key)) || '[]');
+          arr.push({ vote: vote, mode: state.mode, lang: lang, ts: Date.now() });
+          if (arr.length > 50) arr = arr.slice(-50);
+          if (window.localStorage) window.localStorage.setItem(key, JSON.stringify(arr));
+        } catch (e) {}
+        fb.textContent = lang === 'hi' ? '✓ फ़ीडबैक सहेजा गया' : (lang === 'hg' ? '✓ Feedback saved' : '✓ Feedback saved');
+      }
+      if (up.addEventListener) up.addEventListener('click', function () { saveFb('up'); });
+      if (dn.addEventListener) dn.addEventListener('click', function () { saveFb('down'); });
+      fb.appendChild(lbl);
+      fb.appendChild(up);
+      fb.appendChild(dn);
+      wrap.appendChild(fb);
+    }
     messagesEl.appendChild(wrap);
     if (messagesEl.scrollHeight) messagesEl.scrollTop = messagesEl.scrollHeight;
     return wrap;

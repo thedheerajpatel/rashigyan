@@ -635,6 +635,15 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   const kpFn = await import(path.join(ROOT, 'functions/api/kp-chat.js'));
   const det = kpFn.detectTopics('Meri shaadi kab hogi aur career ke liye best gemstone kaunsa hai?');
   check('Topic-Aware KP Rulebook: detectTopics marriage+career+remedy', det.includes('marriage') && det.includes('career') && det.includes('remedy'), JSON.stringify(det));
+
+  // Multi-System Consensus Engine (Phase 1 + 2: Vedic SAV/Dignity/Doshas, Jaimini, BNN, Lal Kitab, Numerology, Consensus, Remedy Tree)
+  const MS = require(path.join(ROOT, 'assets/js/multi-system.js'));
+  const msRes = MS.analyze({ kpChart: cMean, birthUtcMs: bMs, nowMs: Date.UTC(2026, 11, 22, 12, 0), liveTransit: lt, birthDateStr: '1988-11-14', name: 'Dheeraj' });
+  check('Ashtakavarga SAV कुल ठीक 337 bindus व 12 भाव', msRes.vedic.sav.total === 337 && msRes.vedic.sav.byHouse.length === 12 && msRes.vedic.sav.byHouse.reduce((s, x) => s + x, 0) === 337, String(msRes.vedic.sav.total));
+  check('Vedic Dignity + Yogas/Doshas + Sade Sati लाइव', !!msRes.vedic.dignity.planets.sun.status && Array.isArray(msRes.vedic.yogas) && Array.isArray(msRes.vedic.doshas) && !!msRes.vedic.sadeSati && !!msRes.vedic.sadeSati.phase);
+  check('Jaimini 7 Karakas (AK/AmK/DK) + Chara Dasha सक्रिय', !!msRes.jaimini.karakas.AK && !!msRes.jaimini.karakas.AmK && !!msRes.jaimini.karakas.DK && !!msRes.jaimini.charaDasha.mahadasha && !!msRes.jaimini.charaDasha.antardasha);
+  check('BNN Elemental Trines + Lal Kitab Rin/Sleeping + Numerology', Array.isArray(msRes.bnn.careerChain_Saturn) && Array.isArray(msRes.lalKitab.karmicDebts) && msRes.numerology.personalYear >= 1 && msRes.numerology.personalYear <= 9);
+  check('Multi-System Consensus (4/4 votes) व Safe Remedy Decision Tree', msRes.consensus.marriage && /\/4$/.test(msRes.consensus.marriage.votes) && msRes.remedyTree.topAction.length > 0 && msRes.remedyTree.lowCostFocus.length > 0 && !!msRes.remedyTree.byPlanet.Saturn);
 }
 
 /* ================= 4. PlacePicker व /api/places जाँच ================= */
