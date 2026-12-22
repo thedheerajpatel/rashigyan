@@ -216,6 +216,7 @@
         return {
           planet: cap(p.key),
           house: p.house,
+          wsHouse: (typeof res.ascRashi === 'number' ? (((p.rashi - res.ascRashi + 12) % 12) + 1) : p.house),
           ownedHouses: p.ownedHouses || [],
           deg: dms(p.lon, true),
           sign: EN_RASHIS[p.rashi],
@@ -474,7 +475,9 @@
       }).join('');
       planetsTableEl.innerHTML = '<thead><tr>' + ph + '</tr></thead><tbody>' + pr + '</tbody>';
     }
-    if (chartSvgEl && E && E.northChartSvg) {
+    if (chartSvgEl && E && E.renderChartSwitcher) {
+      E.renderChartSwitcher(chartSvgEl, res, lang, { timeUnknown: !!(state.chartPayload && state.chartPayload.timeUnknown) });
+    } else if (chartSvgEl && E && E.northChartSvg) {
       chartSvgEl.innerHTML = E.northChartSvg(res, lang);
     }
     if (dashEl && multiSystem && multiSystem.consensus) {

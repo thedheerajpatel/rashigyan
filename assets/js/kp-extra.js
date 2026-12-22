@@ -51,14 +51,24 @@
     return (lang === 'hi' ? HI_ABBR[key] : EN_ABBR[key]) || key;
   }
 
-  function northChartSvg(res, lang) {
+  function northChartSvg(res, lang, chartType) {
     if (!res || !res.cusps || !res.planets) return '';
+    var mode = (chartType === 'lagna' || chartType === 'chandra') ? chartType : 'kp';
+    var moonObj = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    var baseRashi = mode === 'chandra'
+      ? (moonObj ? moonObj.rashi : res.cusps[0].rashi)
+      : (typeof res.ascRashi === 'number' ? res.ascRashi : res.cusps[0].rashi);
     var byHouse = {};
     res.planets.forEach(function (p) {
       var lbl = abbrOf(p.key, lang) + (p.retro ? '(R)' : '');
-      (byHouse[p.house] = byHouse[p.house] || []).push(lbl);
+      var hNum = mode === 'kp' ? p.house : (((p.rashi - baseRashi + 12) % 12) + 1);
+      (byHouse[hNum] = byHouse[hNum] || []).push(lbl);
     });
-    var title = lang === 'hi' ? 'KP प्लैसिडस भाव चक्र' : (lang === 'hg' ? 'KP Placidus Bhava Chakra' : 'KP Placidus House Chart');
+    var title = mode === 'chandra'
+      ? (lang === 'hi' ? 'चन्द्र कुंडली (Moon Chart)' : 'Chandra Kundli (Moon Chart)')
+      : (mode === 'lagna'
+        ? (lang === 'hi' ? 'वैदिक लग्न चक्र (D1)' : 'Vedic Lagna Chart (D1)')
+        : (lang === 'hi' ? 'KP प्लैसिडस भाव चक्र' : (lang === 'hg' ? 'KP Placidus Bhava Chakra' : 'KP Placidus House Chart')));
     var s = '<svg class="kp-svg" viewBox="0 0 420 420" role="img" aria-label="' + esc(title) + '">';
     s += '<defs><linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f8f4ea"/></linearGradient></defs>';
     s += '<rect x="4" y="4" width="412" height="412" fill="url(#kpBg)" stroke="#b58b3e" stroke-width="1.5" rx="4"/>';
@@ -70,7 +80,7 @@
     s += '</g>';
     for (var h = 0; h < 12; h++) {
       var sp = SIGN_POS[h], cp = HOUSE_CENTER[h];
-      var rashiNum = (res.cusps[h].rashi % 12) + 1;
+      var rashiNum = mode === 'kp' ? ((res.cusps[h].rashi % 12) + 1) : (((baseRashi + h) % 12) + 1);
       s += '<text x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#8f6b24">' + rashiNum + '</text>';
       var list = byHouse[h + 1] || [];
       if (list.length) {
@@ -271,8 +281,56 @@
     }
   }
 
+  function renderChartSwitcher(el, res, lang, opts) {
+    if (!el || !res || !res.cusps || !res.planets) return;
+    var isNoTime = !!(opts && opts.timeUnknown);
+    var active = isNoTime ? 'chandra' : 'kp';
+    var asc = typeof res.ascRashi === 'number' ? res.ascRashi : res.cusps[0].rashi;
+    var shifts = [];
+    if (!isNoTime) {
+      res.planets.forEach(function (p) {
+        var wsH = ((p.rashi - asc + 12) % 12) + 1;
+        if (wsH !== p.house) shifts.push(lordLabel(p.key, lang) + ': D1 H' + wsH + ' → KP H' + p.house);
+      });
+    }
+    var labels = lang === 'hi'
+      ? { kp: 'KP भाव (Placidus)', lagna: 'लग्न चक्र (D1)', chandra: 'चन्द्र कुंडली', noteKp: 'KP समय व घटना के लिए Bhava Chalit; वैदिक योग/दोष के लिए Lagna (D1); और बिना जन्म समय के लिए Chandra Kundli देखें।', noteNoTime: 'जन्म समय अज्ञात है — इसलिए अभी चन्द्र कुंडली (BNN + गोचर) सक्रिय है।' }
+      : (lang === 'hg'
+        ? { kp: 'KP Bhava (Placidus)', lagna: 'Lagna Chart (D1)', chandra: 'Chandra Kundli', noteKp: 'Timing ke liye KP Bhava, Vedic yog/strength ke liye Lagna (D1), aur bina birth time ke liye Chandra Kundli dekhein.', noteNoTime: 'Birth time nahi pata — isliye abhi Chandra Kundli (BNN + Gochar) active hai.' }
+        : { kp: 'KP Bhava (Placidus)', lagna: 'Lagna Chart (D1)', chandra: 'Chandra Kundli', noteKp: 'Use KP Bhava for timing, Lagna (D1) for Vedic yogas/strength, and Chandra Kundli when birth time is unknown.', noteNoTime: 'Birth time unknown — showing Chandra Kundli (Moon chart for BNN & Gochar).' });
+
+    function draw() {
+      var tabs = isNoTime
+        ? '<button type="button" class="cs-tab is-active" data-cs="chandra">' + esc(labels.chandra) + '</button>'
+        : '<button type="button" class="cs-tab' + (active === 'kp' ? ' is-active' : '') + '" data-cs="kp">' + esc(labels.kp) + '</button>' +
+          '<button type="button" class="cs-tab' + (active === 'lagna' ? ' is-active' : '') + '" data-cs="lagna">' + esc(labels.lagna) + '</button>' +
+          '<button type="button" class="cs-tab' + (active === 'chandra' ? ' is-active' : '') + '" data-cs="chandra">' + esc(labels.chandra) + '</button>';
+      var shiftHtml = (active !== 'chandra' && shifts.length)
+        ? '<div class="cs-shifts">' + shifts.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'
+        : '';
+      el.innerHTML =
+        '<div class="cs-wrap">' +
+        '<div class="cs-tabs" role="tablist" aria-label="Chart type">' + tabs + '</div>' +
+        northChartSvg(res, lang, active) +
+        '<p class="cs-note">' + esc(isNoTime ? labels.noteNoTime : labels.noteKp) + '</p>' +
+        shiftHtml +
+        '</div>';
+      if (el.querySelectorAll) {
+        var btns = el.querySelectorAll('.cs-tab');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            active = this.getAttribute('data-cs') || 'kp';
+            draw();
+          });
+        }
+      }
+    }
+    draw();
+  }
+
   root.KpExtra = {
     northChartSvg: northChartSvg,
+    renderChartSwitcher: renderChartSwitcher,
     SavedCharts: SavedCharts,
     computeTransit: computeTransit,
     startLiveSky: startLiveSky,

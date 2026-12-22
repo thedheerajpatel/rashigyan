@@ -763,7 +763,11 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   const KE = keWin.KpExtra;
   const sampleRes = J.kpChart({ year: 1994, month: 6, day: 12, hour: 6, minute: 30, ...DELHI });
   const svg = KE.northChartSvg(sampleRes, 'hi');
-  check('KpExtra northChartSvg: 12 भाव व लग्न हाइलाइट', svg.includes('<svg') && svg.includes('kp-svg') && svg.includes('चं'));
+  const svgLagna = KE.northChartSvg(sampleRes, 'en', 'lagna');
+  const svgChandra = KE.northChartSvg(sampleRes, 'hg', 'chandra');
+  check('KpExtra northChartSvg: KP / Lagna D1 / Chandra तीनों चार्ट',
+    svg.includes('<svg') && svg.includes('kp-svg') && svg.includes('चं') &&
+    svgLagna.includes('Vedic Lagna Chart (D1)') && svgChandra.includes('Chandra Kundli'));
   check('KP 3-Level Script + Tenanted/Untenanted: 9 ग्रह व वैध भाव 1–12',
     Array.isArray(sampleRes.scripts) && sampleRes.scripts.length === 9 &&
     sampleRes.scripts.every(s => s.untenanted === (s.tenantedBy.length === 0) && s.tenanted === !s.untenanted &&

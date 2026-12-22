@@ -536,6 +536,13 @@ strong { font-weight: 600; color: var(--ink); }
 .kp-chart-card { display: grid; place-items: center; padding: 14px; background: #ffffff; }
 .kp-svg { width: min(100%, 360px); height: auto; display: block; }
 .kpc-chart-wrap { display: grid; place-items: center; margin: 14px 0; }
+.cs-wrap { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.cs-tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper-2); border: 1px solid var(--line); }
+.cs-tab { border: 0; background: transparent; color: var(--ink-2); font-family: var(--mono); font-size: .68rem; font-weight: 600; letter-spacing: .04em; padding: 7px 13px; border-radius: 99px; cursor: pointer; min-height: 36px; transition: background .15s, color .15s; }
+.cs-tab.is-active { background: var(--night); color: var(--gold-2); }
+.cs-note { margin: 0; font-size: .78rem; color: var(--muted); text-align: center; max-width: 440px; line-height: 1.45; }
+.cs-shifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.cs-shifts span { font-family: var(--mono); font-size: .66rem; padding: 3px 8px; border-radius: 99px; background: var(--gold-soft); border: 1px solid var(--line-strong); color: var(--night); }
 .kp-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-top: 20px; }
 .kp-tabs::-webkit-scrollbar { display: none; }
 .kp-tab {

@@ -327,7 +327,8 @@
         var rp = J.kpRuling(input);
         chart = res;
         renderSummary(res);
-        if (chartSvgEl && E && E.northChartSvg) chartSvgEl.innerHTML = E.northChartSvg(res, U.lang);
+        if (chartSvgEl && E && E.renderChartSwitcher) E.renderChartSwitcher(chartSvgEl, res, U.lang);
+        else if (chartSvgEl && E && E.northChartSvg) chartSvgEl.innerHTML = E.northChartSvg(res, U.lang);
         renderPlanets(res);
         renderCusps(res);
         renderRuling(rp);
