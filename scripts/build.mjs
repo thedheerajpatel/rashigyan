@@ -1867,33 +1867,41 @@ function kpChatPage(L) {
       </details>
     </section>
 
-    <section class="card kpc-chat-card" aria-label="${ch.title}">
-      <div class="kpc-chat-head">
-        <div>
-          <h2>${ch.promptH}</h2>
-          <div class="kpc-trust-strip"><span>✦ ${L.lang === 'hi' ? 'वैदिक + नाड़ी + BNN + लाल किताब' : 'Vedic + Nadi + BNN + Lal Kitab'}</span><span>·</span><span>${L.lang === 'hi' ? 'निजी व मुफ़्त' : 'Private & Free'}</span></div>
-        </div>
-        <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
-      </div>
-      <div class="kpc-prompts">${suggestionBtns}</div>
-      <p class="kpc-empty" id="kpc-empty">${ch.emptyHint}</p>
-      <div class="kpc-messages" id="kpc-messages" aria-live="polite"></div>
-      <div class="kpc-error" id="kpc-error" role="alert" hidden></div>
-      <form class="kpc-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
-        <div class="field" style="margin:0">
-          <label for="kpc-input">${ch.inputLabel}</label>
-          <div class="kpc-composer-row">
-            <textarea id="kpc-input" name="question" placeholder="${ch.inputPh}" enterkeyhint="send" required></textarea>
-            <div class="kpc-composer-btns">
-              <button class="btn btn--line kpc-mic-btn" type="button" id="kpc-mic" aria-label="${ch.micLabel}" aria-pressed="false" title="${ch.micLabel}">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-              </button>
-              <button class="btn btn--gold" type="submit" id="kpc-send">${ch.send}</button>
-            </div>
+    <section class="card kpc-chat-card at-chat" aria-label="${ch.title}">
+      <div class="at-head">
+        <div class="at-guru">
+          <div class="at-avatar" aria-hidden="true">DG<span class="at-online"></span></div>
+          <div>
+            <h2>${L.lang === 'hi' ? 'धीरज एस्ट्रो गुरु' : 'Dheeraj Astro Guru'}</h2>
+            <div class="at-status"><span></span>${L.lang === 'hi' ? 'ऑनलाइन · वैदिक · KP · नाड़ी · BNN' : (L.lang === 'hg' ? 'Online · Vedic · KP · Nadi · BNN' : 'Online · Vedic · KP · Nadi · BNN')}</div>
           </div>
         </div>
-        <details class="kpc-key-box" id="kpc-key-details">
-          <summary>${ch.keyToggle}</summary>
+        <div class="at-head-actions">
+          <a class="at-consult-mini" href="${L.lang === 'en' ? '/en/contact/' : (L.lang === 'hg' ? '/hinglish/contact/' : '/contact/')}" id="kpc-consult-top">${L.lang === 'hi' ? 'परामर्श' : (L.lang === 'hg' ? 'Call / Book' : 'Consult')}</a>
+          <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
+        </div>
+      </div>
+      <div class="kpc-prompts at-prompts">${suggestionBtns}</div>
+      <div class="kpc-messages at-messages" id="kpc-messages" aria-live="polite">
+        <p class="kpc-empty" id="kpc-empty">${ch.emptyHint}</p>
+      </div>
+      <div class="kpc-error" id="kpc-error" role="alert" hidden></div>
+      <form class="kpc-composer at-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
+        <div class="at-bar">
+          <label class="sr-only" for="kpc-input">${ch.inputLabel}</label>
+          <textarea id="kpc-input" name="question" rows="1" placeholder="${L.lang === 'hi' ? 'अपना सवाल लिखें…' : (L.lang === 'hg' ? 'Apna sawal likhein…' : 'Ask anything…')}" enterkeyhint="send" required></textarea>
+          <button class="at-icon-btn kpc-mic-btn" type="button" id="kpc-mic" aria-label="${ch.micLabel}" aria-pressed="false" title="${ch.micLabel}">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          </button>
+          <button class="at-send-btn" type="submit" id="kpc-send" aria-label="${ch.send}" title="${ch.send}">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="at-foot-meta">
+        <span class="muted">${L.lang === 'hi' ? '100% निजी · सिर्फ मार्गदर्शन हेतु' : (L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · For guidance only')}</span>
+        <details class="kpc-key-box at-key-box" id="kpc-key-details">
+          <summary>⚙ API Key</summary>
           <div class="kpc-key-row">
             <label class="sr-only" for="kpc-api-key">${ch.keyLabel}</label>
             <input id="kpc-api-key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${ch.keyPh}">
@@ -1902,8 +1910,7 @@ function kpChatPage(L) {
           </div>
           <p class="form-note" style="margin-top:6px">${ch.keyNote}</p>
         </details>
-      </form>
-      <p class="form-note">${ch.disclaimer}</p>
+      </div>
     </section>
   </div>
 </div>

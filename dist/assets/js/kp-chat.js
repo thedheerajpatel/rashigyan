@@ -737,6 +737,20 @@
     return { cleanText: clean, chips: chips };
   }
 
+  function timeNowStr() {
+    try {
+      var d = new Date();
+      var h = d.getHours(), m = d.getMinutes();
+      var ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+    } catch (e) { return ''; }
+  }
+
+  function isSimpleGreeting(txt) {
+    return /^(hi+|hey+|hello+|namaste|namaskar|pranam|radhe radhe|jai shri ram|good (morning|afternoon|evening)|kaise ho|how are you)[!.?🙏\s]*$/i.test(String(txt || '').trim());
+  }
+
   function addMessage(role, text, pending, modelName) {
     if (emptyEl) emptyEl.hidden = true;
     var parsed = (role !== 'user' && !pending) ? extractNextChips(text) : { cleanText: text, chips: [] };
@@ -745,7 +759,8 @@
     wrap.className = 'kpc-msg kpc-msg--' + (role === 'user' ? 'user' : 'ai') + (pending ? ' is-pending' : '');
     var meta = document.createElement('div');
     meta.className = 'kpc-msg__role';
-    meta.textContent = role === 'user' ? L.you : L.ai;
+    var ts = timeNowStr();
+    meta.textContent = (role === 'user' ? L.you : L.ai) + (ts ? ' · ' + ts : '');
     var body = document.createElement('div');
     body.className = 'kpc-msg__body';
     if (role === 'user' || pending) {
@@ -792,17 +807,19 @@
         wrap.appendChild(nextWrap);
       }
       var fb = document.createElement('div');
-      fb.className = 'kpc-feedback';
-      var lbl = document.createElement('span');
-      lbl.textContent = lang === 'hi' ? 'क्या यह उत्तर सटीक लगा?' : (lang === 'hg' ? 'Kya ye accurate tha?' : 'Was this accurate?');
+      fb.className = 'kpc-feedback at-actions';
       var up = document.createElement('button');
       up.type = 'button';
-      up.className = 'kpc-fb-btn';
-      up.textContent = lang === 'hi' ? '👍 सटीक' : '👍 Accurate';
+      up.className = 'kpc-fb-btn at-act';
+      up.title = lang === 'hi' ? 'सटीक लगा' : 'Accurate';
+      up.setAttribute('aria-label', up.title);
+      up.textContent = '👍';
       var dn = document.createElement('button');
       dn.type = 'button';
-      dn.className = 'kpc-fb-btn';
-      dn.textContent = lang === 'hi' ? '👎 सुधार' : '👎 Improve';
+      dn.className = 'kpc-fb-btn at-act';
+      dn.title = lang === 'hi' ? 'सुधार चाहिए' : 'Improve';
+      dn.setAttribute('aria-label', dn.title);
+      dn.textContent = '👎';
       function detectClientTopic(txt) {
         var s = String(txt || '').toLowerCase();
         if (/verify|past|trust test|pichle|ateet|2020|2021|2022|2023|2024/.test(s)) return 'past_verify';
@@ -838,8 +855,10 @@
       if (dn.addEventListener) dn.addEventListener('click', function () { saveFb('down'); });
       var waBtn = document.createElement('button');
       waBtn.type = 'button';
-      waBtn.className = 'kpc-fb-btn';
-      waBtn.textContent = lang === 'hi' ? '📲 WhatsApp' : '📲 WhatsApp';
+      waBtn.className = 'kpc-fb-btn at-act';
+      waBtn.title = 'WhatsApp';
+      waBtn.setAttribute('aria-label', 'WhatsApp');
+      waBtn.textContent = '📲';
       if (waBtn.addEventListener) {
         waBtn.addEventListener('click', function () {
           var chartMeta = state.chartPayload && state.chartPayload.meta ? state.chartPayload.meta : {};
@@ -851,8 +870,10 @@
       }
       var pdfBtn = document.createElement('button');
       pdfBtn.type = 'button';
-      pdfBtn.className = 'kpc-fb-btn';
-      pdfBtn.textContent = lang === 'hi' ? '🖨️ PDF / Print' : '🖨️ PDF / Print';
+      pdfBtn.className = 'kpc-fb-btn at-act';
+      pdfBtn.title = 'PDF / Print';
+      pdfBtn.setAttribute('aria-label', 'PDF / Print');
+      pdfBtn.textContent = '🖨️';
       if (pdfBtn.addEventListener) {
         pdfBtn.addEventListener('click', function () {
           if (typeof window.print === 'function') window.print();
@@ -860,26 +881,29 @@
       }
       var copyBtn = document.createElement('button');
       copyBtn.type = 'button';
-      copyBtn.className = 'kpc-fb-btn';
-      copyBtn.textContent = lang === 'hi' ? '📋 कॉपी' : '📋 Copy';
+      copyBtn.className = 'kpc-fb-btn at-act';
+      copyBtn.title = 'Copy';
+      copyBtn.setAttribute('aria-label', 'Copy');
+      copyBtn.textContent = '📋';
       if (copyBtn.addEventListener) {
         copyBtn.addEventListener('click', function () {
           var plain = String(displayText || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '');
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(plain).then(function () { copyBtn.textContent = '✓ Copied'; });
+            navigator.clipboard.writeText(plain).then(function () { copyBtn.textContent = '✓'; });
           } else {
-            copyBtn.textContent = '✓ Copied';
+            copyBtn.textContent = '✓';
           }
         });
       }
       var speakBtn = document.createElement('button');
       speakBtn.type = 'button';
-      speakBtn.className = 'kpc-fb-btn kpc-speak-btn';
-      speakBtn.textContent = L.listen || '🔊 Listen';
+      speakBtn.className = 'kpc-fb-btn kpc-speak-btn at-act';
+      speakBtn.title = L.listen || 'Listen';
+      speakBtn.setAttribute('aria-label', speakBtn.title);
+      speakBtn.textContent = '🔊';
       if (speakBtn.addEventListener) {
         speakBtn.addEventListener('click', function () { toggleSpeak(displayText, speakBtn); });
       }
-      fb.appendChild(lbl);
       fb.appendChild(up);
       fb.appendChild(dn);
       fb.appendChild(speakBtn);
@@ -888,36 +912,16 @@
       fb.appendChild(pdfBtn);
       wrap.appendChild(fb);
 
-      // Smart Personal Consultation CTA (never show border-time warning in No-Time Mode!)
-      var isNoTime = !!(state.chartPayload && state.chartPayload.timeUnknown);
-      var ms = state.chartPayload && state.chartPayload.multiSystem;
-      var needsVerify = !isNoTime && !!(ms && ((ms.boundaryAlerts && ms.boundaryAlerts.length) || (ms.dashaSandhi && ms.dashaSandhi.active)));
-      var consult = document.createElement('div');
-      consult.className = 'kpc-consult' + (needsVerify ? ' is-urgent' : '');
-      var cMsg = document.createElement('span');
-      if (needsVerify) {
-        cMsg.textContent = lang === 'hi'
-          ? '⚠️ जन्म समय सीमा के पास है — सटीक सत्यापन के लिए धीरज जी से व्यक्तिगत परामर्श लें।'
-          : (lang === 'hg' ? '⚠️ Birth time border par hai — 100% verify karne ke liye Dheeraj ji se personal consultation lein.' : '⚠️ Birth time is near a sub-lord border — book personal verification with Dheeraj ji.');
-      } else if (isNoTime) {
-        cMsg.textContent = lang === 'hi'
-          ? 'सही जन्म समय मिलने पर और गहराई से विश्लेषण होगा — व्यक्तिगत मार्गदर्शन के लिए धीरज जी से बात करें।'
-          : (lang === 'hg' ? 'Exact birth time mil jaye to aur gehrai se check karenge — personal guidance ke liye Dheeraj ji se baat karein.' : 'Want deeper personal guidance without an exact birth time? Speak directly with Dheeraj ji.');
-      } else {
-        cMsg.textContent = lang === 'hi'
-          ? 'व्यक्तिगत कुंडली व गहरा उपाय चाहिए?'
-          : (lang === 'hg' ? 'Personal kundli aur detail upay chahiye?' : 'Want a personal chart review with Dheeraj ji?');
+      // Update top mini consult link if WhatsApp configured (clean header instead of spamming every bubble!)
+      var topConsult = document.getElementById('kpc-consult-top');
+      if (topConsult) {
+        var waNum = String(window.DAG_CONSULT_WA || '').replace(/\D+/g, '');
+        if (waNum) {
+          topConsult.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent('Namaste Dheeraj ji, mujhe personal consultation chahiye.');
+          topConsult.target = '_blank';
+          topConsult.rel = 'noopener';
+        }
       }
-      var cLink = document.createElement('a');
-      cLink.className = 'kpc-consult__btn';
-      var waNum = String(window.DAG_CONSULT_WA || '').replace(/\D+/g, '');
-      var contactBase = (lang === 'en' ? '/en/contact/' : (lang === 'hg' ? '/hinglish/contact/' : '/contact/'));
-      cLink.href = waNum ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Namaste Dheeraj ji, mujhe personal consultation chahiye.')) : contactBase;
-      if (waNum) { cLink.target = '_blank'; cLink.rel = 'noopener'; }
-      cLink.textContent = lang === 'hi' ? 'परामर्श बुक करें →' : (lang === 'hg' ? 'Consultation Book Karein →' : 'Book Consultation →');
-      consult.appendChild(cMsg);
-      consult.appendChild(cLink);
-      wrap.appendChild(consult);
     }
     messagesEl.appendChild(wrap);
     if (messagesEl.scrollHeight) messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -939,6 +943,18 @@
     if (!q) { setError(L.emptyQ); if (inputEl) inputEl.focus(); return; }
 
     setError('');
+    if (isSimpleGreeting(q)) {
+      if (inputEl) { inputEl.value = ''; if (inputEl.style) inputEl.style.height = ''; }
+      addMessage('user', q, false);
+      var greet = lang === 'hi'
+        ? 'नमस्ते! मैं धीरज एस्ट्रो गुरु हूँ। आपका चार्ट तैयार है — आज किस विषय पर मार्गदर्शन चाहिए? नीचे दिए बटन पर टैप करें या अपना सवाल लिखें।\n[[NEXT: शादी कब होगी? | नौकरी या व्यापार? | पहले अतीत जाँचें]]'
+        : (lang === 'hg'
+          ? 'Namaste! Main Dheeraj Astro Guru hoon. Aapka chart ready hai — aaj kis cheez ke baare me baat karni hai? Neeche tap karein ya seedha sawal puchein!\n[[NEXT: Shaadi kab hogi? | Job ya business? | Pehle past verify karein]]'
+          : 'Namaste! I am Dheeraj Astro Guru. Your chart is ready — what would you like guidance on today? Tap an option below or ask freely!\n[[NEXT: Marriage timing | Job vs business | Verify my past first]]');
+      var gEl = addMessage('ai', greet, false, 'instant-greet');
+      if (gEl && gEl.scrollIntoView) gEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     state.busy = true;
     state.lastQuestion = q;
     if (sendBtn) sendBtn.disabled = true;
@@ -1019,8 +1035,13 @@
     askQuestion(inputEl && inputEl.value);
   });
 
-  // IME-safe Enter-to-submit (Japanese/Hindi/Indic IME + Safari 229 guard)
+  // Auto-grow single-line chat input (AstroTalk / WhatsApp mobile feel)
   if (inputEl) {
+    inputEl.addEventListener('input', function () {
+      if (!inputEl.style) return;
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight || 42, 120) + 'px';
+    });
     inputEl.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
