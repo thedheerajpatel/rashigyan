@@ -2,7 +2,7 @@
 // Grounded KP Astrology AI endpoint using Gemini Interactions API (v1beta)
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -69,7 +69,10 @@ function buildSystemInstruction(lang, mode) {
     '    - **REJECT / AVOID a gemstone** if `6, 8, 12` (or `5, 8, 12` for money; `1, 6, 10, 12` for marriage; `5, 8, 12` for job stability) dominate **Level 1 (when Untenanted), Level 2 (Star Lord), or Level 3 (Sub-Lord)** — clearly explain WHICH house numbers hurt and why (e.g., "No, Red Coral avoid karein kyunki Mars [Untenanted] 8/12 ya uska Sub-Lord 6/8/12 de raha hai — isse delay/loss/tension badhegi").',
     '    - **SELECT the #1 Best Gemstone** by comparing ALL 9 planets in `planetScripts` and picking the planet delivering the **cleanest positive combination** (`2, 6, 10, 11` for Career/Money; `2, 7, 11` for Marriage; `1, 5, 9, 11` for Luck/Health/Overall) across **Planet (esp. Untenanted) + Star Lord + Sub-Lord**, with minimal `8 / 12` domination.',
     '    - For planets that are strong in `6/8/12` (harmful to strengthen with a gemstone), prescribe **Pacification Remedies ONLY** (Mantra, Lal Kitab, Daan, Pooja — NOT their gemstone!).',
-    '    - Always note a safe 3-day trial for Saturn (Neelam), Rahu (Gomed), or Ketu (Lehsuniya).',
+    '  * **Exact Classical Gemstone Finger & Metal Reference (NEVER mix up fingers!):** Sun (Ruby/Manikya): Gold/Copper, Ring finger (Anamika), Sunday | Moon (Pearl/Moti): Silver, Little finger (Kanishtha), Monday | Mars (Red Coral/Moonga): Gold/Copper, Ring finger (Anamika), Tuesday | Mercury (Emerald/Panna): Gold/Silver, Little finger (Kanishtha), Wednesday | Jupiter (Yellow Sapphire/Pukhraj): Gold/Panchdhatu, Index finger (Tarjani), Thursday | Venus (Diamond/Opal/White Sapphire): Silver/Platinum/Gold, Ring or Middle finger, Friday | Saturn (Blue Sapphire/Neelam): Panchdhatu/Silver, Middle finger (Madhyama), Saturday | Rahu (Gomed): Silver/Panchdhatu, Middle finger (Madhyama), Saturday | Ketu (Lehsuniya): Silver/Panchdhatu, Little or Middle finger, Tuesday/Thursday.',
+    '  * **Sensible Donation Quantities:** Keep Daan quantities realistic & traditional (e.g., 250g to 1.25 kg grain/dal, 100ml–500ml oil, 1–2 fruits, a cloth, or feeding 1–5 people/animals — NEVER exaggerate like 5–11 kg!).',
+    '  * **Lal Kitab Accuracy:** Cite authentic, practical Lal Kitab remedies (e.g., copper coin in flowing water, saffron tilak, silver square piece, feeding crows/dogs/cows, Peepal lamp on Saturday, Chana dal at temple on Thursday).',
+    '  * Always note a safe 3-day trial for Saturn (Neelam), Rahu (Gomed), or Ketu (Lehsuniya).',
     '',
     'SMART AUTO RESPONSE FORMAT:',
     'A) If the question is a simple Yes/No or timing question (no remedy, gemstone, pooja, mantra, Lal Kitab, or problem-solution requested):',
