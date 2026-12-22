@@ -40,7 +40,7 @@ export const KP_CHAT_COPY = {
       ['धन और आर्थिक स्थिति', 'मेरी आर्थिक स्थिति, आय वृद्धि और धन लाभ के योग कैसे हैं?'],
       ['घर / प्रॉपर्टी / वाहन', 'क्या मेरा अपना घर या प्रॉपर्टी खरीदने का योग है और कब तक?'],
       ['संतान / शिक्षा', 'मेरी शिक्षा या संतान सुख के बारे में KP कुंडली क्या संकेत देती है?'],
-      ['स्वास्थ्य और वर्तमान दशा', 'मेरी वर्तमान दशा-भुक्ति-अंतरा कैसी चल रही है और स्वास्थ्य का ध्यान कैसे रखूँ?']
+      ['रत्न, मंत्र व लाल किताब उपाय', 'मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (कितने रत्ती/कैरेट, कौन सी धातु, उंगली व दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।']
     ],
     explainEyebrow: 'क्यों सटीक है?',
     explainH2: 'KP AI चैट बिना मनगढ़ंत उत्तर के कैसे काम करता है',
@@ -97,7 +97,7 @@ export const KP_CHAT_COPY = {
       ['Wealth & Finance', 'What does my chart indicate for income growth, savings and financial stability?'],
       ['Home & Property', 'Does my KP chart promise owning property/vehicle, and during which dasha period?'],
       ['Education & Children', 'What do the 4th, 5th, 9th and 11th houses indicate for education and children?'],
-      ['Current Dasha & Health', 'How is my current Mahadasha-Bhukti-Antara period, and what should I watch out for in health?']
+      ['Best Gemstone & Remedies', 'What is the root problem in my chart? Recommend the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.']
     ],
     explainEyebrow: 'Why It Works',
     explainH2: 'How KP AI Chat Prevents Wrong Predictions',
@@ -154,10 +154,10 @@ export const KP_CHAT_COPY = {
       ['Dhan aur Paisa', 'Meri financial growth, savings aur dhan labh ke yog kaise hain?'],
       ['Apna Ghar / Property', 'Kya meri apni property ya ghar banne ka yog hai, aur kis dasha me?'],
       ['Education / Santan', 'Education aur santan sukh ke baare me meri KP kundli kya dikhati hai?'],
-      ['Current Dasha & Health', 'Meri abhi ki Mahadasha-Bhukti-Antara kaisi chal rahi hai aur health me kya dhyan rakhun?']
+      ['Best Gemstone & Upay', 'Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.']
     ],
     explainEyebrow: 'Kaise Kaam Karta Hai?',
-    explainH2: 'KP AI Chat Ulta Jawaab Kyun Nahi Deta',
+    explainH2: 'KP AI Chat Sateek Jawaab aur Upay Kaise Deta Hai',
     cards: [
       ['1. Pehle Exact KP Math', 'AI se degrees ya sub-lord ka andaza nahi lagwaya jata. Pehle jyotish.js browser me exact KP ayanamsa, Placidus cusps, star-sub-sub lords, A–D significators aur DBA nikalta hai.'],
       ['2. Strict Cuspal Sub-Lord Rules', 'AI har sawal me pehle relevant cusp ke Sub-Lord aur Star Lord ko check karta hai — taaki promise aur result clear dikhe.'],

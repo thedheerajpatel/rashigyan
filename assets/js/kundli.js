@@ -72,25 +72,25 @@
       (byHouse[p.house] = byHouse[p.house] || []).push(I.abbr[i]);
     });
     var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + (lang === 'hi' ? 'उत्तर भारतीय शैली की जन्म कुंडली' : 'North Indian birth chart') + '">';
-    s += '<rect x="4" y="4" width="392" height="392" fill="#0f1118" stroke="rgba(202,165,96,.65)" stroke-width="1.5" rx="4"/>';
-    s += '<polygon points="200,4 300,104 200,204 100,104" fill="rgba(202,165,96,.09)"/>';
-    s += '<g stroke="rgba(202,165,96,.48)" stroke-width="1.1">';
+    s += '<rect x="4" y="4" width="392" height="392" fill="#fcfaf5" stroke="#b58b3e" stroke-width="1.5" rx="4"/>';
+    s += '<polygon points="200,4 300,104 200,204 100,104" fill="rgba(181,139,62,.09)"/>';
+    s += '<g stroke="#b58b3e" stroke-width="1.1" opacity=".75">';
     s += '<line x1="0" y1="0" x2="400" y2="400"/><line x1="400" y1="0" x2="0" y2="400"/>';
     s += '<path d="M200 0 L400 200 L200 400 L0 200 Z" fill="none"/>';
     s += '</g>';
     for (var h = 0; h < 12; h++) {
       var rashi = (asc + h) % 12;
       var c = HOUSE_CENTER[h];
-      s += '<text x="' + c[0] + '" y="' + (c[1] + 26) + '" text-anchor="middle" font-size="11" fill="#caa560" font-family="JetBrains Mono, monospace">' + I.nums[rashi] + '</text>';
+      s += '<text x="' + c[0] + '" y="' + (c[1] + 26) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#8f6b24" font-family="JetBrains Mono, monospace">' + I.nums[rashi] + '</text>';
       var pls = byHouse[h + 1] || [];
       if (pls.length) {
         var startY = c[1] - (pls.length - 1) * 8 + 2;
         pls.forEach(function (ab, i) {
-          s += '<text x="' + c[0] + '" y="' + (startY + i * 16) + '" text-anchor="middle" font-size="14" font-weight="500" fill="#f2ece0" font-family="JetBrains Mono, monospace">' + ab + '</text>';
+          s += '<text x="' + c[0] + '" y="' + (startY + i * 16) + '" text-anchor="middle" font-size="14" font-weight="600" fill="#12203a" font-family="JetBrains Mono, monospace">' + ab + '</text>';
         });
       }
       if (h === 0) {
-        s += '<text x="' + c[0] + '" y="' + (c[1] - 34) + '" text-anchor="middle" font-size="10" fill="#e2c686" letter-spacing="1.5" font-family="Mukta, sans-serif">' + I.lagna + '</text>';
+        s += '<text x="' + c[0] + '" y="' + (c[1] - 34) + '" text-anchor="middle" font-size="10" fill="#173b33" letter-spacing="1.5" font-family="Mukta, sans-serif">' + I.lagna + '</text>';
       }
     }
     s += '</svg>';
