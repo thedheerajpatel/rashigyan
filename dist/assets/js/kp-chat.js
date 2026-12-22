@@ -366,12 +366,6 @@
         };
       });
     }
-    if (multiSystem && multiSystem.vedic && multiSystem.vedic.sadeSati && multiSystem.vedic.sadeSati.phase !== 'none') {
-      items.push(['Sade Sati / Dhaiya', cap(multiSystem.vedic.sadeSati.phase)]);
-    }
-    if (multiSystem && multiSystem.jaimini && multiSystem.jaimini.karakas) {
-      items.push(['Jaimini AK / DK', multiSystem.jaimini.karakas.AK + ' / ' + multiSystem.jaimini.karakas.DK]);
-    }
     if (res.horary) {
       out.horary = {
         number: res.horary.n,

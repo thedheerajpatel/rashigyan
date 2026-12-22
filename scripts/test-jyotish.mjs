@@ -644,6 +644,27 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   check('Jaimini 7 Karakas (AK/AmK/DK) + Chara Dasha सक्रिय', !!msRes.jaimini.karakas.AK && !!msRes.jaimini.karakas.AmK && !!msRes.jaimini.karakas.DK && !!msRes.jaimini.charaDasha.mahadasha && !!msRes.jaimini.charaDasha.antardasha);
   check('BNN Elemental Trines + Lal Kitab Rin/Sleeping + Numerology', Array.isArray(msRes.bnn.careerChain_Saturn) && Array.isArray(msRes.lalKitab.karmicDebts) && msRes.numerology.personalYear >= 1 && msRes.numerology.personalYear <= 9);
   check('Multi-System Consensus (4/4 votes) व Safe Remedy Decision Tree', msRes.consensus.marriage && /\/4$/.test(msRes.consensus.marriage.votes) && msRes.remedyTree.topAction.length > 0 && msRes.remedyTree.lowCostFocus.length > 0 && !!msRes.remedyTree.byPlanet.Saturn);
+
+  // Birth Chart + MultiSystem DOM-shim regression guard (prevents ReferenceError in serializeChart)
+  const bAlerts = [];
+  const bEls = {
+    'kpc-birth-form': mkEl('kpc-birth-form'),
+    'kpc-chat-form': mkEl('kpc-chat-form', { getAttribute: () => '/api/kp-chat' }),
+    'kpc-date': mkEl('kpc-date'), 'kpc-time': mkEl('kpc-time'), 'kpc-city': mkEl('kpc-city'), 'kpc-name': mkEl('kpc-name'),
+    'kpc-workspace': mkEl('kpc-workspace', { hidden: true }),
+    'kpc-chart-status': mkEl('kpc-chart-status'), 'kpc-summary-chips': mkEl('kpc-summary-chips'),
+    'kpc-cusps-table': mkEl('kpc-cusps-table'), 'kpc-planets-table': mkEl('kpc-planets-table'),
+    'kpc-messages': Object.assign(mkEl('kpc-messages'), { children: [], appendChild(c) { this.children.push(c); } }),
+    'kpc-empty': mkEl('kpc-empty'), 'kpc-error': mkEl('kpc-error', { hidden: true })
+  };
+  const bWin = { Astro: A, Jyotish: J, MultiSystem: MS, localStorage: { getItem: () => null, setItem() {} } };
+  const bDoc = { body: { getAttribute: k => (k === 'data-lang' ? 'hg' : null) }, getElementById: id => bEls[id] || null, querySelectorAll: () => [], createElement: t => ({ tagName: t, children: [], appendChild(c) { this.children.push(c); } }), createTextNode: t => ({ textContent: String(t) }) };
+  const bCode = [SRC.kundliI18n, SRC.toolsI18n, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
+  new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', bCode)(
+    bWin, bWin, bDoc, { pathname: '/hinglish/kp-chat/', search: '?mode=birth&dob=1988-11-14&bt=16:22&city=Delhi', origin: 'https://dheerajastroguru.pages.dev' },
+    m => bAlerts.push(String(m)), { replaceState() {} }, { clipboard: { writeText: async () => {} } }, setTimeout
+  );
+  check('kp-chat.js Birth + MultiSystem ऑटो-लोड (zero alert + Jaimini chip)', bAlerts.length === 0 && bEls['kpc-workspace'].hidden === false && bEls['kpc-summary-chips'].innerHTML.includes('Jaimini AK / DK'), bAlerts.join(' | '));
 }
 
 /* ================= 4. PlacePicker व /api/places जाँच ================= */
