@@ -652,8 +652,17 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
     Array.isArray(msRes.vedic.lagnaProfile.marakaLords) && msRes.vedic.lagnaProfile.marakaLords.length >= 1 &&
     msRes.vedic.lagnaProfile.marakaLords.includes('Venus') &&
     !!msRes.vedic.strengthExtras.avastha.Sun && Array.isArray(msRes.vedic.doubleTransitHouses));
-  check('Badhaka/Yogakaraka textbook check (Taurus=Sat YK/H9, Gemini=H7)',
-    MS.computeLagnaProfile(1).yogakaraka.includes('Saturn') && MS.computeLagnaProfile(1).badhakaHouse === 9 && MS.computeLagnaProfile(2).badhakaHouse === 7);
+  check('Badhaka/Yogakaraka textbook check (Taurus=Sat YK/H9, Gemini=H7) + Lagna lord never malefic',
+    MS.computeLagnaProfile(1).yogakaraka.includes('Saturn') && MS.computeLagnaProfile(1).badhakaHouse === 9 && MS.computeLagnaProfile(2).badhakaHouse === 7 &&
+    !MS.computeLagnaProfile(0).functionalMalefics.includes('Mars') && !MS.computeLagnaProfile(6).functionalMalefics.includes('Venus'));
+  check('A+B Fixes: BhavaShift, BoundaryAlerts, DashaSandhi, Varshphal, Nadi conditional 2nd marriage, Health no dup H1',
+    Array.isArray(msRes.bhavaShift) && msRes.bhavaShift.length >= 1 &&
+    Array.isArray(msRes.boundaryAlerts) &&
+    typeof msRes.dashaSandhi.active === 'boolean' &&
+    msRes.varshphal && msRes.varshphal.munthaHouse >= 1 && msRes.varshphal.munthaHouse <= 12 &&
+    msRes.nadi.events.marriage_2nd.conditional === true &&
+    typeof msRes.nadi.events.marriage_1st.promisePct === 'number' &&
+    typeof msRes.nadi.events.health_risk.posPct === 'number');
 
   // Birth Chart + MultiSystem DOM-shim regression guard (prevents ReferenceError in serializeChart)
   const bAlerts = [];

@@ -96,8 +96,8 @@ function buildSystemInstruction(lang, mode, question) {
     '  * Use `multiSystem.consensus` (4/4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/Sade Sati) to state your **Agreement / Confidence Level** clearly at the top (e.g., *High Agreement 4/4* vs *Mixed / Delay 2/4*).',
     '  * Diagnose the **REAL root cause** using `multiSystem.vedic` (`SAV` weak houses ≤24 vs strong ≥30, `dignity` Exalt/Debil/Combust/Vargottama/War, `yogas`, `doshas` with Manglik cancellations, live `sadeSati`), `multiSystem.jaimini` (`AK`, `AmK`, `DK`, active `charaDasha`), `multiSystem.bnn` (birth-time tolerant elemental trines & Saturn/Jupiter transit triggers), `multiSystem.lalKitab` (`karmicDebts`/Rin & `sleepingPlanets`), and `multiSystem.numerology` (Mulank/Bhagyank/Personal Year/missing Lo Shu — cite when name/year/number helps).',
     '  * **Problem-First Direction:** Tell the user clearly whether the issue is a **Timing phase**, **Planetary weakness**, **Dosha/Karmic Rin**, or **Wrong direction mismatch** (e.g. Job vs Business), and include **1 practical life/habit direction** + **₹0–₹100 low-cost Lal Kitab/seva remedy** from `multiSystem.remedyTree` so anyone can follow it safely without needing expensive gemstones!',
-    '  * **Mandatory Multi-System Citation (When `multiSystem` is present):** Include a crisp **Multi-System Cross-Check** bullet/table citing actual values: `SAV` strong/weak houses, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), active `Yogas`/`Doshas`/`Sade Sati`/`doubleTransitHouses`, `avastha`/`gandanta`/`pushkaraNavamsa`, `nadi.events` (`posPct%`, `cancellations`, explicit 1st vs 2nd event distinctions), `hitTheory` (`cuspHits` + `targetedNadiRemedies`), `Jaimini AK/AmK/DK + Chara Dasha`, `BNN` Saturn/Jupiter chain, `Lal Kitab Rin`, and `Consensus (X/4)`.',
-    '  * **1st–12th House Clarity:** Use `multiSystem.bhava` (H1..H12) as ground truth for every house sign, lord, placement, occupant, cusp sub-lord, and SAV bindu — NEVER guess or confuse house numbers!',
+    '  * **Topic-Proportional Depth (CRITICAL UX RULE):** For a simple Yes/No or quick timing question (Format A), stay **crisp & clean** (160–240 words, 4 bullets): Direct Verdict + Consensus (`X/4`) + Key Cusp/Nadi/DBA + 1 practical takeaway (plus mention `boundaryAlerts` or `dashaSandhi` in 1 line ONLY if triggered!). For detailed, problem, remedy, gemstone, or multi-system questions (Format B), give the full **Multi-System Cross-Check** citing `SAV`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `bhavaShift`, `Yogas`/`Doshas`/`Sade Sati`/`doubleTransit`, `varshphal` (Muntha/Year Lord), `avastha`/`gandanta`/`pushkaraNavamsa`, `nadi.events` (`posPct%`, `cancellations`), `hitTheory` (`cuspHits` + `targetedNadiRemedies`), `Jaimini AK/AmK/DK + Chara Dasha`, `BNN`, and `Lal Kitab Rin`.',
+    '  * **1st–12th House & 2nd Marriage Safety Rule:** Use `multiSystem.bhava` (`H1..H12`) + `bhavaShift` (Rashi vs Placidus shifts) so house numbers are NEVER confused! Treat **`marriage_2nd` and `child_2nd`** as strictly conditional — NEVER alarm a user about 2nd marriage if `marriage_1st` is strong and `separation` is weak!',
     topicBlock ? ('\nACTIVE KP CLASSIC RULEBOOK:\n' + topicBlock) : '',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
     '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
@@ -292,10 +292,14 @@ function compactChartForAI(chart) {
       sadeSati: v.sadeSati ? v.sadeSati.phase : 'none',
       doubleTransit: v.doubleTransitHouses || undefined,
       bhava: Array.isArray(ms.bhavaOverview) ? ms.bhavaOverview.map(b => `H${b.h}(${b.sign},${b.lord}->H${b.lordIn},Sub:${b.sub},SAV:${b.sav}${b.occ.length ? ',Occ:' + b.occ.join('/') : ''})`) : undefined,
+      bhavaShift: Array.isArray(ms.bhavaShift) && ms.bhavaShift.length ? ms.bhavaShift : undefined,
+      boundaryAlerts: Array.isArray(ms.boundaryAlerts) && ms.boundaryAlerts.length ? ms.boundaryAlerts : undefined,
+      dashaSandhi: ms.dashaSandhi && ms.dashaSandhi.active ? ms.dashaSandhi : undefined,
+      varshphal: ms.varshphal || undefined,
       nadi: ms.nadi ? {
         dba: ms.nadi.activeDba,
         hPow: ms.nadi.housePower,
-        events: Object.fromEntries(Object.entries(ms.nadi.events || {}).map(([k, e]) => [k, `${e.posPct}%+/${e.negPct}%- ${e.verdict}`])),
+        events: Object.fromEntries(Object.entries(ms.nadi.events || {}).map(([k, e]) => [k, `${e.posPct}%+/${e.negPct}%- (P${e.promisePct}/D${e.dashaPct}) ${e.verdict}${e.conditional ? ' [COND]' : ''}${e.note ? ' — ' + e.note : ''}`])),
         cancels: ms.nadi.cancellations
       } : undefined,
       hitTheory: ms.hitTheory ? {

@@ -422,6 +422,12 @@
     if (multiSystem && multiSystem.jaimini && multiSystem.jaimini.karakas) {
       items.push(['Jaimini AK / DK', multiSystem.jaimini.karakas.AK + ' / ' + multiSystem.jaimini.karakas.DK]);
     }
+    if (multiSystem && multiSystem.dashaSandhi && multiSystem.dashaSandhi.active) {
+      items.push(['Sandhi Alert', 'Active (' + multiSystem.dashaSandhi.days + 'd)']);
+    }
+    if (multiSystem && Array.isArray(multiSystem.boundaryAlerts) && multiSystem.boundaryAlerts.length) {
+      items.push(['BTR Alert', multiSystem.boundaryAlerts.length + ' border cusp(s)']);
+    }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
     }
