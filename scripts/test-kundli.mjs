@@ -71,9 +71,9 @@ for (const tc of cases) {
   check('KP AI लिंक प्रीफ़िक्स सही', els['k-gem'].innerHTML.includes(`href="${tc.kpChatLink}"`), (els['k-gem'].innerHTML.match(/href="[^"]*"/) || [''])[0]);
   check('कोई {token} नहीं बचा', !/\{[a-zA-Z]+\}/.test(els['k-basic'].innerHTML + els['k-planets'].innerHTML + els['k-dasha'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML));
   const langWords = {
-    hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'KP AI'],
-    en: ['Lagna', 'Moon sign', 'Mahadasha', 'Ask KP AI'],
-    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'KP AI']
+    hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'गुरु जी'],
+    en: ['Lagna', 'Moon sign', 'Mahadasha', 'Ask Guru Ji'],
+    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'Guru Ji']
   }[tc.lang];
   const all = els['k-basic'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML;
   check('भाषा-शब्द सही (' + langWords[0] + ')', langWords.every(w => all.includes(w) || els['k-dasha'].innerHTML.includes(w)), langWords.filter(w => !all.includes(w) && !els['k-dasha'].innerHTML.includes(w)).join(','));
