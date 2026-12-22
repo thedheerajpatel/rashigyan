@@ -16,17 +16,18 @@ export const KP_CHAT_COPY = {
     },
     defaultCity: 'दिल्ली',
     chat: {
-      title: 'KP AI चैट',
+      title: 'AI गुरु चैट',
       newChat: 'नई चैट',
       share: 'चार्ट लिंक कॉपी करें',
       copied: 'लिंक कॉपी हो गया ✓',
       summaryToggle: 'गणना किए गए KP आँकड़े देखें',
       promptH: 'आज आप क्या जानना चाहते हैं?',
-      inputLabel: 'अपना KP प्रश्न लिखें',
-      inputPh: 'जैसे: मेरी नौकरी कब लगेगी या व्यवसाय बेहतर रहेगा? / शादी कब तक होगी?',
+      inputLabel: 'अपना सवाल लिखें या बोलकर पूछें',
+      inputPh: 'जैसे: मेरी शादी कब तक होगी? / नौकरी करूँ या व्यापार?',
+      micLabel: 'बोलकर सवाल पूछें',
       send: 'पूछें',
-      sending: 'विश्लेषण हो रहा है…',
-      emptyHint: 'ऊपर जन्म विवरण या होररी अंक भरकर चार्ट लोड करें, फिर कोई भी प्रश्न पूछें।',
+      sending: 'गुरु जी आपकी कुंडली देख रहे हैं…',
+      emptyHint: 'ऊपर जन्म विवरण (या समय नहीं पता टिक करें) लोड करें, फिर लिखकर या बोलकर सवाल पूछें।',
       keyToggle: 'वैकल्पिक: अपनी Gemini API Key से चलाएँ (केवल इस ब्राउज़र में)',
       keyLabel: 'Gemini API Key (वैकल्पिक)',
       keyPh: 'AIza...',
@@ -54,8 +55,8 @@ export const KP_CHAT_COPY = {
       ['जन्म कुंडली और होररी 249 में किसे चुनें?', 'यदि जन्म तिथि, सही समय और स्थान पता है तो जन्म कुंडली चुनें। यदि जन्म समय पक्का नहीं है या कोई तात्कालिक हाँ/नहीं वाला प्रश्न है तो मन में 1–249 के बीच कोई संख्या सोचकर KP होररी चुनें।'],
       ['क्या मेरा जन्म विवरण सुरक्षित रहता है?', 'गणना आपके ब्राउज़र में होती है और केवल सवाल पूछते समय गणना किया गया KP चार्ट JSON विश्लेषण के लिए API को भेजा जाता है।']
     ],
-    seoTitle: 'KP AI चैट – कृष्णमूर्ति पद्धति से कुंडली व होररी 249 प्रश्नोत्तर',
-    seoDesc: 'मुफ़्त KP AI चैट: जन्म विवरण या होररी 249 से सटीक KP कस्पल उप स्वामी, भाव-सूचक और दशा-भुक्ति के आधार पर विवाह, करियर, धन और जीवन के प्रश्नों के उत्तर पाएँ।'
+    seoTitle: 'धीरज एस्ट्रो गुरु – AI ज्योतिष गुरु चैट (वैदिक, KP, नाड़ी, BNN)',
+    seoDesc: 'मुफ़्त AI ज्योतिष चैट: जन्म विवरण (या बिना जन्म समय BNN मोड) से विवाह, करियर, धन और सरल उपाय तुरंत जानें।'
   },
   en: {
     crumb: 'AI Guru Chat',
@@ -73,17 +74,18 @@ export const KP_CHAT_COPY = {
     },
     defaultCity: 'Delhi',
     chat: {
-      title: 'Ask KP AI',
+      title: 'AI Guru Chat',
       newChat: 'New chat',
       share: 'Copy chart link',
       copied: 'Link copied ✓',
       summaryToggle: 'Inspect calculated KP data',
       promptH: 'What would you like to know today?',
-      inputLabel: 'Ask your KP astrology question',
-      inputPh: 'e.g. When will I get married? / Should I focus on a job or business?',
+      inputLabel: 'Type or speak your question',
+      inputPh: 'e.g. When will I get married? / Job or business?',
+      micLabel: 'Speak your question',
       send: 'Ask',
-      sending: 'Analyzing KP chart…',
-      emptyHint: 'Load your Birth Chart or Horary 249 number above, then ask any question below.',
+      sending: 'Guru ji is reading your chart…',
+      emptyHint: 'Load your birth details (or tick "Don\'t know birth time?") above, then type or speak your question.',
       keyToggle: 'Optional: Use your own Gemini API key (stored only in this browser)',
       keyLabel: 'Gemini API Key (optional)',
       keyPh: 'AIza...',
@@ -111,8 +113,8 @@ export const KP_CHAT_COPY = {
       ['When should I use Birth Chart vs Horary 249?', 'Use Birth Chart when your birth date, accurate time and place are known. Use Horary 249 when birth time is uncertain or for a specific urgent yes/no question using a number between 1 and 249.'],
       ['Is my birth data stored on a server?', 'Calculations run locally in your browser; only the calculated KP JSON and your question are sent when you submit a chat turn.']
     ],
-    seoTitle: 'KP AI Chat – Krishnamurti Paddhati Birth Chart & Horary 249 Q&A',
-    seoDesc: 'Free KP Astrology AI Chat: load your Birth Chart or Horary 1–249 number and get grounded KP answers on marriage, career, wealth and dasha timing.'
+    seoTitle: 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)',
+    seoDesc: 'Free personal AI astrology chat: get clear answers on marriage, career, money, timing and practical remedies — works even without birth time via BNN.'
   },
   hg: {
     crumb: 'AI Guru Chat',
@@ -130,17 +132,18 @@ export const KP_CHAT_COPY = {
     },
     defaultCity: 'Delhi',
     chat: {
-      title: 'Ask KP AI',
+      title: 'AI Guru Chat',
       newChat: 'New chat',
       share: 'Chart link copy karein',
       copied: 'Link copy ho gaya ✓',
       summaryToggle: 'Calculated KP data dekhein',
       promptH: 'Aaj aap kya jaanna chahte hain?',
-      inputLabel: 'Apna KP sawal likhein',
+      inputLabel: 'Apna sawal likhein ya bolkar puchein',
       inputPh: 'jaise: Meri shaadi kab tak hogi? / Job karun ya business?',
+      micLabel: 'Bolkar sawal puchein',
       send: 'Puchein',
-      sending: 'KP chart check ho raha hai…',
-      emptyHint: 'Upar Birth Details ya Horary 249 number bharkar chart load karein, phir neeche sawal puchein.',
+      sending: 'Guru ji aapki kundli dekh rahe hain…',
+      emptyHint: 'Upar birth details (ya "Birth time nahi pata?" tick) load karein, phir likhkar ya bolkar sawal puchein.',
       keyToggle: 'Optional: Apni Gemini API key use karein (sirf is browser me)',
       keyLabel: 'Gemini API Key (optional)',
       keyPh: 'AIza...',
@@ -168,7 +171,7 @@ export const KP_CHAT_COPY = {
       ['Birth Kundli aur Horary 249 me se kya chunein?', 'Agar sahi birth date, time aur place pata hai to Birth Kundli chunein. Agar time pakka nahi hai ya koi urgent yes/no sawal hai to mann me 1–249 number sochkar KP Horary chunein.'],
       ['Kya mera data save hota hai?', 'Calculation aapke browser me hoti hai; sirf sawal puchne par calculated KP JSON analysis ke liye bheja jata hai.']
     ],
-    seoTitle: 'KP AI Chat – Krishnamurti Paddhati Kundli & Horary 249 Q&A',
-    seoDesc: 'Free KP Astrology AI Chat: Birth Chart ya Horary 1–249 se exact KP cuspal sub-lord, significators aur dasha-bhukti ke basis par shaadi, job, business aur paisa ke sawal puchein.'
+    seoTitle: 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)',
+    seoDesc: 'Free Personal AI Astrologer Chat: simple Hinglish me shaadi, job, business, paisa aur asaan upay jaanein — bina birth time bhi BNN + Chandra Kundli se.'
   }
 };

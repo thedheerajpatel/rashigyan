@@ -8,7 +8,7 @@ export const COMMON = {
     tags: { gemstones: 'रत्न', rudraksha: 'रुद्राक्ष', puja: 'पूजा' },
     footerAbout: 'धीरज एस्ट्रो गुरु – सटीक KP ज्योतिष (प्लैसिडस कस्प, उप-स्वामी), वैदिक कुंडली, पंचांग और ग्राउंडेड AI मार्गदर्शन, आपकी भाषा में।',
     footerCols: [
-      ['मुख्य सेवाएँ', [['/kp-chat/', 'KP AI चैट'], ['/kp/', 'KP ज्योतिष'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
+      ['मुख्य सेवाएँ', [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
       ['ब्रांड व नियम', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
@@ -86,7 +86,7 @@ export const COMMON = {
     tags: { gemstones: 'Gemstone', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Dheeraj Astro Guru – Precision KP Astrology (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang & Grounded AI Q&A in plain language.',
     footerCols: [
-      ['Core Tools', [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Astrology'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
+      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
       ['Brand & Legal', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -164,7 +164,7 @@ export const COMMON = {
     tags: { gemstones: 'Ratna', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Dheeraj Astro Guru – Sateek KP Jyotish (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang aur Grounded AI guidance, simple Hinglish me.',
     footerCols: [
-      ['Core Tools', [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Jyotish'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
+      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
       ['Brand & Info', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',

@@ -1758,7 +1758,12 @@ function kpChatPage(L) {
           <label for="kpc-input">${ch.inputLabel}</label>
           <div class="kpc-composer-row">
             <textarea id="kpc-input" name="question" placeholder="${ch.inputPh}" enterkeyhint="send" required></textarea>
-            <button class="btn btn--gold" type="submit" id="kpc-send">${ch.send}</button>
+            <div class="kpc-composer-btns">
+              <button class="btn btn--line kpc-mic-btn" type="button" id="kpc-mic" aria-label="${ch.micLabel}" aria-pressed="false" title="${ch.micLabel}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+              </button>
+              <button class="btn btn--gold" type="submit" id="kpc-send">${ch.send}</button>
+            </div>
           </div>
         </div>
         <details class="kpc-key-box" id="kpc-key-details">

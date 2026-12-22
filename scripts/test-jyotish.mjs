@@ -517,7 +517,8 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
   // क्लाइंट kp-chat.js का DOM-शिम टेस्ट (Birth + Horary + Chat submit)
   const mkNode = (tag) => {
     const node = {
-      tagName: tag, className: '', textContent: '', hidden: false, children: [],
+      tagName: tag, className: '', textContent: '', innerHTML: '', hidden: false, children: [],
+      setAttribute() {},
       appendChild(c) { this.children.push(c); return c; },
       remove() { node._removed = true; }
     };

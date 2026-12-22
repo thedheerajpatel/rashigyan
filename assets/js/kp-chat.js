@@ -65,8 +65,11 @@
   var emptyEl = document.getElementById('kpc-empty');
   var promptBtns = document.querySelectorAll('[data-kp-prompt]');
   var inputEl = document.getElementById('kpc-input');
+  var origPlaceholder = inputEl ? inputEl.placeholder : '';
+  var micBtn = document.getElementById('kpc-mic');
   var sendBtn = document.getElementById('kpc-send');
   var errEl = document.getElementById('kpc-error');
+  var voiceState = { rec: null, listening: false, activeSpeakBtn: null };
 
   var keyDetails = document.getElementById('kpc-key-details');
   var keyInput = document.getElementById('kpc-api-key');
@@ -720,7 +723,18 @@
     var body = document.createElement('div');
     body.className = 'kpc-msg__body';
     if (role === 'user' || pending) {
-      body.textContent = text;
+      if (pending) {
+        var dots = document.createElement('span');
+        dots.className = 'kpc-typing';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = '<i></i><i></i><i></i>';
+        body.appendChild(dots);
+        var pTxt = document.createElement('span');
+        pTxt.textContent = text;
+        body.appendChild(pTxt);
+      } else {
+        body.textContent = text;
+      }
     } else {
       renderFormattedBody(body, text);
     }
@@ -797,9 +811,17 @@
           }
         });
       }
+      var speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'kpc-fb-btn kpc-speak-btn';
+      speakBtn.textContent = L.listen || '🔊 Listen';
+      if (speakBtn.addEventListener) {
+        speakBtn.addEventListener('click', function () { toggleSpeak(text, speakBtn); });
+      }
       fb.appendChild(lbl);
       fb.appendChild(up);
       fb.appendChild(dn);
+      fb.appendChild(speakBtn);
       fb.appendChild(copyBtn);
       fb.appendChild(waBtn);
       fb.appendChild(pdfBtn);
@@ -953,8 +975,139 @@
     });
   }
 
+  function stopSpeaking() {
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+    if (voiceState.activeSpeakBtn) {
+      voiceState.activeSpeakBtn.textContent = L.listen || '🔊 Listen';
+      if (voiceState.activeSpeakBtn.classList) voiceState.activeSpeakBtn.classList.remove('is-speaking');
+      voiceState.activeSpeakBtn = null;
+    }
+  }
+
+  function cleanSpeechText(raw) {
+    return String(raw || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/\*\*|__/g, '')
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/^[-*•]\s+/gm, '')
+      .replace(/`/g, '')
+      .replace(/[✦⚠️📲🖨️📋👍👎🔊⏹✓→]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function toggleSpeak(rawText, btn) {
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      setError(L.ttsUnsupported || 'Read-aloud is not supported in this browser.');
+      return;
+    }
+    if (voiceState.activeSpeakBtn === btn) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    var spoken = cleanSpeechText(rawText);
+    if (!spoken) return;
+    try {
+      var u = new window.SpeechSynthesisUtterance(spoken);
+      var wantLang = lang === 'en' ? 'en-IN' : 'hi-IN';
+      u.lang = wantLang;
+      u.rate = lang === 'en' ? 0.98 : 0.95;
+      u.pitch = 1;
+      if (typeof window.speechSynthesis.getVoices === 'function') {
+        var voices = window.speechSynthesis.getVoices() || [];
+        var pick = voices.find(function (v) { return v.lang === wantLang; }) ||
+          voices.find(function (v) { return v.lang && v.lang.indexOf(lang === 'en' ? 'en' : 'hi') === 0; });
+        if (pick) u.voice = pick;
+      }
+      u.onend = stopSpeaking;
+      u.onerror = stopSpeaking;
+      voiceState.activeSpeakBtn = btn;
+      btn.textContent = L.stopListen || '⏹ Stop';
+      if (btn.classList) btn.classList.add('is-speaking');
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      stopSpeaking();
+    }
+  }
+
+  function stopMic() {
+    if (voiceState.rec) {
+      try { voiceState.rec.stop(); } catch (e) {}
+    }
+    voiceState.listening = false;
+    if (inputEl && origPlaceholder) inputEl.placeholder = origPlaceholder;
+    if (micBtn) {
+      micBtn.setAttribute('aria-pressed', 'false');
+      if (micBtn.classList) micBtn.classList.remove('is-listening');
+      micBtn.title = L.micStart || 'Speak';
+    }
+  }
+
+  if (micBtn) {
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      micBtn.hidden = true;
+    } else if (micBtn.addEventListener) {
+      micBtn.addEventListener('click', function () {
+        if (voiceState.listening) {
+          stopMic();
+          return;
+        }
+        setError('');
+        stopSpeaking();
+        try {
+          var rec = new SpeechRec();
+          rec.lang = lang === 'en' ? 'en-IN' : 'hi-IN';
+          rec.interimResults = true;
+          rec.continuous = false;
+          rec.maxAlternatives = 1;
+          var baseText = inputEl && inputEl.value ? inputEl.value.trim() + ' ' : '';
+          rec.onstart = function () {
+            voiceState.listening = true;
+            micBtn.setAttribute('aria-pressed', 'true');
+            if (micBtn.classList) micBtn.classList.add('is-listening');
+            if (inputEl) inputEl.placeholder = L.micListening || 'Listening…';
+          };
+          rec.onresult = function (ev) {
+            var transcript = '';
+            for (var r = 0; r < ev.results.length; r++) {
+              transcript += ev.results[r][0].transcript;
+            }
+            if (inputEl && transcript) inputEl.value = baseText + transcript.trim();
+          };
+          rec.onerror = function (ev) {
+            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+              setError(L.micDenied || 'Microphone permission was blocked.');
+            }
+            stopMic();
+          };
+          rec.onend = function () {
+            stopMic();
+            if (inputEl) inputEl.focus();
+          };
+          voiceState.rec = rec;
+          rec.start();
+        } catch (e) {
+          stopMic();
+          setError(L.micUnsupported || 'Voice input is not supported in this browser.');
+        }
+      });
+    }
+  }
+
+  if (window.addEventListener) {
+    window.addEventListener('beforeunload', function () { stopSpeaking(); stopMic(); });
+  }
+
   if (newChatBtn) {
     newChatBtn.addEventListener('click', function () {
+      stopSpeaking();
+      stopMic();
       resetConversation();
       setError('');
     });
