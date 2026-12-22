@@ -121,9 +121,11 @@ const hgKpChat = readHTML('hinglish/kp-chat/index.html');
 const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js', 'places.js', 'kp-extra.js']];
 for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi kp', hiKp, 'kp.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js'], ['hi kp-chat', hiKpChat, 'kp-chat.js'], ['en kp-chat', enKpChat, 'kp-chat.js'], ['hg kp-chat', hgKpChat, 'kp-chat.js']]) {
   const all = [...toolScripts[0], own];
-  const missingJs = all.filter(s => !html.includes(`<script src="/assets/js/${s}" defer></script>`));
+  const hasScript = (h, s) => new RegExp(`<script src="/assets/js/${s.replace('.', '\\.')}(?:\\?v=[a-f0-9]{8})?" defer></script>`).test(h);
+  const idxScript = (h, s) => { const m = h.match(new RegExp(`<script src="/assets/js/${s.replace('.', '\\.')}(?:\\?v=[a-f0-9]{8})?" defer></script>`)); return m ? m.index : -1; };
+  const missingJs = all.filter(s => !hasScript(html, s));
   check(`${name}: ज़रूरी स्क्रिप्ट्स`, missingJs.length === 0, missingJs.join(','));
-  check(`${name}: site.js सबसे आख़िर में`, html.indexOf('<script src="/assets/js/site.js" defer></script>') > html.indexOf(`<script src="/assets/js/${own}" defer></script>`) && html.includes('application/ld+json') && html.includes('rel="canonical"'));
+  check(`${name}: site.js सबसे आख़िर में`, idxScript(html, 'site.js') > idxScript(html, own) && html.includes('application/ld+json') && html.includes('rel="canonical"'));
 }
 check('पंचांग फ़ॉर्म व स्टैटिक आज का पंचांग (hi)', hiPanchang.includes('id="panchang-form"') && hiPanchang.includes('id="pc-date"') && hiPanchang.includes('id="pc-city"') && hiPanchang.includes('आज का पंचांग –') && hiPanchang.includes('सूर्योदय') && hiPanchang.includes('राहु काल') && hiPanchang.includes('चौघड़िया') && !/\d\.\d{6}/.test(hiPanchang));
 check('स्टैटिक पंचांग पट्टी में आज का राहु काल HH:MM में', /<strong>राहु काल:<\/strong> \d{2}:\d{2} – \d{2}:\d{2}/.test(hiPanchang));

@@ -2,6 +2,7 @@
 // चलाएँ: node scripts/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import {
   SITE, ROOT, page, pathFor, breadcrumbs, breadcrumbLd, adSlot, affiliateCard, ctaBand, shareRow,
@@ -1935,6 +1936,28 @@ function build() {
     '  Cache-Control: public, max-age=3600, stale-while-revalidate=86400',
     ''
   ].join('\n'));
+
+  // ऑटो कैश-बस्टिंग: हर JS फ़ाइल का 8-अक्षरीय SHA-256 हैश ?v=<hash> जोड़ें (ताकि ब्राउज़र हमेशा नई स्क्रिप्ट लोड करे)
+  const jsHashes = {};
+  const jsDir = path.join(DIST, 'assets/js');
+  for (const f of fs.readdirSync(jsDir)) {
+    if (f.endsWith('.js')) {
+      const buf = fs.readFileSync(path.join(jsDir, f));
+      jsHashes[f] = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+    }
+  }
+  (function versionJs(dir) {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name);
+      if (f.isDirectory()) versionJs(p);
+      else if (f.name.endsWith('.html')) {
+        const src = fs.readFileSync(p, 'utf8');
+        const out = src.replace(/src="\/assets\/js\/([a-z0-9_-]+\.js)"/gi, (m, file) =>
+          jsHashes[file] ? `src="/assets/js/${file}?v=${jsHashes[file]}"` : m);
+        if (out !== src) fs.writeFileSync(p, out);
+      }
+    }
+  })(DIST);
 
   // प्रीव्यू बिल्ड: BASE_PATH (जैसे /rashigyan) से root-absolute URL रीराइट करें
   const BASE = process.env.BASE_PATH || '';
