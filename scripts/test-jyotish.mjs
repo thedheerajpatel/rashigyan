@@ -492,6 +492,24 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
     const okRes = await fn.onRequestPost({ request: okReq, env: { GEMINI_API_KEY: 'test-key' } });
     const okJson = await okRes.json();
     check('मॉक Gemini Interactions API → 200 + ग्राउंडेड प्रॉम्प्ट + interactionId', okRes.status === 200 && okJson.ok === true && okJson.interactionId === 'int_test_1' && okJson.answer.includes('Direct Verdict') && capturedBody.input.includes('[KP_CHART_DATA]') && capturedBody.system_instruction.includes('ZERO HALLUCINATION'));
+
+    // Gemini 429 होने पर Cloudflare Workers AI फ्री फॉलबैक जाँचें
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Quota exceeded' } }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+    const fbReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
+      method: 'POST',
+      body: JSON.stringify({ question: 'Shaadi yog?', lang: 'hg', mode: 'birth', chart: sampleChart })
+    });
+    const fbRes = await fn.onRequestPost({
+      request: fbReq,
+      env: {
+        GEMINI_API_KEY: 'test-key',
+        AI: {
+          run: async () => ({ response: '**Direct Verdict:** Haan, 7th cusp strong hai.' })
+        }
+      }
+    });
+    const fbJson = await fbRes.json();
+    check('Gemini 429 → Cloudflare Workers AI फ्री फॉलबैक → 200', fbRes.status === 200 && fbJson.ok === true && fbJson.model === 'workers-ai' && fbJson.fallback === true && fbJson.answer.includes('Direct Verdict'));
   } finally {
     globalThis.fetch = origFetch;
   }

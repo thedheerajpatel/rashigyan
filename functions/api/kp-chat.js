@@ -58,11 +58,13 @@ function buildSystemInstruction(lang, mode) {
     '- Step 3 (4-Level Significators & Nodes): Evaluate A (star lords of occupants) > B (occupants) > C (star lord of house lord) > D (house lord). Remember Rahu/Ketu act as agents of their Sign Lord, Star Lord, and Sub-Lord. Note retrograde planets as indicating delay, review, or re-attempt rather than flat denial.',
     '- Step 4 (Timing via DBA & RP): Check current Mahadasha, Bhukti, and Antara lords (and Ruling Planets) to see if they signify the relevant house group and when supportive periods run.',
     '',
-    'RESPONSE FORMAT (keep crisp, readable, max ~350 words):',
-    '1. **Direct Verdict** (Yes / No / Favorable with delay / Mixed)',
-    '2. **KP Analysis** (Exact Cuspal Sub-Lord, Star Lord, and A/B/C/D Significators from the chart)',
-    '3. **Dasha & Timing** (Current Mahadasha-Bhukti-Antara dates & Ruling Planets alignment)',
-    '4. **Practical Guidance** (Grounded, ethical takeaway)'
+    'RESPONSE FORMAT (ultra clear-cut, direct, zero fluff, max 180–240 words):',
+    '- Line 1: **Direct Verdict:** Start immediately with a bold, unambiguous decision (Yes / No / Yes with delay / Mixed) tailored directly to the user\'s question.',
+    '- Next 3–4 crisp bullets ONLY (no long intro, no repetition, no generic disclaimers):',
+    '  * **Cuspal Sub-Lord & Promise:** Exact primary Cusp (e.g., 7th/10th/11th), its Sub-Lord, Star Lord, and the house numbers signified.',
+    '  * **Significators & Strength:** Key A/B/C/D significators + any Rahu/Ketu agent or Retrograde delay note.',
+    '  * **Dasha & Timing Window:** Exact current Mahadasha-Bhukti-Antara dates + Ruling Planets alignment & realistic window.',
+    '  * **Next Step:** One concrete, ethical, practical takeaway.'
   ].join('\n');
 }
 
@@ -223,14 +225,17 @@ export async function onRequestPost(context) {
         }
       }
     }
-    return jsonResponse({
-      ok: false,
-      code: 'GEMINI_ERROR',
-      error: (lastErr && lastErr.message) || 'Gemini API request failed.'
-    }, 502);
+    // Fall through to Cloudflare Workers AI free tier when all Gemini models fail
+    if (!(env && env.AI && typeof env.AI.run === 'function')) {
+      return jsonResponse({
+        ok: false,
+        code: 'GEMINI_ERROR',
+        error: (lastErr && lastErr.message) || 'Gemini API request failed.'
+      }, 502);
+    }
   }
 
-  // Optional Cloudflare Workers AI fallback if AI binding is configured
+  // Free Cloudflare Workers AI (primary when key absent, or automatic fallback on Gemini 429/503)
   if (env && env.AI && typeof env.AI.run === 'function') {
     try {
       const prompt = buildUserPrompt({ question, chart, history, includeChart: true });
@@ -240,15 +245,23 @@ export async function onRequestPost(context) {
           { role: 'user', content: prompt }
         ],
         temperature: 0.25,
-        max_tokens: 1200
+        max_tokens: 900
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
       if (answer.trim()) {
-        return jsonResponse({ ok: true, answer: answer.trim(), interactionId: null, model: 'workers-ai' });
+        return jsonResponse({ ok: true, answer: answer.trim(), interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey) });
       }
     } catch (err) {
       return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: err.message || 'Workers AI failed' }, 502);
     }
+  }
+
+  if (apiKey && lastErr) {
+    return jsonResponse({
+      ok: false,
+      code: 'GEMINI_ERROR',
+      error: lastErr.message || 'Gemini API and Workers AI fallback failed.'
+    }, 502);
   }
 
   return jsonResponse({

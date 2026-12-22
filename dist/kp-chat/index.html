@@ -247,7 +247,7 @@
   --shadow-lg: 0 2px 4px rgba(20,18,43,.06), 0 18px 48px rgba(20,18,43,.12);
   --serif: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
   --sans: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-  --wrap: 1120px;
+  --wrap: 1200px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -344,7 +344,7 @@ strong { font-weight: 600; }
 }
 @keyframes twinkle { from { opacity: .35; } to { opacity: .7; } }
 @keyframes heroRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.hero__inner { position: relative; padding: clamp(42px, 7vw, 88px) 0 clamp(66px, 10vw, 116px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.hero__inner { position: relative; padding: clamp(34px, 5vw, 68px) 0 clamp(56px, 8vw, 94px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
 .hero .hero__copy { animation: heroRise .6s cubic-bezier(.2,.7,.3,1) both; }
 .hero .wheel-wrap { animation: heroRise .7s .08s cubic-bezier(.2,.7,.3,1) both; }
 .hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2); font-weight: 600; margin-bottom: 18px; }
@@ -853,6 +853,18 @@ strong { font-weight: 600; }
 
 @keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
+/* Desktop Split-Screen & Spacious Layout */
+@media (min-width: 960px) {
+  .kpc-ws { grid-template-columns: minmax(340px, .92fr) minmax(0, 1.38fr); align-items: start; gap: 22px; }
+  .kpc-ws > .card:first-child { position: sticky; top: 18px; }
+  .kpc-tables { grid-template-columns: 1fr; }
+  .kpc-messages { min-height: 290px; max-height: 540px; }
+  .kpc-chat-card { padding: 24px 26px; }
+  .kpi-desktop-gap { gap: 22px; }
+  .live-sky-card { padding: 26px 28px; }
+  .kp-svg { width: min(100%, 360px); }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1063,9 +1075,9 @@ strong { font-weight: 600; }
         </div>
       </div>
       <div class="chip-row" id="kpc-summary-chips"></div>
+      <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
       <details class="kpc-details">
         <summary>गणना किए गए KP आँकड़े देखें</summary>
-        <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
         <div class="kpc-tables">
           <div class="table-scroll"><table class="planet-table" id="kpc-cusps-table"></table></div>
           <div class="table-scroll"><table class="planet-table" id="kpc-planets-table"></table></div>

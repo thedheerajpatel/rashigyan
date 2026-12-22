@@ -1606,9 +1606,9 @@ function kpChatPage(L) {
         </div>
       </div>
       <div class="chip-row" id="kpc-summary-chips"></div>
+      <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
       <details class="kpc-details">
         <summary>${ch.summaryToggle}</summary>
-        <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
         <div class="kpc-tables">
           <div class="table-scroll"><table class="planet-table" id="kpc-cusps-table"></table></div>
           <div class="table-scroll"><table class="planet-table" id="kpc-planets-table"></table></div>
