@@ -1227,9 +1227,9 @@
     if (qCity && hCityEl) hCityEl.value = qCity;
     prefillCoords(hCityEl);
     if (qH) loadHoraryChart(false);
-  } else if (qDob && qBt) {
+  } else if (qDob && (qBt || qNoTime === '1')) {
     setMode('birth');
-    if (bDobSet(qDob, qBt, qCity, qName)) {
+    if (bDobSet(qDob, qBt || '12:00', qCity, qName)) {
       prefillCoords(bCityEl);
       loadBirthChart(false);
     }
