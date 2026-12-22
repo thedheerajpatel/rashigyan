@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # canonical/hreflang/sitemap का ओरिजिन (डोमेन बदलने पर repo variable SITE_URL अपडेट करें)
-      SITE_URL: ${{ vars.SITE_URL || 'https://rashigyan.pages.dev' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://dheerajastroguru.pages.dev' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

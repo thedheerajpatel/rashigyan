@@ -1,7 +1,7 @@
 // UI strings + Home / Rashifal / Rashi page copy – hi, en, hg
 export const COMMON = {
   hi: {
-    brand: 'राशिज्ञान', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
+    brand: 'धीरज एस्ट्रो गुरु', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
     skip: 'मुख्य सामग्री पर जाएँ', homeLabel: 'होम', navAria: 'मुख्य मेन्यू', langAria: 'भाषा चुनें', dockAria: 'मुख्य टूल्स', menuLabel: 'मेन्यू खोलें या बंद करें',
     nav: [['/rashifal/', 'राशिफल'], ['/kundli/', 'कुंडली'], ['/milan/', 'मिलान'], ['/panchang/', 'पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/kp/', 'KP'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']],
     adLabel: 'विज्ञापन', soon: 'जल्द उपलब्ध', see: 'देखें →',
@@ -9,7 +9,7 @@ export const COMMON = {
     footerAbout: 'राशिफल, कुंडली और ज्योतिषीय मार्गदर्शन – सरल हिन्दी में। हमारा उद्देश्य परंपरा को आधुनिक, साफ़ और समझने योग्य रूप में रखना है।',
     footerCols: [
       ['ज्योतिष', [['/rashifal/', 'आज का राशिफल'], ['/kundli/', 'कुंडली बनाएँ'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/nakshatra/', '27 नक्षत्र']]],
-      ['टूल्स और उपाय', [['/numerology/', 'अंक ज्योतिष'], ['/kp/', 'KP ज्योतिष'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']]],
+      ['टूल्स और उपाय', [['/numerology/', 'अंक ज्योतिष'], ['/kp/', 'KP ज्योतिष'], ['/kp-chat/', 'KP AI चैट'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']]],
       ['जानकारी', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
@@ -56,12 +56,12 @@ export const COMMON = {
       affNote: 'ऊपर के कार्ड साझेदार लिंक (affiliate) हो सकते हैं – खरीद पर हमें छोटा कमीशन मिल सकता है, आपको कोई अतिरिक्त शुल्क नहीं।',
       faqEyebrow: 'सवाल-जवाब', faqH2: 'अक्सर पूछे जाने वाले प्रश्न',
       faqs: [
-        ['क्या राशिज्ञान पर कुंडली बनाना मुफ़्त है?', 'हाँ। कुंडली कैलकुलेटर पूरी तरह मुफ़्त है और आपके ब्राउज़र में ही गणना करता है। जन्म विवरण कहीं भेजा नहीं जाता।'],
+        ['क्या धीरज एस्ट्रो गुरु पर कुंडली बनाना मुफ़्त है?', 'हाँ। कुंडली कैलकुलेटर पूरी तरह मुफ़्त है और आपके ब्राउज़र में ही गणना करता है। जन्म विवरण कहीं भेजा नहीं जाता।'],
         ['राशिफल किस आधार पर बनता है?', 'हम चन्द्र राशि के आधार पर दैनिक फलादेश देते हैं, जो भारतीय ज्योतिष की परंपरा है। साथ ही सूर्य राशि और नक्षत्र की जानकारी कुंडली पेज पर मिलती है।'],
         ['कुंडली की गणना कितनी सटीक है?', 'सूर्य, चन्द्र और लग्न की गणना खगोलीय सूत्रों से होती है। यह सामान्य मार्गदर्शन के लिए पर्याप्त है, लेकिन पेशेवर फलादेश हेतु पूर्ण एफेमेरिस और योग्य ज्योतिषी की आवश्यकता होती है।'],
         ['क्या रत्न हमेशा धारण करने चाहिए?', 'नहीं। रत्न धारण करने से पहले अपनी पूरी कुंडली और ग्रह-स्थिति योग्य ज्योतिषी से जँचवाएँ। गलत रत्न नुकसान भी कर सकता है।']
       ],
-      seoDesc: 'राशिज्ञान – आज का राशिफल हिन्दी में, मुफ़्त कुंडली गणना, 27 नक्षत्र, रत्न, रुद्राक्ष और पूजा की भरोसेमंद जानकारी। अपनी राशि चुनें और आज का फलादेश पढ़ें।'
+      seoDesc: 'धीरज एस्ट्रो गुरु – आज का राशिफल हिन्दी में, मुफ़्त कुंडली गणना, KP ज्योतिष, 27 नक्षत्र, रत्न, रुद्राक्ष और पूजा की भरोसेमंद जानकारी।'
     },
     hub: {
       crumb: 'आज का राशिफल', eyebrow: 'दैनिक राशिफल', h1: 'आज का राशिफल – सभी 12 राशियाँ',
@@ -93,7 +93,7 @@ export const COMMON = {
   },
 
   en: {
-    brand: 'RashiGyan', tagline: 'Astrology, in plain language', htmlLang: 'en', inLanguage: 'en-IN',
+    brand: 'Dheeraj Astro Guru', tagline: 'Astrology, in plain language', htmlLang: 'en', inLanguage: 'en-IN',
     skip: 'Skip to main content', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Choose language', dockAria: 'Quick tools', menuLabel: 'Open or close menu',
     nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/kp/', 'KP'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
     adLabel: 'Advertisement', soon: 'Coming soon', see: 'View →',
@@ -101,7 +101,7 @@ export const COMMON = {
     footerAbout: 'Daily rashifal, kundli and practical astrology guidance in plain language. Our aim is to present tradition in a modern, clear and understandable way.',
     footerCols: [
       ['Astrology', [['/rashifal/', "Today's Rashifal"], ['/kundli/', 'Create Kundli'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatras']]],
-      ['Tools & Remedies', [['/numerology/', 'Numerology'], ['/kp/', 'KP Astrology'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
+      ['Tools & Remedies', [['/numerology/', 'Numerology'], ['/kp/', 'KP Astrology'], ['/kp-chat/', 'KP AI Chat'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
       ['Info', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -148,12 +148,12 @@ export const COMMON = {
       affNote: 'Cards above may be partner (affiliate) links – we may earn a small commission on purchases at no extra cost to you.',
       faqEyebrow: 'Questions & answers', faqH2: 'Frequently asked questions',
       faqs: [
-        ['Is creating a kundli on RashiGyan free?', 'Yes. The kundli calculator is completely free and runs in your browser. Your birth details are never sent to us.'],
+        ['Is creating a kundli on Dheeraj Astro Guru free?', 'Yes. The kundli calculator is completely free and runs in your browser. Your birth details are never sent to us.'],
         ['What is the daily rashifal based on?', 'We give the daily reading by moon sign (chandra rashi), which is the Indian tradition. Sun sign and nakshatra details are available on the kundli page.'],
         ['How accurate is the kundli calculation?', 'Sun, moon and lagna are calculated from astronomical formulas. This is enough for general guidance, but professional reading needs a full ephemeris and a qualified astrologer.'],
         ['Should everyone wear gemstones?', 'No. Before wearing any gemstone, get your full chart and planetary positions checked by a qualified astrologer. The wrong stone can cause harm.']
       ],
-      seoDesc: "RashiGyan – today's rashifal in English, free kundli calculator, 27 nakshatras, gemstones, rudraksha and puja guides. Pick your sign and read today's forecast."
+      seoDesc: "Dheeraj Astro Guru – today's rashifal in English, free kundli & KP astrology calculator, 27 nakshatras, gemstones, rudraksha and puja guides."
     },
     hub: {
       crumb: "Today's Rashifal", eyebrow: 'Daily rashifal', h1: "Today's Rashifal – all 12 rashis",
@@ -185,7 +185,7 @@ export const COMMON = {
   },
 
   hg: {
-    brand: 'RashiGyan', tagline: 'Jyotish, simple bhasha me', htmlLang: 'hi-Latn', inLanguage: 'hi-Latn',
+    brand: 'Dheeraj Astro Guru', tagline: 'Jyotish, simple bhasha me', htmlLang: 'hi-Latn', inLanguage: 'hi-Latn',
     skip: 'Seedha content par jaayein', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Language choose karein', dockAria: 'Quick tools', menuLabel: 'Menu kholein ya band karein',
     nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/kp/', 'KP'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
     adLabel: 'Advertisement', soon: 'Jald uplabdh', see: 'Dekhein →',
@@ -193,7 +193,7 @@ export const COMMON = {
     footerAbout: 'Rashifal, kundli aur jyotish guidance – simple Hinglish me. Hamara aim hai tradition ko modern, saaf aur samajhne layak roop me rakhna.',
     footerCols: [
       ['Jyotish', [['/rashifal/', 'Aaj ka rashifal'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatra']]],
-      ['Tools aur Upay', [['/numerology/', 'Numerology'], ['/kp/', 'KP Jyotish'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
+      ['Tools aur Upay', [['/numerology/', 'Numerology'], ['/kp/', 'KP Jyotish'], ['/kp-chat/', 'KP AI Chat'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
       ['Jaankari', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -240,12 +240,12 @@ export const COMMON = {
       affNote: 'Upar ke cards partner (affiliate) links ho sakte hain – purchase par hume chhota commission mil sakta hai, aapko koi extra charge nahi.',
       faqEyebrow: 'Sawal-jawab', faqH2: 'Aksar poochhe jaane wale sawal',
       faqs: [
-        ['Kya RashiGyan par kundli banana free hai?', 'Haan. Kundli calculator poori tarah free hai aur calculation aapke browser me hoti hai. Birth details kahin bheji nahi jaati.'],
+        ['Kya Dheeraj Astro Guru par kundli banana free hai?', 'Haan. Kundli calculator poori tarah free hai aur calculation aapke browser me hoti hai. Birth details kahin bheji nahi jaati.'],
         ['Rashifal kis basis par banta hai?', 'Hum moon sign (chandra rashi) ke hisaab se daily forecast dete hain, jo Indian tradition hai. Sun sign aur nakshatra ki jaankari kundli page par milti hai.'],
         ['Kundli calculation kitni accurate hai?', 'Sun, moon aur lagna astronomical formulas se nikalte hain. Ye general guidance ke liye kaafi hai, par professional reading ke liye full ephemeris aur qualified astrologer chahiye.'],
         ['Kya ratna hamesha pehnna chahiye?', 'Nahi. Koi bhi ratna pehnne se pehle apni poori kundli aur planetary positions qualified astrologer se check karayein. Galat ratna nuksan bhi kar sakta hai.']
       ],
-      seoDesc: 'RashiGyan – aaj ka rashifal Hinglish me, free kundli calculator, 27 nakshatra, ratna, rudraksha aur puja guides. Apni rashi choose karo aur aaj ka forecast padho.'
+      seoDesc: 'Dheeraj Astro Guru – aaj ka rashifal Hinglish me, free kundli aur KP astrology calculator, 27 nakshatra, ratna, rudraksha aur puja guides.'
     },
     hub: {
       crumb: 'Aaj ka Rashifal', eyebrow: 'Daily rashifal', h1: 'Aaj ka Rashifal – sabhi 12 rashiyan',

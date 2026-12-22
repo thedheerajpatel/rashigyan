@@ -5,13 +5,12 @@ import { COMMON } from './i18n.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
-// प्रोडक्शन ओरिजिन: डिफ़ॉल्ट rashigyan.in (डोमेन खरीदने के बाद); Cloudflare Pages जैसे अलग होस्ट पर
-// बिल्ड करते समय env से ओवरराइड करें – SITE_URL=https://rashigyan.pages.dev
-const SITE_URL = (process.env.SITE_URL || 'https://rashigyan.in').replace(/\/+$/, '');
+// प्रोडक्शन ओरिजिन: डिफ़ॉल्ट dheerajastroguru.pages.dev (कस्टम डोमेन आने पर env से ओवरराइड करें – SITE_URL=https://dheerajastroguru.com)
+const SITE_URL = (process.env.SITE_URL || 'https://dheerajastroguru.pages.dev').replace(/\/+$/, '');
 
 export const SITE = {
   url: SITE_URL,
-  email: process.env.SITE_EMAIL || 'hello@rashigyan.in',
+  email: process.env.SITE_EMAIL || 'hello@dheerajastroguru.com',
   adsenseClient: '', // उदा. 'ca-pub-1234567890123456'
   adsenseSlots: { top: '', mid: '', bottom: '' },
   affiliate: {

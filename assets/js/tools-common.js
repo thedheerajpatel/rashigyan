@@ -7,7 +7,7 @@
   var I = T[lang] || T.hi || {};
   var K = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.hi)) || {};
   var PREFIX = { hi: '', en: '/en', hg: '/hinglish' }[lang] || '';
-  var loc = typeof location !== 'undefined' ? location : { pathname: '/', search: '', origin: 'https://rashigyan.in' };
+  var loc = typeof location !== 'undefined' ? location : { pathname: '/', search: '', origin: 'https://dheerajastroguru.pages.dev' };
   var path = loc.pathname || '/';
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';
 
@@ -117,7 +117,7 @@
       if (v === undefined || v === null || v === '') continue;
       qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     }
-    var origin = (loc.origin && loc.origin !== 'null') ? loc.origin : 'https://rashigyan.in';
+    var origin = (loc.origin && loc.origin !== 'null') ? loc.origin : 'https://dheerajastroguru.pages.dev';
     return origin + base + PREFIX + pathKey + (qs.length ? '?' + qs.join('&') : '');
   }
 

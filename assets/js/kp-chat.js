@@ -1,0 +1,554 @@
+// KP AI Chat: ब्राउज़र में KP चार्ट/होररी + DBA गणना → ग्राउंडेड Gemini KP विश्लेषण
+(function () {
+  'use strict';
+  var J = window.Jyotish, U = window.ToolsUI, C = window.KP_CHAT_I18N;
+  var birthForm = document.getElementById('kpc-birth-form');
+  var horaryForm = document.getElementById('kpc-horary-form');
+  var chatForm = document.getElementById('kpc-chat-form');
+  if (!J || !U || !C || !birthForm || !chatForm) return;
+
+  var lang = U.lang || 'hi';
+  var L = C[lang] || C.hi;
+  var I = U.I || {};
+  var K = U.K || {};
+
+  var EN_RASHIS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  var EN_NAKS = [
+    'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
+    'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
+    'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'
+  ];
+
+  var tabBirth = document.getElementById('kpc-tab-birth');
+  var tabHorary = document.getElementById('kpc-tab-horary');
+  var panelBirth = document.getElementById('kpc-panel-birth');
+  var panelHorary = document.getElementById('kpc-panel-horary');
+
+  var bNameEl = document.getElementById('kpc-name');
+  var bDateEl = document.getElementById('kpc-date');
+  var bTimeEl = document.getElementById('kpc-time');
+  var bCityEl = document.getElementById('kpc-city');
+
+  var hNumEl = document.getElementById('kpc-h-num');
+  var hDateEl = document.getElementById('kpc-h-date');
+  var hTimeEl = document.getElementById('kpc-h-time');
+  var hCityEl = document.getElementById('kpc-h-city');
+
+  var workspace = document.getElementById('kpc-workspace');
+  var statusEl = document.getElementById('kpc-chart-status');
+  var chipsEl = document.getElementById('kpc-summary-chips');
+  var cuspsTableEl = document.getElementById('kpc-cusps-table');
+  var planetsTableEl = document.getElementById('kpc-planets-table');
+  var shareBtn = document.getElementById('kpc-share');
+  var copiedEl = document.getElementById('kpc-copied');
+  var newChatBtn = document.getElementById('kpc-new-chat');
+
+  var messagesEl = document.getElementById('kpc-messages');
+  var emptyEl = document.getElementById('kpc-empty');
+  var promptBtns = document.querySelectorAll('[data-kp-prompt]');
+  var inputEl = document.getElementById('kpc-input');
+  var sendBtn = document.getElementById('kpc-send');
+  var errEl = document.getElementById('kpc-error');
+
+  var keyDetails = document.getElementById('kpc-key-details');
+  var keyInput = document.getElementById('kpc-api-key');
+  var keySaveBtn = document.getElementById('kpc-key-save');
+  var keyStatusEl = document.getElementById('kpc-key-status');
+
+  var state = {
+    mode: 'birth',
+    chartPayload: null,
+    urlParams: {},
+    interactionId: null,
+    history: [],
+    busy: false
+  };
+
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—'; }
+  function lordDisplay(key) {
+    if (!key) return '—';
+    var c = cap(key);
+    return (I.vals && I.vals.lord && I.vals.lord[c]) || c;
+  }
+  function rashiDisplay(idx) { return (K.rashis && K.rashis[idx]) || EN_RASHIS[idx] || String(idx + 1); }
+  function nakDisplay(idx) { return (K.nakshatras && K.nakshatras[idx]) || EN_NAKS[idx] || String(idx + 1); }
+
+  function dms(lon, inSign) {
+    var d = ((lon % 360) + 360) % 360;
+    if (inSign) d = d % 30;
+    var total = Math.floor(d * 3600 + 1e-7);
+    var deg = Math.floor(total / 3600);
+    var min = Math.floor((total - deg * 3600) / 60);
+    var sec = total - deg * 3600 - min * 60;
+    return deg + '°' + U.pad(min) + '′' + U.pad(sec) + '″';
+  }
+
+  function nowHm() {
+    var n = new Date();
+    return U.pad(n.getHours()) + ':' + U.pad(n.getMinutes());
+  }
+
+  function setError(msg) {
+    if (!errEl) return;
+    errEl.textContent = msg || '';
+    errEl.hidden = !msg;
+  }
+
+  function setMode(mode) {
+    state.mode = mode === 'horary' ? 'horary' : 'birth';
+    var isHorary = state.mode === 'horary';
+    if (tabBirth) {
+      tabBirth.classList.toggle('is-active', !isHorary);
+      tabBirth.setAttribute('aria-selected', !isHorary ? 'true' : 'false');
+    }
+    if (tabHorary) {
+      tabHorary.classList.toggle('is-active', isHorary);
+      tabHorary.setAttribute('aria-selected', isHorary ? 'true' : 'false');
+    }
+    if (panelBirth) panelBirth.hidden = isHorary;
+    if (panelHorary) panelHorary.hidden = !isHorary;
+    if (isHorary) {
+      if (hDateEl && !hDateEl.value) hDateEl.value = U.todayIso();
+      if (hTimeEl && !hTimeEl.value) hTimeEl.value = nowHm();
+    }
+  }
+
+  function serializeChart(mode, meta, res, rp, dasha) {
+    var out = {
+      mode: mode,
+      meta: {
+        name: meta.name || '',
+        date: meta.date,
+        time: meta.time,
+        city: meta.city,
+        ayanamsa: dms(res.ayanamsa, false),
+        houseSystem: res.fallback ? 'Equal (polar fallback)' : 'Placidus'
+      },
+      cusps: res.cusps.map(function (c) {
+        return {
+          house: c.house,
+          deg: dms(c.lon, true),
+          sign: EN_RASHIS[c.rashi],
+          signLord: cap(c.signLord),
+          nakshatra: EN_NAKS[c.nakshatra],
+          starLord: cap(c.starLord),
+          subLord: cap(c.subLord),
+          subSubLord: cap(c.subSubLord)
+        };
+      }),
+      planets: res.planets.map(function (p) {
+        return {
+          planet: cap(p.key),
+          house: p.house,
+          deg: dms(p.lon, true),
+          sign: EN_RASHIS[p.rashi],
+          signLord: cap(p.signLord),
+          nakshatra: EN_NAKS[p.nakshatra],
+          starLord: cap(p.starLord),
+          subLord: cap(p.subLord),
+          subSubLord: cap(p.subSubLord),
+          retrograde: !!p.retro
+        };
+      }),
+      significators: res.sig.map(function (s) {
+        return {
+          house: s.house,
+          houseLord: cap(s.lord),
+          levelA_starLordsOfOccupants: s.a.map(cap),
+          levelB_occupants: s.b.map(cap),
+          levelC_starLordOfHouseLord: s.c.map(cap),
+          levelD_houseLord: s.d.map(cap)
+        };
+      }),
+      nodes: res.nodes.map(function (n) {
+        return {
+          node: cap(n.key),
+          house: n.house,
+          signLord: cap(n.signLord),
+          starLord: cap(n.starLord),
+          subLord: cap(n.subLord),
+          subSubLord: cap(n.subSubLord)
+        };
+      }),
+      rulingPlanets: {
+        strongestFirst: rp.list.map(function (x) { return { planet: cap(x.lord), count: x.count }; }),
+        roles: rp.items.reduce(function (acc, it) { acc[it.role] = cap(it.lord); return acc; }, {})
+      },
+      dasha: {
+        birthStarLord: cap(dasha.birthStarLord),
+        active: {
+          mahadasha: cap(dasha.currentMaha.lord) + ' (' + dasha.currentMaha.start + ' to ' + dasha.currentMaha.end + ')',
+          bhukti: cap(dasha.currentBhukti.lord) + ' (' + dasha.currentBhukti.start + ' to ' + dasha.currentBhukti.end + ')',
+          antara: cap(dasha.currentAntara.lord) + ' (' + dasha.currentAntara.start + ' to ' + dasha.currentAntara.end + ')'
+        },
+        upcomingBhuktis: dasha.bhuktis.map(function (b) {
+          return cap(b.lord) + ': ' + b.start + ' to ' + b.end + (b.active ? ' [ACTIVE]' : '');
+        }),
+        mahadashas: dasha.mahas.map(function (m) {
+          return cap(m.lord) + ': ' + m.start + ' to ' + m.end + (m.active ? ' [ACTIVE]' : '');
+        })
+      }
+    };
+    if (res.horary) {
+      out.horary = {
+        number: res.horary.n,
+        sign: EN_RASHIS[res.horary.sign],
+        signLord: cap(res.horary.signLord),
+        nakshatra: EN_NAKS[res.horary.star],
+        starLord: cap(res.horary.starLord),
+        subLord: cap(res.horary.subLord),
+        subSubLord: cap(res.horary.subSubLord),
+        range: dms(res.horary.start, true) + ' - ' + dms(res.horary.end, true)
+      };
+    }
+    return out;
+  }
+
+  function renderSummary(mode, res, rp, dasha) {
+    if (statusEl) {
+      statusEl.textContent = mode === 'horary'
+        ? L.chartLoadedHorary.replace('{n}', String(res.horary.n))
+        : L.chartLoadedBirth;
+    }
+    var asc = res.cusps[0];
+    var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    var topRp = rp.list.slice(0, 4).map(function (x) {
+      return lordDisplay(x.lord) + (x.count > 1 ? '×' + x.count : '');
+    }).join(', ');
+    var dbaText = lordDisplay(dasha.currentMaha.lord) + ' → ' +
+      lordDisplay(dasha.currentBhukti.lord) + ' → ' +
+      lordDisplay(dasha.currentAntara.lord);
+
+    var items = [
+      [L.lagna, rashiDisplay(asc.rashi) + ' (' + lordDisplay(asc.subLord) + ' Sub)'],
+      [L.moonStar, nakDisplay(moon.nakshatra) + ' · ' + lordDisplay(moon.subLord)],
+      [L.dba, dbaText],
+      [L.rp, topRp]
+    ];
+    if (res.horary) {
+      items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
+    }
+    if (chipsEl) {
+      chipsEl.innerHTML = items.map(function (it) {
+        return '<span class="chip chip--gold"><strong>' + U.esc(it[0]) + ':</strong> ' + U.esc(it[1]) + '</span>';
+      }).join('');
+    }
+    if (cuspsTableEl) {
+      var ch = L.cuspHead.map(function (h) { return '<th>' + U.esc(h) + '</th>'; }).join('');
+      var cr = res.cusps.map(function (c) {
+        return '<tr><td><strong>' + c.house + '</strong></td><td>' + U.esc(rashiDisplay(c.rashi)) + '</td><td>' +
+          U.esc(lordDisplay(c.starLord)) + '</td><td><strong>' + U.esc(lordDisplay(c.subLord)) + '</strong></td><td>' +
+          U.esc(lordDisplay(c.subSubLord)) + '</td></tr>';
+      }).join('');
+      cuspsTableEl.innerHTML = '<thead><tr>' + ch + '</tr></thead><tbody>' + cr + '</tbody>';
+    }
+    if (planetsTableEl) {
+      var ph = L.planetHead.map(function (h) { return '<th>' + U.esc(h) + '</th>'; }).join('');
+      var pr = res.planets.map(function (p) {
+        return '<tr><td><strong>' + U.esc(lordDisplay(p.key)) + '</strong></td><td>' + p.house + '</td><td>' +
+          U.esc(rashiDisplay(p.rashi)) + '</td><td>' + U.esc(lordDisplay(p.starLord)) + '</td><td><strong>' +
+          U.esc(lordDisplay(p.subLord)) + '</strong></td><td>' + U.esc(p.retro ? L.retro : L.direct) + '</td></tr>';
+      }).join('');
+      planetsTableEl.innerHTML = '<thead><tr>' + ph + '</tr></thead><tbody>' + pr + '</tbody>';
+    }
+  }
+
+  function resetConversation() {
+    state.interactionId = null;
+    state.history = [];
+    if (messagesEl) messagesEl.innerHTML = '';
+    if (emptyEl) emptyEl.hidden = false;
+    setError('');
+  }
+
+  function loadBirthChart(scroll) {
+    setError('');
+    var dt = U.parseIso(bDateEl && bDateEl.value);
+    var tm = U.parseTime(bTimeEl && bTimeEl.value);
+    if (!dt || !tm) { alert(L.alertDateTime); return false; }
+    var city = (bCityEl && bCityEl.value.trim()) || 'Delhi';
+    var name = (bNameEl && bNameEl.value.trim()) || '';
+    var coords = U.cityCoords(city);
+    try {
+      var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], lat: coords[0], lon: coords[1] };
+      var res = J.kpChart(input);
+      var rp = J.kpRuling(input);
+      var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+      var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - 5.5 * 3600000;
+      var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
+
+      state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city }, res, rp, dasha);
+      state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
+      if (name) state.urlParams.name = name;
+
+      renderSummary('birth', res, rp, dasha);
+      resetConversation();
+      if (workspace) workspace.hidden = false;
+      U.setUrl('/kp-chat/', state.urlParams);
+      if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    } catch (e) {
+      alert(L.errCalc);
+      return false;
+    }
+  }
+
+  function loadHoraryChart(scroll) {
+    setError('');
+    var n = Math.floor(Number(hNumEl && hNumEl.value));
+    if (!(n >= 1 && n <= 249)) { alert(L.alertHorary); return false; }
+    var dateVal = (hDateEl && hDateEl.value) || U.todayIso();
+    var timeVal = (hTimeEl && hTimeEl.value) || nowHm();
+    if (hDateEl && !hDateEl.value) hDateEl.value = dateVal;
+    if (hTimeEl && !hTimeEl.value) hTimeEl.value = timeVal;
+    var dt = U.parseIso(dateVal);
+    var tm = U.parseTime(timeVal);
+    if (!dt || !tm) { alert(L.alertDateTime); return false; }
+    var city = (hCityEl && hCityEl.value.trim()) || 'Delhi';
+    var coords = U.cityCoords(city);
+    try {
+      var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], lat: coords[0], lon: coords[1] };
+      var res = J.kpHoraryChart(n, input);
+      if (!res) { alert(L.alertHorary); return false; }
+      state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city }, res, res.ruling, res.dasha);
+      state.urlParams = { mode: 'horary', h: n, city: city };
+
+      renderSummary('horary', res, res.ruling, res.dasha);
+      resetConversation();
+      if (workspace) workspace.hidden = false;
+      U.setUrl('/kp-chat/', state.urlParams);
+      if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    } catch (e) {
+      alert(L.errCalc);
+      return false;
+    }
+  }
+
+  // सुरक्षित Markdown-lite रेंडरर (कोई raw innerHTML XSS नहीं)
+  function appendInlineText(parent, line) {
+    var parts = String(line).split(/(\*\*[^*]+\*\*)/g);
+    parts.forEach(function (part) {
+      if (part.length > 4 && part.slice(0, 2) === '**' && part.slice(-2) === '**') {
+        var st = document.createElement('strong');
+        st.textContent = part.slice(2, -2);
+        parent.appendChild(st);
+      } else if (part) {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function renderFormattedBody(container, text) {
+    var lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    var list = null;
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { list = null; return; }
+      var bullet = /^[-*•]\s+(.*)$/.exec(line);
+      if (bullet) {
+        if (!list) {
+          list = document.createElement('ul');
+          container.appendChild(list);
+        }
+        var li = document.createElement('li');
+        appendInlineText(li, bullet[1]);
+        list.appendChild(li);
+        return;
+      }
+      list = null;
+      var hMatch = /^#{1,4}\s+(.*)$/.exec(line);
+      if (hMatch) {
+        var h4 = document.createElement('h4');
+        appendInlineText(h4, hMatch[1]);
+        container.appendChild(h4);
+        return;
+      }
+      var p = document.createElement('p');
+      appendInlineText(p, line);
+      container.appendChild(p);
+    });
+  }
+
+  function addMessage(role, text, pending) {
+    if (emptyEl) emptyEl.hidden = true;
+    var wrap = document.createElement('article');
+    wrap.className = 'kpc-msg kpc-msg--' + (role === 'user' ? 'user' : 'ai') + (pending ? ' is-pending' : '');
+    var meta = document.createElement('div');
+    meta.className = 'kpc-msg__role';
+    meta.textContent = role === 'user' ? L.you : L.ai;
+    var body = document.createElement('div');
+    body.className = 'kpc-msg__body';
+    if (role === 'user' || pending) {
+      body.textContent = text;
+    } else {
+      renderFormattedBody(body, text);
+    }
+    wrap.appendChild(meta);
+    wrap.appendChild(body);
+    messagesEl.appendChild(wrap);
+    if (messagesEl.scrollHeight) messagesEl.scrollTop = messagesEl.scrollHeight;
+    return wrap;
+  }
+
+  function getSavedKey() {
+    try { return (window.sessionStorage && window.sessionStorage.getItem('rg_kp_gemini_key')) || ''; } catch (e) { return ''; }
+  }
+
+  function apiEndpoint() {
+    return (window.KP_CHAT_API) || (chatForm && chatForm.getAttribute('data-api')) || '/api/kp-chat';
+  }
+
+  async function askQuestion(question) {
+    if (state.busy) return;
+    if (!state.chartPayload) { setError(L.loadFirst); return; }
+    var q = String(question || '').trim();
+    if (!q) { setError(L.emptyQ); if (inputEl) inputEl.focus(); return; }
+
+    setError('');
+    state.busy = true;
+    if (sendBtn) sendBtn.disabled = true;
+    if (inputEl) inputEl.value = '';
+
+    addMessage('user', q, false);
+    var pendingEl = addMessage('ai', L.sending, true);
+
+    try {
+      var headers = { 'Content-Type': 'application/json' };
+      var savedKey = getSavedKey();
+      if (savedKey) headers['X-User-Gemini-Key'] = savedKey;
+
+      var res = await fetch(apiEndpoint(), {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+          question: q,
+          lang: lang,
+          mode: state.mode,
+          chart: state.chartPayload,
+          previousInteractionId: state.interactionId,
+          history: state.history
+        })
+      });
+
+      var ct = res.headers.get('content-type') || '';
+      if (res.status === 404 || ct.indexOf('application/json') === -1) {
+        if (keyDetails) keyDetails.open = true;
+        throw new Error(L.errStaticApi);
+      }
+
+      var data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (data && data.code === 'MISSING_API_KEY') {
+          if (keyDetails) keyDetails.open = true;
+          throw new Error(L.errMissingKey);
+        }
+        throw new Error((data && data.error) || ('HTTP ' + res.status));
+      }
+
+      pendingEl.remove();
+      addMessage('ai', data.answer, false);
+      if (data.interactionId) state.interactionId = data.interactionId;
+      state.history.push({ role: 'user', text: q }, { role: 'assistant', text: data.answer });
+      if (state.history.length > 12) state.history = state.history.slice(-12);
+    } catch (err) {
+      pendingEl.remove();
+      setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric);
+    } finally {
+      state.busy = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (inputEl) inputEl.focus();
+    }
+  }
+
+  if (tabBirth) tabBirth.addEventListener('click', function () { setMode('birth'); });
+  if (tabHorary) tabHorary.addEventListener('click', function () { setMode('horary'); });
+
+  birthForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    loadBirthChart(true);
+  });
+
+  if (horaryForm) {
+    horaryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      loadHoraryChart(true);
+    });
+  }
+
+  chatForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    askQuestion(inputEl && inputEl.value);
+  });
+
+  // IME-safe Enter-to-submit (Japanese/Hindi/Indic IME + Safari 229 guard)
+  if (inputEl) {
+    inputEl.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        if (event.isComposing || event.keyCode === 229) return;
+        if (typeof chatForm.requestSubmit === 'function') chatForm.requestSubmit();
+        else chatForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+    });
+  }
+
+  for (var i = 0; i < promptBtns.length; i++) {
+    promptBtns[i].addEventListener('click', function () {
+      var promptText = this.getAttribute('data-kp-prompt') || '';
+      if (!state.chartPayload) {
+        if (inputEl) inputEl.value = promptText;
+        setError(L.loadFirst);
+        return;
+      }
+      askQuestion(promptText);
+    });
+  }
+
+  if (newChatBtn) {
+    newChatBtn.addEventListener('click', function () {
+      resetConversation();
+      setError('');
+    });
+  }
+
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      U.share(shareBtn, copiedEl, '/kp-chat/', state.urlParams);
+    });
+  }
+
+  if (keySaveBtn && keyInput) {
+    var existing = getSavedKey();
+    if (existing) keyInput.value = existing;
+    keySaveBtn.addEventListener('click', function () {
+      try {
+        var val = keyInput.value.trim();
+        if (val) window.sessionStorage.setItem('rg_kp_gemini_key', val);
+        else window.sessionStorage.removeItem('rg_kp_gemini_key');
+        if (keyStatusEl) keyStatusEl.textContent = L.keySaved;
+        setError('');
+      } catch (e) {}
+    });
+  }
+
+  // URL क्वेरी पैरामीटर से ऑटो-लोड (?mode=birth&dob=...&bt=...&city=... या ?mode=horary&h=108&city=...)
+  var qMode = U.param('mode'), qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');
+  if (qMode === 'horary' || (!qDob && qH)) {
+    setMode('horary');
+    if (qH && hNumEl) hNumEl.value = qH;
+    if (qCity && hCityEl) hCityEl.value = qCity;
+    if (qH) loadHoraryChart(false);
+  } else if (qDob && qBt) {
+    setMode('birth');
+    if (bDobSet(qDob, qBt, qCity, qName)) loadBirthChart(false);
+  }
+
+  function bDobSet(dob, bt, city, name) {
+    if (bDateEl) bDateEl.value = dob;
+    if (bTimeEl) bTimeEl.value = bt;
+    if (city && bCityEl) bCityEl.value = city;
+    if (name && bNameEl) bNameEl.value = name;
+    return U.parseIso(dob) && U.parseTime(bt);
+  }
+})();

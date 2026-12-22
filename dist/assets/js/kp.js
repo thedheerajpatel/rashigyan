@@ -20,6 +20,7 @@
   var sigEl = document.getElementById('kp-sig');
   var shareBtn = document.getElementById('kp-share');
   var copiedEl = document.getElementById('kp-copied');
+  var askAiEl = document.getElementById('kp-ask-ai');
   var hForm = document.getElementById('kph-form');
   var hNumEl = document.getElementById('kph-num');
   var hResult = document.getElementById('kph-result');
@@ -156,6 +157,11 @@
       renderSig(houseSel ? (+houseSel.value || 1) : 1);
       if (result) result.hidden = false;
       U.setUrl('/kp/', params());
+      if (askAiEl) {
+        var bp = params();
+        bp.mode = 'birth';
+        askAiEl.href = U.url('/kp-chat/', bp);
+      }
       if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       alert(S.errCalc);

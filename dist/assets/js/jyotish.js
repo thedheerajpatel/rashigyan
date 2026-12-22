@@ -432,11 +432,31 @@
     return norm360(Math.atan2(Math.sin(a), Math.cos(a) * Math.cos(KP_EPS)) / RAD);
   }
 
-  // प्लैसिडस भाव कस्प (tropical, 12) – ध्रुवीय क्षेत्रों में null
-  function kpPlacidus(jd, lat, lon) {
-    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 62) return null;
-    var ramc = norm360(A.gmst(jd) + lon);
-    var asc = A.ascendantTropical(jd, lat, lon);
+  function kpAscFromRamc(ramcDeg, lat) {
+    var r = ramcDeg * RAD, phi = lat * RAD;
+    var y = Math.cos(r);
+    var x = -(Math.sin(r) * Math.cos(KP_EPS) + Math.tan(phi) * Math.sin(KP_EPS));
+    return norm360(Math.atan2(y, x) / RAD);
+  }
+
+  function kpRamcForAsc(ascTrop, lat) {
+    function diff(r) {
+      return ((kpAscFromRamc(r, lat) - ascTrop + 540) % 360) - 180;
+    }
+    var lo = 0, hi = 2;
+    for (var deg = 0; deg < 360; deg += 2) {
+      var d1 = diff(deg), d2 = diff(deg + 2);
+      if (d1 <= 0 && d2 >= 0 && (d2 - d1) < 90) { lo = deg; hi = deg + 2; break; }
+    }
+    for (var i = 0; i < 30; i++) {
+      var mid = (lo + hi) / 2;
+      if (diff(mid) <= 0) lo = mid; else hi = mid;
+    }
+    return norm360((lo + hi) / 2);
+  }
+
+  function kpPlacidusFromRamc(ramc, lat, asc) {
+    if (!isFinite(lat) || Math.abs(lat) > 62) return null;
     var mc = kpRaToLon(ramc);
     var tanPhi = Math.tan(lat * RAD), sinE = Math.sin(KP_EPS);
     var ok = true;
@@ -464,15 +484,21 @@
       norm360(asc + 180), norm360(c2 + 180), norm360(c3 + 180), mc, c11, c12];
   }
 
-  function kpUtcMs(input) {
-    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
-    return Date.UTC(input.year, input.month - 1, input.day, input.hour || 0, input.minute || 0) - tz * 3600000;
+  // प्लैसिडस भाव कस्प (tropical, 12) – ध्रुवीय क्षेत्रों में null
+  function kpPlacidus(jd, lat, lon) {
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 62) return null;
+    var ramc = norm360(A.gmst(jd) + lon);
+    var asc = A.ascendantTropical(jd, lat, lon);
+    return kpPlacidusFromRamc(ramc, lat, asc);
   }
 
-  // पूरी KP कुंडली: ग्रह, भाव कस्प (प्लैसिडस), भाव-सूचक, नोड प्रतिनिधित्व
-  function kpChart(input) {
-    var jd = A.toJulian(new Date(kpUtcMs(input)));
-    var ayan = kpAyanamsa(jd);
+  function kpUtcMs(input) {
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    return Date.UTC(input.year, input.month - 1, input.day, input.hour || 0, input.minute || 0, input.second || 0) - tz * 3600000;
+  }
+
+  // साझा KP कुंडली बिल्डर: दिए गए कस्प से ग्रह, भाव-सूचक व नोड प्रतिनिधित्व
+  function kpBuildChart(jd, ayan, tropCusps, fallback) {
     var d0 = jd - 2451543.5;
     var rahuT = norm360(125.1228 - 0.0529538083 * d0);
     var trop = {
@@ -481,14 +507,6 @@
       venus: A.planetTropical('venus', jd), saturn: A.planetTropical('saturn', jd),
       rahu: rahuT, ketu: norm360(rahuT + 180)
     };
-    var tropCusps = kpPlacidus(jd, input.lat, input.lon);
-    var fallback = false;
-    if (!tropCusps) {
-      fallback = true;
-      var ascT = A.ascendantTropical(jd, input.lat, input.lon);
-      tropCusps = [];
-      for (var q = 0; q < 12; q++) tropCusps.push(norm360(ascT + q * 30));
-    }
     var cusps = tropCusps.map(function (c, i) {
       var L = kpLords(norm360(c - ayan));
       L.house = i + 1; L.lon = norm360(c - ayan); L.signLord = KP_RASHI_LORD[L.rashi];
@@ -535,6 +553,21 @@
       jd: jd, ayanamsa: ayan, ayanLahiri: A.ayanamsa(jd), fallback: fallback,
       cusps: cusps, planets: planets, sig: sig, nodes: nodes
     };
+  }
+
+  // पूरी KP कुंडली: ग्रह, भाव कस्प (प्लैसिडस), भाव-सूचक, नोड प्रतिनिधित्व
+  function kpChart(input) {
+    var jd = A.toJulian(new Date(kpUtcMs(input)));
+    var ayan = kpAyanamsa(jd);
+    var tropCusps = kpPlacidus(jd, input.lat, input.lon);
+    var fallback = false;
+    if (!tropCusps) {
+      fallback = true;
+      var ascT = A.ascendantTropical(jd, input.lat, input.lon);
+      tropCusps = [];
+      for (var q = 0; q < 12; q++) tropCusps.push(norm360(ascT + q * 30));
+    }
+    return kpBuildChart(jd, ayan, tropCusps, fallback);
   }
 
   // रूलिंग प्लैनेट्स (RP): लग्न + चन्द्र के राशि/नक्षत्र/उप स्वामी और दिन स्वामी
@@ -590,6 +623,125 @@
     return kpHoraryTable()[num - 1];
   }
 
+  function kpIsoDay(ms) {
+    var d = new Date(ms + 5.5 * 3600000);
+    var m = d.getUTCMonth() + 1, day = d.getUTCDate();
+    return d.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  // KP विंशोत्तरी दशा-भुक्ति-अंतरा (चन्द्र के KP देशांतर से)
+  function kpDasha(moonLon, birthUtcMs, targetMs) {
+    var YEAR_MS = 365.2425 * 86400000;
+    var lon = norm360(moonLon);
+    var nak = Math.min(26, Math.floor(lon / KP_NAK_LEN));
+    var fracElapsed = (lon - nak * KP_NAK_LEN) / KP_NAK_LEN;
+    var startIdx = nak % 9;
+    var birthLord = KP_SEQ[startIdx];
+    var fullFirstMs = KP_YEARS[birthLord] * YEAR_MS;
+    var balanceYears = KP_YEARS[birthLord] * (1 - fracElapsed);
+    var now = targetMs == null ? Date.now() : targetMs;
+    var cur = birthUtcMs - fracElapsed * fullFirstMs;
+    var mahas = [];
+    for (var i = 0; i < 18; i++) {
+      var lord = KP_SEQ[(startIdx + i) % 9];
+      var dur = KP_YEARS[lord] * YEAR_MS;
+      var startMs = i === 0 ? birthUtcMs : cur;
+      var endMs = cur + dur;
+      if (endMs > birthUtcMs) {
+        mahas.push({
+          lord: lord,
+          fullStartMs: cur,
+          startMs: startMs,
+          endMs: endMs,
+          start: kpIsoDay(startMs),
+          end: kpIsoDay(endMs),
+          active: now >= startMs && now < endMs
+        });
+      }
+      cur = endMs;
+      if (mahas.length >= 9 && cur > now + 5 * YEAR_MS) break;
+    }
+    var currentMaha = mahas.filter(function (m) { return m.active; })[0] || mahas[0];
+    var mIdx = KP_SEQ.indexOf(currentMaha.lord);
+    var mDur = KP_YEARS[currentMaha.lord] * YEAR_MS;
+    var bCur = currentMaha.fullStartMs;
+    var bhuktis = [];
+    for (var b = 0; b < 9; b++) {
+      var bLord = KP_SEQ[(mIdx + b) % 9];
+      var bDur = mDur * KP_YEARS[bLord] / 120;
+      var bEnd = bCur + bDur;
+      if (bEnd > birthUtcMs) {
+        var bStartEff = Math.max(bCur, birthUtcMs);
+        bhuktis.push({
+          lord: bLord,
+          fullStartMs: bCur,
+          startMs: bStartEff,
+          endMs: bEnd,
+          start: kpIsoDay(bStartEff),
+          end: kpIsoDay(bEnd),
+          active: now >= bStartEff && now < bEnd
+        });
+      }
+      bCur = bEnd;
+    }
+    var currentBhukti = bhuktis.filter(function (x) { return x.active; })[0] || bhuktis[0];
+    var aIdx = KP_SEQ.indexOf(currentBhukti.lord);
+    var bFullDur = (currentBhukti.endMs - currentBhukti.fullStartMs);
+    var aCur = currentBhukti.fullStartMs;
+    var antaras = [];
+    for (var a = 0; a < 9; a++) {
+      var aLord = KP_SEQ[(aIdx + a) % 9];
+      var aDur = bFullDur * KP_YEARS[aLord] / 120;
+      var aEnd = aCur + aDur;
+      if (aEnd > birthUtcMs) {
+        var aStartEff = Math.max(aCur, birthUtcMs);
+        antaras.push({
+          lord: aLord,
+          start: kpIsoDay(aStartEff),
+          end: kpIsoDay(aEnd),
+          active: now >= aStartEff && now < aEnd
+        });
+      }
+      aCur = aEnd;
+    }
+    var currentAntara = antaras.filter(function (x) { return x.active; })[0] || antaras[0];
+    return {
+      birthStarLord: birthLord,
+      balanceYears: balanceYears,
+      currentMaha: currentMaha,
+      currentBhukti: currentBhukti,
+      currentAntara: currentAntara,
+      mahas: mahas.slice(0, 9),
+      bhuktis: bhuktis
+    };
+  }
+
+  // KP होररी 1–249 पूर्ण कुंडली: होररी संख्या से लग्न + वर्तमान समय के ग्रह/RP/दशा
+  function kpHoraryChart(num, input) {
+    var seg = kpHorary(num);
+    if (!seg) return null;
+    var utcMs = kpUtcMs(input);
+    var jd = A.toJulian(new Date(utcMs));
+    var ayan = kpAyanamsa(jd);
+    var ascTrop = norm360(seg.start + ayan);
+    var tropCusps = null, fallback = false;
+    if (isFinite(input.lat) && Math.abs(input.lat) <= 62) {
+      var hRamc = kpRamcForAsc(ascTrop, input.lat);
+      tropCusps = kpPlacidusFromRamc(hRamc, input.lat, ascTrop);
+    }
+    if (!tropCusps) {
+      fallback = true;
+      tropCusps = [];
+      for (var q = 0; q < 12; q++) tropCusps.push(norm360(ascTrop + q * 30));
+    }
+    var base = kpBuildChart(jd, ayan, tropCusps, fallback);
+    var moon = base.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    base.horary = seg;
+    base.ruling = kpRuling(input);
+    base.dasha = kpDasha(moon.lon, utcMs, utcMs);
+    return base;
+  }
+
   return {
     YOGA_NAMES: YOGA_NAMES,
     KARANA_NAMES: KARANA_NAMES,
@@ -620,7 +772,9 @@
     kpPlacidus: kpPlacidus,
     kpChart: kpChart,
     kpRuling: kpRuling,
+    kpDasha: kpDasha,
     kpHoraryTable: kpHoraryTable,
-    kpHorary: kpHorary
+    kpHorary: kpHorary,
+    kpHoraryChart: kpHoraryChart
   };
 });

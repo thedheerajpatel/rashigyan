@@ -17,6 +17,7 @@ import {
 } from './lib/pools-intl.mjs';
 import { PAGES_HI } from './lib/pages-hi.mjs';
 import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
+import { KP_CHAT_COPY } from './lib/kp-chat-copy.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
@@ -1388,6 +1389,7 @@ function kpPage(L) {
   <section class="result-panel" id="kp-result" hidden aria-live="polite">
     <div class="tool-bar">
       <button class="btn btn--line btn--sm" type="button" id="kp-share">${r.share}</button>
+      <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">${KP_CHAT_COPY[L.lang].chat.title} →</a>
       <span class="copy-status" id="kp-copied" role="status"></span>
     </div>
     <div class="card">
@@ -1462,6 +1464,156 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
   }), 'kp.js');
+}
+
+/* ---- KP AI चैट ---- */
+function kpChatPage(L) {
+  const c = KP_CHAT_COPY[L.lang], l = c.labels, ch = c.chat;
+  const items = [['/', L.t.homeLabel], ['/kp-chat/', c.crumb]];
+  const cities = L.copy.kundli.cities;
+  const suggestionBtns = c.suggestions.map(([label, prompt]) =>
+    `<button class="kpc-prompt-btn" type="button" data-kp-prompt="${prompt.replace(/"/g, '&quot;')}">${label}</button>`
+  ).join('');
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, L.lang)}
+    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <h1>${c.h1}</h1>
+    <p class="lead">${c.lead}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <div class="kpc-tabs" role="tablist" aria-label="${c.crumb}">
+      <button class="kpc-tab is-active" type="button" role="tab" id="kpc-tab-birth" aria-selected="true" aria-controls="kpc-panel-birth">${c.modes.birth}</button>
+      <button class="kpc-tab" type="button" role="tab" id="kpc-tab-horary" aria-selected="false" aria-controls="kpc-panel-horary">${c.modes.horary}</button>
+    </div>
+
+    <div id="kpc-panel-birth" role="tabpanel" aria-labelledby="kpc-tab-birth">
+      <form id="kpc-birth-form" novalidate>
+        <div class="form-grid form-grid--3">
+          <div class="field">
+            <label for="kpc-name">${l.name}</label>
+            <input id="kpc-name" name="name" type="text" placeholder="${l.namePh}" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="kpc-date">${l.date}</label>
+            <input id="kpc-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="kpc-time">${l.time}</label>
+            <input id="kpc-time" name="time" type="time" required value="10:00">
+          </div>
+          <div class="field field--full">
+            <label for="kpc-city">${l.city}</label>
+            <input id="kpc-city" name="city" type="text" list="kpc-cities" placeholder="${l.cityPh}" value="${c.defaultCity}">
+            <datalist id="kpc-cities">${cities.map(x => `<option value="${x}"></option>`).join('')}</datalist>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <button class="btn btn--gold" type="submit">${l.loadBirth}</button>
+          <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        </div>
+      </form>
+    </div>
+
+    <div id="kpc-panel-horary" role="tabpanel" aria-labelledby="kpc-tab-horary" hidden>
+      <form id="kpc-horary-form" novalidate>
+        <div class="form-grid form-grid--3">
+          <div class="field">
+            <label for="kpc-h-num">${l.hNum}</label>
+            <input id="kpc-h-num" name="hnum" type="number" min="1" max="249" inputmode="numeric" required placeholder="1–249">
+          </div>
+          <div class="field">
+            <label for="kpc-h-date">${l.hDate}</label>
+            <input id="kpc-h-date" name="hdate" type="date">
+          </div>
+          <div class="field">
+            <label for="kpc-h-time">${l.hTime}</label>
+            <input id="kpc-h-time" name="htime" type="time">
+          </div>
+          <div class="field field--full">
+            <label for="kpc-h-city">${l.hCity}</label>
+            <input id="kpc-h-city" name="hcity" type="text" list="kpc-cities" placeholder="${l.cityPh}" value="${c.defaultCity}">
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <button class="btn btn--gold" type="submit">${l.loadHorary}</button>
+          <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="kpc-ws" id="kpc-workspace" hidden>
+    <section class="card" aria-live="polite">
+      <div class="kpc-summary-head">
+        <h2 id="kpc-chart-status"></h2>
+        <div class="tool-bar" style="margin:0">
+          <button class="btn btn--line btn--sm" type="button" id="kpc-share">${ch.share}</button>
+          <span class="copy-status" id="kpc-copied" role="status"></span>
+        </div>
+      </div>
+      <div class="chip-row" id="kpc-summary-chips"></div>
+      <details class="kpc-details">
+        <summary>${ch.summaryToggle}</summary>
+        <div class="kpc-tables">
+          <div class="table-scroll"><table class="planet-table" id="kpc-cusps-table"></table></div>
+          <div class="table-scroll"><table class="planet-table" id="kpc-planets-table"></table></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card kpc-chat-card" aria-label="${ch.title}">
+      <div class="kpc-chat-head">
+        <h2>${ch.promptH}</h2>
+        <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
+      </div>
+      <div class="kpc-prompts">${suggestionBtns}</div>
+      <p class="kpc-empty" id="kpc-empty">${ch.emptyHint}</p>
+      <div class="kpc-messages" id="kpc-messages" aria-live="polite"></div>
+      <div class="kpc-error" id="kpc-error" role="alert" hidden></div>
+      <form class="kpc-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
+        <div class="field" style="margin:0">
+          <label for="kpc-input">${ch.inputLabel}</label>
+          <div class="kpc-composer-row">
+            <textarea id="kpc-input" name="question" placeholder="${ch.inputPh}" enterkeyhint="send" required></textarea>
+            <button class="btn btn--gold" type="submit" id="kpc-send">${ch.send}</button>
+          </div>
+        </div>
+        <details class="kpc-key-box" id="kpc-key-details">
+          <summary>${ch.keyToggle}</summary>
+          <div class="kpc-key-row">
+            <label class="sr-only" for="kpc-api-key">${ch.keyLabel}</label>
+            <input id="kpc-api-key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${ch.keyPh}">
+            <button class="btn btn--line btn--sm" type="button" id="kpc-key-save">${ch.keySave}</button>
+            <span class="copy-status" id="kpc-key-status" role="status"></span>
+          </div>
+          <p class="form-note" style="margin-top:6px">${ch.keyNote}</p>
+        </details>
+      </form>
+      <p class="form-note">${ch.disclaimer}</p>
+    </section>
+  </div>
+</div>
+${adSlot('bottom', L.lang)}
+${explainSection(c, 'grid--3')}
+${ctaBand(L.lang)}
+`;
+
+  const html = withToolsScripts(page({
+    title: c.seoTitle,
+    description: c.seoDesc,
+    pathKey: '/kp-chat/',
+    content,
+    lang: L.lang,
+    jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp-chat/', L.lang), toolFaqLd(c.faqs, L.lang)]
+  }), 'kp-chat.js');
+
+  return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
+    '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */
@@ -1554,6 +1706,7 @@ function sitemap() {
     ['/sadesati/', '0.8', 'monthly'],
     ['/numerology/', '0.8', 'monthly'],
     ['/kp/', '0.8', 'monthly'],
+    ['/kp-chat/', '0.85', 'monthly'],
     ['/nakshatra/', '0.7', 'monthly'],
     ['/ratna/', '0.7', 'monthly'],
     ['/rudraksha/', '0.7', 'monthly'],
@@ -1607,6 +1760,7 @@ function build() {
     write(`${base}sadesati/index.html`, sadesatiPage(L));
     write(`${base}numerology/index.html`, numerologyPage(L));
     write(`${base}kp/index.html`, kpPage(L));
+    write(`${base}kp-chat/index.html`, kpChatPage(L));
     write(`${base}nakshatra/index.html`, nakshatraPage(L));
     write(`${base}ratna/index.html`, ratnaPage(L));
     write(`${base}rudraksha/index.html`, rudrakshaPage(L));
@@ -1655,7 +1809,7 @@ function build() {
       else if (f.name.endsWith('.html')) pages++;
     }
   })(DIST);
-  console.log(`✔ Built ${pages} HTML pages for ${CTX.hi.dateLabel} (hi/en/hg @rashigyan) → dist/`);
+  console.log(`✔ Built ${pages} HTML pages for ${CTX.hi.dateLabel} (hi/en/hg @dheerajastroguru) → dist/`);
 }
 
 build();

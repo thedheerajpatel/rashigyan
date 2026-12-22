@@ -32,11 +32,11 @@ FONT_DIRS = ["/system/fonts", "/usr/share/fonts/truetype/noto", "/usr/share/font
 SYMBOLS_CANDIDATES = ["NotoSansSymbols-Regular-Subsetted2.ttf", "NotoSansSymbols2-Regular.ttf", "NotoSansSymbols-Regular.ttf"]
 PV = shutil.which("pango-view") or "/data/user/0/ai.antigem/files/usr/bin/pango-view"
 
-FOOT = "rashigyan.in  ·  हिन्दी · English · Hinglish"
+FOOT = "dheerajastroguru.pages.dev  ·  हिन्दी · English · Hinglish"
 
 VARIANTS = {
     "og-image.png": {
-        "title": "राशिज्ञान",
+        "title": "धीरज एस्ट्रो गुरु",
         "title_font": "Noto Serif Devanagari Bold",
         "tagline": "ज्योतिष, सरल भाषा में",
         "tagline_font": "Noto Sans Devanagari",
@@ -45,7 +45,7 @@ VARIANTS = {
         "pills": ["दैनिक राशिफल", "आज का पंचांग", "मुफ़्त कुंडली"],
     },
     "og-image-en.png": {
-        "title": "RashiGyan",
+        "title": "Dheeraj Astro Guru",
         "title_font": "Noto Serif Bold",
         "tagline": "Astrology, in plain language",
         "tagline_font": "Noto Sans",
@@ -54,7 +54,7 @@ VARIANTS = {
         "pills": ["Daily Rashifal", "Panchang", "Free Kundli"],
     },
     "og-image-hinglish.png": {
-        "title": "RashiGyan",
+        "title": "Dheeraj Astro Guru",
         "title_font": "Noto Serif Bold",
         "tagline": "Jyotish, simple bhasha me",
         "tagline_font": "Noto Sans",

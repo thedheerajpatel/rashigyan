@@ -351,8 +351,8 @@ export const PAGES_EN = {
   about: {
     crumb: 'About Us',
     title: 'About Us',
-    h1: 'About RashiGyan',
-    desc: 'RashiGyan is a modern, plain-language astrology platform – daily rashifal, a free kundli calculator and trustworthy guidance on remedies.',
+    h1: 'About Dheeraj Astro Guru',
+    desc: 'Dheeraj Astro Guru is a modern, plain-language astrology platform – daily rashifal, a free kundli calculator and trustworthy guidance on remedies.',
     body: `
 <p>Astrology is a centuries-old tradition in India, yet much of what is available online today is either hopelessly confusing or sold through fear. <strong>{brand}</strong> exists to bridge that gap – in plain language, without fear and without false promises.</p>
 <h2>What we offer</h2>
@@ -395,7 +395,7 @@ export const PAGES_EN = {
     crumb: 'Privacy Policy',
     title: 'Privacy Policy',
     h1: 'Privacy Policy',
-    desc: 'RashiGyan respects your privacy. Learn what data we collect and how we use it.',
+    desc: 'Dheeraj Astro Guru respects your privacy. Learn what data we collect and how we use it.',
     body: `
 <p>This privacy policy explains how {brand} ({url}) handles your information. By using the site you agree to this policy.</p>
 <h2>1. Kundli calculator and personal information</h2>
@@ -419,7 +419,7 @@ export const PAGES_EN = {
     crumb: 'Terms & Conditions',
     title: 'Terms & Conditions',
     h1: 'Terms & Conditions',
-    desc: 'Terms for using RashiGyan.',
+    desc: 'Terms for using Dheeraj Astro Guru.',
     body: `
 <p>Please read these terms carefully before using {brand} ({url}). Continuing to use the site means you agree to these terms.</p>
 <h2>1. Nature of the service</h2>
@@ -441,7 +441,7 @@ export const PAGES_EN = {
     crumb: 'Disclaimer',
     title: 'Disclaimer',
     h1: 'Disclaimer',
-    desc: 'Important clarification about the use of information on RashiGyan.',
+    desc: 'Important clarification about the use of information on Dheeraj Astro Guru.',
     body: `
 <p>All content published on {brand} – rashifal, kundli calculations, nakshatra, gemstone, rudraksha and puja information – is <strong>for general information and cultural/religious interest only</strong>.</p>
 <h2>What this is not</h2>
@@ -822,8 +822,8 @@ export const PAGES_HG = {
   about: {
     crumb: 'Hamare baare me',
     title: 'Hamare baare me',
-    h1: 'RashiGyan ke baare me',
-    desc: 'RashiGyan ek modern, plain-language astrology platform hai – daily rashifal, free kundli calculator aur upayo par bharose-mand jaankari.',
+    h1: 'Dheeraj Astro Guru ke baare me',
+    desc: 'Dheeraj Astro Guru ek modern, plain-language astrology platform hai – daily rashifal, free kundli calculator aur upayo par bharose-mand jaankari.',
     body: `
 <p>Jyotish India ki sadiyon purani tradition hai, par aaj internet par iski jaankari ya to bahut confusing hoti hai ya dar dikha kar bechi jaati hai. <strong>{brand}</strong> isi gap ko bharne ke liye bana hai – saaf bhasha me, bina dar aur bina jhoothi promises ke.</p>
 <h2>Hum kya dete hain</h2>
@@ -866,7 +866,7 @@ export const PAGES_HG = {
     crumb: 'Privacy Policy',
     title: 'Privacy Policy',
     h1: 'Privacy Policy',
-    desc: 'RashiGyan aapki privacy ki respect karta hai. Jaanein hum kaunsa data lete hain aur kaise use karte hain.',
+    desc: 'Dheeraj Astro Guru aapki privacy ki respect karta hai. Jaanein hum kaunsa data lete hain aur kaise use karte hain.',
     body: `
 <p>Ye privacy policy batati hai ki {brand} ({url}) aapki information ko kaise handle karta hai. Site use karke aap is policy se agree karte hain.</p>
 <h2>1. Kundli calculator aur personal information</h2>
@@ -890,7 +890,7 @@ export const PAGES_HG = {
     crumb: 'Terms & Conditions',
     title: 'Terms & Conditions',
     h1: 'Terms & Conditions',
-    desc: 'RashiGyan use karne ki terms.',
+    desc: 'Dheeraj Astro Guru use karne ki terms.',
     body: `
 <p>{brand} ({url}) use karne se pehle please ye terms dhyan se padhein. Site use jaari rakhne ka matlab hai ki aap in terms se agree karte hain.</p>
 <h2>1. Service ka nature</h2>
@@ -912,7 +912,7 @@ export const PAGES_HG = {
     crumb: 'Disclaimer',
     title: 'Disclaimer',
     h1: 'Disclaimer',
-    desc: 'RashiGyan par di gayi jaankari ke use se juda important clarification.',
+    desc: 'Dheeraj Astro Guru par di gayi jaankari ke use se juda important clarification.',
     body: `
 <p>{brand} par publish kiya gaya sabhi content – rashifal, kundli calculation, nakshatra, ratna, rudraksha aur puja ki jaankari – <strong>sirf general information aur cultural/religious interest ke liye</strong> hai.</p>
 <h2>Ye kya nahi hai</h2>

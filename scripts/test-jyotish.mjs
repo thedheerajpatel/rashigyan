@@ -151,6 +151,15 @@ console.log('\nKP ज्योतिष इंजन:');
   check('ऊँचा अक्षांश (>62°): fallback चेतावनी व समान भाव', hi.fallback === true && hi.cusps.every((cp, i) => Math.abs(A.norm360(cp.lon - hi.cusps[0].lon) - i * 30) < 1e-6));
   const syd = J.kpChart({ ...input, lat: -33.8688, lon: 151.2093 });
   check('दक्षिणी गोलार्ध: प्लैसिडस कस्प मान्य, fallback नहीं', syd.fallback === false && syd.cusps.every(cp => isFinite(cp.lon)) && syd.planets.every(p => p.house >= 1 && p.house <= 12));
+
+  const birthMs = Date.UTC(1994, 5, 12, 6, 30) - 5.5 * 3600000;
+  const targetMs = Date.UTC(2026, 11, 22, 12, 0);
+  const dba = J.kpDasha(byKey.moon.lon, birthMs, targetMs);
+  check('kpDasha: 9 महादशा व सक्रिय DBA वैध', dba.mahas.length === 9 && dba.bhuktis.length === 9 && !!dba.currentMaha.lord && !!dba.currentBhukti.lord && !!dba.currentAntara.lord && /^\d{4}-\d{2}-\d{2}$/.test(dba.currentAntara.start), JSON.stringify(dba.currentAntara));
+
+  const hc = J.kpHoraryChart(108, { year: 2026, month: 12, day: 22, hour: 19, minute: 30, ...DELHI });
+  const seg108 = J.kpHorary(108);
+  check('kpHoraryChart #108: कस्प 1 = होररी खंड आरंभ, 12 प्लैसिडस भाव, RP व DBA', !!hc && hc.fallback === false && Math.abs(A.norm360(hc.cusps[0].lon - seg108.start)) < 1e-4 && hc.planets.every(p => p.house >= 1 && p.house <= 12) && hc.ruling.items.length === 7 && !!hc.dasha.currentMaha.lord, hc ? `${hc.cusps[0].lon.toFixed(4)} vs ${seg108.start.toFixed(4)}` : 'null');
 }
 
 /* ================= 2. क्लाइंट पेज DOM-शिम ================= */
@@ -165,7 +174,9 @@ const SRC = {
   milan: src('milan.js'),
   sadesati: src('sadesati.js'),
   numerology: src('numerology.js'),
-  kp: src('kp.js')
+  kp: src('kp.js'),
+  kpChatI18n: src('kp-chat-i18n.js'),
+  kpChat: src('kp-chat.js')
 };
 // tools-i18n.js को एक बार चलाकर अपेक्षित संदेश निकालें
 const i18nBox = { window: {} };
@@ -198,7 +209,7 @@ function runClient({ lang, pathname, search = '', pageScript, els, redirect = ''
     createElement: () => ({ style: {}, setAttribute() {}, select() {} }),
     execCommand: () => false
   };
-  const loc = { pathname, search, origin: 'https://rashigyan.in' };
+  const loc = { pathname, search, origin: 'https://dheerajastroguru.pages.dev' };
   const hist = { replaceState: (s, t, u) => historyUrls.push(u) };
   const nav = { clipboard: { writeText: () => Promise.resolve() } };
   const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.common, pageScript].join('\n;\n');
@@ -212,7 +223,7 @@ const isHidden = r => r.hidden === false;
 
 for (const { lang, prefix } of LANGS) {
   for (const base of BASES) {
-    const urlBase = `https://rashigyan.in${base}${prefix}`;
+    const urlBase = `https://dheerajastroguru.pages.dev${base}${prefix}`;
     const tag = `[${lang}${base ? ' · /rashigyan' : ''}]`;
 
     /* ---- पंचांग ---- */
@@ -414,7 +425,7 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
   // पंचांग: बिना query → आज की तारीख़ से अपने-आप गणना
   const els = { 'panchang-form': mkEl('panchang-form'), 'pc-date': mkEl('pc-date'), 'pc-city': mkEl('pc-city', { value: 'Delhi' }), 'panchang-result': mkEl('panchang-result', { hidden: true }), 'pc-stats': mkEl('pc-stats'), 'pc-core': mkEl('pc-core'), 'pc-kaal': mkEl('pc-kaal'), 'pc-choghadiya': mkEl('pc-choghadiya'), 'pc-share': mkEl('pc-share'), 'pc-copied': mkEl('pc-copied') };
   const r = runClient({ lang: 'en', pathname: '/en/panchang/', pageScript: SRC.panchang, els });
-  check('बिना query आज की तिथि से auto-run', r.alerts.length === 0 && els['panchang-result'].hidden === false && /^\d{4}-\d{2}-\d{2}$/.test(els['pc-date'].value) && r.historyUrls[0].startsWith('https://rashigyan.in/en/panchang/?date='), r.historyUrls[0]);
+  check('बिना query आज की तिथि से auto-run', r.alerts.length === 0 && els['panchang-result'].hidden === false && /^\d{4}-\d{2}-\d{2}$/.test(els['pc-date'].value) && r.historyUrls[0].startsWith('https://dheerajastroguru.pages.dev/en/panchang/?date='), r.historyUrls[0]);
 }
 {
   // मिलान: URL params से पूर्व-भरण + auto-run
@@ -427,7 +438,7 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
   // साढ़े साती: ?rashi=meen → auto-run
   const els = { 'ss-form': mkEl('ss-form'), 'ss-rashi': mkEl('ss-rashi', { value: '' }), 'ss-result': mkEl('ss-result', { hidden: true }), 'ss-status': mkEl('ss-status'), 'ss-ss-list': mkEl('ss-ss-list'), 'ss-dhaiya-list': mkEl('ss-dhaiya-list'), 'ss-share': mkEl('ss-share'), 'ss-copied': mkEl('ss-copied') };
   const r = runClient({ lang: 'en', pathname: '/rashigyan/en/sadesati/', search: '?rashi=meen', pageScript: SRC.sadesati, els });
-  check('?rashi=meen → auto-run, मीन लेबल, URL प्रीफ़िक्स', r.alerts.length === 0 && els['ss-result'].hidden === false && els['ss-rashi'].value === 'meen' && els['ss-status'].innerHTML.includes('Pisces') && r.historyUrls[0] === 'https://rashigyan.in/rashigyan/en/sadesati/?rashi=meen', r.historyUrls[0]);
+  check('?rashi=meen → auto-run, मीन लेबल, URL प्रीफ़िक्स', r.alerts.length === 0 && els['ss-result'].hidden === false && els['ss-rashi'].value === 'meen' && els['ss-status'].innerHTML.includes('Pisces') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/en/sadesati/?rashi=meen', r.historyUrls[0]);
 }
 {
   // अंक ज्योतिष: ?dob=&name= → auto-run
@@ -439,7 +450,118 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
   // KP: ?dob&bt&city&h → auto-run KP + होररी, /rashigyan प्रीफ़िक्स
   const els = { 'kp-form': mkEl('kp-form'), 'kp-name': mkEl('kp-name', { value: '' }), 'kp-date': mkEl('kp-date', { value: '' }), 'kp-time': mkEl('kp-time', { value: '10:00' }), 'kp-city': mkEl('kp-city', { value: 'दिल्ली' }), 'kp-result': mkEl('kp-result', { hidden: true }), 'kp-summary': mkEl('kp-summary'), 'kp-planets': mkEl('kp-planets'), 'kp-cusps': mkEl('kp-cusps'), 'kp-cusp-note': mkEl('kp-cusp-note'), 'kp-rp-chips': mkEl('kp-rp-chips'), 'kp-rp-roles': mkEl('kp-rp-roles'), 'kp-house': mkEl('kp-house', { value: '1' }), 'kp-sig': mkEl('kp-sig'), 'kp-share': mkEl('kp-share'), 'kp-copied': mkEl('kp-copied'), 'kph-form': mkEl('kph-form'), 'kph-num': mkEl('kph-num', { value: '' }), 'kph-result': mkEl('kph-result', { hidden: true }) };
   const r = runClient({ lang: 'en', pathname: '/rashigyan/en/kp/', search: '?dob=1994-06-12&bt=06:30&city=Delhi&h=100', pageScript: SRC.kp, els });
-  check('?dob&bt&city&h → auto-run KP + होररी, प्रीफ़िक्स', r.alerts.length === 0 && els['kp-result'].hidden === false && els['kph-result'].hidden === false && els['kp-city'].value === 'Delhi' && els['kph-result'].innerHTML.includes('#100') && r.historyUrls[0] === 'https://rashigyan.in/rashigyan/en/kp/?dob=1994-06-12&bt=06%3A30&city=Delhi&h=100', r.historyUrls[0]);
+  check('?dob&bt&city&h → auto-run KP + होररी, प्रीफ़िक्स', r.alerts.length === 0 && els['kp-result'].hidden === false && els['kph-result'].hidden === false && els['kp-city'].value === 'Delhi' && els['kph-result'].innerHTML.includes('#100') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/en/kp/?dob=1994-06-12&bt=06%3A30&city=Delhi&h=100', r.historyUrls[0]);
+}
+
+/* ================= 3. KP AI Chat API फ़ंक्शन जाँच ================= */
+console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
+{
+  const fn = await import(path.join(ROOT, 'functions/api/kp-chat.js'));
+  const optRes = await fn.onRequestOptions();
+  check('OPTIONS 204 + CORS हेडर', optRes.status === 204 && optRes.headers.get('Access-Control-Allow-Origin') === '*');
+
+  const badReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', { method: 'POST', body: JSON.stringify({ question: '' }) });
+  const badRes = await fn.onRequestPost({ request: badReq, env: {} });
+  check('खाली प्रश्न → 400 त्रुटि', badRes.status === 400);
+
+  const sampleChart = { cusps: [{ house: 1 }], planets: [{ planet: 'Sun', house: 1 }] };
+  const noKeyReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
+    method: 'POST',
+    body: JSON.stringify({ question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
+  });
+  const noKeyRes = await fn.onRequestPost({ request: noKeyReq, env: {} });
+  const noKeyJson = await noKeyRes.json();
+  check('बिना GEMINI_API_KEY → 503 MISSING_API_KEY', noKeyRes.status === 503 && noKeyJson.code === 'MISSING_API_KEY');
+
+  const origFetch = globalThis.fetch;
+  let capturedBody = null;
+  globalThis.fetch = async (url, init) => {
+    capturedBody = JSON.parse(init.body);
+    return new Response(JSON.stringify({
+      id: 'int_test_1',
+      steps: [{ type: 'model_output', content: [{ type: 'text', text: '**Direct Verdict:** Job yog strong hai.' }] }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    const okReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
+      method: 'POST',
+      body: JSON.stringify({ question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
+    });
+    const okRes = await fn.onRequestPost({ request: okReq, env: { GEMINI_API_KEY: 'test-key' } });
+    const okJson = await okRes.json();
+    check('मॉक Gemini Interactions API → 200 + ग्राउंडेड प्रॉम्प्ट + interactionId', okRes.status === 200 && okJson.ok === true && okJson.interactionId === 'int_test_1' && okJson.answer.includes('Direct Verdict') && capturedBody.input.includes('[KP_CHART_DATA]') && capturedBody.system_instruction.includes('ZERO HALLUCINATION'));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  // क्लाइंट kp-chat.js का DOM-शिम टेस्ट (Birth + Horary + Chat submit)
+  const mkNode = (tag) => {
+    const node = {
+      tagName: tag, className: '', textContent: '', hidden: false, children: [],
+      appendChild(c) { this.children.push(c); return c; },
+      remove() { node._removed = true; }
+    };
+    return node;
+  };
+  const chatEls = {
+    'kpc-tab-birth': mkEl('kpc-tab-birth', { classList: { toggle() {} }, setAttribute() {} }),
+    'kpc-tab-horary': mkEl('kpc-tab-horary', { classList: { toggle() {} }, setAttribute() {} }),
+    'kpc-panel-birth': mkEl('kpc-panel-birth'),
+    'kpc-panel-horary': mkEl('kpc-panel-horary', { hidden: true }),
+    'kpc-birth-form': mkEl('kpc-birth-form'),
+    'kpc-horary-form': mkEl('kpc-horary-form'),
+    'kpc-chat-form': mkEl('kpc-chat-form', { getAttribute: () => '/api/kp-chat' }),
+    'kpc-name': mkEl('kpc-name', { value: 'Rahul' }),
+    'kpc-date': mkEl('kpc-date', { value: '1994-06-12' }),
+    'kpc-time': mkEl('kpc-time', { value: '06:30' }),
+    'kpc-city': mkEl('kpc-city', { value: 'Delhi' }),
+    'kpc-h-num': mkEl('kpc-h-num', { value: '' }),
+    'kpc-h-date': mkEl('kpc-h-date', { value: '' }),
+    'kpc-h-time': mkEl('kpc-h-time', { value: '' }),
+    'kpc-h-city': mkEl('kpc-h-city', { value: 'Delhi' }),
+    'kpc-workspace': mkEl('kpc-workspace', { hidden: true }),
+    'kpc-chart-status': mkEl('kpc-chart-status'),
+    'kpc-summary-chips': mkEl('kpc-summary-chips'),
+    'kpc-cusps-table': mkEl('kpc-cusps-table'),
+    'kpc-planets-table': mkEl('kpc-planets-table'),
+    'kpc-messages': Object.assign(mkEl('kpc-messages'), { children: [], appendChild(c) { this.children.push(c); return c; } }),
+    'kpc-empty': mkEl('kpc-empty'),
+    'kpc-input': mkEl('kpc-input', { value: '', focus() {} }),
+    'kpc-send': mkEl('kpc-send', { disabled: false }),
+    'kpc-error': mkEl('kpc-error', { hidden: true })
+  };
+  const chatAlerts = [];
+  const chatHist = [];
+  let sentPayload = null;
+  const origFetch2 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    sentPayload = JSON.parse(init.body);
+    return new Response(JSON.stringify({ ok: true, answer: '**Direct Verdict:** Strong career.', interactionId: 'int_ui_1' }), {
+      status: 200, headers: { 'Content-Type': 'application/json' }
+    });
+  };
+  try {
+    const win = { Astro: A };
+    const doc = {
+      body: { getAttribute: k => (k === 'data-lang' ? 'hg' : null) },
+      getElementById: id => chatEls[id] || null,
+      querySelectorAll: () => [],
+      createElement: mkNode,
+      createTextNode: t => ({ textContent: String(t) }),
+      execCommand: () => false
+    };
+    const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
+    new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', 'module', 'exports', code)(
+      win, win, doc, { pathname: '/hinglish/kp-chat/', search: '?mode=horary&h=108&city=Delhi', origin: 'https://dheerajastroguru.pages.dev' },
+      m => chatAlerts.push(String(m)), { replaceState: (s, t, u) => chatHist.push(u) }, { clipboard: { writeText: () => Promise.resolve() } }, setTimeout, undefined, undefined
+    );
+    check('kp-chat.js ?mode=horary&h=108 ऑटो-लोड', chatAlerts.length === 0 && chatEls['kpc-workspace'].hidden === false && chatEls['kpc-chart-status'].textContent.includes('#108') && chatEls['kpc-cusps-table'].innerHTML.includes('<tr>'), chatEls['kpc-chart-status'].textContent);
+    chatEls['kpc-input'].value = 'Job kab milegi?';
+    await chatEls['kpc-chat-form']._handlers.submit({ preventDefault() {} });
+    check('kp-chat.js चैट सबमिट → ग्राउंडेड Horary JSON + AI उत्तर रेंडर', !!sentPayload && sentPayload.mode === 'horary' && sentPayload.chart.horary.number === 108 && sentPayload.chart.cusps.length === 12 && chatEls['kpc-messages'].children.some(m => !m._removed && m.className.includes('kpc-msg--ai')) && chatEls['kpc-error'].hidden === true);
+  } finally {
+    globalThis.fetch = origFetch2;
+  }
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }
