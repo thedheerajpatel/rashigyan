@@ -649,10 +649,60 @@
       }
       if (up.addEventListener) up.addEventListener('click', function () { saveFb('up'); });
       if (dn.addEventListener) dn.addEventListener('click', function () { saveFb('down'); });
+      var waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.className = 'kpc-fb-btn';
+      waBtn.textContent = lang === 'hi' ? '📲 WhatsApp' : '📲 WhatsApp';
+      if (waBtn.addEventListener) {
+        waBtn.addEventListener('click', function () {
+          var chartMeta = state.chartPayload && state.chartPayload.meta ? state.chartPayload.meta : {};
+          var head = 'Dheeraj Astro Guru Report' + (chartMeta.name ? ' — ' + chartMeta.name : '') + (chartMeta.date ? ' (' + chartMeta.date + ')' : '') + '\n\n';
+          var plain = head + String(text || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '').slice(0, 1600) + '\n\nhttps://dheerajastroguru.pages.dev';
+          var waUrl = 'https://wa.me/?text=' + encodeURIComponent(plain);
+          if (window.open) window.open(waUrl, '_blank', 'noopener');
+        });
+      }
+      var pdfBtn = document.createElement('button');
+      pdfBtn.type = 'button';
+      pdfBtn.className = 'kpc-fb-btn';
+      pdfBtn.textContent = lang === 'hi' ? '🖨️ PDF / Print' : '🖨️ PDF / Print';
+      if (pdfBtn.addEventListener) {
+        pdfBtn.addEventListener('click', function () {
+          if (typeof window.print === 'function') window.print();
+        });
+      }
       fb.appendChild(lbl);
       fb.appendChild(up);
       fb.appendChild(dn);
+      fb.appendChild(waBtn);
+      fb.appendChild(pdfBtn);
       wrap.appendChild(fb);
+
+      // Smart Personal Consultation CTA (especially highlighted on BTR border or 2/4 mixed signals)
+      var ms = state.chartPayload && state.chartPayload.multiSystem;
+      var needsVerify = !!(ms && ((ms.boundaryAlerts && ms.boundaryAlerts.length) || (ms.dashaSandhi && ms.dashaSandhi.active)));
+      var consult = document.createElement('div');
+      consult.className = 'kpc-consult' + (needsVerify ? ' is-urgent' : '');
+      var cMsg = document.createElement('span');
+      if (needsVerify) {
+        cMsg.textContent = lang === 'hi'
+          ? '⚠️ जन्म समय सीमा के पास है — सटीक सत्यापन के लिए धीरज जी से व्यक्तिगत परामर्श लें।'
+          : (lang === 'hg' ? '⚠️ Birth time border par hai — 100% verify karne ke liye Dheeraj ji se personal consultation lein.' : '⚠️ Birth time is near a sub-lord border — book personal verification with Dheeraj ji.');
+      } else {
+        cMsg.textContent = lang === 'hi'
+          ? 'व्यक्तिगत कुंडली व गहरा उपाय चाहिए?'
+          : (lang === 'hg' ? 'Personal kundli aur detail upay chahiye?' : 'Want a personal chart review with Dheeraj ji?');
+      }
+      var cLink = document.createElement('a');
+      cLink.className = 'kpc-consult__btn';
+      var waNum = String(window.DAG_CONSULT_WA || '').replace(/\D+/g, '');
+      var contactBase = (lang === 'en' ? '/en/contact/' : (lang === 'hg' ? '/hinglish/contact/' : '/contact/'));
+      cLink.href = waNum ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Namaste Dheeraj ji, mujhe personal consultation chahiye.')) : contactBase;
+      if (waNum) { cLink.target = '_blank'; cLink.rel = 'noopener'; }
+      cLink.textContent = lang === 'hi' ? 'परामर्श बुक करें →' : (lang === 'hg' ? 'Consultation Book Karein →' : 'Book Consultation →');
+      consult.appendChild(cMsg);
+      consult.appendChild(cLink);
+      wrap.appendChild(consult);
     }
     messagesEl.appendChild(wrap);
     if (messagesEl.scrollHeight) messagesEl.scrollTop = messagesEl.scrollHeight;

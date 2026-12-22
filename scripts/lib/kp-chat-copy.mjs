@@ -35,12 +35,12 @@ export const KP_CHAT_COPY = {
       disclaimer: 'AI उत्तर आपके ब्राउज़र में गणना किए गए सटीक KP कस्प, उप स्वामी, भाव-सूचक और दशा-भुक्ति पर आधारित है। यह केवल जानकारी व मार्गदर्शन के लिए है।'
     },
     suggestions: [
-      ['विवाह और जीवनसाथी', 'मेरी शादी कब तक होगी और जीवनसाथी कैसा होगा? (7वें भाव के उप स्वामी और 2-7-11 भाव-सूचकों से बताएँ)'],
-      ['नौकरी या व्यवसाय?', 'मेरे लिए नौकरी करना बेहतर रहेगा या खुद का व्यवसाय (Business)? (6, 7, 10, 11 भावों से बताएँ)'],
-      ['धन और आर्थिक स्थिति', 'मेरी आर्थिक स्थिति, आय वृद्धि और धन लाभ के योग कैसे हैं?'],
-      ['घर / प्रॉपर्टी / वाहन', 'क्या मेरा अपना घर या प्रॉपर्टी खरीदने का योग है और कब तक?'],
-      ['संतान / शिक्षा', 'मेरी शिक्षा या संतान सुख के बारे में KP कुंडली क्या संकेत देती है?'],
-      ['रत्न, मंत्र व लाल किताब उपाय', 'मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (कितने रत्ती/कैरेट, कौन सी धातु, उंगली व दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।']
+      ['पैसा रुकता नहीं', 'मेरा पैसा रुकता नहीं और कर्ज या खर्च बढ़ रहे हैं — असली कारण, सही समय और आसान ₹0–₹100 व लाल किताब उपाय बताएँ।'],
+      ['शादी में देरी / रिश्ता', 'मेरी शादी कब तक होगी, देरी क्यों हो रही है और जीवनसाथी कैसा होगा? सरल भाषा में बताएँ।'],
+      ['नौकरी करूँ या व्यापार?', 'मेरे लिए नौकरी बेहतर रहेगी या खुद का व्यापार? असली ताकत और सही दिशा बताएँ।'],
+      ['घर / मानसिक तनाव', 'मन में तनाव, भ्रम या घर में परेशानी क्यों है? असली कारण और तुरंत करने योग्य आसान उपाय बताएँ।'],
+      ['कौन सा रत्न सुरक्षित है?', 'मेरी कुंडली के अनुसार सबसे सुरक्षित रत्न कौन सा है (कितने रत्ती, धातु, उंगली, दिन) और किस रत्न से बचना चाहिए?'],
+      ['आने वाला 1 साल कैसा रहेगा?', 'मेरा आने वाला 1 साल (2026–27) करियर, धन और सेहत के लिए कैसा रहेगा?']
     ],
     explainEyebrow: 'क्यों सटीक है?',
     explainH2: 'KP AI चैट बिना मनगढ़ंत उत्तर के कैसे काम करता है',
@@ -92,12 +92,12 @@ export const KP_CHAT_COPY = {
       disclaimer: 'Responses are strictly grounded in the KP cusps, sub-lords, significators and dasha calculated in your browser. For guidance and informational use only.'
     },
     suggestions: [
-      ['Marriage & Partner', 'When is marriage promised and what kind of partner is indicated? (Check 7th cuspal sub-lord and 2-7-11 significators)'],
-      ['Job vs Business?', 'Is a salaried job or my own business better for me? (Analyze 2, 6, 7, 10, 11 cusps and significators)'],
-      ['Wealth & Finance', 'What does my chart indicate for income growth, savings and financial stability?'],
-      ['Home & Property', 'Does my KP chart promise owning property/vehicle, and during which dasha period?'],
-      ['Education & Children', 'What do the 4th, 5th, 9th and 11th houses indicate for education and children?'],
-      ['Best Gemstone & Remedies', 'What is the root problem in my chart? Recommend the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.']
+      ['Money Not Staying', 'Why is money not staying in my hands and how can I fix expenses/debt? Explain simply with timing and ₹0–₹100 remedies.'],
+      ['Marriage Delay / Partner', 'When will I get married, why is there delay, and what kind of partner is indicated? Answer in simple words.'],
+      ['Job vs Business?', 'Should I focus on a job or my own business? Tell me the real root strength and clear direction.'],
+      ['Stress / Home Tension', 'Why am I facing stress, confusion, or family tension right now? Give simple root cause and practical remedies.'],
+      ['Safe Gemstone Guide', 'Which gemstone is truly safe for me (ratti, metal, finger, day) and which stones should I strictly avoid?'],
+      ['Next 1 Year Outlook', 'How will my coming year (2026–27) be for career, money, and health?']
     ],
     explainEyebrow: 'Why It Works',
     explainH2: 'How KP AI Chat Prevents Wrong Predictions',
@@ -149,12 +149,12 @@ export const KP_CHAT_COPY = {
       disclaimer: 'AI ka jawaab aapke browser me calculate kiye gaye real KP cusps, sub-lords, significators aur dasha-bhukti par based hai. Sirf jankari aur guidance ke liye.'
     },
     suggestions: [
-      ['Shaadi aur Jeevansathi', 'Meri shaadi kab tak hogi aur partner kaisa hoga? (7th cusp sub-lord aur 2-7-11 significators se batayein)'],
-      ['Job karun ya Business?', 'Mere liye job karna better rahega ya khud ka business? (2, 6, 7, 10, 11 houses check karein)'],
-      ['Dhan aur Paisa', 'Meri financial growth, savings aur dhan labh ke yog kaise hain?'],
-      ['Apna Ghar / Property', 'Kya meri apni property ya ghar banne ka yog hai, aur kis dasha me?'],
-      ['Education / Santan', 'Education aur santan sukh ke baare me meri KP kundli kya dikhati hai?'],
-      ['Best Gemstone & Upay', 'Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.']
+      ['Paisa Rukta Nahi', 'Mera paisa rukta nahi aur kharche/karz badh rahe hain — asli problem, sahi timing aur easy ₹0–₹100 upay simple bhasha me batayein.'],
+      ['Shaadi Me Delay', 'Meri shaadi kab tak hogi, delay kyun ho raha hai aur partner kaisa hoga? Simple words me batayein.'],
+      ['Job ya Business?', 'Mere liye job better rahegi ya khud ka business? Sahi direction aur practical plan batayein.'],
+      ['Stress / Ghar Me Tension', 'Mann me tension, confusion ya ghar me pareshani kyun chal rahi hai? Root cause aur turant karne wale upay batayein.'],
+      ['Kaunsa Ratna Safe Hai?', 'Mere liye sabse safe gemstone kaunsa hai (ratti, dhatu, ungli, din) aur kaunse ratna se bachna chahiye?'],
+      ['2026–27 Kaisa Rahega?', 'Mera aane wala 1 saal (2026–27) career, paisa aur health ke liye kaisa rahega?']
     ],
     explainEyebrow: 'Kaise Kaam Karta Hai?',
     explainH2: 'KP AI Chat Sateek Jawaab aur Upay Kaise Deta Hai',
