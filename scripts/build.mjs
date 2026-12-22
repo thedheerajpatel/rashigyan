@@ -1475,6 +1475,7 @@ function kpPage(L) {
       <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">${L.lang === 'hi' ? 'RP व भाव-सूचक' : 'RP & Significators'}</button>
       <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">${L.lang === 'hi' ? 'दशा (DBA)' : 'Dasha (DBA)'}</button>
       <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">${L.lang === 'hi' ? 'लाइव गोचर' : 'Live Transit'}</button>
+      <button class="kp-tab" type="button" role="tab" data-kp-tab="ms" aria-selected="false">${L.lang === 'hi' ? 'मल्टी-सिस्टम (SAV · नाड़ी)' : 'Multi-System (SAV · Nadi)'}</button>
     </div>
 
     <div role="tabpanel" data-kp-panel="chart">
@@ -1524,6 +1525,10 @@ function kpPage(L) {
       </div>
     </div>
 
+    <div role="tabpanel" data-kp-panel="ms" hidden>
+      <div id="kp-multi-system" style="margin-top:14px"></div>
+    </div>
+
     <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
   </section>
   <details class="card kpc-details" style="margin-top:18px">
@@ -1568,7 +1573,8 @@ ${ctaBand(L.lang)}
     content,
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
-  }), 'kp.js');
+  }), 'kp.js').replace('<script src="/assets/js/kp.js" defer></script>',
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
 }
 
 /* ---- KP AI चैट ---- */

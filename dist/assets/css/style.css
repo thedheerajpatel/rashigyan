@@ -614,6 +614,16 @@ strong { font-weight: 600; color: var(--ink); }
 .kpc-mobile-chart { margin-top: 8px; }
 .kpc-mobile-chart summary { cursor: pointer; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); padding: 4px 0; }
 .kpc-trust-strip { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; color: var(--green); margin-top: 2px; }
+.ms-sec { margin-top: 14px; }
+.ms-sav-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ms-sav-cell { padding: 10px 6px; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); display: grid; gap: 2px; }
+.ms-sav-cell span { font-family: var(--mono); font-size: .68rem; color: var(--muted); }
+.ms-sav-cell strong { font-family: var(--mono); font-size: 1.05rem; color: var(--night); }
+.ms-sav-cell.is-strong { background: #edf6f2; border-color: #9ec8b7; }
+.ms-sav-cell.is-strong strong { color: var(--green); }
+.ms-sav-cell.is-weak { background: #fcf3f4; border-color: #e9c2c6; }
+.ms-sav-cell.is-weak strong { color: var(--maroon); }
+@media (max-width: 640px) { .ms-sav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .kpc-composer { display: grid; gap: 10px; }
 .kpc-composer-row { display: flex; gap: 10px; align-items: flex-end; }
 .kpc-composer textarea {

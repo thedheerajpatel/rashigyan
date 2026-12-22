@@ -24,6 +24,7 @@
   var chartSvgEl = document.getElementById('kp-chart-svg');
   var dashaEl = document.getElementById('kp-dasha');
   var transitEl = document.getElementById('kp-transit');
+  var msEl = document.getElementById('kp-multi-system');
   var savedEl = document.getElementById('kp-saved');
   var liveSkyEl = document.getElementById('kp-live-sky');
   var hForm = document.getElementById('kph-form');
@@ -195,6 +196,123 @@
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
+  function renderMultiSystem(res, input) {
+    if (!msEl || !window.MultiSystem || !window.MultiSystem.analyze) return;
+    var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - tz * 3600000;
+    var dba = J.kpDasha ? J.kpDasha(moon.lon, birthMs, Date.now()) : null;
+    var lt = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dba) : null;
+    var ms = window.MultiSystem.analyze({
+      kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: lt,
+      dasha: dba, birthDateStr: dateEl ? dateEl.value : '', name: nameEl ? nameEl.value.trim() : ''
+    });
+    var esc = U.esc;
+    var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—'; };
+
+    // 1) Consensus Bars
+    var cKeys = [['business', 'Business'], ['job', 'Job'], ['marriage', 'Marriage'], ['wealth', 'Wealth'], ['health', 'Health']];
+    var barsHtml = '<div class="kpc-dash__grid">' + cKeys.map(function (pair) {
+      var c = ms.consensus[pair[0]];
+      if (!c) return '';
+      var n = parseInt(c.votes, 10) || 0;
+      var cls = n >= 4 ? 'is-hi' : (n === 3 ? 'is-good' : (n === 2 ? 'is-mid' : 'is-lo'));
+      return '<div class="kpc-bar"><div class="kpc-bar__top"><span>' + pair[1] + '</span><strong>' + esc(c.votes) + '</strong></div><div class="kpc-bar__track"><i class="' + cls + '" style="width:' + Math.max(12, n * 25) + '%"></i></div></div>';
+    }).join('') + '</div>';
+
+    // 2) LagnaProfile + Alerts + Varshphal + Double Transit + BhavaShift
+    var lp = ms.vedic.lagnaProfile;
+    var chips = [
+      chip('Lagna', lp.lagnaSign + ' (' + lp.lagnaLord + ')', true),
+      chip('Yogakaraka', lp.yogakaraka.join(', ')),
+      chip('Maraka', lp.marakaLords.join(', ')),
+      chip('Badhaka', 'H' + lp.badhakaHouse + ' (' + lp.badhakaLord + ')'),
+      chip('Sade Sati', ms.vedic.sadeSati ? cap(ms.vedic.sadeSati.phase) : 'None')
+    ];
+    if (ms.varshphal) chips.push(chip('Varshphal Age ' + ms.varshphal.ageYear, 'Muntha H' + ms.varshphal.munthaHouse + ' ' + ms.varshphal.munthaSign + ' · ' + ms.varshphal.yearLord, true));
+    if (ms.vedic.doubleTransitHouses.length) chips.push(chip('Double Transit', ms.vedic.doubleTransitHouses.join(', ')));
+    var alertHtml = '';
+    if (ms.boundaryAlerts && ms.boundaryAlerts.length) {
+      alertHtml += '<div class="note-box" style="margin-top:10px;border-left-color:var(--gold)"><strong>⚠ BTR Sub-Lord Border Alerts:</strong><ul style="margin:6px 0 0;padding-left:1.2em">' +
+        ms.boundaryAlerts.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if (ms.dashaSandhi && ms.dashaSandhi.active) {
+      alertHtml += '<div class="note-box" style="margin-top:10px"><strong>⏳ Dasha Sandhi:</strong> ' + esc(ms.dashaSandhi.note) + '</div>';
+    }
+    if (ms.bhavaShift && ms.bhavaShift.length) {
+      alertHtml += '<p class="muted" style="margin-top:10px;font-size:.86rem"><strong>Bhava Chalit Shifts:</strong> ' + esc(ms.bhavaShift.join(' · ')) + '</p>';
+    }
+
+    // 3) Ashtakavarga SAV (337 Bindus)
+    var sav = ms.vedic.sav;
+    var savGrid = '<div class="ms-sav-grid">' + sav.byHouse.map(function (b, idx) {
+      var cls = b >= 30 ? ' is-strong' : (b <= 24 ? ' is-weak' : '');
+      return '<div class="ms-sav-cell' + cls + '"><span>H' + (idx + 1) + '</span><strong>' + b + '</strong></div>';
+    }).join('') + '</div>';
+
+    // 4) Nadi 15-Event Table
+    var nadiLabels = {
+      marriage_1st: '1st Marriage', marriage_2nd: '2nd Marriage (Cond.)', separation: 'Separation Risk',
+      child_1st: '1st Child', child_2nd: '2nd Child (Cond.)', job: 'Job', business: 'Business',
+      promotion: 'Promotion', transfer: 'Transfer / Change', wealth: 'Wealth / Gains',
+      property: 'Property / Vehicle', foreign: 'Foreign / PR', education: 'Education',
+      health_risk: 'Health Caution', litigation: 'Litigation'
+    };
+    var nadiRows = Object.keys(nadiLabels).map(function (k) {
+      var e = ms.nadi.events[k];
+      if (!e) return '';
+      var bCls = e.posPct >= 65 ? 'badge--green' : (e.posPct < 45 ? 'badge--red' : '');
+      return '<tr><td><strong>' + nadiLabels[k] + '</strong>' + (e.note ? '<br><small class="muted">' + esc(e.note) + '</small>' : '') + '</td>' +
+        '<td class="t-num"><strong>' + e.posPct + '%</strong></td>' +
+        '<td class="t-num">' + e.promisePct + '% / ' + e.dashaPct + '%</td>' +
+        '<td><span class="badge ' + bCls + '">' + esc(e.verdict) + '</span></td></tr>';
+    }).join('');
+
+    // 5) Next 24-Month Golden Windows
+    var n24Rows = Object.keys(ms.next24m || {}).map(function (k) {
+      return '<tr><td><strong>' + cap(k) + '</strong></td><td>' + ms.next24m[k].map(esc).join('<br>') + '</td></tr>';
+    }).join('');
+
+    // 6) Yogas, Doshas, Jaimini, BNN, Lal Kitab, Hit Theory, Gemstone Audit
+    var yogaHtml = ms.vedic.yogas.length ? ms.vedic.yogas.map(function (y) { return '<span class="chip chip--gold">' + esc(y) + '</span>'; }).join('') : '<span class="muted">—</span>';
+    var doshaHtml = ms.vedic.doshas.length
+      ? '<ul style="margin:6px 0 0;padding-left:1.2em">' + ms.vedic.doshas.map(function (d) { return '<li><strong>' + esc(d.name) + '</strong>' + (d.cancelled ? ' <span class="badge badge--green">Cancelled</span>' : ' <span class="badge badge--red">Active</span>') + ' — ' + esc(d.note) + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted" style="margin:0">No major classical dosha detected.</p>';
+    var hitRem = (ms.hitTheory && ms.hitTheory.targetedNadiRemedies && ms.hitTheory.targetedNadiRemedies.length)
+      ? '<ul style="margin:6px 0 0;padding-left:1.2em">' + ms.hitTheory.targetedNadiRemedies.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted" style="margin:0">No tight-orb friction hits on key cusps.</p>';
+    var ga = res.gemstoneAudit;
+    var gemHtml = ga ? (
+      '<p style="margin:0 0 8px"><strong>#1 Safe Hybrid Pick:</strong> ' + esc(ga.topPick.stone) + ' (' + cap(ga.topPick.planet) + ', Score ' + ga.topPick.score + ') · ' + esc(ga.topPick.metal) + ' · ' + esc(ga.topPick.finger) + ' · ' + esc(ga.topPick.day) + '</p>' +
+      '<p style="margin:0 0 8px"><strong>Lagna Lord Stone:</strong> ' + esc(ga.lagnaStone.stone) + ' (' + esc(ga.lagnaStone.verdict) + ')</p>' +
+      '<p style="margin:0"><strong>Avoid (Pacify Only):</strong> ' + (ga.avoid.length ? ga.avoid.map(function (a) { return esc(a.stone) + ' (' + cap(a.planet) + ')'; }).join(', ') : 'None') + '</p>'
+    ) : '';
+    var jaim = ms.jaimini;
+    var num = ms.numerology;
+
+    msEl.innerHTML =
+      '<div class="card ms-sec"><h2>Multi-System Consensus (4/4 Agreement)</h2>' + barsHtml +
+      '<div class="chip-row" style="margin-top:12px">' + chips.join('') + '</div>' + alertHtml + '</div>' +
+      '<div class="card ms-sec"><h2>Ashtakavarga SAV (' + sav.total + ' Bindus)</h2>' + savGrid +
+      '<p class="form-note">Strong (≥30): ' + (sav.strongHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + ' · Weak (≤24): ' + (sav.weakHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + '</p></div>' +
+      '<div class="card ms-sec"><h2>Nakshatra Nadi Coordination (50% Promise + 50% Dasha)</h2>' +
+      '<div class="table-scroll"><table class="planet-table"><thead><tr><th>Life Event</th><th>Support</th><th>Promise / Dasha</th><th>Verdict</th></tr></thead><tbody>' + nadiRows + '</tbody></table></div>' +
+      (ms.nadi.cancellations.length ? '<p class="form-note"><strong>Cancellations:</strong> ' + esc(ms.nadi.cancellations.join(' · ')) + '</p>' : '') + '</div>' +
+      '<div class="card ms-sec"><h2>Next 24-Month Golden Windows</h2>' +
+      '<div class="table-scroll"><table class="planet-table"><thead><tr><th>Area</th><th>Top Windows (Score, MD/AD/PD)</th></tr></thead><tbody>' + n24Rows + '</tbody></table></div></div>' +
+      '<div class="grid grid--2" style="margin-top:14px">' +
+      '<div class="card"><h3>Yogas & Doshas</h3><div class="chip-row" style="margin-bottom:8px">' + yogaHtml + '</div>' + doshaHtml + '</div>' +
+      '<div class="card"><h3>Jaimini, BNN, Lal Kitab & Numerology</h3>' +
+      '<p style="margin:0 0 6px"><strong>Jaimini:</strong> AK ' + esc(jaim.karakas.AK) + ' · AmK ' + esc(jaim.karakas.AmK) + ' · DK ' + esc(jaim.karakas.DK) + (jaim.charaDasha.mahadasha ? ' · Chara ' + esc(jaim.charaDasha.mahadasha.sign) + ' (' + esc(jaim.charaDasha.mahadasha.start) + '–' + esc(jaim.charaDasha.mahadasha.end) + ')' : '') + '</p>' +
+      '<p style="margin:0 0 6px"><strong>BNN Chains:</strong> Sat [' + esc(ms.bnn.careerChain_Saturn.join(', ') || '—') + '] · Jup [' + esc(ms.bnn.luckChain_Jupiter.join(', ') || '—') + '] · Ven [' + esc(ms.bnn.marriageChain_Venus.join(', ') || '—') + ']</p>' +
+      '<p style="margin:0 0 6px"><strong>Lal Kitab Rin:</strong> ' + esc(ms.lalKitab.karmicDebts.join(' | ') || 'None') + '</p>' +
+      (num ? '<p style="margin:0"><strong>Numerology:</strong> Mulank ' + num.mulank + ' · Bhagyank ' + num.bhagyank + ' · Personal Year ' + num.personalYear + ' · Missing [' + num.missingLoShu.join(',') + ']</p>' : '') +
+      '</div></div>' +
+      '<div class="grid grid--2" style="margin-top:14px">' +
+      '<div class="card"><h3>Nadi Hit Theory Remedies</h3>' + hitRem + '</div>' +
+      '<div class="card"><h3>Hybrid Gemstone Safety Audit</h3>' + gemHtml + '</div></div>';
+  }
+
   function run(scroll) {
     var dt = U.parseIso(dateEl && dateEl.value);
     var tm = U.parseTime(timeEl && timeEl.value);
@@ -216,6 +334,7 @@
         renderSig(houseSel ? (+houseSel.value || 1) : 1);
         renderDasha(res, input);
         renderTransit(res, input);
+        renderMultiSystem(res, input);
         if (result) result.hidden = false;
         U.setUrl('/kp/', params());
         if (E && E.SavedCharts) {
