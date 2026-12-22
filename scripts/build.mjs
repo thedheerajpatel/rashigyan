@@ -1899,8 +1899,25 @@ function build() {
   write('manifest.json', manifest());
   write('sitemap.xml', sitemap());
   write('robots.txt', robotsTxt());
-  // URL में कंटेंट-हैश नहीं है, इसलिए immutable लंबा कैश नहीं – हर बार ETag से रीवैलिडेट
-  write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/*\n  Cache-Control: public, max-age=0, must-revalidate\n`);
+  // सुरक्षित हेडर + स्मार्ट कैशिंग (फ़ॉन्ट्स 1 साल immutable, इमेज 7 दिन, JS/CSS 1 घंटा + SWR)
+  write('_headers', [
+    '/*',
+    '  X-Content-Type-Options: nosniff',
+    '  X-Frame-Options: SAMEORIGIN',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+    '/assets/fonts/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/assets/img/*',
+    '  Cache-Control: public, max-age=604800, stale-while-revalidate=86400',
+    '/assets/og-image*.png',
+    '  Cache-Control: public, max-age=604800',
+    '/assets/js/*',
+    '  Cache-Control: public, max-age=3600, stale-while-revalidate=86400',
+    '/assets/css/*',
+    '  Cache-Control: public, max-age=3600, stale-while-revalidate=86400',
+    ''
+  ].join('\n'));
 
   // प्रीव्यू बिल्ड: BASE_PATH (जैसे /rashigyan) से root-absolute URL रीराइट करें
   const BASE = process.env.BASE_PATH || '';

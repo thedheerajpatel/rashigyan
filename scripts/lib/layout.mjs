@@ -5,6 +5,19 @@ import { COMMON } from './i18n.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
+let _cachedMinCss = '';
+function getMinifiedCss() {
+  if (_cachedMinCss) return _cachedMinCss;
+  const raw = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
+  _cachedMinCss = raw
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};:,>~])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+  return _cachedMinCss;
+}
+
 // प्रोडक्शन ओरिजिन: डिफ़ॉल्ट dheerajastroguru.pages.dev (कस्टम डोमेन आने पर env से ओवरराइड करें – SITE_URL=https://dheerajastroguru.com)
 const SITE_URL = (process.env.SITE_URL || 'https://dheerajastroguru.pages.dev').replace(/\/+$/, '');
 
@@ -118,7 +131,7 @@ export function page(opts) {
       : ['og-image.png'];
   const ogFile = ogNames.map(f => path.join(ROOT, 'assets', f)).find(f => fs.existsSync(f)) || '';
   const ogImage = ogFile ? `${base}/assets/${path.basename(ogFile)}` : '';
-  const css = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
+  const css = getMinifiedCss();
 
   const navHtml = t.nav.map(([href, label]) =>
     `<a href="${prefix}${href}" class="${pathKey.startsWith(href) ? 'is-active' : ''}">${label}</a>`).join('');
@@ -168,7 +181,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${t.brand}">
 <meta property="og:title" content="${fullTitle}">
@@ -180,12 +194,14 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${t.brand} – ${t.tagline}">
 <meta name="twitter:image" content="${ogImage}">\n` : ''}<meta property="og:locale" content="${lang === 'en' ? 'en_IN' : 'hi_IN'}">
+<meta property="og:locale:alternate" content="${lang === 'en' ? 'hi_IN' : 'en_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
 <meta name="twitter:description" content="${description}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="manifest" href="/manifest.json">
-<link rel="preload" href="/assets/fonts/55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
 ${extraHead}
 <script>try{var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm={hi:'${pathFor('hi', pathKey)}',en:'${pathFor('en', pathKey)}',hg:'${pathFor('hg', pathKey)}'};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){}</script>
 <style>

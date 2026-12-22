@@ -13,6 +13,7 @@
   var K = U.K || {};
 
   var EN_RASHIS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  var SIGN_LORDS = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
   var EN_NAKS = [
     'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
     'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
@@ -28,6 +29,9 @@
   var bDateEl = document.getElementById('kpc-date');
   var bTimeEl = document.getElementById('kpc-time');
   var bCityEl = document.getElementById('kpc-city');
+  var ayanEl = document.getElementById('kpc-ayanamsa');
+  var nodeEl = document.getElementById('kpc-node-mode');
+  var btrEl = document.getElementById('kpc-btr-toggle');
 
   var hNumEl = document.getElementById('kpc-h-num');
   var hDateEl = document.getElementById('kpc-h-date');
@@ -116,9 +120,24 @@
     }
   }
 
-  function serializeChart(mode, meta, res, rp, dasha) {
+  function serializeChart(mode, meta, res, rp, dasha, btrWindows) {
+    var byGoalSer = null;
+    if (res.gemstoneAudit && res.gemstoneAudit.byGoal) {
+      byGoalSer = {};
+      Object.keys(res.gemstoneAudit.byGoal).forEach(function (gk) {
+        var g = res.gemstoneAudit.byGoal[gk];
+        byGoalSer[gk] = {
+          topPick: g.topPick ? Object.assign({}, g.topPick, { planet: cap(g.topPick.planet) }) : null,
+          avoid: (g.avoid || []).map(cap)
+        };
+      });
+    }
     var out = {
       mode: mode,
+      settings: {
+        ayanamsaMode: res.ayanamsaMode || 'newcomb',
+        nodeMode: res.nodeMode || 'mean'
+      },
       meta: {
         name: meta.name || '',
         date: meta.date,
@@ -193,7 +212,58 @@
         lagnaStone: Object.assign({}, res.gemstoneAudit.lagnaStone, { planet: cap(res.gemstoneAudit.lagnaStone.planet) }),
         safeAlternatives: res.gemstoneAudit.safeAlternatives.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); }),
         avoid: res.gemstoneAudit.avoid.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); }),
+        byGoal: byGoalSer,
         rankings: res.gemstoneAudit.rankings.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); })
+      } : null,
+      fortuna: res.fortuna ? {
+        house: res.fortuna.house,
+        deg: dms(res.fortuna.lon, true),
+        sign: EN_RASHIS[res.fortuna.rashi],
+        signLord: cap(res.fortuna.signLord),
+        starLord: cap(res.fortuna.starLord),
+        subLord: cap(res.fortuna.subLord),
+        subSubLord: cap(res.fortuna.subSubLord),
+        isDayChart: !!res.fortuna.isDayChart
+      } : null,
+      aspects: (res.aspects || []).map(function (a) {
+        return {
+          from: cap(a.from),
+          to: cap(a.to),
+          aspect: a.name,
+          angle: a.angle,
+          orb: a.orb
+        };
+      }),
+      nodeAgents: res.nodeAgents ? {
+        rahu: res.nodeAgents.rahu ? {
+          conjunct: (res.nodeAgents.rahu.conjunct || []).map(cap),
+          aspectedBy: res.nodeAgents.rahu.aspectedBy || [],
+          signLord: cap(res.nodeAgents.rahu.signLord),
+          starLord: cap(res.nodeAgents.rahu.starLord)
+        } : null,
+        ketu: res.nodeAgents.ketu ? {
+          conjunct: (res.nodeAgents.ketu.conjunct || []).map(cap),
+          aspectedBy: res.nodeAgents.ketu.aspectedBy || [],
+          signLord: cap(res.nodeAgents.ketu.signLord),
+          starLord: cap(res.nodeAgents.ketu.starLord)
+        } : null
+      } : null,
+      d9Navamsa: res.d9 ? {
+        ascSign: EN_RASHIS[res.d9.ascSign],
+        house1Lord: SIGN_LORDS[res.d9.ascSign],
+        house7Lord: SIGN_LORDS[(res.d9.ascSign + 6) % 12],
+        planets: res.d9.planets.map(function (p) {
+          return { planet: cap(p.key), sign: EN_RASHIS[p.sign], signLord: cap(p.signLord), house: p.house };
+        })
+      } : null,
+      d10Dasamsa: res.d10 ? {
+        ascSign: EN_RASHIS[res.d10.ascSign],
+        house1Lord: SIGN_LORDS[res.d10.ascSign],
+        house6Lord: SIGN_LORDS[(res.d10.ascSign + 5) % 12],
+        house10Lord: SIGN_LORDS[(res.d10.ascSign + 9) % 12],
+        planets: res.d10.planets.map(function (p) {
+          return { planet: cap(p.key), sign: EN_RASHIS[p.sign], signLord: cap(p.signLord), house: p.house };
+        })
       } : null,
       nodes: res.nodes.map(function (n) {
         return {
@@ -214,7 +284,9 @@
         active: {
           mahadasha: cap(dasha.currentMaha.lord) + ' (' + dasha.currentMaha.start + ' to ' + dasha.currentMaha.end + ')',
           bhukti: cap(dasha.currentBhukti.lord) + ' (' + dasha.currentBhukti.start + ' to ' + dasha.currentBhukti.end + ')',
-          antara: cap(dasha.currentAntara.lord) + ' (' + dasha.currentAntara.start + ' to ' + dasha.currentAntara.end + ')'
+          antara: cap(dasha.currentAntara.lord) + ' (' + dasha.currentAntara.start + ' to ' + dasha.currentAntara.end + ')',
+          sookshma: dasha.currentSookshma ? (cap(dasha.currentSookshma.lord) + ' (' + dasha.currentSookshma.start + ' to ' + dasha.currentSookshma.end + ' IST)') : null,
+          prana: dasha.currentPrana ? (cap(dasha.currentPrana.lord) + ' (' + dasha.currentPrana.start + ' to ' + dasha.currentPrana.end + ' IST)') : null
         },
         upcomingBhuktis: dasha.bhuktis.map(function (b) {
           return cap(b.lord) + ': ' + b.start + ' to ' + b.end + (b.active ? ' [ACTIVE]' : '');
@@ -224,6 +296,18 @@
         })
       }
     };
+    if (Array.isArray(btrWindows) && btrWindows.length) {
+      out.btrWindows = btrWindows.map(function (w) {
+        return {
+          range: w.fromTime + '–' + w.toTime + ' IST',
+          offsetMin: w.fromOffsetMin + ' to ' + w.toOffsetMin + ' min',
+          signLord: cap(w.signLord),
+          starLord: cap(w.starLord),
+          subLord: cap(w.subLord),
+          rpMatches: w.rpMatches
+        };
+      });
+    }
     if (res.horary) {
       out.horary = {
         number: res.horary.n,
@@ -260,6 +344,14 @@
       [L.dba, dbaText],
       [L.rp, topRp]
     ];
+    if (dasha.currentSookshma) {
+      var spText = lordDisplay(dasha.currentSookshma.lord);
+      if (dasha.currentPrana) spText += ' → ' + lordDisplay(dasha.currentPrana.lord);
+      items.push([L.sookshma || 'Sookshma / Prana', spText]);
+    }
+    if (res.fortuna) {
+      items.push([L.fortuna || 'Fortuna (Fo)', 'H' + res.fortuna.house + ' · ' + rashiDisplay(res.fortuna.rashi) + ' (' + lordDisplay(res.fortuna.subLord) + ')']);
+    }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
     }
@@ -309,13 +401,20 @@
     U.resolvePlace(bCityEl, bDateEl.value, bTimeEl.value, function (place) {
       try {
         var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
-        var res = J.kpChart(input);
+        var opts = {
+          ayanamsaMode: (ayanEl && ayanEl.value) || 'newcomb',
+          nodeMode: (nodeEl && nodeEl.value) || 'mean'
+        };
+        var res = J.kpChart(input, opts);
         var rp = J.kpRuling(input);
+        var btrWindows = (btrEl && btrEl.checked && J.kpBtrCheck)
+          ? J.kpBtrCheck(input, 10, rp.list.map(function (x) { return x.lord; }), opts)
+          : null;
         var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
         var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
         var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
 
-        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha);
+        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows);
         state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
         if (name) state.urlParams.name = name;
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }

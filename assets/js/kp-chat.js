@@ -13,6 +13,7 @@
   var K = U.K || {};
 
   var EN_RASHIS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  var SIGN_LORDS = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
   var EN_NAKS = [
     'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
     'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
@@ -249,12 +250,17 @@
       } : null,
       d9Navamsa: res.d9 ? {
         ascSign: EN_RASHIS[res.d9.ascSign],
+        house1Lord: SIGN_LORDS[res.d9.ascSign],
+        house7Lord: SIGN_LORDS[(res.d9.ascSign + 6) % 12],
         planets: res.d9.planets.map(function (p) {
           return { planet: cap(p.key), sign: EN_RASHIS[p.sign], signLord: cap(p.signLord), house: p.house };
         })
       } : null,
       d10Dasamsa: res.d10 ? {
         ascSign: EN_RASHIS[res.d10.ascSign],
+        house1Lord: SIGN_LORDS[res.d10.ascSign],
+        house6Lord: SIGN_LORDS[(res.d10.ascSign + 5) % 12],
+        house10Lord: SIGN_LORDS[(res.d10.ascSign + 9) % 12],
         planets: res.d10.planets.map(function (p) {
           return { planet: cap(p.key), sign: EN_RASHIS[p.sign], signLord: cap(p.signLord), house: p.house };
         })

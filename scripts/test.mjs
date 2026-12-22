@@ -165,7 +165,7 @@ check('नेव टॉगल का स्थानीयकृत aria-label',
 check('sitemap में मुख्य टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/kp/', '/en/kp/', '/hinglish/kp/', '/kp-chat/', '/en/kp-chat/', '/hinglish/kp-chat/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)), ORIGIN);
 check('sitemap में 69+ URL (404 को छोड़कर 23×3)', (sitemap.match(/<loc>/g) || []).length >= 69, String((sitemap.match(/<loc>/g) || []).length));
 const hdrFile = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
-check('_headers: security हेडर + unversioned assets revalidate (immutable नहीं)', hdrFile.includes('X-Content-Type-Options: nosniff') && hdrFile.includes('Permissions-Policy') && hdrFile.includes('/assets/*') && hdrFile.includes('max-age=0, must-revalidate') && !hdrFile.includes('immutable'), hdrFile);
+check('_headers: security हेडर + hashed fonts immutable + JS/CSS SWR cache', hdrFile.includes('X-Content-Type-Options: nosniff') && hdrFile.includes('Permissions-Policy') && hdrFile.includes('/assets/fonts/*') && hdrFile.includes('max-age=31536000, immutable') && hdrFile.includes('/assets/js/*') && hdrFile.includes('stale-while-revalidate=86400'), hdrFile);
 const robotsFile = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 check('robots.txt: assets खुले, Sitemap सही ओरिजिन', robotsFile.includes('Allow: /') && !robotsFile.includes('Disallow:') && robotsFile.includes(`Sitemap: ${ORIGIN}/sitemap.xml`), robotsFile);
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों

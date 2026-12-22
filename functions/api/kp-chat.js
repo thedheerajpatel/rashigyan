@@ -56,7 +56,7 @@ function buildSystemInstruction(lang, mode) {
     '  * Litigation / Competition: 6, 11',
     '- Step 2 (Cuspal Sub-Lord = Promise): Examine the primary cusp for the question (e.g., 7th for marriage, 10th/6th for job, 2nd/11th for wealth, 11th for fulfillment of desire in Horary). Check the houses signified by that Cuspal Sub-Lord and its Star Lord (Nakshatra Lord).',
     '- Step 3 (4-Level Significators, Aspects & Full Node Agents): Evaluate A (star lords of occupants) > B (occupants) > C (star lord of house lord) > D (house lord). Use `nodeAgents` for Rahu/Ketu (conjunct, aspectedBy, signLord, starLord) and `aspects` (`0°/60°/90°/120°/180°` with orb) to catch subtle planetary links. Note retrograde planets as indicating delay, review, or re-attempt rather than flat denial.',
-    '- Step 3b (Fortuna & Divisional Cross-Check): Check `fortuna` (`Fo` house, signLord, starLord, subLord) as a luck/event trigger point. Cross-check `d9Navamsa` (7th house & Venus/Jupiter) for **Marriage/Partner** questions and `d10Dasamsa` (10th house & Saturn/Sun/Mercury) for **Career/Status** questions to confirm strength.',
+    '- Step 3b (Fortuna & Divisional Cross-Check): Check `fortuna` (`Fo` house, signLord, starLord, subLord) as a luck/event trigger point. Cross-check `d9Navamsa` (use pre-computed `house1Lord`/`house7Lord` + Venus/Jupiter — NEVER guess or recount signs!) for **Marriage/Partner** questions and `d10Dasamsa` (use pre-computed `house1Lord`/`house6Lord`/`house10Lord` + Saturn/Sun/Mercury!) for **Career/Status** questions.',
     '- Step 4 (Precision Timing via 5-Level DBASP & RP): Check `dasha.active.mahadasha`, `bhukti`, `antara`, PLUS **`sookshma` and `prana` (IST `YYYY-MM-DD HH:MM`)** when narrowing exact weeks/days! Cross-check with Ruling Planets (`rulingPlanets`). If `btrWindows` is present in `[KP_CHART_DATA]`, briefly highlight the highest `rpMatches` ±10 min birth-time window(s) as a Birth Time Rectification check.',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
     '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
@@ -67,7 +67,7 @@ function buildSystemInstruction(lang, mode) {
     '    2. **Lagna Lord Comparison (`gemstoneAudit.lagnaStone`)** — if `lagnaStone` differs from `topPick` OR carries caution (`Recommended (With Caution — 3-Day Trial)`), explicitly explain in 1–2 lines: *"Traditional / KP Vaani rule Lagna Lord ki wajah se `[lagnaStone.stone]` dikhata hai; KP 3-Level Script ke karan `[exact houses]` note karke trial/caution lagta hai — aur sabse clean hybrid option `[topPick.stone]` hai."* That removes 100% of software-to-software confusion!',
     '    3. **Safe Alternatives (`gemstoneAudit.safeAlternatives`)** and **Avoid — Pacify Only (`gemstoneAudit.avoid`)**.',
     '  * **Exact Classical Specs:** Copy `stone`, `metal`, `finger`, and `day` directly from `gemstoneAudit` (NEVER mix up fingers!).',
-    '  * **Dynamic Goal-Specific Gems (`gemstoneAudit.byGoal`):** If the user asks for a gemstone specifically for **Career**, **Marriage**, **Wealth**, or **Health**, ALSO cite `gemstoneAudit.byGoal.<goal>.topPick` alongside the overall Hybrid `topPick` & `lagnaStone` so the recommendation is tailored cleanly without contradicting the core safety audit.',
+    '  * **Dynamic Goal-Specific Gems (`gemstoneAudit.byGoal`):** If the user asks for a gemstone specifically for **Career**, **Marriage**, **Wealth**, or **Health**, check `gemstoneAudit.byGoal.<goal>.topPick` alongside the overall Hybrid `topPick` & `lagnaStone`. **SAFETY FIRST:** If a `byGoal` top planet appears inside `gemstoneAudit.avoid`, NEVER advise wearing it — explicitly note that it scores high for that goal mathematically but is **Avoid — Pacify Only** due to `6/8/12` overall chart risk (use Daan/Mantra for it, wear `gemstoneAudit.topPick` instead).',
     '  * **Sensible Donation Quantities:** Keep Daan quantities realistic & traditional (e.g., 250g to 1.25 kg grain/dal, 100ml–500ml oil, 1–2 fruits, a cloth, or feeding 1–5 people/animals — NEVER exaggerate like 5–11 kg!).',
     '  * **Lal Kitab Accuracy:** Cite authentic, practical Lal Kitab remedies (e.g., copper coin in flowing water, saffron tilak, silver square piece, feeding crows/dogs/cows, Peepal lamp on Saturday, Chana dal at temple on Thursday).',
     '  * Always note a safe 3-day trial whenever `trialRequired` is true (or for Neelam, Gomed, Lehsuniya, or cautious Lagna stones).',
@@ -164,13 +164,68 @@ async function callGeminiInteraction({ apiKey, model, systemInstruction, input, 
   return { answer, interactionId: data.id || null, model };
 }
 
+function compactGem(g) {
+  if (!g || typeof g !== 'object') return g;
+  return {
+    planet: g.planet,
+    stone: g.stone,
+    score: g.score,
+    role: g.role,
+    verdict: g.verdict,
+    tenancy: g.tenancy,
+    metal: g.metal,
+    finger: g.finger,
+    day: g.day,
+    trial: Boolean(g.trialRequired),
+    l1: g.level1Houses || g.planetHouses,
+    l2: g.level2Houses || g.starLordHouses,
+    l3: g.level3Houses || g.subLordHouses,
+    reason: g.reason
+  };
+}
+
+function compactChartForAI(chart) {
+  const out = {
+    mode: chart.mode,
+    settings: chart.settings,
+    meta: chart.meta,
+    cusps: (chart.cusps || []).map(c => ({ h: c.house, s: c.sign, sl: c.signLord, st: c.starLord, sub: c.subLord, ss: c.subSubLord })),
+    planets: (chart.planets || []).map(p => ({ p: p.planet, h: p.house, own: p.ownedHouses, s: p.sign, st: p.starLord, sub: p.subLord, ss: p.subSubLord, t: p.tenancy, tb: p.tenantedBy && p.tenantedBy.length ? p.tenantedBy : undefined, r: p.retrograde || undefined })),
+    scripts: (chart.planetScripts || []).map(sc => ({ p: sc.planet, st: sc.status, h: sc.occupiedHouse, own: sc.ownedHouses, l1: sc.level1_planetGivesHouses, star: sc.level2_starLord, l2: sc.level2_starLordGivesHouses, sub: sc.level3_subLord, l3: sc.level3_subLordGivesHouses, ss: sc.subSubLord, net: sc.combinedNetHouses })),
+    sig: (chart.significators || []).map(s => ({ h: s.house, l: s.houseLord, A: s.levelA_starLordsOfOccupants, B: s.levelB_occupants, C: s.levelC_starLordOfHouseLord, D: s.levelD_houseLord }))
+  };
+  if (chart.gemstoneAudit) {
+    const ga = chart.gemstoneAudit;
+    out.gemstoneAudit = {
+      method: ga.method,
+      pillars: ga.pillars,
+      topPick: compactGem(ga.topPick),
+      lagnaStone: compactGem(ga.lagnaStone),
+      safeAlternatives: (ga.safeAlternatives || []).map(compactGem),
+      avoid: (ga.avoid || []).map(r => ({ planet: r.planet, stone: r.stone, score: r.score, verdict: r.verdict, reason: r.reason })),
+      byGoal: ga.byGoal,
+      rankings: (ga.rankings || []).map(r => ({ p: r.planet, sc: r.score, v: r.verdict }))
+    };
+  }
+  if (chart.fortuna) out.fortuna = chart.fortuna;
+  if (Array.isArray(chart.aspects) && chart.aspects.length) out.aspects = chart.aspects.slice(0, 12);
+  if (chart.nodeAgents) out.nodeAgents = chart.nodeAgents;
+  if (chart.d9Navamsa) out.d9Navamsa = chart.d9Navamsa;
+  if (chart.d10Dasamsa) out.d10Dasamsa = chart.d10Dasamsa;
+  if (Array.isArray(chart.btrWindows) && chart.btrWindows.length) out.btrWindows = chart.btrWindows;
+  if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;
+  if (chart.dasha) out.dasha = chart.dasha;
+  if (chart.horary) out.horary = chart.horary;
+  return out;
+}
+
 function buildUserPrompt({ question, chart, history, includeChart }) {
   const sections = [];
   if (includeChart && chart) {
-    sections.push('[KP_CHART_DATA]\n' + JSON.stringify(chart) + '\n[/KP_CHART_DATA]');
+    sections.push('[KP_CHART_DATA]\n' + JSON.stringify(compactChartForAI(chart)) + '\n[/KP_CHART_DATA]');
   }
   if (Array.isArray(history) && history.length) {
-    const recent = history.slice(-6).map(m => `${m.role === 'assistant' ? 'Astrologer' : 'User'}: ${String(m.text || '').slice(0, 600)}`);
+    const recent = history.slice(-4).map(m => `${m.role === 'assistant' ? 'Astrologer' : 'User'}: ${String(m.text || '').slice(0, 450)}`);
     sections.push('[RECENT_CONVERSATION]\n' + recent.join('\n') + '\n[/RECENT_CONVERSATION]');
   }
   sections.push('User Question: ' + question);

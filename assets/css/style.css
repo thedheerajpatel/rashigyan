@@ -162,22 +162,7 @@ strong { font-weight: 600; color: var(--ink); }
 .hero__trust span { display: inline-flex; align-items: center; gap: 8px; }
 .hero__trust span::before { content: ""; width: 5px; height: 5px; background: var(--gold); border-radius: 50%; }
 
-/* Arched Royal Navy Medallion showcasing the Google Flow Brass Astrolabe */
 .wheel-wrap { position: relative; display: grid; place-items: center; }
-.astrolabe-stage { width: 100%; max-width: 450px; display: grid; gap: 14px; justify-items: center; }
-.astrolabe-frame {
-  position: relative; width: min(100%, 340px); aspect-ratio: 1 / 1.02;
-  padding: 10px; background: #0c0e14;
-  border-radius: 170px 170px 6px 6px;
-  border: 1px solid var(--gold);
-  box-shadow: 0 0 0 6px #fcfbf7, 0 0 0 7px rgba(181, 139, 62, .38), var(--shadow-lg);
-  overflow: hidden;
-  display: grid; place-items: center;
-}
-.astrolabe-img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  border-radius: 162px 162px 3px 3px;
-}
 .wheel {
   width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden;
@@ -613,10 +598,15 @@ strong { font-weight: 600; color: var(--ink); }
   background: #ffffff; font-family: var(--sans); font-size: .98rem; color: var(--ink); line-height: 1.45;
 }
 .kpc-error { padding: 11px 14px; background: #fcf3f4; border: 1px solid #e9c2c6; color: var(--maroon); font-size: .9rem; border-radius: 3px; }
-.kpc-key-box { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
-.kpc-key-box summary { cursor: pointer; font-family: var(--mono); font-size: .68rem; color: var(--muted); }
+.kpc-key-box { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.kpc-key-box summary { cursor: pointer; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; color: var(--muted); padding: 4px 0; min-height: 32px; }
+.kpc-key-box select { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #d6ccb8; border-radius: 3px; background: #ffffff; color: var(--ink); font-family: var(--sans); font-size: .92rem; }
 .kpc-key-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-.kpc-key-row input { flex: 1 1 220px; padding: 9px 12px; border: 1px solid #d6ccb8; background: #ffffff; color: var(--ink); }
+.kpc-key-row input { flex: 1 1 220px; min-height: 42px; padding: 9px 12px; border: 1px solid #d6ccb8; border-radius: 3px; background: #ffffff; color: var(--ink); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.planet-table th { white-space: nowrap; }
+#kpc-summary-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+#kpc-summary-chips .chip { white-space: normal; font-size: .76rem; line-height: 1.3; padding: 6px 10px; }
 
 /* ---------- Place Picker Autocomplete ---------- */
 .place-wrap { position: relative; display: grid; gap: 4px; }
@@ -694,7 +684,6 @@ strong { font-weight: 600; color: var(--ink); }
   .hq-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hq-actions { grid-template-columns: 1fr; }
   .wheel-wrap { order: -1; }
-  .astrolabe-frame { width: min(68vw, 260px); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .kundli-top { grid-template-columns: 1fr; }
 }
@@ -721,6 +710,8 @@ strong { font-weight: 600; color: var(--ink); }
   .kp-horary { flex-direction: column; }
   .kpc-tables, .kpc-prompts { grid-template-columns: 1fr; }
   .kpc-composer-row { flex-direction: column; align-items: stretch; }
+  .kpc-composer-row .btn--gold { min-height: 46px; }
+  .kpc-ws > .card { padding: 18px 14px; }
   .live-sky__lagna { grid-template-columns: 1fr; }
   .live-sky__clock { text-align: left; }
   .kp-hero-grid, .dba-cards, .dba-bhuktis { grid-template-columns: 1fr; }
