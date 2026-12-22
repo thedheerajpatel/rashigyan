@@ -602,7 +602,7 @@ strong { font-weight: 600; color: var(--ink); }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 500;
   padding: 5px 12px; border-radius: 3px; background: var(--paper); border: 1px solid var(--line); color: var(--night);
-  text-decoration: none;
+  text-decoration: none; white-space: nowrap;
 }
 .chip:hover { border-color: var(--gold); background: var(--gold-soft); }
 .chip strong { color: var(--gold-ink); font-family: var(--mono); font-size: .76rem; }
@@ -864,6 +864,31 @@ strong { font-weight: 600; color: var(--ink); }
 .place-item__coords { font-family: var(--mono); color: var(--muted); font-size: .7rem; white-space: nowrap; }
 .place-meta { display: block; min-height: 1.1em; font-family: var(--mono); font-size: .7rem; color: var(--green); }
 
+/* AstroSage × AstroTalk Instant Action Hub (Hero Quick Form & Topic Pills) */
+.hero__inner--hub { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4.5vw, 52px); align-items: center; padding: clamp(28px, 4.5vw, 54px) 0 clamp(34px, 5vw, 58px); }
+.hq-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 22px 0 6px; }
+.hq-topic {
+  display: flex; align-items: center; gap: 8px; padding: 11px 12px;
+  background: #ffffff; border: 1px solid var(--line-strong); border-radius: 4px;
+  text-decoration: none; color: var(--night); font-size: .84rem; line-height: 1.25;
+  box-shadow: var(--shadow); transition: border-color .16s, background .16s, transform .16s;
+}
+.hq-topic:hover { border-color: var(--gold); background: var(--gold-soft); color: var(--night); transform: translateY(-1px); }
+.hq-topic strong { font-weight: 600; font-size: .82rem; }
+.hq-card {
+  background: #ffffff; border: 1px solid var(--line-strong); border-top: 3px solid var(--night);
+  border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow-lg);
+}
+.hq-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 3px; margin-bottom: 16px; }
+.hq-tab {
+  border: 0; background: transparent; color: var(--ink-2); font-family: var(--mono);
+  font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  padding: 9px 10px; border-radius: 2px; cursor: pointer; transition: background .16s, color .16s;
+}
+.hq-tab.is-active { background: var(--night); color: var(--gold-2); }
+.hq-actions { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-top: 16px; }
+.hq-note { margin: 12px 0 0; text-align: center; font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; color: var(--muted); }
+
 @keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Desktop Split-Screen ---------- */
@@ -894,7 +919,9 @@ strong { font-weight: 600; color: var(--ink); }
 @media (max-width: 960px) {
   .grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .today-card__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hero__inner { grid-template-columns: 1fr; }
+  .hero__inner, .hero__inner--hub { grid-template-columns: 1fr; }
+  .hq-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hq-actions { grid-template-columns: 1fr; }
   .wheel-wrap { order: -1; }
   .astrolabe-frame { width: min(68vw, 260px); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -969,28 +996,70 @@ strong { font-weight: 600; color: var(--ink); }
 <main id="main">
 
 <section class="hero">
-  <div class="wrap hero__inner">
+  <div class="wrap hero__inner hero__inner--hub">
     <div class="hero__copy">
       <span class="hero__eyebrow">Dheeraj Astro Guru · Sidereal Observatory</span>
       <h1>Sateek KP Jyotish,<br><em>Seedha Nishkarsh</em></h1>
       <p class="hero__lead">Placidus house cusps, Sub-Sub Lords, 4-level significators aur Vimshottari DBA — arc-second tak calculated, bina kisi guess ya bhashan ke.</p>
-      <div class="hero__actions">
-        <a class="btn btn--gold" href="/hinglish/kp-chat/">✦ Ask KP AI</a>
-        <a class="btn btn--line-gold" href="/hinglish/kp/">KP Kundli</a>
-        <a class="btn btn--ghost" href="/hinglish/kundli/">Janam Kundli</a>
-      </div>
+      <div class="hq-topics" aria-label="Quick astrology topics"><a class="hq-topic" href="/hinglish/kp-chat/?q=Meri%20shaadi%20kab%20tak%20hogi%20aur%20partner%20kaisa%20hoga%3F"><span aria-hidden="true">💍</span><strong>Shaadi Kab Hogi?</strong></a><a class="hq-topic" href="/hinglish/kp-chat/?q=Mere%20liye%20job%20better%20rahegi%20ya%20khud%20ka%20business%3F"><span aria-hidden="true">💼</span><strong>Job ya Business?</strong></a><a class="hq-topic" href="/hinglish/kp-chat/?q=Meri%20financial%20growth%20aur%20paisa%20rukne%20ki%20problem%20kab%20door%20hogi%3F"><span aria-hidden="true">💰</span><strong>Paisa & Career</strong></a><a class="hq-topic" href="/hinglish/kp-chat/?q=Meri%20kundli%20me%20asli%20problem%20kya%20hai%3F%20Best%20gemstone%20(logic%2C%20kitna%20carat%2Fratti%2C%20kaunsi%20dhatu%2C%20ungli%2C%20din)%2C%20mantra%2C%20Lal%20Kitab%20remedies%2C%20daan%20aur%20pooja%20step-by-step%20batayein."><span aria-hidden="true">💎</span><strong>Best Gemstone & Upay</strong></a><a class="hq-topic" href="/hinglish/kp-chat/?mode=horary"><span aria-hidden="true">🔮</span><strong>Horary Yes/No (249)</strong></a><a class="hq-topic" href="/hinglish/milan/"><span aria-hidden="true">❤️</span><strong>Kundli Milan (36)</strong></a></div>
       <div class="hero__trust">
         <span>KP Placidus Engine</span>
         <span>Arc-Second Precision</span>
         <span>Bina Login</span>
       </div>
     </div>
-    <div class="wheel-wrap"><div class="astrolabe-stage">
-      <div class="astrolabe-frame">
-        <img src="/assets/img/astrolabe.jpg" width="880" height="880" fetchpriority="high" decoding="async" alt="Sidereal brass armillary astrolabe" class="astrolabe-img">
+
+    <div class="hq-card" aria-label="Apni Kundli Turant Kholein">
+      <div class="hq-tabs" role="tablist">
+        <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">Janam Kundli</button>
+        <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">Horary 249 (Yes/No)</button>
       </div>
-      <nav class="wheel" aria-label="Aaj ka Rashifal"><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/mesh/" aria-label="Mesh Rashifal"><span class="wheel__num" aria-hidden="true">01</span><small>Mesh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/vrishabh/" aria-label="Vrishabh Rashifal"><span class="wheel__num" aria-hidden="true">02</span><small>Vrishabh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/mithun/" aria-label="Mithun Rashifal"><span class="wheel__num" aria-hidden="true">03</span><small>Mithun</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kark/" aria-label="Kark Rashifal"><span class="wheel__num" aria-hidden="true">04</span><small>Kark</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/singh/" aria-label="Singh Rashifal"><span class="wheel__num" aria-hidden="true">05</span><small>Singh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kanya/" aria-label="Kanya Rashifal"><span class="wheel__num" aria-hidden="true">06</span><small>Kanya</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/tula/" aria-label="Tula Rashifal"><span class="wheel__num" aria-hidden="true">07</span><small>Tula</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/vrishchik/" aria-label="Vrishchik Rashifal"><span class="wheel__num" aria-hidden="true">08</span><small>Vrishchik</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/dhanu/" aria-label="Dhanu Rashifal"><span class="wheel__num" aria-hidden="true">09</span><small>Dhanu</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/makar/" aria-label="Makar Rashifal"><span class="wheel__num" aria-hidden="true">10</span><small>Makar</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kumbh/" aria-label="Kumbh Rashifal"><span class="wheel__num" aria-hidden="true">11</span><small>Kumbh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/meen/" aria-label="Meen Rashifal"><span class="wheel__num" aria-hidden="true">12</span><small>Meen</small></a></nav>
-    </div></div>
+      <div id="hq-panel-birth" role="tabpanel" aria-labelledby="hq-tab-birth">
+        <form id="hq-birth-form" novalidate>
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="hq-name">Naam (optional)</label>
+              <input id="hq-name" type="text" placeholder="jaise: Rahul Sharma" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="hq-date">Birth Date</label>
+              <input id="hq-date" type="date" required value="1995-08-15">
+            </div>
+            <div class="field">
+              <label for="hq-time">Birth Time</label>
+              <input id="hq-time" type="time" required value="10:30">
+            </div>
+            <div class="field field--full">
+              <label for="hq-city">Birth Place</label>
+              <input id="hq-city" type="text" placeholder="Koi bhi city search karein (Delhi, London…)" value="Delhi">
+            </div>
+          </div>
+          <div class="hq-actions">
+            <button class="btn btn--gold btn--block" type="submit">✦ Ask KP AI →</button>
+            <button class="btn btn--line btn--block" type="button" id="hq-to-chart">KP Chart Dekhein</button>
+          </div>
+        </form>
+      </div>
+      <div id="hq-panel-horary" role="tabpanel" aria-labelledby="hq-tab-horary" hidden>
+        <form id="hq-horary-form" novalidate>
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="hq-h-num">Horary Number (1–249)</label>
+              <input id="hq-h-num" type="number" min="1" max="249" inputmode="numeric" required placeholder="1–249" value="108">
+              <small>Mann me 1 se 249 tak ek number sochein</small>
+            </div>
+            <div class="field field--full">
+              <label for="hq-h-city">Birth Place</label>
+              <input id="hq-h-city" type="text" placeholder="Koi bhi city search karein (Delhi, London…)" value="Delhi">
+            </div>
+          </div>
+          <div class="hq-actions">
+            <button class="btn btn--gold btn--block" type="submit">✦ Ask Horary AI →</button>
+          </div>
+        </form>
+      </div>
+      <p class="hq-note">100% Free · No Login · Real KP Placidus Engine</p>
+    </div>
   </div>
 </section>
 
@@ -1017,12 +1086,6 @@ strong { font-weight: 600; color: var(--ink); }
   </div>
 </section>
 
-<section class="section section--tight" aria-label="Live KP Sky">
-  <div class="wrap">
-    <div class="card live-sky-card" id="live-kp-sky"></div>
-  </div>
-</section>
-
 <section class="section section--tight">
   <div class="wrap">
     <div class="section-head">
@@ -1046,6 +1109,7 @@ strong { font-weight: 600; color: var(--ink); }
       </div>
       <a class="btn btn--line btn--sm" href="/hinglish/rashifal/">Sab rashifal →</a>
     </div>
+    <div style="margin-bottom:18px"><nav class="wheel" aria-label="Aaj ka Rashifal"><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/mesh/" aria-label="Mesh Rashifal"><span class="wheel__num" aria-hidden="true">01</span><small>Mesh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/vrishabh/" aria-label="Vrishabh Rashifal"><span class="wheel__num" aria-hidden="true">02</span><small>Vrishabh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/mithun/" aria-label="Mithun Rashifal"><span class="wheel__num" aria-hidden="true">03</span><small>Mithun</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kark/" aria-label="Kark Rashifal"><span class="wheel__num" aria-hidden="true">04</span><small>Kark</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/singh/" aria-label="Singh Rashifal"><span class="wheel__num" aria-hidden="true">05</span><small>Singh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kanya/" aria-label="Kanya Rashifal"><span class="wheel__num" aria-hidden="true">06</span><small>Kanya</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/tula/" aria-label="Tula Rashifal"><span class="wheel__num" aria-hidden="true">07</span><small>Tula</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/vrishchik/" aria-label="Vrishchik Rashifal"><span class="wheel__num" aria-hidden="true">08</span><small>Vrishchik</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/dhanu/" aria-label="Dhanu Rashifal"><span class="wheel__num" aria-hidden="true">09</span><small>Dhanu</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/makar/" aria-label="Makar Rashifal"><span class="wheel__num" aria-hidden="true">10</span><small>Makar</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/kumbh/" aria-label="Kumbh Rashifal"><span class="wheel__num" aria-hidden="true">11</span><small>Kumbh</small></a><a class="wheel__cell wheel__cell--link" href="/hinglish/rashifal/meen/" aria-label="Meen Rashifal"><span class="wheel__num" aria-hidden="true">12</span><small>Meen</small></a></nav></div>
     <div class="grid grid--4"><a class="card card-link rashi-card" href="/hinglish/rashifal/mesh/">
       <span class="badge rashi-card__score">73%<span class="sr-only"> Index</span></span>
       <span class="rashi-card__icon" aria-hidden="true">♈</span>
@@ -1122,6 +1186,12 @@ strong { font-weight: 600; color: var(--ink); }
   </div>
 </section>
 
+<section class="section section--tight" aria-label="Live KP Sky">
+  <div class="wrap">
+    <div class="card live-sky-card" id="live-kp-sky"></div>
+  </div>
+</section>
+
 <section class="section section--tight">
   <div class="wrap">
     <div class="section-head"><div><span class="eyebrow">Methodology & Trust</span><h2>Aksar Poochhe Jaane Wale Sawal</h2></div></div>
@@ -1176,6 +1246,7 @@ strong { font-weight: 600; color: var(--ink); }
 <script src="/assets/js/astro.js" defer></script>
 <script src="/assets/js/jyotish.js" defer></script>
 <script src="/assets/js/kp-extra.js" defer></script>
+<script src="/assets/js/places.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

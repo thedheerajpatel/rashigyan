@@ -137,4 +137,90 @@
   if (liveEl && window.KpExtra && window.KpExtra.startLiveSky) {
     window.KpExtra.startLiveSky(liveEl, bodyLang);
   }
+
+  // होम पेज: AstroSage/AstroTalk स्टाइल Instant Action Quick Form (Birth + Horary 249)
+  var hqBirthTab = document.getElementById('hq-tab-birth');
+  var hqHoraryTab = document.getElementById('hq-tab-horary');
+  var hqBirthPanel = document.getElementById('hq-panel-birth');
+  var hqHoraryPanel = document.getElementById('hq-panel-horary');
+  var hqBirthForm = document.getElementById('hq-birth-form');
+  var hqHoraryForm = document.getElementById('hq-horary-form');
+  var hqToChart = document.getElementById('hq-to-chart');
+  var hqCity = document.getElementById('hq-city');
+  var hqHCity = document.getElementById('hq-h-city');
+  var hqPrefix = bodyLang === 'en' ? '/en' : (bodyLang === 'hg' ? '/hinglish' : '');
+
+  if (window.PlacePicker) {
+    if (hqCity) window.PlacePicker.attach(hqCity);
+    if (hqHCity) window.PlacePicker.attach(hqHCity);
+  }
+  function setHqMode(mode) {
+    var isH = mode === 'horary';
+    if (hqBirthTab) { hqBirthTab.classList.toggle('is-active', !isH); hqBirthTab.setAttribute('aria-selected', isH ? 'false' : 'true'); }
+    if (hqHoraryTab) { hqHoraryTab.classList.toggle('is-active', isH); hqHoraryTab.setAttribute('aria-selected', isH ? 'true' : 'false'); }
+    if (hqBirthPanel) hqBirthPanel.hidden = isH;
+    if (hqHoraryPanel) hqHoraryPanel.hidden = !isH;
+  }
+  if (hqBirthTab) hqBirthTab.addEventListener('click', function () { setHqMode('birth'); });
+  if (hqHoraryTab) hqHoraryTab.addEventListener('click', function () { setHqMode('horary'); });
+
+  function buildBirthParams() {
+    var name = (document.getElementById('hq-name') || {}).value || '';
+    var dob = (document.getElementById('hq-date') || {}).value || '';
+    var bt = (document.getElementById('hq-time') || {}).value || '';
+    var city = (hqCity && hqCity.value) || '';
+    if (!dob || !bt) {
+      alert(bodyLang === 'en' ? 'Please enter birth date and time.' : (bodyLang === 'hg' ? 'Kripya birth date aur time bharein.' : 'कृपया जन्म तिथि और समय भरें।'));
+      return null;
+    }
+    var params = new URLSearchParams();
+    params.set('mode', 'birth');
+    if (name.trim()) params.set('name', name.trim());
+    params.set('dob', dob);
+    params.set('bt', bt);
+    if (city.trim()) params.set('city', city.trim());
+    if (hqCity && hqCity.dataset && hqCity.dataset.lat && hqCity.dataset.lon) {
+      params.set('lat', hqCity.dataset.lat);
+      params.set('lon', hqCity.dataset.lon);
+      if (hqCity.dataset.tz) params.set('tz', hqCity.dataset.tz);
+    }
+    return params;
+  }
+  if (hqBirthForm) {
+    hqBirthForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p = buildBirthParams();
+      if (p) location.href = hqPrefix + '/kp-chat/?' + p.toString();
+    });
+  }
+  if (hqToChart) {
+    hqToChart.addEventListener('click', function () {
+      var p = buildBirthParams();
+      if (p) {
+        p.delete('mode');
+        location.href = hqPrefix + '/kp/?' + p.toString();
+      }
+    });
+  }
+  if (hqHoraryForm) {
+    hqHoraryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var num = parseInt(((document.getElementById('hq-h-num') || {}).value || '').trim(), 10);
+      if (!num || num < 1 || num > 249) {
+        alert(bodyLang === 'en' ? 'Enter a valid Horary number (1–249).' : (bodyLang === 'hg' ? 'Sahi Horary number (1–249) daalein.' : 'कृपया 1 से 249 के बीच सही होररी संख्या भरें।'));
+        return;
+      }
+      var params = new URLSearchParams();
+      params.set('mode', 'horary');
+      params.set('h', String(num));
+      var city = (hqHCity && hqHCity.value) || '';
+      if (city.trim()) params.set('city', city.trim());
+      if (hqHCity && hqHCity.dataset && hqHCity.dataset.lat && hqHCity.dataset.lon) {
+        params.set('lat', hqHCity.dataset.lat);
+        params.set('lon', hqHCity.dataset.lon);
+        if (hqHCity.dataset.tz) params.set('tz', hqHCity.dataset.tz);
+      }
+      location.href = hqPrefix + '/kp-chat/?' + params.toString();
+    });
+  }
 })();

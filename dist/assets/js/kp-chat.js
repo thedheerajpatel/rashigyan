@@ -597,6 +597,11 @@
     }
   }
 
+  var qText = U.param('q');
+  if (qText && inputEl) {
+    inputEl.value = qText;
+  }
+
   function bDobSet(dob, bt, city, name) {
     if (bDateEl) bDateEl.value = dob;
     if (bTimeEl) bTimeEl.value = bt;

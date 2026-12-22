@@ -172,13 +172,70 @@ function homePage(L) {
       const num = String(idx + 1).padStart(2, '0');
       return `<a class="wheel__cell wheel__cell--link" href="/rashifal/${SLUGS[idx]}/" aria-label="${name} ${L.rashifalWord}"><span class="wheel__num" aria-hidden="true">${num}</span><small>${name}</small></a>`;
     }).join('');
-    return `<div class="astrolabe-stage">
-      <div class="astrolabe-frame">
-        <img src="/assets/img/astrolabe.jpg" width="880" height="880" fetchpriority="high" decoding="async" alt="Sidereal brass armillary astrolabe" class="astrolabe-img">
-      </div>
-      <nav class="wheel" aria-label="${h.rashiH2}">${links}</nav>
-    </div>`;
+    return `<nav class="wheel" aria-label="${h.rashiH2}">${links}</nav>`;
   })();
+
+  const topicsByLang = {
+    hi: [
+      ['💍', 'शादी कब होगी?', '/kp-chat/?q=' + encodeURIComponent('मेरी शादी कब तक होगी और जीवनसाथी कैसा होगा?')],
+      ['💼', 'नौकरी या व्यवसाय?', '/kp-chat/?q=' + encodeURIComponent('मेरे लिए नौकरी बेहतर रहेगी या व्यवसाय?')],
+      ['💰', 'पैसा व करियर ग्रोथ', '/kp-chat/?q=' + encodeURIComponent('मेरी आर्थिक स्थिति, आय वृद्धि और करियर ग्रोथ कब बेहतर होगी?')],
+      ['💎', 'बेस्ट रत्न व उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (रत्ती/कैरेट, धातु, उंगली, दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।')],
+      ['🔮', 'होररी Yes/No (249)', '/kp-chat/?mode=horary'],
+      ['❤️', 'कुंडली मिलान (36 गुण)', '/milan/']
+    ],
+    en: [
+      ['💍', 'Marriage Timing', '/kp-chat/?q=' + encodeURIComponent('When is marriage promised and what kind of partner is indicated?')],
+      ['💼', 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me according to KP?')],
+      ['💰', 'Wealth & Growth', '/kp-chat/?q=' + encodeURIComponent('How is my financial growth and when will money flow improve?')],
+      ['💎', 'Gemstone & Remedies', '/kp-chat/?q=' + encodeURIComponent('What is the root problem in my chart? Suggest the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.')],
+      ['🔮', 'Horary Yes/No (249)', '/kp-chat/?mode=horary'],
+      ['❤️', 'Kundli Milan (36)', '/milan/']
+    ],
+    hg: [
+      ['💍', 'Shaadi Kab Hogi?', '/kp-chat/?q=' + encodeURIComponent('Meri shaadi kab tak hogi aur partner kaisa hoga?')],
+      ['💼', 'Job ya Business?', '/kp-chat/?q=' + encodeURIComponent('Mere liye job better rahegi ya khud ka business?')],
+      ['💰', 'Paisa & Career', '/kp-chat/?q=' + encodeURIComponent('Meri financial growth aur paisa rukne ki problem kab door hogi?')],
+      ['💎', 'Best Gemstone & Upay', '/kp-chat/?q=' + encodeURIComponent('Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.')],
+      ['🔮', 'Horary Yes/No (249)', '/kp-chat/?mode=horary'],
+      ['❤️', 'Kundli Milan (36)', '/milan/']
+    ]
+  }[L.lang];
+  const topicPills = topicsByLang.map(([ico, lbl, href]) =>
+    `<a class="hq-topic" href="${href}"><span aria-hidden="true">${ico}</span><strong>${lbl}</strong></a>`).join('');
+
+  const qfLabels = {
+    hi: {
+      tabBirth: 'जन्म कुंडली', tabHorary: 'होररी 249 (Yes/No)',
+      title: 'अपनी कुंडली तुरंत खोलें',
+      name: 'नाम (वैकल्पिक)', namePh: 'जैसे: राहुल शर्मा',
+      date: 'जन्म तिथि', time: 'जन्म समय', city: 'जन्म स्थान', cityPh: 'शहर खोजें (दिल्ली, मुंबई, न्यूयॉर्क…)',
+      submitAi: '✦ KP AI से पूछें →', submitChart: 'KP चार्ट देखें',
+      hNum: 'होररी संख्या (1–249)', hSub: 'मन में 1 से 249 तक कोई एक संख्या चुनें',
+      hBtn: '✦ होररी AI से पूछें →', defaultCity: 'दिल्ली',
+      note: '100% मुफ़्त · बिना लॉगिन · सटीक KP अयनांश + प्लैसिडस'
+    },
+    en: {
+      tabBirth: 'Birth Chart', tabHorary: 'Horary 249 (Yes/No)',
+      title: 'Start Your KP Chart Instantly',
+      name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
+      date: 'Date of birth', time: 'Time of birth', city: 'Birth place', cityPh: 'Search any city (Delhi, London, NY…)',
+      submitAi: '✦ Ask KP AI →', submitChart: 'View KP Chart',
+      hNum: 'Horary Number (1–249)', hSub: 'Think of any number between 1 and 249',
+      hBtn: '✦ Ask Horary AI →', defaultCity: 'Delhi',
+      note: '100% Free · No Login · Real KP Placidus Engine'
+    },
+    hg: {
+      tabBirth: 'Janam Kundli', tabHorary: 'Horary 249 (Yes/No)',
+      title: 'Apni Kundli Turant Kholein',
+      name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
+      date: 'Birth Date', time: 'Birth Time', city: 'Birth Place', cityPh: 'Koi bhi city search karein (Delhi, London…)',
+      submitAi: '✦ Ask KP AI →', submitChart: 'KP Chart Dekhein',
+      hNum: 'Horary Number (1–249)', hSub: 'Mann me 1 se 249 tak ek number sochein',
+      hBtn: '✦ Ask Horary AI →', defaultCity: 'Delhi',
+      note: '100% Free · No Login · Real KP Placidus Engine'
+    }
+  }[L.lang];
 
   const rashiCards = L.rashis.map((r, i) => {
     const d = dailyFor(L, i), name = dispName(L, r);
@@ -199,21 +256,68 @@ function homePage(L) {
 
   const content = `
 <section class="hero">
-  <div class="wrap hero__inner">
+  <div class="wrap hero__inner hero__inner--hub">
     <div class="hero__copy">
       <span class="hero__eyebrow">${h.eyebrow}</span>
       <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
       <p class="hero__lead">${h.lead}</p>
-      <div class="hero__actions">
-        <a class="btn btn--gold" href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title}</a>
-        <a class="btn btn--line-gold" href="/kp/">${COMMON[L.lang].nav[1][1]}</a>
-        <a class="btn btn--ghost" href="/kundli/">${h.cta2}</a>
-      </div>
+      <div class="hq-topics" aria-label="Quick astrology topics">${topicPills}</div>
       <div class="hero__trust">
         ${h.trust.map(x => `<span>${x}</span>`).join('\n        ')}
       </div>
     </div>
-    <div class="wheel-wrap">${wheel}</div>
+
+    <div class="hq-card" aria-label="${qfLabels.title}">
+      <div class="hq-tabs" role="tablist">
+        <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">${qfLabels.tabBirth}</button>
+        <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">${qfLabels.tabHorary}</button>
+      </div>
+      <div id="hq-panel-birth" role="tabpanel" aria-labelledby="hq-tab-birth">
+        <form id="hq-birth-form" novalidate>
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="hq-name">${qfLabels.name}</label>
+              <input id="hq-name" type="text" placeholder="${qfLabels.namePh}" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="hq-date">${qfLabels.date}</label>
+              <input id="hq-date" type="date" required value="1995-08-15">
+            </div>
+            <div class="field">
+              <label for="hq-time">${qfLabels.time}</label>
+              <input id="hq-time" type="time" required value="10:30">
+            </div>
+            <div class="field field--full">
+              <label for="hq-city">${qfLabels.city}</label>
+              <input id="hq-city" type="text" placeholder="${qfLabels.cityPh}" value="${qfLabels.defaultCity}">
+            </div>
+          </div>
+          <div class="hq-actions">
+            <button class="btn btn--gold btn--block" type="submit">${qfLabels.submitAi}</button>
+            <button class="btn btn--line btn--block" type="button" id="hq-to-chart">${qfLabels.submitChart}</button>
+          </div>
+        </form>
+      </div>
+      <div id="hq-panel-horary" role="tabpanel" aria-labelledby="hq-tab-horary" hidden>
+        <form id="hq-horary-form" novalidate>
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="hq-h-num">${qfLabels.hNum}</label>
+              <input id="hq-h-num" type="number" min="1" max="249" inputmode="numeric" required placeholder="1–249" value="108">
+              <small>${qfLabels.hSub}</small>
+            </div>
+            <div class="field field--full">
+              <label for="hq-h-city">${qfLabels.city}</label>
+              <input id="hq-h-city" type="text" placeholder="${qfLabels.cityPh}" value="${qfLabels.defaultCity}">
+            </div>
+          </div>
+          <div class="hq-actions">
+            <button class="btn btn--gold btn--block" type="submit">${qfLabels.hBtn}</button>
+          </div>
+        </form>
+      </div>
+      <p class="hq-note">${qfLabels.note}</p>
+    </div>
   </div>
 </section>
 
@@ -242,12 +346,6 @@ function homePage(L) {
   </div>
 </section>
 
-<section class="section section--tight" aria-label="Live KP Sky">
-  <div class="wrap">
-    <div class="card live-sky-card" id="live-kp-sky"></div>
-  </div>
-</section>
-
 <section class="section section--tight">
   <div class="wrap">
     <div class="section-head">
@@ -271,7 +369,14 @@ function homePage(L) {
       </div>
       <a class="btn btn--line btn--sm" href="/rashifal/">${h.rashiAll}</a>
     </div>
+    <div style="margin-bottom:18px">${wheel}</div>
     <div class="grid grid--4">${rashiCards}</div>
+  </div>
+</section>
+
+<section class="section section--tight" aria-label="Live KP Sky">
+  <div class="wrap">
+    <div class="card live-sky-card" id="live-kp-sky"></div>
   </div>
 </section>
 
@@ -306,7 +411,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     isHome: true
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- राशिफल हब ---------------- */
