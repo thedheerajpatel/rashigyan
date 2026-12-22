@@ -837,6 +837,67 @@
     };
   }
 
+  // 15. Next 24-Month Golden-Window Scanner (scans Bhukti/Antara + Nadi weights in 1-month steps)
+  function computeFutureWindows(kpChart, birthUtcMs, nowMs) {
+    var moon = kpChart.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    if (!moon || !J.kpDasha) return {};
+    var bySc = {};
+    (kpChart.scripts || []).forEach(function (sc) { bySc[sc.key] = sc; });
+    var AREAS = {
+      marriage: { pos: [2, 7, 11],     neg: [1, 6, 10, 12] },
+      job:      { pos: [2, 6, 10, 11], neg: [5, 8, 9, 12] },
+      business: { pos: [2, 7, 10, 11], neg: [5, 8, 12] },
+      wealth:   { pos: [2, 6, 11],     neg: [5, 8, 12] },
+      property: { pos: [4, 11, 12],    neg: [3, 6, 8] },
+      foreign:  { pos: [3, 9, 12],     neg: [2, 4, 11] }
+    };
+    var MONTH_MS = 30.4375 * 86400000;
+    var samples = [];
+    for (var i = 0; i <= 24; i++) {
+      var ts = nowMs + i * MONTH_MS;
+      var d = J.kpDasha(moon.lon, birthUtcMs, ts);
+      var md = d.currentMaha.lord, ad = d.currentBhukti.lord, pd = d.currentAntara.lord;
+      var hw = {};
+      for (var h = 1; h <= 12; h++) hw[h] = 0;
+      function addP(pk, m) {
+        var sc = bySc[pk];
+        if (!sc) return;
+        (sc.planetHouses || []).forEach(function (x) { hw[x] += 1 * m; });
+        (sc.starLordHouses || []).forEach(function (x) { hw[x] += 2 * m; });
+        (sc.subLordHouses || []).forEach(function (x) { hw[x] += 3 * m; });
+      }
+      addP(md, 0.8); addP(ad, 1.4); addP(pd, 1.5);
+      var lbl = new Date(ts).toISOString().slice(0, 7);
+      samples.push({ lbl: lbl, hw: hw, dba: CAP(md) + '/' + CAP(ad) + '/' + CAP(pd) });
+    }
+    var out = {};
+    Object.keys(AREAS).forEach(function (ak) {
+      var def = AREAS[ak];
+      var scored = samples.map(function (s) {
+        var pos = 0, neg = 0;
+        def.pos.forEach(function (x) { pos += s.hw[x] || 0; });
+        def.neg.forEach(function (x) { neg += s.hw[x] || 0; });
+        var pct = (pos + neg) > 0 ? Math.round((pos / (pos + neg)) * 100) : 50;
+        return { lbl: s.lbl, pct: pct, dba: s.dba };
+      });
+      var windows = [];
+      scored.forEach(function (s) {
+        var last = windows[windows.length - 1];
+        if (last && last.dba === s.dba) {
+          last.end = s.lbl;
+          if (s.pct > last.score) last.score = s.pct;
+        } else {
+          windows.push({ start: s.lbl, end: s.lbl, score: s.pct, dba: s.dba });
+        }
+      });
+      out[ak] = windows
+        .sort(function (a, b) { return b.score - a.score; })
+        .slice(0, 2)
+        .map(function (w) { return w.start + (w.end !== w.start ? '→' + w.end : '') + ' (' + w.score + '%, ' + w.dba + ')'; });
+    });
+    return out;
+  }
+
   function analyze(opts) {
     var kpChart = opts.kpChart;
     var birthUtcMs = opts.birthUtcMs || Date.now();
@@ -870,6 +931,7 @@
     var doubleTransit = computeDoubleTransit(kpChart, liveTransit);
     var consensus = computeConsensus(kpChart, sav, dignity, yd, jaimini, bnn, nadi);
     var remedyTree = computeRemedyTree(kpChart, dignity, yd);
+    var next24m = computeFutureWindows(kpChart, birthUtcMs, nowMs);
 
     return {
       vedic: {
@@ -894,7 +956,8 @@
       lalKitab: lalKitab,
       numerology: num,
       consensus: consensus,
-      remedyTree: remedyTree
+      remedyTree: remedyTree,
+      next24m: next24m
     };
   }
 
@@ -906,6 +969,7 @@
     computeHitTheory: computeHitTheory,
     computeBoundaryAlerts: computeBoundaryAlerts,
     computeDashaSandhi: computeDashaSandhi,
-    computeVarshphal: computeVarshphal
+    computeVarshphal: computeVarshphal,
+    computeFutureWindows: computeFutureWindows
   };
 });

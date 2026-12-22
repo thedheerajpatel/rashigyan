@@ -42,6 +42,8 @@
 
   var workspace = document.getElementById('kpc-workspace');
   var statusEl = document.getElementById('kpc-chart-status');
+  var dashEl = document.getElementById('kpc-dashboard');
+  var chartDrawerEl = document.getElementById('kpc-chart-drawer');
   var chipsEl = document.getElementById('kpc-summary-chips');
   var cuspsTableEl = document.getElementById('kpc-cusps-table');
   var planetsTableEl = document.getElementById('kpc-planets-table');
@@ -457,11 +459,95 @@
     if (chartSvgEl && E && E.northChartSvg) {
       chartSvgEl.innerHTML = E.northChartSvg(res, lang);
     }
+    if (dashEl && multiSystem && multiSystem.consensus) {
+      var cons = multiSystem.consensus;
+      var keys = [
+        ['business', lang === 'hi' ? 'व्यापार' : 'Business'],
+        ['job', lang === 'hi' ? 'नौकरी' : 'Job'],
+        ['marriage', lang === 'hi' ? 'विवाह' : 'Marriage'],
+        ['wealth', lang === 'hi' ? 'धन' : 'Wealth'],
+        ['health', lang === 'hi' ? 'स्वास्थ्य' : 'Health']
+      ];
+      var bars = keys.map(function (pair) {
+        var c = cons[pair[0]];
+        if (!c) return '';
+        var num = parseInt(c.votes, 10) || 0;
+        var pct = Math.max(12, Math.min(100, num * 25));
+        var cls = num >= 4 ? 'is-hi' : (num === 3 ? 'is-good' : (num === 2 ? 'is-mid' : 'is-lo'));
+        return '<div class="kpc-bar"><div class="kpc-bar__top"><span>' + U.esc(pair[1]) + '</span><strong>' + U.esc(c.votes) + '</strong></div><div class="kpc-bar__track"><i class="' + cls + '" style="width:' + pct + '%"></i></div></div>';
+      }).join('');
+      var mdStart = Date.parse(dasha.currentMaha.start + 'T00:00:00Z');
+      var mdEnd = Date.parse(dasha.currentMaha.end + 'T00:00:00Z');
+      var mdPct = (isFinite(mdStart) && isFinite(mdEnd) && mdEnd > mdStart)
+        ? Math.max(2, Math.min(99, Math.round(((Date.now() - mdStart) / (mdEnd - mdStart)) * 100)))
+        : 0;
+      var gemTop = res.gemstoneAudit && res.gemstoneAudit.topPick;
+      var gemBtn = gemTop
+        ? '<button type="button" class="kpc-gem-pill" id="kpc-dash-gem">💎 <strong>' + U.esc(gemTop.stone) + '</strong> <span>(' + U.esc(lordDisplay(gemTop.planet)) + ' · Safe #1)</span></button>'
+        : '';
+      dashEl.innerHTML =
+        '<div class="kpc-dash__grid">' + bars + '</div>' +
+        '<div class="kpc-md-prog"><div class="kpc-md-prog__top"><span>' + U.esc(lordDisplay(dasha.currentMaha.lord)) + ' MD</span><span>' + U.esc(dasha.currentMaha.start.slice(0, 4)) + ' – ' + U.esc(dasha.currentMaha.end.slice(0, 4)) + ' · ' + mdPct + '%</span></div><div class="kpc-bar__track"><i class="is-gold" style="width:' + mdPct + '%"></i></div></div>' +
+        gemBtn;
+      dashEl.hidden = false;
+      var gemBtnEl = document.getElementById('kpc-dash-gem');
+      if (gemBtnEl && gemBtnEl.addEventListener) {
+        gemBtnEl.addEventListener('click', function () {
+          askQuestion(lang === 'hi'
+            ? 'मेरे लिए सबसे सुरक्षित रत्न कौन सा है (कितने रत्ती, धातु, उंगली, दिन) और किस रत्न से बचना चाहिए?'
+            : (lang === 'hg' ? 'Mere liye sabse safe gemstone kaunsa hai (ratti, dhatu, ungli, din) aur kaunse ratna se bachna chahiye?' : 'Which gemstone is safest for me (ratti, metal, finger, day) and which stones should I avoid?'));
+        });
+      }
+    } else if (dashEl) {
+      dashEl.hidden = true;
+    }
+    if (chartDrawerEl && window.innerWidth && window.innerWidth < 960) {
+      chartDrawerEl.open = false;
+    }
   }
 
-  function resetConversation() {
+  function chatStoreKey() {
+    var p = state.urlParams || {};
+    if (p.mode === 'horary' && p.h) return 'dag_chat_h_' + p.h;
+    if (p.dob && p.bt) return 'dag_chat_b_' + p.dob + '_' + p.bt + '_' + String(p.city || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return '';
+  }
+
+  function saveChatHistory() {
+    var k = chatStoreKey();
+    if (!k) return;
+    try {
+      if (window.localStorage) window.localStorage.setItem(k, JSON.stringify(state.history.slice(-16)));
+    } catch (e) {}
+  }
+
+  function restoreChatHistory() {
+    var k = chatStoreKey();
+    if (!k) return false;
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(k);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr) && arr.length) {
+        state.history = arr.slice(-16);
+        state.history.forEach(function (m) {
+          if (m && m.text) addMessage(m.role === 'user' ? 'user' : 'ai', m.text, false);
+        });
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function clearChatHistory() {
+    var k = chatStoreKey();
+    if (!k) return;
+    try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function resetConversation(skipClear) {
     state.interactionId = null;
     state.history = [];
+    if (!skipClear) clearChatHistory();
     if (messagesEl) messagesEl.innerHTML = '';
     if (emptyEl) emptyEl.hidden = false;
     setError('');
@@ -507,7 +593,8 @@
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
         renderSummary('birth', res, rp, dasha, liveTransit, multiSystem);
-        resetConversation();
+        resetConversation(true);
+        restoreChatHistory();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
         if (E && E.SavedCharts) {
@@ -552,7 +639,8 @@
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
         renderSummary('horary', res, res.ruling, res.dasha, hTransit, hMs);
-        resetConversation();
+        resetConversation(true);
+        restoreChatHistory();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
         if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -671,9 +759,24 @@
           if (typeof window.print === 'function') window.print();
         });
       }
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'kpc-fb-btn';
+      copyBtn.textContent = lang === 'hi' ? '📋 कॉपी' : '📋 Copy';
+      if (copyBtn.addEventListener) {
+        copyBtn.addEventListener('click', function () {
+          var plain = String(text || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(plain).then(function () { copyBtn.textContent = '✓ Copied'; });
+          } else {
+            copyBtn.textContent = '✓ Copied';
+          }
+        });
+      }
       fb.appendChild(lbl);
       fb.appendChild(up);
       fb.appendChild(dn);
+      fb.appendChild(copyBtn);
       fb.appendChild(waBtn);
       fb.appendChild(pdfBtn);
       wrap.appendChild(fb);
@@ -765,10 +868,12 @@
       }
 
       pendingEl.remove();
-      addMessage('ai', data.answer, false);
+      var aiMsgEl = addMessage('ai', data.answer, false);
+      if (aiMsgEl && aiMsgEl.scrollIntoView) aiMsgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       if (data.interactionId) state.interactionId = data.interactionId;
       state.history.push({ role: 'user', text: q }, { role: 'assistant', text: data.answer });
-      if (state.history.length > 12) state.history = state.history.slice(-12);
+      if (state.history.length > 16) state.history = state.history.slice(-16);
+      saveChatHistory();
     } catch (err) {
       pendingEl.remove();
       setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric);

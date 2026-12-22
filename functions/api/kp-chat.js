@@ -102,7 +102,7 @@ function buildSystemInstruction(lang, mode, question) {
     '  * Use `multiSystem.consensus` (4/4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/Sade Sati) to state your **Agreement / Confidence Level** clearly at the top (e.g., *High Agreement 4/4* vs *Mixed / Delay 2/4*).',
     '  * Diagnose the **REAL root cause** using `multiSystem.vedic` (`SAV` weak houses ≤24 vs strong ≥30, `dignity` Exalt/Debil/Combust/Vargottama/War, `yogas`, `doshas` with Manglik cancellations, live `sadeSati`), `multiSystem.jaimini` (`AK`, `AmK`, `DK`, active `charaDasha`), `multiSystem.bnn` (birth-time tolerant elemental trines & Saturn/Jupiter transit triggers), `multiSystem.lalKitab` (`karmicDebts`/Rin & `sleepingPlanets`), and `multiSystem.numerology` (Mulank/Bhagyank/Personal Year/missing Lo Shu — cite when name/year/number helps).',
     '  * **Problem-First Direction:** Tell the user clearly whether the issue is a **Timing phase**, **Planetary weakness**, **Dosha/Karmic Rin**, or **Wrong direction mismatch** (e.g. Job vs Business), and include **1 practical life/habit direction** + **₹0–₹100 low-cost Lal Kitab/seva remedy** from `multiSystem.remedyTree` so anyone can follow it safely without needing expensive gemstones!',
-    '  * **Topic-Proportional Depth (CRITICAL UX RULE):** For a simple Yes/No or quick timing question (Format A), stay **crisp & clean** (160–240 words, 4 bullets): Direct Verdict + Consensus (`X/4`) + Key Cusp/Nadi/DBA + 1 practical takeaway (plus mention `boundaryAlerts` or `dashaSandhi` in 1 line ONLY if triggered!). For detailed, problem, remedy, gemstone, or multi-system questions (Format B), give the full **Multi-System Cross-Check** citing `SAV`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `bhavaShift`, `Yogas`/`Doshas`/`Sade Sati`/`doubleTransit`, `varshphal` (Muntha/Year Lord), `avastha`/`gandanta`/`pushkaraNavamsa`, `nadi.events` (`posPct%`, `cancellations`), `hitTheory` (`cuspHits` + `targetedNadiRemedies`), `Jaimini AK/AmK/DK + Chara Dasha`, `BNN`, and `Lal Kitab Rin`.',
+    '  * **Topic-Proportional Depth (CRITICAL UX RULE):** For a simple Yes/No or quick timing question (Format A), stay **crisp & clean** (160–240 words, 4 bullets): Direct Verdict + Consensus (`X/4`) + Key Cusp/Nadi/DBA + **exact `next24m` date window(s)** when timing is asked + 1 practical takeaway (plus mention `boundaryAlerts` or `dashaSandhi` in 1 line ONLY if triggered!). For detailed, problem, remedy, gemstone, or multi-system questions (Format B), give the full **Multi-System Cross-Check** citing `SAV`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `bhavaShift`, `Yogas`/`Doshas`/`Sade Sati`/`doubleTransit`, `varshphal` (Muntha/Year Lord), `next24m` (next 24-month golden windows), `avastha`/`gandanta`/`pushkaraNavamsa`, `nadi.events` (`posPct%`, `cancellations`), `hitTheory` (`cuspHits` + `targetedNadiRemedies`), `Jaimini AK/AmK/DK + Chara Dasha`, `BNN`, and `Lal Kitab Rin`.',
     '  * **1st–12th House & 2nd Marriage Safety Rule:** Use `multiSystem.bhava` (`H1..H12`) + `bhavaShift` (Rashi vs Placidus shifts) so house numbers are NEVER confused! Treat **`marriage_2nd` and `child_2nd`** as strictly conditional — NEVER alarm a user about 2nd marriage if `marriage_1st` is strong and `separation` is weak!',
     topicBlock ? ('\nACTIVE KP CLASSIC RULEBOOK:\n' + topicBlock) : '',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
@@ -318,7 +318,8 @@ function compactChartForAI(chart) {
       lalKitab: ms.lalKitab,
       num: ms.numerology,
       consensus: ms.consensus,
-      remedyTree: ms.remedyTree
+      remedyTree: ms.remedyTree,
+      next24m: ms.next24m || undefined
     };
   }
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;

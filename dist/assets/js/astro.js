@@ -336,13 +336,33 @@ var MOON_LR = [
     return norm360(lon + c);
   }
 
-  function planetGeoLon(name, d) {
+  function planetGeoLon(name, d, jd) {
+    // High-precision 3D heliocentric→geocentric + light-time correction (0.0057755183 d/AU) + nutation dPsi
+    var jdUse = jd != null ? jd : (d + 2451543.5);
     var s = sunMc(d);
     var p = heliocentricPlanet(name, d);
     if (!p) return null;
-    var lonp = planetPerturb(name, d, p.lon) * RAD;
-    var xg = p.r * Math.cos(lonp) + s.xs, yg = p.r * Math.sin(lonp) + s.ys;
-    return norm360(Math.atan2(yg, xg) / RAD);
+    // Apply perturbation in heliocentric longitude before 3D projection
+    var lonp = planetPerturb(name, d, p.lon);
+    var dLonR = (lonp - p.lon) * RAD;
+    var px = p.x * Math.cos(dLonR) - p.y * Math.sin(dLonR);
+    var py = p.x * Math.sin(dLonR) + p.y * Math.cos(dLonR);
+    var pz = p.z;
+    var xg = px + s.xs, yg = py + s.ys, zg = pz;
+    var rho = Math.sqrt(xg * xg + yg * yg + zg * zg);
+    // 1-step light-time iteration (retarded planet position)
+    var dRet = d - 0.0057755183 * rho;
+    var p2 = heliocentricPlanet(name, dRet);
+    if (p2) {
+      var lonp2 = planetPerturb(name, dRet, p2.lon);
+      var dLonR2 = (lonp2 - p2.lon) * RAD;
+      var px2 = p2.x * Math.cos(dLonR2) - p2.y * Math.sin(dLonR2);
+      var py2 = p2.x * Math.sin(dLonR2) + p2.y * Math.cos(dLonR2);
+      xg = px2 + s.xs;
+      yg = py2 + s.ys;
+    }
+    var appLon = norm360(Math.atan2(yg, xg) / RAD + nutation(jdUse).dPsi);
+    return appLon;
   }
 
   var PLANET_KEYS = { sun: 'सूर्य', moon: 'चन्द्र', mars: 'मंगल', mercury: 'बुध', jupiter: 'गुरु', venus: 'शुक्र', saturn: 'शनि' };
@@ -351,7 +371,7 @@ var MOON_LR = [
     if (key === 'sun') return sunTropical(jd);
     if (key === 'moon') return moonTropical(jd);
     var nm = PLANET_KEYS[key];
-    return nm ? planetGeoLon(nm, d) : null;
+    return nm ? planetGeoLon(nm, d, jd) : null;
   }
   function norm180(x) { x = norm360(x); return x > 180 ? x - 360 : x; }
   function planetSidereal(key, jd) {

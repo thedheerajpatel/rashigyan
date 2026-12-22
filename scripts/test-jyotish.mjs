@@ -663,6 +663,9 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
     msRes.nadi.events.marriage_2nd.conditional === true &&
     typeof msRes.nadi.events.marriage_1st.promisePct === 'number' &&
     typeof msRes.nadi.events.health_risk.posPct === 'number');
+  check('Next 24-Month Golden-Window Scanner (marriage/job/business/wealth/property/foreign)',
+    msRes.next24m && ['marriage', 'job', 'business', 'wealth', 'property', 'foreign'].every(k => Array.isArray(msRes.next24m[k]) && msRes.next24m[k].length >= 1 && /\d{4}-\d{2}/.test(msRes.next24m[k][0])),
+    JSON.stringify(msRes.next24m && msRes.next24m.business));
 
   // Birth Chart + MultiSystem DOM-shim regression guard (prevents ReferenceError in serializeChart)
   const bAlerts = [];

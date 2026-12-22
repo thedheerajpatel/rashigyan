@@ -1705,8 +1705,12 @@ function kpChatPage(L) {
           <span class="copy-status" id="kpc-copied" role="status"></span>
         </div>
       </div>
-      <div class="chip-row" id="kpc-summary-chips"></div>
-      <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
+      <div id="kpc-dashboard" class="kpc-dash" hidden></div>
+      <details class="kpc-mobile-chart" id="kpc-chart-drawer" open>
+        <summary>${L.lang === 'hi' ? 'चार्ट व मुख्य KP आँकड़े देखें / छिपाएँ' : (L.lang === 'hg' ? 'Chart & KP Chips Dekhein / Chhupayein' : 'Show / Hide Chart & KP Chips')}</summary>
+        <div class="chip-row" id="kpc-summary-chips"></div>
+        <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
+      </details>
       <details class="kpc-details">
         <summary>${ch.summaryToggle}</summary>
         <div class="kpc-tables">
@@ -1718,7 +1722,10 @@ function kpChatPage(L) {
 
     <section class="card kpc-chat-card" aria-label="${ch.title}">
       <div class="kpc-chat-head">
-        <h2>${ch.promptH}</h2>
+        <div>
+          <h2>${ch.promptH}</h2>
+          <div class="kpc-trust-strip"><span>✦ ${L.lang === 'hi' ? 'KP + वैदिक + नाड़ी सत्यापित इंजन' : 'KP + Vedic + Nadi Verified Engine'}</span><span>·</span><span>${L.lang === 'hi' ? 'निजी व मुफ़्त' : 'Private & Free'}</span></div>
+        </div>
         <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
       </div>
       <div class="kpc-prompts">${suggestionBtns}</div>
