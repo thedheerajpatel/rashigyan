@@ -20,7 +20,7 @@ import { PAGES_HI } from './lib/pages-hi.mjs';
 import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
 import { KP_CHAT_COPY } from './lib/kp-chat-copy.mjs';
 import { NAKSHATRAS, MOBILE_TOTALS } from './lib/seo-batch3.mjs';
-import { nakshatraHubPage, nakshatraDetailPage, sadeSatiRashiPage, mobileTotalPage, compatHubPage, compatPairPage } from './lib/seo-pages.mjs';
+import { nakshatraHubPage, nakshatraDetailPage, sadeSatiRashiPage, mobileTotalPage, compatHubPage, compatPairPage, tarotPage, vastuPage } from './lib/seo-pages.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
@@ -2048,6 +2048,8 @@ function sitemap() {
     ['/kundli/', '0.9', 'monthly'],
     ['/milan/', '0.85', 'monthly'],
     ['/numerology/', '0.95', 'weekly'],
+    ['/tarot/', '0.9', 'weekly'],
+    ['/vastu/', '0.9', 'monthly'],
     ['/sadesati/', '0.85', 'monthly'],
     ...SLUGS.map(s => [`/sadesati/${s}/`, '0.8', 'monthly']),
     ['/nakshatra/', '0.85', 'monthly'],
@@ -2104,6 +2106,8 @@ function build() {
     write(`${base}kundli/index.html`, kundliPage(L));
     write(`${base}milan/index.html`, milanPage(L));
     write(`${base}numerology/index.html`, numerologyPage(L));
+    write(`${base}tarot/index.html`, tarotPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }));
+    write(`${base}vastu/index.html`, vastuPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }));
     write(`${base}numerology/compatibility/index.html`, compatHubPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }));
     for (let a = 1; a <= 9; a++) {
       for (let b = 1; b <= 9; b++) {

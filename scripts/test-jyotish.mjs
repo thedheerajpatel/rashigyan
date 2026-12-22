@@ -823,6 +823,17 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   check('astronomy-engine Sun & Moon exact match (< 0.0005°)',
     Math.abs(A.sunTropical(chkJd) - AE.SunPosition(chkDate).elon) < 0.0005 &&
     Math.abs(A.moonTropical(chkJd) - AE.EclipticGeoMoon(chkDate).lon) < 0.0005);
+
+  // Tarot & Vastu lightweight zero-dependency engines
+  const tarotMod = { exports: {} };
+  new Function('module', 'exports', fs.readFileSync(path.join(ROOT, 'assets/js/tarot.js'), 'utf8'))(tarotMod, tarotMod.exports);
+  const draw = tarotMod.exports.drawThree();
+  check('TarotEngine drawThree: 3 unique cards w/ reversed flag', draw.length === 3 && new Set(draw.map(x => x.card.n)).size === 3);
+
+  const vastuMod = { exports: {} };
+  new Function('module', 'exports', fs.readFileSync(path.join(ROOT, 'assets/js/vastu.js'), 'utf8'))(vastuMod, vastuMod.exports);
+  const vRes = vastuMod.exports.evaluate({ entrance: 'E', kitchen: 'SE', bedroom: 'SW', pooja: 'NE', locker: 'N', desk: 'E', toilet: 'NW' });
+  check('VastuEngine evaluate: ideal layout => 100/100', vRes && vRes.score === 100 && vRes.tier === 'best');
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

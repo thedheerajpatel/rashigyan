@@ -1215,8 +1215,53 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
 .at-key-box { margin: 0 !important; padding: 0 !important; border: 0 !important; }
 .at-key-box summary { font-size: .68rem !important; min-height: 24px !important; padding: 0 !important; }
 .kpc-chat-card .kpc-error { margin: 8px 12px 0; }
+/* Fix chart side clipping on mobile & ChatGPT/AntiGem scroll feel */
+.kpc-ws, .kpc-ws > .card, .kpc-mobile-chart, .kpc-chart-wrap, .cs-wrap, .kpc-dash {
+  min-width: 0;
+  max-width: 100%;
+}
+.kpc-ws > .card:first-child { overflow: hidden; }
+.kp-svg { width: 100% !important; max-width: 340px !important; height: auto !important; margin: 0 auto; display: block; }
+.chip-row { max-width: 100%; }
+.kpc-tables { min-width: 0; max-width: 100%; }
+.kpc-tables .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.at-messages { overflow-anchor: none; overscroll-behavior-y: contain; }
 @media (max-width: 720px) {
   .at-messages { max-height: 58vh; }
   .at-messages .kpc-msg--ai { max-width: 96%; }
   .at-messages .kpc-msg--user { max-width: 86%; }
+  .kpc-ws > .card:first-child { padding: 16px 12px; }
+  .cs-tabs { max-width: 100%; }
+  .cs-tab { padding: 6px 10px; font-size: .64rem; }
+}
+
+/* Tarot & Vastu Interactive Tools */
+.tarot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.tarot-card {
+  background: linear-gradient(180deg, #1f1650 0%, #312e81 100%);
+  color: #fff; border-radius: 20px; padding: 20px 16px; text-align: center;
+  border: 2px solid #fbbf24; box-shadow: var(--shadow); display: grid; gap: 8px; align-content: start;
+}
+.tarot-card.is-rev { border-color: #fb7185; }
+.tarot-slot { font-family: var(--mono); font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: #fde68a; }
+.tarot-art { font-size: 2.6rem; line-height: 1.1; margin: 6px 0; }
+.tarot-card h3 { margin: 0; font-size: 1.08rem; color: #ffffff; }
+.tarot-ori { font-size: .72rem; font-weight: 700; color: #cbd5e1; }
+.tarot-card p { margin: 0; font-size: .84rem; color: rgba(255,255,255,.9); line-height: 1.45; }
+.v-compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.v-cell { padding: 12px 8px; border-radius: 14px; background: #f8f7ff; border: 1.5px solid rgba(79,70,229,.14); text-align: center; display: grid; gap: 4px; font-size: .76rem; }
+.v-cell b { color: #312e81; font-size: .8rem; }
+.v-cell span { display: inline-block; padding: 2px 7px; border-radius: 99px; background: #fff; font-size: .68rem; font-weight: 700; color: #171333; }
+.v-cell.is-ok { background: #ecfdf5; border-color: #6ee7b7; }
+.v-cell.is-bad { background: #fff1f2; border-color: #fda4af; }
+.v-center { background: #fff6e5; border-color: #fcd34d; }
+.v-list { display: grid; gap: 9px; margin-top: 12px; }
+.v-row { padding: 11px 13px; border-radius: 14px; background: #f8f7ff; border: 1px solid rgba(79,70,229,.12); }
+.v-row > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.v-row p { margin: 0; font-size: .84rem; color: var(--ink-2); }
+.v-row.is-bad { background: #fff1f2; border-color: #fda4af; }
+.v-row.is-best { background: #ecfdf5; border-color: #6ee7b7; }
+.v-tag { font-family: var(--mono); font-size: .64rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.85); }
+@media (max-width: 720px) {
+  .tarot-grid { grid-template-columns: 1fr; }
 }

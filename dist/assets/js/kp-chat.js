@@ -82,8 +82,32 @@
     urlParams: {},
     interactionId: null,
     history: [],
-    busy: false
+    busy: false,
+    userScrolledUp: false
   };
+  if (messagesEl && messagesEl.addEventListener) {
+    messagesEl.addEventListener('scroll', function () {
+      var gap = (messagesEl.scrollHeight || 0) - (messagesEl.scrollTop || 0) - (messagesEl.clientHeight || 0);
+      state.userScrolledUp = gap > 90;
+    });
+  }
+  function scrollChatToBottom() {
+    if (!messagesEl || !messagesEl.scrollHeight) return;
+    if (typeof messagesEl.scrollTo === 'function') {
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+    } else {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+  }
+  function scrollToMessageTop(el) {
+    if (!messagesEl || !el || state.userScrolledUp) return;
+    var target = Math.max(0, (el.offsetTop || 0) - 10);
+    if (typeof messagesEl.scrollTo === 'function') {
+      messagesEl.scrollTo({ top: target, behavior: 'smooth' });
+    } else {
+      messagesEl.scrollTop = target;
+    }
+  }
 
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—'; }
   function lordDisplay(key) {
@@ -629,7 +653,6 @@
           });
           E.SavedCharts.render(savedEl, loadSavedBirth, lang);
         }
-        if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {
         alert(L.errCalc);
       }
@@ -668,7 +691,6 @@
         restoreChatHistory();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
-        if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {
         alert(L.errCalc);
       }
@@ -924,7 +946,7 @@
       }
     }
     messagesEl.appendChild(wrap);
-    if (messagesEl.scrollHeight) messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (role === 'user' || pending) scrollChatToBottom();
     return wrap;
   }
 
@@ -952,7 +974,7 @@
           ? 'Namaste! Main Dheeraj Astro Guru hoon. Aapka chart ready hai — aaj kis cheez ke baare me baat karni hai? Neeche tap karein ya seedha sawal puchein!\n[[NEXT: Shaadi kab hogi? | Job ya business? | Pehle past verify karein]]'
           : 'Namaste! I am Dheeraj Astro Guru. Your chart is ready — what would you like guidance on today? Tap an option below or ask freely!\n[[NEXT: Marriage timing | Job vs business | Verify my past first]]');
       var gEl = addMessage('ai', greet, false, 'instant-greet');
-      if (gEl && gEl.scrollIntoView) gEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      scrollToMessageTop(gEl);
       return;
     }
     state.busy = true;
@@ -999,7 +1021,7 @@
       pendingEl.remove();
       if (data.model) state.lastModel = data.model;
       var aiMsgEl = addMessage('ai', data.answer, false, data.model);
-      if (aiMsgEl && aiMsgEl.scrollIntoView) aiMsgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      scrollToMessageTop(aiMsgEl);
       if (data.interactionId) state.interactionId = data.interactionId;
       var cleanForHist = extractNextChips(data.answer).cleanText;
       state.history.push({ role: 'user', text: q }, { role: 'assistant', text: cleanForHist });
@@ -1011,7 +1033,6 @@
     } finally {
       state.busy = false;
       if (sendBtn) sendBtn.disabled = false;
-      if (inputEl) inputEl.focus();
     }
   }
 

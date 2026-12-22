@@ -342,3 +342,98 @@ ${ctaBand(lang)}`;
     jsonLd: [breadcrumbLd(items, lang)]
   });
 }
+
+export function tarotPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }) {
+  const lang = L.lang;
+  const items = [['/', L.t.homeLabel], ['/tarot/', langStr(lang, 'टैरो कार्ड रीडिंग', '3-Card Tarot Reading', '3-Card Tarot Reading')]];
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, lang)}
+    <span class="eyebrow" style="margin-top:14px">${langStr(lang, '22 मेजर आर्काना · 100% मुफ़्त', '22 Major Arcana · Free', '22 Major Arcana · 100% Free')}</span>
+    <h1>${langStr(lang, '🃏 3-कार्ड टैरो रीडिंग (अतीत · वर्तमान · भविष्य)', '🃏 Free 3-Card Tarot Reading (Love, Career & Yes/No)', '🃏 3-Card Tarot Reading (Love, Career & Yes/No)')}</h1>
+    <p class="lead">${langStr(lang, 'अपने मन में एक प्रश्न सोचें, विषय चुनें और 3 कार्ड निकालें — तुरंत स्पष्ट संकेत और PNG शेयर कार्ड पाएँ।', 'Focus on your question, pick a topic and draw 3 cards for instant Past / Present / Future clarity & a shareable PNG card.', 'Mann me ek sawal sochein, topic chunein aur 3 cards nikalen — turant direction aur PNG share card paayein.')}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <div class="form-grid" style="align-items:end">
+      <div class="field">
+        <label for="tarot-topic">${langStr(lang, 'आपका विषय चुनें', 'Choose Topic', 'Apna Topic Chunein')}</label>
+        <select id="tarot-topic">
+          <option value="love">${langStr(lang, '❤️ प्रेम / शादी / रिश्ता', '❤️ Love / Marriage / Ex', '❤️ Love / Shaadi / Ex')}</option>
+          <option value="career">${langStr(lang, '💼 करियर / नौकरी / व्यापार', '💼 Career / Job / Business', '💼 Career / Job / Business')}</option>
+          <option value="yesno">${langStr(lang, '🔮 हाँ / नहीं मार्गदर्शन', '🔮 General Yes / No Guidance', '🔮 General Yes / No')}</option>
+        </select>
+      </div>
+      <div class="field" style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn btn--gold" type="button" id="tarot-draw-btn">✦ ${langStr(lang, '3 कार्ड निकालें', 'Draw 3 Cards', '3 Cards Nikalein')}</button>
+        <button class="btn btn--line" type="button" id="tarot-share-btn" hidden>🖼️ ${langStr(lang, 'शेयर कार्ड (PNG)', 'Share Card (PNG)', 'Share Card (PNG)')}</button>
+      </div>
+    </div>
+    <div id="tarot-summary" style="margin-top:16px" hidden></div>
+    <div class="tarot-grid" id="tarot-grid"></div>
+    <div style="margin-top:16px">
+      <a class="btn btn--line" id="tarot-ask-btn" href="/kp-chat/" hidden>✦ ${langStr(lang, 'अपनी कुंडली से मिलाएँ (गुरु जी से पूछें) →', 'Cross-Check With My Kundli (Ask Guru Ji) →', 'Kundli Se Match Karein (Guru Ji) →')}</a>
+    </div>
+  </div>
+</div>
+${ctaBand(lang)}`;
+
+  return page({
+    title: langStr(lang, 'मुफ़्त 3-कार्ड टैरो कार्ड रीडिंग — लव, करियर व हाँ/नहीं', 'Free 3-Card Tarot Reading — Love, Career & Yes/No', 'Free 3-Card Tarot Reading — Love, Career & Yes/No'),
+    description: langStr(lang, 'अतीत, वर्तमान और भविष्य के लिए तुरंत 3-कार्ड टैरो रीडिंग, AI कुंडली मिलान व PNG शेयर कार्ड।', 'Draw 3 Major Arcana Tarot cards for Love, Career & Yes/No guidance with upright/reversed meanings and shareable PNG cards.', 'Instant 3-card Tarot reading for Love, Career & Yes/No + shareable PNG card.'),
+    pathKey: '/tarot/',
+    content, lang,
+    jsonLd: [breadcrumbLd(items, lang)]
+  }).replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/share-card.js" defer></script>\n<script src="/assets/js/tarot.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+}
+
+export function vastuPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }) {
+  const lang = L.lang;
+  const items = [['/', L.t.homeLabel], ['/vastu/', langStr(lang, 'वास्तु चेकर', 'Vastu Compass Checker', 'Vastu Checker')]];
+  const dirOpts = (def) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map(d =>
+    `<option value="${d}"${d === def ? ' selected' : ''}>${d}</option>`).join('');
+
+  const content = `
+<section class="page-head">
+  <div class="wrap">
+    ${breadcrumbs(items, lang)}
+    <span class="eyebrow" style="margin-top:14px">${langStr(lang, 'बिना तोड़-फोड़ वास्तु सुधार', 'Non-Demolition Vastu Remedies', 'Bina Tod-Phod Vastu Upay')}</span>
+    <h1>${langStr(lang, '🧭 8-दिशा वास्तु होम व ऑफ़िस चेकर', '🧭 Interactive 8-Direction Vastu Checker', '🧭 8-Direction Vastu Home & Office Checker')}</h1>
+    <p class="lead">${langStr(lang, 'अपने घर या ऑफ़िस की मुख्य दिशाएँ चुनें और तुरंत वास्तु स्कोर व आसान ₹0–₹500 उपाय पाएँ।', 'Select the directions of your key rooms to get an instant Vastu score, visual compass map & practical non-demolition fixes.', 'Apne ghar ya office ke rooms ki direction chunein aur instant Vastu score + easy upay paayein.')}</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="card">
+    <form id="vastu-form" novalidate>
+      <div class="form-grid form-grid--3">
+        <div class="field"><label for="vs-entrance">${langStr(lang, 'मुख्य द्वार', 'Main Door', 'Main Door')}</label><select id="vs-entrance">${dirOpts('E')}</select></div>
+        <div class="field"><label for="vs-kitchen">${langStr(lang, 'रसोई (Kitchen)', 'Kitchen', 'Kitchen')}</label><select id="vs-kitchen">${dirOpts('SE')}</select></div>
+        <div class="field"><label for="vs-bedroom">${langStr(lang, 'मास्टर बेडरूम', 'Master Bedroom', 'Master Bedroom')}</label><select id="vs-bedroom">${dirOpts('SW')}</select></div>
+        <div class="field"><label for="vs-pooja">${langStr(lang, 'पूजा स्थान', 'Pooja Room', 'Pooja Room')}</label><select id="vs-pooja">${dirOpts('NE')}</select></div>
+        <div class="field"><label for="vs-locker">${langStr(lang, 'तिजोरी / धन', 'Cash / Locker', 'Cash / Locker')}</label><select id="vs-locker">${dirOpts('N')}</select></div>
+        <div class="field"><label for="vs-desk">${langStr(lang, 'वर्क / स्टडी डेस्क', 'Work / Study Desk', 'Work / Study Desk')}</label><select id="vs-desk">${dirOpts('E')}</select></div>
+        <div class="field"><label for="vs-toilet">${langStr(lang, 'टॉयलेट / बाथरूम', 'Toilet / Bath', 'Toilet / Bath')}</label><select id="vs-toilet">${dirOpts('NW')}</select></div>
+      </div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn btn--gold" type="submit">✦ ${langStr(lang, 'वास्तु स्कोर देखें', 'Check Vastu Score', 'Vastu Score Dekhein')}</button>
+        <button class="btn btn--line" type="button" id="vastu-share-btn" hidden>🖼️ ${langStr(lang, 'शेयर कार्ड (PNG)', 'Share Card (PNG)', 'Share Card (PNG)')}</button>
+      </div>
+    </form>
+    <div class="v-compass" id="vastu-compass"></div>
+    <div id="vastu-out" style="margin-top:16px" hidden></div>
+  </div>
+</div>
+${ctaBand(lang)}`;
+
+  return page({
+    title: langStr(lang, 'मुफ़्त 8-दिशा वास्तु चेकर — स्कोर व बिना तोड़-फोड़ उपाय', 'Free 8-Direction Vastu Checker — Score & Practical Fixes', 'Free 8-Direction Vastu Checker — Score & Easy Upay'),
+    description: langStr(lang, 'मुख्य द्वार, किचन, बेडरूम, पूजा, तिजोरी और टॉयलेट की दिशा से तुरंत वास्तु स्कोर व सरल उपाय।', 'Check Vastu score for Main Door, Kitchen, Bedroom, Pooja, Cash Locker, Desk & Toilet with easy non-demolition remedies.', 'Main door, kitchen, bedroom, pooja & locker Vastu check with practical remedies.'),
+    pathKey: '/vastu/',
+    content, lang,
+    jsonLd: [breadcrumbLd(items, lang)]
+  }).replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/share-card.js" defer></script>\n<script src="/assets/js/vastu.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+}
