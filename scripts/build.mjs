@@ -1236,9 +1236,18 @@ function milanPage(L) {
 
   <section class="result-panel" id="milan-result" hidden aria-live="polite">
     <div class="tool-bar">
+      <button class="btn btn--gold btn--sm" type="button" id="ml-ai-btn">${L.lang === 'hi' ? '✦ AI कपल व लव रिपोर्ट' : (L.lang === 'hg' ? '✦ AI Couple & Love Report' : '✦ AI Couple & Love Report')}</button>
+      <button class="btn btn--line btn--sm" type="button" id="ml-card-btn">${L.lang === 'hi' ? '🖼️ मैच कार्ड (PNG)' : '🖼️ Share Match Card'}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-share">${r.share}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-reset">${r.reset}</button>
       <span class="copy-status" id="ml-copied" role="status"></span>
+    </div>
+    <div class="card" id="ml-ai-box" hidden style="margin-bottom:18px;border-top:3px solid var(--gold)">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h2 style="margin:0">${L.lang === 'hi' ? 'धीरज एस्ट्रो गुरु — कपल विश्लेषण' : 'Dheeraj Astro Guru — Couple Report'}</h2>
+        <button class="btn btn--line btn--sm" type="button" id="ml-ai-wa">📲 WhatsApp</button>
+      </div>
+      <div id="ml-ai-body" class="kpc-msg__body"></div>
     </div>
     <div class="card score-hero" id="ml-score"></div>
     <div class="card" style="margin-top:18px">
@@ -1272,7 +1281,7 @@ ${ctaBand(L.lang)}
     content,
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/milan/', L.lang), toolFaqLd(c.faqs, L.lang)]
-  }), 'milan.js');
+  }), 'milan.js').replace('milan.js" defer></script>', 'share-card.js" defer></script>\n<script src="/assets/js/milan.js" defer></script>');
 }
 
 /* ---- साढ़े साती / ढैया ---- */
@@ -1470,7 +1479,7 @@ ${ctaBand(L.lang)}
     content,
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/numerology/', L.lang), toolFaqLd(c.faqs, L.lang)]
-  }), 'numerology.js').replace('numerology.js" defer></script>', 'numerology.js" defer></script>\n<script src="/assets/js/numerology-pro.js" defer></script>');
+  }), 'numerology.js').replace('numerology.js" defer></script>', 'share-card.js" defer></script>\n<script src="/assets/js/numerology.js" defer></script>\n<script src="/assets/js/numerology-pro.js" defer></script>');
 }
 
 /* ---- KP ज्योतिष ---- */

@@ -36,7 +36,8 @@ export const KP_CHAT_COPY = {
       disclaimer: 'AI उत्तर आपके ब्राउज़र में गणना किए गए सटीक KP कस्प, उप स्वामी, भाव-सूचक और दशा-भुक्ति पर आधारित है। यह केवल जानकारी व मार्गदर्शन के लिए है।'
     },
     suggestions: [
-      ['पैसा रुकता नहीं', 'मेरा पैसा रुकता नहीं और कर्ज या खर्च बढ़ रहे हैं — असली कारण, सही समय और आसान ₹0–₹100 व लाल किताब उपाय बताएँ।'],
+      ['🔍 पहले अतीत जाँचें (Trust Test)', 'भविष्य बताने से पहले मेरे पिछले 2020–2025 के असली समय व मुख्य बदलाव बताइए — ताकि मैं खुद जाँच सकूँ कि यह चार्ट कितना सटीक बैठ रहा है।'],
+      ['पैसा रुकता नहीं', 'मेरा पैसा रुकता नहीं और खर्च बढ़ रहे हैं — असली कारण, सही समय और आसान ₹0–₹100 व लाल किताब उपाय बताएँ।'],
       ['शादी में देरी / रिश्ता', 'मेरी शादी कब तक होगी, देरी क्यों हो रही है और जीवनसाथी कैसा होगा? सरल भाषा में बताएँ।'],
       ['नौकरी करूँ या व्यापार?', 'मेरे लिए नौकरी बेहतर रहेगी या खुद का व्यापार? असली ताकत और सही दिशा बताएँ।'],
       ['घर / मानसिक तनाव', 'मन में तनाव, भ्रम या घर में परेशानी क्यों है? असली कारण और तुरंत करने योग्य आसान उपाय बताएँ।'],
@@ -94,6 +95,7 @@ export const KP_CHAT_COPY = {
       disclaimer: 'Responses are strictly grounded in the KP cusps, sub-lords, significators and dasha calculated in your browser. For guidance and informational use only.'
     },
     suggestions: [
+      ['🔍 Verify My Past First', 'Before predicting my future, tell me 2–3 key life themes and turning-point windows from my 2020–2025 dasha/transit history so I can verify accuracy first.'],
       ['Money Not Staying', 'Why is money not staying in my hands and how can I fix expenses/debt? Explain simply with timing and ₹0–₹100 remedies.'],
       ['Marriage Delay / Partner', 'When will I get married, why is there delay, and what kind of partner is indicated? Answer in simple words.'],
       ['Job vs Business?', 'Should I focus on a job or my own business? Tell me the real root strength and clear direction.'],
@@ -152,6 +154,7 @@ export const KP_CHAT_COPY = {
       disclaimer: 'AI ka jawaab aapke browser me calculate kiye gaye real KP cusps, sub-lords, significators aur dasha-bhukti par based hai. Sirf jankari aur guidance ke liye.'
     },
     suggestions: [
+      ['🔍 Pehle Past Verify Karein', 'Future batane se pehle mere 2020–2025 ke 2–3 real dasha/transit phases aur life themes batayein — taaki main pehle khud verify kar sakun ki chart accurate hai.'],
       ['Paisa Rukta Nahi', 'Mera paisa rukta nahi aur kharche/karz badh rahe hain — asli problem, sahi timing aur easy ₹0–₹100 upay simple bhasha me batayein.'],
       ['Shaadi Me Delay', 'Meri shaadi kab tak hogi, delay kyun ho raha hai aur partner kaisa hoga? Simple words me batayein.'],
       ['Job ya Business?', 'Mere liye job better rahegi ya khud ka business? Sahi direction aur practical plan batayein.'],

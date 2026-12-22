@@ -394,7 +394,21 @@
           '<div><span>' + L.watchHand + '</span><strong>' + esc(wa.hand) + '</strong></div>' +
           '<div class="is-avoid"><span>' + L.watchAvoid + '</span><strong>' + esc(wa.avoid) + '</strong></div>' +
           '<div><span>' + L.planet + '</span><strong>' + esc(wa.planet) + ' (' + wa.planetNum + ')</strong></div>' +
-          '</div>';
+          '</div>' +
+          '<button class="btn btn--line btn--sm" type="button" id="np-watch-card" style="margin-top:10px">🖼️ Share Watch Card</button>';
+        var wc = document.getElementById('np-watch-card');
+        if (wc && root.ShareCard) {
+          wc.addEventListener('click', function () {
+            root.ShareCard.share({
+              fileName: 'lucky-watch-mulank-' + b.mulank,
+              eyebrow: 'Lucky Wrist Watch Guide',
+              title: 'Mulank ' + b.mulank + ' · ' + wa.planet,
+              hero: wa.planet,
+              verdict: wa.dial,
+              bullets: ['Shape: ' + wa.shape, 'Strap: ' + wa.strap, 'Best Wrist: ' + wa.hand, 'Avoid: ' + wa.avoid]
+            });
+          });
+        }
       }
       if (pyEl && b.dt) {
         var nowY = new Date().getFullYear();
@@ -437,8 +451,27 @@
           '<span>' + L.zeroes + ': <b>' + res.zeroCount + '</b></span>' +
           (res.filledMissing.length ? '<span>' + L.fills + ': <b>' + res.filledMissing.join(', ') + '</b></span>' : '') +
           '</div>' + pairsHtml +
-          '<a class="btn btn--line btn--sm" style="margin-top:10px" href="' + chatPrefix + '?q=' + q + '">' + L.mobAsk + '</a>' +
-          '</div>';
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
+          '<button class="btn btn--gold btn--sm" type="button" id="np-mob-card">🖼️ Share Card</button>' +
+          '<a class="btn btn--line btn--sm" href="' + chatPrefix + '?q=' + q + '">' + L.mobAsk + '</a>' +
+          '</div></div>';
+        var mc = document.getElementById('np-mob-card');
+        if (mc && root.ShareCard) {
+          mc.addEventListener('click', function () {
+            root.ShareCard.share({
+              fileName: 'mobile-lucky-' + res.digits.slice(-4),
+              eyebrow: 'Mobile Number Numerology',
+              title: res.digits,
+              hero: res.score + '%',
+              verdict: L.verdict[res.verdict],
+              bullets: [
+                'Compound Total: ' + res.compound + '  ·  Root: ' + res.root + ' (' + res.planet + ')',
+                'Last 4 Digits Root: ' + res.last4Root + '  ·  Zeroes: ' + res.zeroCount,
+                res.filledMissing.length ? ('Fills Missing Lo Shu: ' + res.filledMissing.join(', ')) : 'Checked against Mulank ' + b.mulank + ' & Bhagyank ' + b.bhagyank
+              ]
+            });
+          });
+        }
       });
     }
 
@@ -486,9 +519,27 @@
           '<span>Bhagyank: <b>' + L.rel[lm.rBB] + '</b></span>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
-          '<a class="btn btn--gold btn--sm" href="' + milanLink + '">' + L.loveMilan + '</a>' +
+          '<button class="btn btn--gold btn--sm" type="button" id="np-love-card">🖼️ Share Love Card</button>' +
+          '<a class="btn btn--line btn--sm" href="' + milanLink + '">' + L.loveMilan + '</a>' +
           '<a class="btn btn--line btn--sm" href="' + chatPrefix + '?q=' + q + '">' + L.loveAsk + '</a>' +
           '</div></div>';
+        var lc = document.getElementById('np-love-card');
+        if (lc && root.ShareCard) {
+          lc.addEventListener('click', function () {
+            root.ShareCard.share({
+              fileName: 'love-match-' + lm.score,
+              eyebrow: 'Numerology Love Match',
+              title: 'Mulank ' + b.mulank + '  ♥  ' + pr.mulank,
+              hero: lm.score + '%',
+              verdict: L.loveTier[lm.tier],
+              bullets: [
+                'Your Numbers: ' + b.mulank + ' / ' + b.bhagyank,
+                'Partner Numbers: ' + pr.mulank + ' / ' + pr.bhagyank,
+                'Mulank: ' + L.rel[lm.rMM] + '  ·  Bhagyank: ' + L.rel[lm.rBB]
+              ]
+            });
+          });
+        }
       });
     }
   }

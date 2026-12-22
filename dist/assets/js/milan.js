@@ -13,8 +13,14 @@
     notes: document.getElementById('ml-notes'),
     share: document.getElementById('ml-share'),
     reset: document.getElementById('ml-reset'),
-    copied: document.getElementById('ml-copied')
+    copied: document.getElementById('ml-copied'),
+    aiBtn: document.getElementById('ml-ai-btn'),
+    cardBtn: document.getElementById('ml-card-btn'),
+    aiBox: document.getElementById('ml-ai-box'),
+    aiBody: document.getElementById('ml-ai-body'),
+    aiWa: document.getElementById('ml-ai-wa')
   };
+  var lastMilan = null;
 
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
   function setVal(id, v) { var e = document.getElementById(id); if (e && v) e.value = v; }
@@ -30,10 +36,19 @@
       var input = { year: d.y, month: d.m, day: d.d, hour: t[0], minute: t[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
       var chart = A.compute(input);
       var all = A.computeAll(input);
+      var num = J.numerology ? J.numerology({ name: val(prefix + '-name'), year: d.y, month: d.m, day: d.d }) : null;
+      var venus = all.planets && all.planets[5] ? all.planets[5] : null;
+      var activeMaha = all.dasha && all.dasha.current ? all.dasha.current.lord : null;
       cb({
         name: val(prefix + '-name'),
+        date: dateStr,
         moonLon: chart.moon, moonRashi: chart.moonRashi, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada,
-        marsDosha: !!all.marsDosha, marsHouse: all.planets[2].house, marsMoonHouse: all.marsFromMoonHouse
+        lagnaRashi: all.lagnaRashi,
+        venusHouse: venus ? venus.house : null,
+        venusRashi: venus ? venus.rashi : null,
+        marsDosha: !!all.marsDosha, marsHouse: all.planets[2].house, marsMoonHouse: all.marsFromMoonHouse,
+        mulank: num ? num.mulank : null, bhagyank: num ? num.bhagyank : null,
+        activeDasha: activeMaha
       });
     });
   }
@@ -126,6 +141,8 @@
       person('ml-g', function (girl) {
         if (!girl) { alert(M.alertDate); return; }
         var r = J.ashtakoot(boy, girl);
+        lastMilan = { r: r, boy: boy, girl: girl, aiText: '' };
+        if (els.aiBox) els.aiBox.hidden = true;
         if (els.score) els.score.innerHTML = scoreHtml(r, boy, girl);
         if (els.kootas) els.kootas.innerHTML = kootasHtml(r);
         if (els.mangal) els.mangal.innerHTML = mangalHtml(boy, girl);
@@ -150,8 +167,105 @@
   if (els.reset) {
     els.reset.addEventListener('click', function () {
       if (els.result) els.result.hidden = true;
+      if (els.aiBox) els.aiBox.hidden = true;
       U.setUrl('/milan/', {});
       if (form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function formatMilanMd(text) {
+    var out = [], inUl = false;
+    String(text || '').replace(/\r\n/g, '\n').split('\n').forEach(function (ln) {
+      var s = ln.trim();
+      if (!s) { if (inUl) { out.push('</ul>'); inUl = false; } return; }
+      var esc = U.esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      if (/^[-*•]\s+/.test(s)) {
+        if (!inUl) { out.push('<ul>'); inUl = true; }
+        out.push('<li>' + esc.replace(/^[-*•]\s+/, '') + '</li>');
+      } else {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (/^#{1,4}\s+/.test(s)) out.push('<h4>' + esc.replace(/^#{1,4}\s+/, '') + '</h4>');
+        else out.push('<p>' + esc + '</p>');
+      }
+    });
+    if (inUl) out.push('</ul>');
+    return out.join('');
+  }
+
+  if (els.cardBtn && els.cardBtn.addEventListener) {
+    els.cardBtn.addEventListener('click', function () {
+      if (!lastMilan || !window.ShareCard) return;
+      var lm = lastMilan;
+      var bN = lm.boy.name || M.boyLabel || 'Partner A';
+      var gN = lm.girl.name || M.girlLabel || 'Partner B';
+      window.ShareCard.share({
+        fileName: 'milan-' + lm.r.total + '-of-36',
+        eyebrow: 'Ashtakoot Kundli Milan',
+        title: bN + '  ♥  ' + gN,
+        hero: lm.r.total + ' / 36',
+        verdict: M.verdicts[lm.r.verdict] || (lm.r.percent + '% Match'),
+        bullets: [
+          bN + ': ' + K.rashis[lm.boy.moonRashi] + ' · ' + K.nakshatras[lm.boy.moonNakshatra],
+          gN + ': ' + K.rashis[lm.girl.moonRashi] + ' · ' + K.nakshatras[lm.girl.moonNakshatra],
+          'Manglik: ' + (lm.boy.marsDosha ? 'Yes' : 'No') + ' / ' + (lm.girl.marsDosha ? 'Yes' : 'No') +
+            (lm.boy.mulank && lm.girl.mulank ? '  ·  Mulank ' + lm.boy.mulank + ' & ' + lm.girl.mulank : '')
+        ]
+      });
+    });
+  }
+
+  if (els.aiBtn && els.aiBtn.addEventListener) {
+    els.aiBtn.addEventListener('click', function () {
+      if (!lastMilan || !els.aiBox || !els.aiBody) return;
+      var lm = lastMilan;
+      els.aiBox.hidden = false;
+      els.aiBtn.disabled = true;
+      els.aiBody.innerHTML = '<p><span class="kpc-typing"><i></i><i></i><i></i></span> ' +
+        (U.lang === 'hi' ? 'गुरु जी दोनों कुंडलियों का मिलान कर रहे हैं…' : 'Guru ji is comparing both charts…') + '</p>';
+      if (els.aiBox.scrollIntoView) els.aiBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      var payload = {
+        lang: U.lang || 'hi',
+        ashtakoot: {
+          total: lm.r.total, max: 36, percent: lm.r.percent, verdict: lm.r.verdict,
+          kootas: lm.r.kootas.map(function (k) { return { name: k.key, pts: k.points, max: k.max }; })
+        },
+        boy: {
+          name: lm.boy.name || 'Partner A', moonSign: K.rashis[lm.boy.moonRashi], nakshatra: K.nakshatras[lm.boy.moonNakshatra],
+          lagna: K.rashis[lm.boy.lagnaRashi] || null, marsDosha: lm.boy.marsDosha, marsHouse: lm.boy.marsHouse,
+          marsMoonHouse: lm.boy.marsMoonHouse, venusHouse: lm.boy.venusHouse, mulank: lm.boy.mulank, bhagyank: lm.boy.bhagyank
+        },
+        girl: {
+          name: lm.girl.name || 'Partner B', moonSign: K.rashis[lm.girl.moonRashi], nakshatra: K.nakshatras[lm.girl.moonNakshatra],
+          lagna: K.rashis[lm.girl.lagnaRashi] || null, marsDosha: lm.girl.marsDosha, marsHouse: lm.girl.marsHouse,
+          marsMoonHouse: lm.girl.marsMoonHouse, venusHouse: lm.girl.venusHouse, mulank: lm.girl.mulank, bhagyank: lm.girl.bhagyank
+        }
+      };
+      fetch('/api/milan-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+        .then(function (pack) {
+          if (!pack.ok || !pack.d || !pack.d.ok) throw new Error((pack.d && pack.d.error) || 'AI error');
+          lm.aiText = pack.d.answer;
+          els.aiBody.innerHTML = formatMilanMd(pack.d.answer);
+        })
+        .catch(function (err) {
+          els.aiBody.innerHTML = '<p class="kpc-error">' + U.esc(err.message || 'Could not load AI couple report.') + '</p>';
+        })
+        .finally(function () {
+          els.aiBtn.disabled = false;
+        });
+    });
+  }
+
+  if (els.aiWa && els.aiWa.addEventListener) {
+    els.aiWa.addEventListener('click', function () {
+      if (!lastMilan) return;
+      var plain = 'Dheeraj Astro Guru Couple Report (' + lastMilan.r.total + '/36)\n\n' +
+        String(lastMilan.aiText || '').replace(/\*\*/g, '').slice(0, 1400) + '\n\n' +
+        (typeof location !== 'undefined' ? location.href : 'https://dheerajastroguru.pages.dev/milan/');
+      if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(plain), '_blank', 'noopener');
     });
   }
 

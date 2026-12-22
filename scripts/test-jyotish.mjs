@@ -803,10 +803,13 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   check('NumerologyPro personalYear: 14+11+2026 => 5+2+1 = 8',
     py && py.number === 8 && py.planet === 'Saturn');
 
-  // detectTopics love + lifestyle
+  // detectTopics love + lifestyle + past_verify + exact mobile math injection
   const kpApiMod = await import('../functions/api/kp-chat.js');
-  const lt = kpApiMod.detectTopics('Mera breakup hua hai aur kaunsa mobile number aur wrist watch lucky rahega?');
-  check('detectTopics: love + lifestyle detect', lt.includes('love') && lt.includes('lifestyle'), lt.join(','));
+  const lt = kpApiMod.detectTopics('Mera breakup hua hai aur kaunsa mobile number aur wrist watch lucky rahega? Pehle 2022 past verify karo.');
+  check('detectTopics: love + lifestyle + past_verify detect', lt.includes('love') && lt.includes('lifestyle') && lt.includes('past_verify'), lt.join(','));
+  const mm = kpApiMod.computeMobileMathFromText('Mera number 9876543210 lucky hai kya?', { multiSystem: { numerology: { mulank: 5, bhagyank: 6 } } });
+  check('computeMobileMathFromText: exact 9876543210 => 45/9 Mars vs Mulank 5',
+    mm && mm.digits === '9876543210' && mm.compound === 45 && mm.root === 9 && mm.planet === 'Mars' && mm.vsMulank === '5->neutral');
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

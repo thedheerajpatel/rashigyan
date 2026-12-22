@@ -42,8 +42,50 @@ export function detectTopics(question) {
   if (/gem|stone|ratna|pukhraj|moonga|coral|neelam|sapphire|manik|ruby|moti|pearl|panna|emerald|gomed|lehsuniya|diamond|heera|upay|remedy|pooja|puja|mantra|daan|donation|lal kitab|ratti|carat/.test(q)) topics.push('remedy');
   if (/love|breakup|ex\b|crush|bf\b|gf\b|boyfriend|girlfriend|cheat|loyalty|affair|patch ?up|reconcile|pyar|pyaar|mohabbat|dhoka|shaadi vs love|love marriage/.test(q)) topics.push('love');
   if (/mobile|phone number|sim|lucky number|wrist ?watch|ghadi|watch|dial|strap|car number|bike number|vehicle|plate|flat number|house number|business name|brand name|name correction|spelling|vastu|direction|dish[a]/.test(q)) topics.push('lifestyle');
+  if (/verify|past|pehle.*check|sach hua|trust test|2020|2021|2022|2023|2024|pichle|ateet/.test(q)) topics.push('past_verify');
   if (/nadi|coord|hit|badhaka|yogakaraka|maraka|avastha|gandanta|2nd marriage|second marriage|dusri shaadi|doosri shaadi|2nd child|second child|divorce|1st|2nd|bhava/.test(q)) topics.push('nadi');
   return topics;
+}
+
+const MOBILE_FRIENDS = { 1: [1, 2, 3, 5, 9], 2: [1, 2, 3, 5], 3: [1, 2, 3, 5, 9], 4: [1, 5, 6, 7], 5: [1, 3, 5, 6], 6: [4, 5, 6, 7, 8], 7: [1, 3, 4, 5, 6], 8: [4, 5, 6, 7], 9: [1, 2, 3, 5, 9] };
+const MOBILE_ENEMIES = { 1: [8], 2: [4, 8, 9], 3: [6], 4: [2, 4, 8, 9], 5: [2], 6: [3], 7: [2, 9], 8: [1, 2, 4, 8, 9], 9: [2, 4, 8] };
+const MOBILE_RULER = { 1: 'Sun', 2: 'Moon', 3: 'Jupiter', 4: 'Rahu', 5: 'Mercury', 6: 'Venus', 7: 'Ketu', 8: 'Saturn', 9: 'Mars' };
+const MOBILE_PAIRS = { '15': 'good(success)', '51': 'good(authority+wealth)', '19': 'good(victory/fame)', '91': 'good(momentum)', '35': 'good(finance/sales)', '53': 'good(planning)', '56': 'good(luxury+cashflow)', '65': 'good(brand pull)', '17': 'good(intuition/fame)', '71': 'good(wisdom)', '25': 'good(networking)', '52': 'good(client trust)', '28': 'caution(stress/delay)', '82': 'caution(mood/slow returns)', '48': 'caution(hurdles/disputes)', '84': 'caution(pressure)', '18': 'caution(ego/boss clash)', '81': 'caution(hard tests)', '16': 'caution(expense/ego)', '61': 'caution(overspending)', '36': 'mixed(knowledge vs comfort)', '63': 'mixed(watch expenses)', '44': 'caution(restless shifts)', '88': 'caution(heavy karma)' };
+
+function dRoot(n) {
+  let s = Math.abs(Math.floor(Number(n) || 0));
+  while (s > 9) { let sum = 0; while (s > 0) { sum += s % 10; s = Math.floor(s / 10); } s = sum; }
+  return s;
+}
+
+export function computeMobileMathFromText(question, chart) {
+  const m = String(question || '').match(/\b(?:\+?91[\s-]?)?([6-9]\d{9}|\d{7,15})\b/);
+  if (!m) return null;
+  const digits = m[1].replace(/\D+/g, '');
+  let compound = 0;
+  for (const ch of digits) compound += Number(ch);
+  const root = dRoot(compound);
+  const last4 = digits.slice(-4);
+  let last4Sum = 0;
+  for (const ch of last4) last4Sum += Number(ch);
+  const last4Root = dRoot(last4Sum);
+  const zeroCount = (digits.match(/0/g) || []).length;
+  const pairs = [];
+  const seen = new Set();
+  for (let i = 0; i < digits.length - 1; i++) {
+    const p = digits.slice(i, i + 2);
+    if (MOBILE_PAIRS[p] && !seen.has(p)) { seen.add(p); pairs.push(`${p}:${MOBILE_PAIRS[p]}`); }
+  }
+  const num = chart && chart.multiSystem && chart.multiSystem.numerology;
+  const mulank = num && (num.mulank || num.driver);
+  const bhagyank = num && (num.bhagyank || num.conductor);
+  const rel = (t, r) => (!r ? 'unknown' : ((MOBILE_FRIENDS[r] || []).includes(t) ? 'friend' : ((MOBILE_ENEMIES[r] || []).includes(t) ? 'enemy' : 'neutral')));
+  return {
+    digits, compound, root, planet: MOBILE_RULER[root],
+    last4Root, zeroCount, pairs,
+    vsMulank: mulank ? `${mulank}->${rel(root, mulank)}` : undefined,
+    vsBhagyank: bhagyank ? `${bhagyank}->${rel(root, bhagyank)}` : undefined
+  };
 }
 
 function buildTopicRules(topics) {
@@ -58,7 +100,8 @@ function buildTopicRules(topics) {
     litigation: '- TOPIC RULE (Litigation/Competition): Victory = 6,11; loss/delay = 5,8,12. Check 6th CSL and active DBA+Transit trigger.',
     remedy: '- TOPIC RULE (Remedies/Gems): Honour `gemstoneAudit` strictly (Hybrid `topPick` + `lagnaStone` comparison + `byGoal` safety check against `avoid` + 3-day trial rule + realistic 250g–1.25kg daan).',
     love: '- TOPIC RULE (Love / Relationship / Breakup): Check 5th house (attraction/romance), 7th (long-term commitment), 8th/12th (hidden stress/breakup), Venus/Moon/Rahu & D9/BNN Venus chains. Be deeply empathetic, honest (never give false guarantees about an ex returning), give clear relationship timing + gentle self-care/Venus remedies.',
-    lifestyle: '- TOPIC RULE (Mobile No / Wrist Watch / Name / Vehicle / House / Vastu): Use classical Chaldean-Vedic Numerology (`Mulank`, `Bhagyank`, `Personal Year`, missing Lo Shu digits, friendly/enemy planets). For **Mobile Numbers** evaluate compound sum, single root, last 4 digits, zero count, and good/caution pairs (`15/51`, `19/91`, `56/65` positive vs `28/82`, `48/84`, `18/81`, `16/61` caution). For **Wrist Watches** recommend exact dial color, shape, strap material, wrist, and colors to avoid matched to the chart\'s dominant/missing friendly planet. For **Vastu** keep tips strictly practical (North=career/Mercury, East=health/Sun, NE=clarity/Jupiter, SE=cashflow/Venus, SW=stability/Rahu).',
+    lifestyle: '- TOPIC RULE (Mobile No / Wrist Watch / Name / Vehicle / House / Vastu): Use classical Chaldean-Vedic Numerology (`Mulank`, `Bhagyank`, `Personal Year`, missing Lo Shu digits, friendly/enemy planets). If `[EXACT_MOBILE_MATH]` is present, cite those EXACT numbers — NEVER recalculate digit sums mentally! For **Wrist Watches** recommend exact dial color, shape, strap material, wrist, and colors to avoid matched to the chart\'s dominant/missing friendly planet. For **Vastu** keep tips strictly practical (North=career/Mercury, East=health/Sun, NE=clarity/Jupiter, SE=cashflow/Venus, SW=stability/Rahu).',
+    past_verify: '- TOPIC RULE (Past-Event Trust Check): Cite 2–3 concrete historical time windows from `[KP_CHART_DATA].pastDashas` (or `dasha`/`sadeSati`/`numerology` if `timeUnknown`) covering **2020–2025** — predict the exact life theme (career shift, money swing, stress, relationship/family change) clearly and ask the user which one actually matched! NEVER invent years or dashas not present in the JSON.',
     nadi: '- TOPIC RULE (Nadi Coordination & Lagna Profile): Cite exact `multiSystem.nadi.events` (`posPct`/`negPct`/`verdict` for 1st vs 2nd Marriage, 1st vs 2nd Child, Separation, Job, Business, Promotion, Transfer, etc.), `nadi.cancellations`, `hitTheory.cuspHits` + `targetedNadiRemedies`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `avastha`/`gandanta`, and `bhavaOverview` (1st–12th house).'
   };
   return topics.map(t => RULES[t]).filter(Boolean).join('\n');
@@ -386,6 +429,7 @@ function compactChartForAI(chart) {
       next24m: ms.next24m || undefined
     };
   }
+  if (Array.isArray(chart.pastDashas) && chart.pastDashas.length) out.pastDashas = chart.pastDashas;
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;
   if (chart.dasha) out.dasha = chart.dasha;
   if (chart.horary) out.horary = chart.horary;
@@ -401,6 +445,10 @@ function buildUserPrompt({ question, chart, history, includeChart }) {
   if (Array.isArray(history) && history.length) {
     const recent = history.slice(-4).map(m => `${m.role === 'assistant' ? 'Astrologer' : 'User'}: ${String(m.text || '').slice(0, 450)}`);
     sections.push('[RECENT_CONVERSATION]\n' + recent.join('\n') + '\n[/RECENT_CONVERSATION]');
+  }
+  const mobileMath = computeMobileMathFromText(question, chart);
+  if (mobileMath) {
+    sections.push('[EXACT_MOBILE_MATH — cite verbatim, do NOT recalculate]\n' + JSON.stringify(mobileMath) + '\n[/EXACT_MOBILE_MATH]');
   }
   sections.push('User Question: ' + question);
   return sections.join('\n\n');

@@ -350,6 +350,11 @@
         })
       }
     };
+    if (Array.isArray(dasha.bhuktis)) {
+      out.pastDashas = dasha.bhuktis
+        .filter(function (b) { return b.start <= '2026-12-31' && b.end >= '2020-01-01'; })
+        .map(function (b) { return cap(dasha.currentMaha.lord) + '-' + cap(b.lord) + ': ' + b.start + ' to ' + b.end + (b.active ? ' [ACTIVE]' : ''); });
+    }
     if (pmSer) out.promiseMatrix = pmSer;
     if (ltSer) out.liveTransit = ltSer;
     if (multiSystem) out.multiSystem = multiSystem;
@@ -795,8 +800,19 @@
       dn.type = 'button';
       dn.className = 'kpc-fb-btn';
       dn.textContent = lang === 'hi' ? '👎 सुधार' : '👎 Improve';
+      function detectClientTopic(txt) {
+        var s = String(txt || '').toLowerCase();
+        if (/verify|past|trust test|pichle|ateet|2020|2021|2022|2023|2024/.test(s)) return 'past_verify';
+        if (/mobile|phone|watch|ghadi|vehicle|car number|house|vastu/.test(s)) return 'lifestyle';
+        if (/love|breakup|ex\b|crush|pyar|relationship/.test(s)) return 'love';
+        if (/shadi|shaadi|marriage|vivah|partner/.test(s)) return 'marriage';
+        if (/job|career|business|vyapar/.test(s)) return 'career';
+        if (/paisa|dhan|money|karz|debt|wealth/.test(s)) return 'wealth';
+        if (/ratna|gem|stone|upay|remedy|pukhraj|moonga|neelam/.test(s)) return 'remedy';
+        return 'general';
+      }
       function saveFb(vote) {
-        var payload = { vote: vote, mode: state.mode, lang: lang, model: modelName || state.lastModel || 'unknown', topic: 'general' };
+        var payload = { vote: vote, mode: state.mode, lang: lang, model: modelName || state.lastModel || 'unknown', topic: detectClientTopic(state.lastQuestion) };
         try {
           var key = 'dag_kp_feedback_v1';
           var arr = JSON.parse((window.localStorage && window.localStorage.getItem(key)) || '[]');
@@ -921,6 +937,7 @@
 
     setError('');
     state.busy = true;
+    state.lastQuestion = q;
     if (sendBtn) sendBtn.disabled = true;
     if (inputEl) inputEl.value = '';
 
