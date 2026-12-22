@@ -26,9 +26,9 @@ console.log('पंचांग इंजन:');
   check('2026-12-18 दिल्ली सूर्यास्त 17:48', p.sunset === '17:48', p.sunset);
   check('शुक्रवार (weekday 5)', p.weekday === 5, String(p.weekday));
   check('शुक्ल नवमी तिथि', p.tithi.index === 8 && p.tithi.paksha === 0 && p.tithi.nameIdx === 8 && p.tithi.number === 9, JSON.stringify(p.tithi));
-  check('नवमी समाप्ति 23:16', p.tithi.endLabel === '23:16' && p.tithi.endNext === false, JSON.stringify(p.tithi));
+  check('नवमी समाप्ति 23:15 (VSOP87+ELP)', p.tithi.endLabel === '23:15' && p.tithi.endNext === false, JSON.stringify(p.tithi));
   check('उत्तरा भाद्रपद नक्षत्र चरण 3 (सूची 25)', p.nakshatra.index === 25 && p.nakshatra.pada === 3, JSON.stringify(p.nakshatra));
-  check('नक्षत्र समाप्ति 16:11', p.nakshatra.endLabel === '16:11', p.nakshatra.endLabel);
+  check('नक्षत्र समाप्ति 16:10 (VSOP87+ELP)', p.nakshatra.endLabel === '16:10', p.nakshatra.endLabel);
   check('व्यतीपात योग (16)', p.yoga.index === 16 && p.yoga.key === 'Vyatipata', JSON.stringify(p.yoga));
   check('बालव करण', p.karana.nameIdx === 2 && p.karana.key === 'Balava', JSON.stringify(p.karana));
   check('चन्द्र राशि मीन (11), सूर्य राशि धनु (8)', p.moonRashi === 11 && p.sunRashi === 8, `${p.moonRashi}/${p.sunRashi}`);
@@ -41,7 +41,7 @@ console.log('पंचांग इंजन:');
 }
 {
   const p = J.panchang({ year: 2024, month: 1, day: 25, tzOffset: 5.5, ...DELHI });
-  check('2024-01-25 पूर्णिमा (nameIdx 14) समाप्ति 23:25 (Meeus Ch.25)', p.tithi.index === 14 && p.tithi.nameIdx === 14 && p.tithi.endLabel === '23:25', JSON.stringify(p.tithi));
+  check('2024-01-25 पूर्णिमा (nameIdx 14) समाप्ति 23:24 (VSOP87+ELP)', p.tithi.index === 14 && p.tithi.nameIdx === 14 && p.tithi.endLabel === '23:24', JSON.stringify(p.tithi));
   check('2024-01-25 पुष्य (6) चरण 4', p.nakshatra.index === 6 && p.nakshatra.pada === 4, JSON.stringify(p.nakshatra));
   check('2024-01-25 विष्कुम्भ योग, विष्टि करण', p.yoga.index === 0 && p.yoga.key === 'Vishkambha' && p.karana.nameIdx === 7 && p.karana.key === 'Vishti', JSON.stringify([p.yoga, p.karana]));
 }
@@ -79,16 +79,16 @@ console.log('\nसाढ़े साती व शनि गोचर इंज
   check('saturnLon = planetSidereal("saturn")', Math.abs(s.saturnLon - sat) < 1e-9);
   const tl2 = J.saturnIngresses(2025, 2033);
   const e1 = tl2.find(e => ymd(e.date) === '2025-03-29');
-  const e2 = tl2.find(e => ymd(e.date) === '2027-06-03');
+  const e2 = tl2.find(e => ymd(e.date) === '2027-06-02');
   check('शनि मीन प्रवेश 2025-03-29', !!e1 && e1.rashi === 11, e1 ? e1.rashi : '—');
-  check('शनि मेष प्रवेश 2027-06-03', !!e2 && e2.rashi === 0, e2 ? e2.rashi : '—');
+  check('शनि मेष प्रवेश 2027-06-02 UTC (VSOP87)', !!e2 && e2.rashi === 0, e2 ? e2.rashi : '—');
   check('गोचर सूची समय-क्रम में व राशि बदलती है', tl2.length >= 6 && tl2.every((e, i) => i === 0 || e.jd > tl2[i - 1].jd) && tl2.every((e, i) => i === 0 || e.rashi !== tl2[i - 1].rashi));
 
   const tl = J.saturnIngresses(1985, 2070);
   const plan = J.sadeSatiPlan(0, tl);
   const ss = plan.sadeSati.find(p => p.start.getUTCFullYear() === 2025);
   check('मेष साढ़े साती 2025-03-29 → 2032-05-30', !!ss && ymd(ss.start) === '2025-03-29' && ymd(ss.end) === '2032-05-30', ss ? `${ymd(ss.start)}→${ymd(ss.end)}` : '—');
-  check('शिखर 2027-06-03, अस्त 2029-08-08', !!ss && ymd(ss.peakStart) === '2027-06-03' && !!ss.settingStart && ymd(ss.settingStart) === '2029-08-08', ss ? `${ss.peakStart && ymd(ss.peakStart)} / ${ss.settingStart && ymd(ss.settingStart)}` : '—');
+  check('शिखर 2027-06-02 UTC, अस्त 2029-08-08', !!ss && ymd(ss.peakStart) === '2027-06-02' && !!ss.settingStart && ymd(ss.settingStart) === '2029-08-08', ss ? `${ss.peakStart && ymd(ss.peakStart)} / ${ss.settingStart && ymd(ss.settingStart)}` : '—');
   check('साढ़े साती अवधि ~7.2–8 वर्ष', plan.sadeSati.every(p => { const y = (p.endJd - p.startJd) / 365.2425; return y > 7 && y < 8.2; }), plan.sadeSati.map(p => ((p.endJd - p.startJd) / 365.2425).toFixed(2)).join(','));
   check('ढैया अवधियाँ मौजूद, चरण dhaiya1/dhaiya2', plan.dhaiyas.length >= 3 && plan.dhaiyas.every(p => p.phase === 'dhaiya1' || p.phase === 'dhaiya2'));
   check('ढैया अवधि ~2–3.5 वर्ष', plan.dhaiyas.every(p => { const y = (p.endJd - p.startJd) / 365.2425; return y > 2 && y < 3.5; }), plan.dhaiyas.map(p => ((p.endJd - p.startJd) / 365.2425).toFixed(2)).join(','));
@@ -247,7 +247,7 @@ for (const { lang, prefix } of LANGS) {
       check('सार में 5 stat, 07:14 व 17:48', (stats.match(/class="stat"/g) || []).length === 5 && stats.includes('07:14') && stats.includes('17:48'));
       check('सार में चुनी भाषा के लेबल', stats.includes(P.sunrise) && stats.includes(P.sunRashi) && stats.includes(K.rashis[11]) && stats.includes(K.rashis[8]), stats.slice(0, 120));
       check('मुख्य तालिका 4 पंक्तियाँ (तिथि/नक्षत्र/योग/करण)', (core.match(/<tr>/g) || []).length === 4, String((core.match(/<tr>/g) || []).length));
-      check('तिथि नवमी व नक्षत्र उत्तरा भाद्रपद स्थानीय नाम में', core.includes(K.nakshatras[25]) && core.includes('23:16') && core.includes('16:11'), core.slice(0, 160));
+      check('तिथि नवमी व नक्षत्र उत्तरा भाद्रपद स्थानीय नाम में', core.includes(K.nakshatras[25]) && core.includes('23:15') && core.includes('16:10'), core.slice(0, 160));
       check('राहु/यम/गुलिक/अभिजित 4 पंक्तियाँ, अभिजित gold', (kaal.match(/class="time-row[ "]/g) || []).length === 4 && (kaal.match(/time-row--gold/g) || []).length === 1, String((kaal.match(/class="time-row[ "]/g) || []).length));
       check('काल खंड HH:MM में (दशमलव घंटे नहीं), राहु 11:12–12:31', (kaal.match(/\d{2}:\d{2} – \d{2}:\d{2}/g) || []).length === 4 && kaal.includes('11:12 – 12:31') && !/\d\.\d{6}/.test(kaal));
       check('चौघड़िया 8 कार्ड, 3 शुभ 5 अशुभ', (chog.match(/class="chog /g) || []).length === 8 && (chog.match(/chog--good/g) || []).length === 3 && (chog.match(/chog--bad/g) || []).length === 5, `${(chog.match(/chog--good/g) || []).length}/${(chog.match(/chog--bad/g) || []).length}`);
@@ -814,6 +814,15 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   const mm = kpApiMod.computeMobileMathFromText('Mera number 9876543210 lucky hai kya?', { multiSystem: { numerology: { mulank: 5, bhagyank: 6 } } });
   check('computeMobileMathFromText: exact 9876543210 => 45/9 Mars vs Mulank 5',
     mm && mm.digits === '9876543210' && mm.compound === 45 && mm.root === 9 && mm.planet === 'Mars' && mm.vsMulank === '5->neutral');
+
+  // astronomy-engine (VSOP87 + ELP/MPP02) integration check
+  const AE = require('astronomy-engine');
+  const chkDate = new Date('2026-12-22T21:30:00Z');
+  const chkJd = A.toJulian(chkDate);
+  check('astronomy-engine active in astro.js (VSOP87+ELP)', A.ephemerisEngine() === 'astronomy-engine (VSOP87+ELP)');
+  check('astronomy-engine Sun & Moon exact match (< 0.0005°)',
+    Math.abs(A.sunTropical(chkJd) - AE.SunPosition(chkDate).elon) < 0.0005 &&
+    Math.abs(A.moonTropical(chkJd) - AE.EclipticGeoMoon(chkDate).lon) < 0.0005);
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

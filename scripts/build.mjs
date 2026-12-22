@@ -486,7 +486,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     isHome: true
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- राशिफल हब ---------------- */
@@ -836,7 +836,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- नक्षत्र पेज ---------------- */
@@ -1075,6 +1075,7 @@ const PAKSHA_HI = ['शुक्ल पक्ष', 'कृष्ण पक्ष
 
 function withToolsScripts(html, pageScript) {
   return html.replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n' +
     '<script src="/assets/js/astro.js" defer></script>\n' +
     '<script src="/assets/js/jyotish.js" defer></script>\n' +
     '<script src="/assets/js/kundli-i18n.js" defer></script>\n' +

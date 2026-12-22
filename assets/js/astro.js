@@ -5,10 +5,37 @@
  * पेशेवर फलादेश हेतु पूर्ण ephemeris से मिलान आवश्यक है।
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Astro = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(typeof self !== 'undefined' ? self : globalThis);
+  else root.Astro = factory(root);
+})(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
+
+  function getAE() {
+    if (root && root.Astronomy && typeof root.Astronomy.GeoVector === 'function') return root.Astronomy;
+    if (typeof globalThis !== 'undefined' && globalThis.Astronomy && typeof globalThis.Astronomy.GeoVector === 'function') return globalThis.Astronomy;
+    if (typeof require === 'function') {
+      try {
+        var mod = require('astronomy-engine');
+        if (mod && typeof mod.GeoVector === 'function') return mod;
+      } catch (e) {}
+    }
+    return null;
+  }
+  var AE_BODIES = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn' };
+  function aeTropicalLon(key, jd) {
+    var AE = getAE();
+    if (!AE || !AE_BODIES[key]) return null;
+    try {
+      var date = new Date((jd - 2440587.5) * 86400000);
+      if (key === 'sun') return norm360(AE.SunPosition(date).elon);
+      if (key === 'moon') return norm360(AE.EclipticGeoMoon(date).lon);
+      var vec = AE.GeoVector(AE_BODIES[key], date, true);
+      return norm360(AE.Ecliptic(vec).elon);
+    } catch (e) { return null; }
+  }
+  function ephemerisEngine() {
+    return getAE() ? 'astronomy-engine (VSOP87+ELP)' : 'meeus-fallback';
+  }
 
   var RAD = Math.PI / 180;
   var RASHIS = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
@@ -97,8 +124,10 @@
     return -20 + 32 * u * u;
   }
 
-  // Meeus Ch. 25 high-precision apparent solar longitude (~3″ accuracy)
+  // सूर्य उष्णकटिबंधीय देशांतर (astronomy-engine VSOP87 प्राथमिक, Meeus Ch. 25 फॉलबैक)
   function sunTropical(jd) {
+    var ae = aeTropicalLon('sun', jd);
+    if (ae !== null) return ae;
     var t = (jd - 2451545.0) / 36525.0;
     var L0 = norm360(280.46646 + 36000.76983 * t + 0.0003032 * t * t);
     var M = norm360(357.52911 + 35999.05029 * t - 0.0001537 * t * t) * RAD;
@@ -175,6 +204,8 @@ var MOON_LR = [
 ];
 
   function moonTropical(jd) {
+    var ae = aeTropicalLon('moon', jd);
+    if (ae !== null) return ae;
     var t = (jd - 2451545.0) / 36525;
     var Lp = 218.3164477 + (481267.88123421 + (-0.0015786 + (1 / 538841 - t / 65194000) * t) * t) * t;
     var D = 297.8501921 + (445267.1114034 + (-0.0018819 + (1 / 545868 - t / 113065000) * t) * t) * t;
@@ -367,6 +398,8 @@ var MOON_LR = [
 
   var PLANET_KEYS = { sun: 'सूर्य', moon: 'चन्द्र', mars: 'मंगल', mercury: 'बुध', jupiter: 'गुरु', venus: 'शुक्र', saturn: 'शनि' };
   function planetTropical(key, jd) {
+    var ae = aeTropicalLon(key, jd);
+    if (ae !== null) return ae;
     var d = jd - 2451543.5;
     if (key === 'sun') return sunTropical(jd);
     if (key === 'moon') return moonTropical(jd);
@@ -403,11 +436,11 @@ var MOON_LR = [
     var raw = [
       { name: 'सूर्य', abbr: 'सू', lon: sunLon, speed: 'मध्यम', nature: 'आत्मा, पिता, साहस', key: 'sun' },
       { name: 'चन्द्र', abbr: 'चं', lon: moonLon, speed: 'शीघ्र', nature: 'मन, माता, भावना', key: 'moon' },
-      { name: 'मंगल', abbr: 'मं', lon: norm360(planetGeoLon('मंगल', d) - ayan), speed: 'मध्यम', nature: 'ऊर्जा, साहस, भाई', key: 'mars' },
-      { name: 'बुध', abbr: 'बु', lon: norm360(planetGeoLon('बुध', d) - ayan), speed: 'शीघ्र', nature: 'बुद्धि, वाणी, व्यापार', key: 'mercury' },
-      { name: 'गुरु', abbr: 'गु', lon: norm360(planetGeoLon('गुरु', d) - ayan), speed: 'धीमा', nature: 'ज्ञान, भाग्य, गुरु', key: 'jupiter' },
-      { name: 'शुक्र', abbr: 'शु', lon: norm360(planetGeoLon('शुक्र', d) - ayan), speed: 'मध्यम', nature: 'प्रेम, कला, सुख', key: 'venus' },
-      { name: 'शनि', abbr: 'श', lon: norm360(planetGeoLon('शनि', d) - ayan), speed: 'धीमा', nature: 'कर्म, अनुशासन, धैर्य', key: 'saturn' },
+      { name: 'मंगल', abbr: 'मं', lon: norm360(planetTropical('mars', jd) - ayan), speed: 'मध्यम', nature: 'ऊर्जा, साहस, भाई', key: 'mars' },
+      { name: 'बुध', abbr: 'बु', lon: norm360(planetTropical('mercury', jd) - ayan), speed: 'शीघ्र', nature: 'बुद्धि, वाणी, व्यापार', key: 'mercury' },
+      { name: 'गुरु', abbr: 'गु', lon: norm360(planetTropical('jupiter', jd) - ayan), speed: 'धीमा', nature: 'ज्ञान, भाग्य, गुरु', key: 'jupiter' },
+      { name: 'शुक्र', abbr: 'शु', lon: norm360(planetTropical('venus', jd) - ayan), speed: 'मध्यम', nature: 'प्रेम, कला, सुख', key: 'venus' },
+      { name: 'शनि', abbr: 'श', lon: norm360(planetTropical('saturn', jd) - ayan), speed: 'धीमा', nature: 'कर्म, अनुशासन, धैर्य', key: 'saturn' },
       { name: 'राहु', abbr: 'रा', lon: rahuLon, speed: 'वक्री (छाया)', nature: 'महत्वाकांक्षा, भ्रम', key: 'rahu' },
       { name: 'केतु', abbr: 'के', lon: ketuLon, speed: 'वक्री (छाया)', nature: 'वैराग्य, अध्यात्म', key: 'ketu' }
     ];
@@ -494,6 +527,7 @@ var MOON_LR = [
     norm360: norm360,
     nutation: nutation,
     obliquityTrue: obliquityTrue,
-    deltaT: deltaT
+    deltaT: deltaT,
+    ephemerisEngine: ephemerisEngine
   };
 });
