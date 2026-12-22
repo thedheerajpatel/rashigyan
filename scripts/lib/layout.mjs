@@ -177,12 +177,12 @@ export function page(opts) {
 <link rel="canonical" href="${canonical}">
 ${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#fcfbf7">
+<meta name="theme-color" content="#ede9fe">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${t.brand}">
 <meta property="og:title" content="${fullTitle}">
@@ -260,6 +260,7 @@ ${localizeLinks(content, lang)}
     </div>
   </div>
 </dialog>
+${pathKey.startsWith('/kp-chat') ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}" title="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>`;

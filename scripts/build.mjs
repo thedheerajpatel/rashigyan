@@ -280,6 +280,7 @@ function homePage(L) {
     </div>
 
     <div class="hq-card" aria-label="${qfLabels.title}">
+      <span class="hq-float-badge">${L.lang === 'hi' ? '✦ 100% मुफ़्त' : (L.lang === 'hg' ? '✦ FREE · NO LOGIN' : '✦ FREE · NO LOGIN')}</span>
       <div class="hq-tabs" role="tablist">
         <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">${qfLabels.tabBirth}</button>
         <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">${qfLabels.tabHorary}</button>
@@ -335,6 +336,62 @@ function homePage(L) {
         </form>
       </div>
       <p class="hq-note">${qfLabels.note}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight mod-flow-sec" aria-label="How it works">
+  <div class="wrap">
+    <div class="mod-shell">
+      <div class="mod-steps">
+        <div class="mod-step">
+          <span class="mod-step__num">1</span>
+          <div>
+            <strong>${L.lang === 'hi' ? 'जन्म विवरण डालें (या समय नहीं पता टिक करें)' : (L.lang === 'hg' ? 'Birth details daalein ya "No Time"' : 'Enter birth details (or "No Time")')}</strong>
+            <p>${L.lang === 'hi' ? 'दुनिया के किसी भी शहर के साथ — बिना लॉगिन।' : (L.lang === 'hg' ? 'Kisi bhi city se — bina login, 100% private.' : 'Any city worldwide — zero signup required.')}</p>
+          </div>
+        </div>
+        <div class="mod-step">
+          <span class="mod-step__num">2</span>
+          <div>
+            <strong>${L.lang === 'hi' ? '6+ ज्योतिष प्रणालियों का मिलान' : (L.lang === 'hg' ? '6+ systems ek saath check' : '6+ systems cross-checked')}</strong>
+            <p>${L.lang === 'hi' ? 'वैदिक, KP, नाड़ी, BNN, लाल किताब और अंक ज्योतिष।' : (L.lang === 'hg' ? 'Vedic, KP, Nadi, BNN, Lal Kitab & Numerology.' : 'Vedic, KP, Nadi, BNN, Lal Kitab & Numerology.')}</p>
+          </div>
+        </div>
+        <div class="mod-step">
+          <span class="mod-step__num">3</span>
+          <div>
+            <strong>${L.lang === 'hi' ? 'सीधा जवाब, समय व आसान उपाय' : (L.lang === 'hg' ? 'Seedha jawab, timing & upay' : 'Clear answer, timing & remedies')}</strong>
+            <p>${L.lang === 'hi' ? 'बोलकर पूछें, जवाब सुनें या PNG कार्ड शेयर करें।' : (L.lang === 'hg' ? 'Bolkar puchein, sunein ya PNG card share karein.' : 'Voice chat, read-aloud & shareable PNG cards.')}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mod-paths">
+        <a class="mod-path mod-path--mint" href="/kp-chat/?mode=birth">
+          <span class="mod-path__tag">${L.lang === 'hi' ? 'जन्म समय पता है' : (L.lang === 'hg' ? 'WITH BIRTH TIME' : 'WITH BIRTH TIME')}</span>
+          <strong>${L.lang === 'hi' ? '🎯 पूरा सटीक विश्लेषण' : (L.lang === 'hg' ? '🎯 Full Multi-System Report' : '🎯 Full Multi-System Report')}</strong>
+          <span>${L.lang === 'hi' ? 'सटीक तारीख़ें, D9/D10, SAV 337 और रत्न ऑडिट।' : (L.lang === 'hg' ? 'Exact timing, D9/D10, SAV 337 & safe gemstone check.' : 'Exact timing, D9/D10, SAV 337 & safe gemstone check.')}</span>
+        </a>
+        <a class="mod-path mod-path--amber" href="/kp-chat/?mode=birth&noTime=1">
+          <span class="mod-path__tag">${L.lang === 'hi' ? 'समय नहीं पता' : (L.lang === 'hg' ? 'NO BIRTH TIME?' : 'NO BIRTH TIME?')}</span>
+          <strong>${L.lang === 'hi' ? '🌙 BNN + चन्द्र + अंक ज्योतिष' : (L.lang === 'hg' ? '🌙 BNN + Chandra + Numerology' : '🌙 BNN + Moon + Numerology')}</strong>
+          <span>${L.lang === 'hi' ? 'बिना जन्म समय के भी करियर, विवाह व उपाय जानें।' : (L.lang === 'hg' ? 'Bina birth time ke bhi sahi direction aur easy upay.' : 'Accurate guidance even without exact birth time.')}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mod-trust-card">
+      <div class="mod-trust-head">
+        <h2>${L.lang === 'hi' ? 'असली ज्योतिष गणित पर आधारित' : (L.lang === 'hg' ? 'Real Astrology Math Par Based' : 'Built on Real Astronomical Math')}</h2>
+        <span class="mod-trust-pill">✦ ${L.lang === 'hi' ? '6+ प्रणालियाँ · 100% मुफ़्त' : '6+ Systems · 100% Free'}</span>
+      </div>
+      <div class="mod-stats">
+        <div class="mod-stat"><span aria-hidden="true">🪐</span><strong>6+</strong><small>${L.lang === 'hi' ? 'शास्त्रीय प्रणालियाँ' : (L.lang === 'hg' ? 'Classical Systems' : 'Classical Systems')}</small></div>
+        <div class="mod-stat"><span aria-hidden="true">📚</span><strong>474+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
+        <div class="mod-stat"><span aria-hidden="true">🔒</span><strong>100%</strong><small>${L.lang === 'hi' ? 'निजी · बिना लॉगिन' : (L.lang === 'hg' ? 'Private · No Login' : 'Private · No Login')}</small></div>
+        <div class="mod-stat"><span aria-hidden="true">🌐</span><strong>3</strong><small>${L.lang === 'hi' ? 'भाषाएँ (HI/EN/HG)' : (L.lang === 'hg' ? 'Languages (HI/EN/HG)' : 'Languages (HI/EN/HG)')}</small></div>
+      </div>
     </div>
   </div>
 </section>
