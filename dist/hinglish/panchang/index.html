@@ -394,6 +394,8 @@ strong { font-weight: 600; }
 .btn--dark:hover { color: #fff; background: var(--ink-2); }
 .btn--line { border-color: var(--line); background: #fff; color: var(--ink); }
 .btn--line:hover { border-color: var(--gold); color: var(--ink); }
+.btn--line-gold { color: var(--gold-2); border-color: rgba(234,182,74,.45); background: rgba(234,182,74,.08); }
+.btn--line-gold:hover { color: #fff; border-color: var(--gold-2); background: rgba(234,182,74,.18); }
 .btn--sm { padding: 9px 16px; font-size: .88rem; }
 .btn--block { width: 100%; }
 
@@ -410,7 +412,8 @@ strong { font-weight: 600; }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(180deg, #fffdf9 0%, #fffaf2 100%);
+  border: 1px solid var(--line); border-radius: var(--radius);
   padding: 22px; box-shadow: var(--shadow);
 }
 .card--flat { box-shadow: none; }
@@ -793,6 +796,55 @@ strong { font-weight: 600; }
 .place-item__coords { color: var(--muted); font-size: .76rem; white-space: nowrap; }
 .place-meta { display: block; min-height: 1.1em; font-size: .78rem; color: var(--green); font-weight: 600; }
 
+/* Astronomer's Instrument: Live Sky, Saved Charts, KP SVG, Tabs & Dasha */
+.t-num { font-variant-numeric: tabular-nums; }
+.live-sky-card { position: relative; overflow: hidden; border-color: rgba(200,146,42,.38); background: linear-gradient(160deg, #fffdf7 0%, #f8f0e1 100%); }
+.live-sky-card::after { content: ""; position: absolute; right: -44px; top: -44px; width: 170px; height: 170px; border-radius: 50%; border: 1px dashed rgba(200,146,42,.28); pointer-events: none; }
+.live-sky__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.live-sky__clock { text-align: right; }
+.live-sky__clock strong { display: block; font-family: var(--serif); font-size: clamp(1.4rem, 2.5vw, 1.85rem); color: var(--ink); line-height: 1.1; }
+.live-sky__clock small { font-size: .78rem; color: var(--muted); }
+.live-sky__lagna { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: rgba(255,255,255,.76); border: 1px solid var(--line); margin-bottom: 14px; }
+.live-sky__lagna span { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.live-sky__lagna strong { display: block; font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+.live-sky__lagna small { color: var(--maroon); font-weight: 600; font-size: .82rem; }
+.planet-table--compact th, .planet-table--compact td { padding: 6px 8px; font-size: .84rem; }
+.live-sky__foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.saved-bar { margin-bottom: 16px; }
+.saved-bar__head { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+.saved-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-chip { display: inline-flex; align-items: center; background: #fffdf8; border: 1px solid var(--line); border-radius: 999px; padding: 3px 6px 3px 4px; box-shadow: var(--shadow); }
+.saved-chip__btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 3px 6px; cursor: pointer; text-align: left; font-family: var(--sans); color: var(--ink); }
+.saved-chip__av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: var(--gold-2); font-size: .72rem; font-weight: 700; flex: 0 0 auto; }
+.saved-chip__info { display: flex; flex-direction: column; line-height: 1.15; }
+.saved-chip__info strong { font-size: .82rem; }
+.saved-chip__info small { font-size: .7rem; color: var(--muted); }
+.saved-chip__del { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 4px 6px; border-radius: 50%; }
+.saved-chip__del:hover { color: var(--maroon); background: rgba(139,42,60,.08); }
+
+.kp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; align-items: stretch; }
+.kp-chart-card { display: grid; place-items: center; padding: 14px; }
+.kp-svg { width: min(100%, 340px); height: auto; display: block; }
+.kpc-chart-wrap { display: grid; place-items: center; margin: 12px 0; }
+
+.kp-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-top: 20px; padding-bottom: 2px; }
+.kp-tabs::-webkit-scrollbar { display: none; }
+.kp-tab { position: relative; flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); font-family: var(--sans); font-weight: 600; font-size: .92rem; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+.kp-tab:hover { color: var(--ink); }
+.kp-tab[aria-selected="true"] { color: var(--ink); }
+.kp-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; border-block-end: 3px solid var(--gold); }
+
+.dba-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dba-card { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--paper); border: 1px solid var(--line); }
+.dba-card span { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.dba-card strong { display: block; font-family: var(--serif); font-size: 1.2rem; color: var(--ink); margin: 2px 0; }
+.dba-card small { font-size: .78rem; color: var(--maroon); font-weight: 600; }
+.is-active-row { background: rgba(234,182,74,.14); }
+.dba-bhuktis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dba-bhukti { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--paper); display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .82rem; }
+.dba-bhukti.is-active { border-color: var(--gold); background: rgba(234,182,74,.16); }
+
 /* Mobile quick dock (shown ≤1040px) */
 .dock { display: none; }
 @keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -884,6 +936,10 @@ strong { font-weight: 600; }
   .kpc-tables { grid-template-columns: 1fr; }
   .kpc-prompts { grid-template-columns: 1fr; }
   .kpc-composer-row { flex-direction: column; align-items: stretch; }
+  .live-sky__lagna { grid-template-columns: 1fr; }
+  .live-sky__clock { text-align: left; }
+  .kp-hero-grid { grid-template-columns: 1fr; }
+  .dba-cards, .dba-bhuktis { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) {
   .site-header__inner { gap: 5px; }
@@ -1067,6 +1123,7 @@ strong { font-weight: 600; }
 <script src="/assets/js/tools-i18n.js" defer></script>
 <script src="/assets/js/tools-common.js" defer></script>
 <script src="/assets/js/places.js" defer></script>
+<script src="/assets/js/kp-extra.js" defer></script>
 <script src="/assets/js/panchang.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 </body>

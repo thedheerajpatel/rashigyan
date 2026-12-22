@@ -207,6 +207,7 @@ function homePage(L) {
       <div class="hero__actions">
         <a class="btn btn--gold" href="/rashifal/">${h.cta1}</a>
         <a class="btn btn--ghost" href="/kundli/">${h.cta2}</a>
+        <a class="btn btn--line-gold" href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title}</a>
       </div>
       <div class="hero__trust">
         ${h.trust.map(x => `<span>${x}</span>`).join('\n        ')}
@@ -238,6 +239,12 @@ function homePage(L) {
       </div>
       <p class="today-card__note">${h.panchangNote}</p>
     </div>
+  </div>
+</section>
+
+<section class="section section--tight" aria-label="Live KP Sky">
+  <div class="wrap">
+    <div class="card live-sky-card" id="live-kp-sky"></div>
   </div>
 </section>
 
@@ -329,7 +336,8 @@ ${ctaBand(L.lang)}
     jsonLd,
     lang: L.lang,
     isHome: true
-  });
+  }).replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- राशिफल हब ---------------- */
@@ -941,6 +949,7 @@ function withToolsScripts(html, pageScript) {
     '<script src="/assets/js/tools-i18n.js" defer></script>\n' +
     '<script src="/assets/js/tools-common.js" defer></script>\n' +
     '<script src="/assets/js/places.js" defer></script>\n' +
+    '<script src="/assets/js/kp-extra.js" defer></script>\n' +
     `<script src="/assets/js/${pageScript}" defer></script>\n` +
     '<script src="/assets/js/site.js" defer></script>');
 }
@@ -1357,6 +1366,7 @@ function kpPage(L) {
   </div>
 </section>
 <div class="wrap">
+  <div class="saved-bar" id="kp-saved" hidden></div>
   <div class="card">
     <form id="kp-form" novalidate>
       <div class="form-grid form-grid--3">
@@ -1393,39 +1403,76 @@ function kpPage(L) {
       <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">${KP_CHAT_COPY[L.lang].chat.title} →</a>
       <span class="copy-status" id="kp-copied" role="status"></span>
     </div>
-    <div class="card">
-      <h2>${r.summaryTitle}</h2>
-      <div id="kp-summary"></div>
-    </div>
-    <div class="card" style="margin-top:18px">
-      <h2>${r.planetsTitle}</h2>
-      <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
-      <p class="form-note">${r.planetsNote}</p>
-    </div>
-    <div class="card" style="margin-top:18px">
-      <h2>${r.cuspsTitle}</h2>
-      <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
-      <p class="form-note" id="kp-cusp-note"></p>
-    </div>
-    <div class="grid grid--2" style="margin-top:18px">
+    <div class="kp-hero-grid">
       <div class="card">
-        <h2>${r.rpTitle}</h2>
-        <div class="chip-row" id="kp-rp-chips"></div>
-        <div class="kp-roles" id="kp-rp-roles"></div>
-        <p class="form-note">${r.rpNote}</p>
+        <h2>${r.summaryTitle}</h2>
+        <div id="kp-summary"></div>
       </div>
-      <div class="card">
-        <h2>${r.sigTitle}</h2>
-        <div class="field" style="max-width:180px">
-          <label for="kp-house">${r.houseLabel}</label>
-          <select id="kp-house">${houseOpts}</select>
+      <div class="card kp-chart-card">
+        <div id="kp-chart-svg"></div>
+      </div>
+    </div>
+
+    <div class="kp-tabs" role="tablist" aria-label="${c.crumb}">
+      <button class="kp-tab" type="button" role="tab" data-kp-tab="chart" aria-selected="true">${L.lang === 'hi' ? 'ग्रह व भाव कस्प' : 'Planets & Cusps'}</button>
+      <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">${L.lang === 'hi' ? 'RP व भाव-सूचक' : 'RP & Significators'}</button>
+      <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">${L.lang === 'hi' ? 'दशा (DBA)' : 'Dasha (DBA)'}</button>
+      <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">${L.lang === 'hi' ? 'लाइव गोचर' : 'Live Transit'}</button>
+    </div>
+
+    <div role="tabpanel" data-kp-panel="chart">
+      <div class="card" style="margin-top:14px">
+        <h2>${r.planetsTitle}</h2>
+        <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
+        <p class="form-note">${r.planetsNote}</p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>${r.cuspsTitle}</h2>
+        <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
+        <p class="form-note" id="kp-cusp-note"></p>
+      </div>
+    </div>
+
+    <div role="tabpanel" data-kp-panel="sig" hidden>
+      <div class="grid grid--2" style="margin-top:14px">
+        <div class="card">
+          <h2>${r.rpTitle}</h2>
+          <div class="chip-row" id="kp-rp-chips"></div>
+          <div class="kp-roles" id="kp-rp-roles"></div>
+          <p class="form-note">${r.rpNote}</p>
         </div>
-        <div id="kp-sig" style="margin-top:12px"></div>
-        <p class="form-note">${r.sigNote}</p>
+        <div class="card">
+          <h2>${r.sigTitle}</h2>
+          <div class="field" style="max-width:180px">
+            <label for="kp-house">${r.houseLabel}</label>
+            <select id="kp-house">${houseOpts}</select>
+          </div>
+          <div id="kp-sig" style="margin-top:12px"></div>
+          <p class="form-note">${r.sigNote}</p>
+        </div>
       </div>
     </div>
+
+    <div role="tabpanel" data-kp-panel="dasha" hidden>
+      <div class="card" style="margin-top:14px">
+        <h2>${L.lang === 'hi' ? 'KP विंशोत्तरी दशा · भुक्ति · अंतरा (DBA)' : 'KP Vimshottari Dasha · Bhukti · Antara'}</h2>
+        <div id="kp-dasha"></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" data-kp-panel="transit" hidden>
+      <div class="card" style="margin-top:14px">
+        <h2>${L.lang === 'hi' ? 'वर्तमान गोचर (Transit) बनाम जन्म प्लैसिडस भाव' : 'Live Transit (Gochar) vs Natal Placidus Houses'}</h2>
+        <div id="kp-transit"></div>
+      </div>
+    </div>
+
     <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
   </section>
+  <details class="card kpc-details" style="margin-top:18px">
+    <summary style="cursor:pointer;font-weight:600;color:var(--maroon)">${L.lang === 'hi' ? 'इस क्षण का लाइव KP आकाश देखें (Real-Time Sky)' : (L.lang === 'hg' ? 'Abhi ka Live KP Sky Dekhein' : 'View Real-Time Live KP Sky')}</summary>
+    <div id="kp-live-sky" style="margin-top:14px"></div>
+  </details>
 </div>
 ${adSlot('bottom', L.lang)}
 
@@ -1486,6 +1533,7 @@ function kpChatPage(L) {
   </div>
 </section>
 <div class="wrap">
+  <div class="saved-bar" id="kpc-saved" hidden></div>
   <div class="card">
     <div class="kpc-tabs" role="tablist" aria-label="${c.crumb}">
       <button class="kpc-tab is-active" type="button" role="tab" id="kpc-tab-birth" aria-selected="true" aria-controls="kpc-panel-birth">${c.modes.birth}</button>
@@ -1560,6 +1608,7 @@ function kpChatPage(L) {
       <div class="chip-row" id="kpc-summary-chips"></div>
       <details class="kpc-details">
         <summary>${ch.summaryToggle}</summary>
+        <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
         <div class="kpc-tables">
           <div class="table-scroll"><table class="planet-table" id="kpc-cusps-table"></table></div>
           <div class="table-scroll"><table class="planet-table" id="kpc-planets-table"></table></div>

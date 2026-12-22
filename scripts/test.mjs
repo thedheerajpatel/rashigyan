@@ -125,7 +125,7 @@ const hgKp = readHTML('hinglish/kp/index.html');
 const hiKpChat = readHTML('kp-chat/index.html');
 const enKpChat = readHTML('en/kp-chat/index.html');
 const hgKpChat = readHTML('hinglish/kp-chat/index.html');
-const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js', 'places.js']];
+const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js', 'places.js', 'kp-extra.js']];
 for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi sadesati', hiSS, 'sadesati.js'], ['en sadesati', enSS, 'sadesati.js'], ['hg sadesati', hgSS, 'sadesati.js'], ['hi numerology', hiNum, 'numerology.js'], ['en numerology', enNum, 'numerology.js'], ['hg numerology', hgNum, 'numerology.js'], ['hi kp', hiKp, 'kp.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js'], ['hi kp-chat', hiKpChat, 'kp-chat.js'], ['en kp-chat', enKpChat, 'kp-chat.js'], ['hg kp-chat', hgKpChat, 'kp-chat.js']]) {
   const all = [...toolScripts[0], own];
   const missingJs = all.filter(s => !html.includes(`<script src="/assets/js/${s}" defer></script>`));
@@ -152,6 +152,7 @@ check('KP AI Chat फ़ॉर्म व कॉपी (hi/en/hg)', hiKpChat.incl
 check('नए टूल पेज FAQPage + WebApplication JSON-LD', hiPanchang.includes('"FAQPage"') && hiPanchang.includes('"WebApplication"') && hiMilan.includes('"FAQPage"') && hiSS.includes('"FAQPage"') && hiNum.includes('"FAQPage"') && hiKp.includes('"FAQPage"') && hiKp.includes('"WebApplication"') && enKp.includes('"FAQPage"'));
 check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/panchang/"`) && enPanchang.includes(`rel="canonical" href="${ORIGIN}/en/panchang/"`) && enPanchang.includes(`hreflang="x-default" href="${ORIGIN}/panchang/"`) && enKp.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/kp/"`) && enKp.includes(`rel="canonical" href="${ORIGIN}/en/kp/"`) && enKp.includes(`hreflang="x-default" href="${ORIGIN}/kp/"`), ORIGIN);
 check('होम नेव में नए टूल लिंक (hi)', ['/milan/', '/panchang/', '/sadesati/', '/numerology/', '/kp/'].every(p => home.includes(`href="${p}"`)));
+check('होम पर लाइव KP आकाश कार्ड + KP AI बटन + KP चार्ट/दशा/गोचर', home.includes('id="live-kp-sky"') && home.includes('href="/kp-chat/"') && home.includes('kp-extra.js') && hiKp.includes('id="kp-chart-svg"') && hiKp.includes('id="kp-dasha"') && hiKp.includes('id="kp-transit"'));
 check('en होम नेव/फुटर में /en/ लिंक', ['/en/milan/', '/en/panchang/', '/en/sadesati/', '/en/numerology/', '/en/kp/'].every(p => enHome.includes(`href="${p}"`)));
 check('hinglish होम में /hinglish/ लिंक', ['/hinglish/milan/', '/hinglish/panchang/', '/hinglish/sadesati/', '/hinglish/numerology/', '/hinglish/kp/'].every(p => hgHome.includes(`href="${p}"`)));
 check('होम टूल्स ग्रिड में पंचांग/मिलान/साढ़े साती/अंक ज्योतिष/KP कार्ड', ['आज का पंचांग', 'कुंडली मिलान', 'साढ़े साती कैलकुलेटर', 'अंक ज्योतिष', 'KP ज्योतिष'].every(t => home.includes(t)));

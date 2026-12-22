@@ -99,4 +99,11 @@
       }
     }
   }
+
+  // होम पेज: लाइव KP आकाश कार्ड
+  var liveEl = document.getElementById('live-kp-sky');
+  if (liveEl && window.KpExtra && window.KpExtra.startLiveSky) {
+    var bodyLang = (document.body && document.body.getAttribute && document.body.getAttribute('data-lang')) || 'hi';
+    window.KpExtra.startLiveSky(liveEl, bodyLang);
+  }
 })();

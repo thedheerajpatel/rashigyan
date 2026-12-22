@@ -177,7 +177,8 @@ const SRC = {
   kp: src('kp.js'),
   kpChatI18n: src('kp-chat-i18n.js'),
   kpChat: src('kp-chat.js'),
-  places: src('places.js')
+  places: src('places.js'),
+  kpExtra: src('kp-extra.js')
 };
 // tools-i18n.js को एक बार चलाकर अपेक्षित संदेश निकालें
 const i18nBox = { window: {} };
@@ -602,6 +603,29 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   } finally {
     globalThis.fetch = origFetch3;
   }
+
+  // KpExtra: उत्तर भारतीय KP SVG, Transit, Live Sky और SavedCharts
+  const memStore = {};
+  const keWin = {
+    Astro: A,
+    Jyotish: J,
+    localStorage: {
+      getItem: k => memStore[k] || null,
+      setItem: (k, v) => { memStore[k] = String(v); }
+    }
+  };
+  new Function('window', SRC.kpExtra)(keWin);
+  const KE = keWin.KpExtra;
+  const sampleRes = J.kpChart({ year: 1994, month: 6, day: 12, hour: 6, minute: 30, ...DELHI });
+  const svg = KE.northChartSvg(sampleRes, 'hi');
+  check('KpExtra northChartSvg: 12 भाव व लग्न हाइलाइट', svg.includes('<svg') && svg.includes('kp-svg') && svg.includes('चं'));
+  const tr = KE.computeTransit(sampleRes, DELHI.lat, DELHI.lon, 5.5);
+  check('KpExtra computeTransit: 9 गोचर ग्रह वैध जन्म भाव 1–12 में', tr.length === 9 && tr.every(p => p.natalHouse >= 1 && p.natalHouse <= 12));
+  const liveBox = { innerHTML: '', dataset: {} };
+  KE.startLiveSky(liveBox, 'hg');
+  check('KpExtra startLiveSky: लाइव घड़ी, लग्न व RP रेंडर', liveBox.innerHTML.includes('LIVE SKY') && liveBox.innerHTML.includes('/kp-chat/') && liveBox.innerHTML.includes('<table'));
+  KE.SavedCharts.save({ name: 'Dheeraj Patel', dob: '1988-11-14', bt: '16:22', city: 'Laida' });
+  check('KpExtra SavedCharts localStorage सेव/लिस्ट', KE.SavedCharts.list().length === 1 && KE.SavedCharts.list()[0].name === 'Dheeraj Patel');
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

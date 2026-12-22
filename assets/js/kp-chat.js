@@ -39,6 +39,9 @@
   var chipsEl = document.getElementById('kpc-summary-chips');
   var cuspsTableEl = document.getElementById('kpc-cusps-table');
   var planetsTableEl = document.getElementById('kpc-planets-table');
+  var chartSvgEl = document.getElementById('kpc-chart-svg');
+  var savedEl = document.getElementById('kpc-saved');
+  var E = window.KpExtra;
   var shareBtn = document.getElementById('kpc-share');
   var copiedEl = document.getElementById('kpc-copied');
   var newChatBtn = document.getElementById('kpc-new-chat');
@@ -251,6 +254,9 @@
       }).join('');
       planetsTableEl.innerHTML = '<thead><tr>' + ph + '</tr></thead><tbody>' + pr + '</tbody>';
     }
+    if (chartSvgEl && E && E.northChartSvg) {
+      chartSvgEl.innerHTML = E.northChartSvg(res, lang);
+    }
   }
 
   function resetConversation() {
@@ -286,6 +292,13 @@
         resetConversation();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
+        if (E && E.SavedCharts) {
+          E.SavedCharts.save({
+            name: name, dob: bDateEl.value, bt: bTimeEl.value,
+            city: city, lat: place.lat, lon: place.lon, tz: place.tz
+          });
+          E.SavedCharts.render(savedEl, loadSavedBirth, lang);
+        }
         if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {
         alert(L.errCalc);
@@ -533,6 +546,26 @@
       } catch (e) {}
     });
   }
+
+  function loadSavedBirth(item) {
+    if (!item) return;
+    setMode('birth');
+    if (bNameEl) bNameEl.value = item.name || '';
+    if (bDateEl) bDateEl.value = item.dob || '';
+    if (bTimeEl) bTimeEl.value = item.bt || '10:00';
+    if (bCityEl) {
+      bCityEl.value = item.city || 'Delhi';
+      if (item.lat && item.lon && bCityEl.dataset) {
+        bCityEl.dataset.placeLabel = item.city;
+        bCityEl.dataset.lat = String(item.lat);
+        bCityEl.dataset.lon = String(item.lon);
+        if (item.tz) bCityEl.dataset.tz = item.tz;
+      }
+    }
+    loadBirthChart(true);
+  }
+
+  if (E && E.SavedCharts && savedEl) E.SavedCharts.render(savedEl, loadSavedBirth, lang);
 
   if (window.PlacePicker) {
     if (bCityEl) window.PlacePicker.attach(bCityEl);
