@@ -19,6 +19,8 @@ import {
 import { PAGES_HI } from './lib/pages-hi.mjs';
 import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
 import { KP_CHAT_COPY } from './lib/kp-chat-copy.mjs';
+import { NAKSHATRAS, MOBILE_TOTALS } from './lib/seo-batch3.mjs';
+import { nakshatraHubPage, nakshatraDetailPage, sadeSatiRashiPage, mobileTotalPage, compatHubPage, compatPairPage } from './lib/seo-pages.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
@@ -1982,6 +1984,12 @@ function sitemap() {
     ['/milan/', '0.85', 'monthly'],
     ['/numerology/', '0.95', 'weekly'],
     ['/sadesati/', '0.85', 'monthly'],
+    ...SLUGS.map(s => [`/sadesati/${s}/`, '0.8', 'monthly']),
+    ['/nakshatra/', '0.85', 'monthly'],
+    ...NAKSHATRAS.map(n => [`/nakshatra/${n.slug}/`, '0.78', 'monthly']),
+    ...MOBILE_TOTALS.map(m => [`/numerology/mobile-number/${m.n}/`, '0.82', 'monthly']),
+    ['/numerology/compatibility/', '0.85', 'monthly'],
+    ...Array.from({ length: 81 }, (_, k) => [`/numerology/compatibility/${Math.floor(k / 9) + 1}-and-${(k % 9) + 1}/`, '0.7', 'monthly']),
     ['/panchang/', '0.9', 'daily'],
     ['/kp/', '0.9', 'monthly'],
     ['/kp-chat/', '0.95', 'monthly'],
@@ -2031,7 +2039,23 @@ function build() {
     write(`${base}kundli/index.html`, kundliPage(L));
     write(`${base}milan/index.html`, milanPage(L));
     write(`${base}numerology/index.html`, numerologyPage(L));
+    write(`${base}numerology/compatibility/index.html`, compatHubPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }));
+    for (let a = 1; a <= 9; a++) {
+      for (let b = 1; b <= 9; b++) {
+        write(`${base}numerology/compatibility/${a}-and-${b}/index.html`, compatPairPage(L, a, b, { page, breadcrumbs, breadcrumbLd, ctaBand }));
+      }
+    }
+    MOBILE_TOTALS.forEach(item => write(`${base}numerology/mobile-number/${item.n}/index.html`, mobileTotalPage(L, item, { page, breadcrumbs, breadcrumbLd, ctaBand })));
+    write(`${base}nakshatra/index.html`, nakshatraHubPage(L, { page, breadcrumbs, breadcrumbLd, ctaBand }));
+    NAKSHATRAS.forEach((_, idx) => write(`${base}nakshatra/${NAKSHATRAS[idx].slug}/index.html`, nakshatraDetailPage(L, idx, { page, breadcrumbs, breadcrumbLd, ctaBand })));
     write(`${base}sadesati/index.html`, sadesatiPage(L));
+    const satNowJd = A.toJulian(TODAY);
+    const satTimeline = J.saturnIngresses(TODAY.getUTCFullYear() - 5, TODAY.getUTCFullYear() + 35);
+    SLUGS.forEach((slug, rIdx) => {
+      const liveSs = J.sadeSati(rIdx, satNowJd) || {};
+      const plan = J.sadeSatiPlan(rIdx, satTimeline) || {};
+      write(`${base}sadesati/${slug}/index.html`, sadeSatiRashiPage(L, rIdx, slug, { phase: liveSs.phase, sadeSatis: plan.sadeSati || [] }, { page, breadcrumbs, breadcrumbLd, ctaBand }));
+    });
     write(`${base}panchang/index.html`, panchangPage(L));
     write(`${base}kp/index.html`, kpPage(L));
     write(`${base}kp-chat/index.html`, kpChatPage(L));
