@@ -143,6 +143,7 @@
         return {
           planet: cap(p.key),
           house: p.house,
+          ownedHouses: p.ownedHouses || [],
           deg: dms(p.lon, true),
           sign: EN_RASHIS[p.rashi],
           signLord: cap(p.signLord),
@@ -150,7 +151,25 @@
           starLord: cap(p.starLord),
           subLord: cap(p.subLord),
           subSubLord: cap(p.subSubLord),
+          tenancy: p.untenanted ? 'Untenanted' : 'Tenanted',
+          tenantedBy: (p.tenantedBy || []).map(cap),
           retrograde: !!p.retro
+        };
+      }),
+      planetScripts: (res.scripts || []).map(function (sc) {
+        return {
+          planet: cap(sc.key),
+          status: sc.untenanted ? 'Untenanted (strong direct results)' : 'Tenanted by ' + sc.tenantedBy.map(cap).join(', '),
+          retrograde: !!sc.retro,
+          occupiedHouse: sc.house,
+          ownedHouses: sc.owned,
+          level1_planetGivesHouses: sc.planetHouses,
+          level2_starLord: cap(sc.starLord) + (sc.starLordUntenanted ? ' [Untenanted]' : ' [Tenanted]'),
+          level2_starLordGivesHouses: sc.starLordHouses,
+          level3_subLord: cap(sc.subLord) + (sc.subLordUntenanted ? ' [Untenanted]' : ' [Tenanted]'),
+          level3_subLordGivesHouses: sc.subLordHouses,
+          subSubLord: cap(sc.subSubLord),
+          combinedNetHouses: sc.netHouses
         };
       }),
       significators: res.sig.map(function (s) {

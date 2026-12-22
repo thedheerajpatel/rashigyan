@@ -545,13 +545,77 @@
         c: uniq([starOf(lord)]), d: [lord]
       };
     });
+    function sortNum(list) {
+      return uniq(list).sort(function (a, b) { return a - b; });
+    }
+    var ownedMap = {};
+    KP_PLANETS.forEach(function (k) { ownedMap[k] = []; });
+    cusps.forEach(function (c) {
+      if (ownedMap[c.signLord]) ownedMap[c.signLord].push(c.house);
+    });
+    var tenantedMap = {};
+    KP_PLANETS.forEach(function (k) { tenantedMap[k] = []; });
+    planets.forEach(function (p) {
+      if (tenantedMap[p.starLord]) tenantedMap[p.starLord].push(p.key);
+    });
+    function directHousesOf(key) {
+      var pl = byKey[key];
+      if (!pl) return [];
+      var list = [pl.house].concat(ownedMap[key] || []);
+      // राहु/केतु: स्थित भाव + युति (<=6°) + राशि स्वामी + नक्षत्र स्वामी के प्रतिनिधि भाव
+      if (key === 'rahu' || key === 'ketu') {
+        var sLord = byKey[pl.signLord];
+        if (sLord) list = list.concat([sLord.house], ownedMap[sLord.key] || []);
+        var stLord = byKey[pl.starLord];
+        if (stLord) list = list.concat([stLord.house], ownedMap[stLord.key] || []);
+        planets.forEach(function (other) {
+          if (other.key !== key && other.key !== 'rahu' && other.key !== 'ketu' && other.house === pl.house) {
+            var diff = Math.abs(norm360(other.lon - pl.lon));
+            if (diff > 180) diff = 360 - diff;
+            if (diff <= 6) list = list.concat(ownedMap[other.key] || []);
+          }
+        });
+      }
+      return sortNum(list);
+    }
+    var scripts = planets.map(function (p) {
+      var own = sortNum(ownedMap[p.key] || []);
+      var tenBy = sortP(tenantedMap[p.key] || []);
+      var pHouses = directHousesOf(p.key);
+      var slHouses = directHousesOf(p.starLord);
+      var subHouses = directHousesOf(p.subLord);
+      var netHouses = sortNum(pHouses.concat(slHouses, subHouses));
+      p.ownedHouses = own;
+      p.tenantedBy = tenBy;
+      p.tenanted = tenBy.length > 0;
+      p.untenanted = !p.tenanted;
+      p.script = { planet: pHouses, starLord: slHouses, subLord: subHouses, net: netHouses };
+      return {
+        key: p.key,
+        house: p.house,
+        owned: own,
+        tenantedBy: tenBy,
+        tenanted: p.tenanted,
+        untenanted: p.untenanted,
+        retro: !!p.retro,
+        starLord: p.starLord,
+        starLordUntenanted: (tenantedMap[p.starLord] || []).length === 0,
+        subLord: p.subLord,
+        subLordUntenanted: (tenantedMap[p.subLord] || []).length === 0,
+        subSubLord: p.subSubLord,
+        planetHouses: pHouses,
+        starLordHouses: slHouses,
+        subLordHouses: subHouses,
+        netHouses: netHouses
+      };
+    });
     var nodes = ['rahu', 'ketu'].map(function (k) {
       var p = byKey[k];
       return { key: k, house: p.house, signLord: p.signLord, starLord: p.starLord, subLord: p.subLord, subSubLord: p.subSubLord };
     });
     return {
       jd: jd, ayanamsa: ayan, ayanLahiri: A.ayanamsa(jd), fallback: fallback,
-      cusps: cusps, planets: planets, sig: sig, nodes: nodes
+      cusps: cusps, planets: planets, sig: sig, scripts: scripts, nodes: nodes
     };
   }
 

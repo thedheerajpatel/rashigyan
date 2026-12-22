@@ -637,6 +637,11 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   const sampleRes = J.kpChart({ year: 1994, month: 6, day: 12, hour: 6, minute: 30, ...DELHI });
   const svg = KE.northChartSvg(sampleRes, 'hi');
   check('KpExtra northChartSvg: 12 भाव व लग्न हाइलाइट', svg.includes('<svg') && svg.includes('kp-svg') && svg.includes('चं'));
+  check('KP 3-Level Script + Tenanted/Untenanted: 9 ग्रह व वैध भाव 1–12',
+    Array.isArray(sampleRes.scripts) && sampleRes.scripts.length === 9 &&
+    sampleRes.scripts.every(s => s.untenanted === (s.tenantedBy.length === 0) && s.tenanted === !s.untenanted &&
+      s.planetHouses.length >= 1 && s.planetHouses.every(h => h >= 1 && h <= 12) &&
+      s.starLordHouses.length >= 1 && s.subLordHouses.length >= 1));
   const tr = KE.computeTransit(sampleRes, DELHI.lat, DELHI.lon, 5.5);
   check('KpExtra computeTransit: 9 गोचर ग्रह वैध जन्म भाव 1–12 में', tr.length === 9 && tr.every(p => p.natalHouse >= 1 && p.natalHouse <= 12));
   const liveBox = { innerHTML: '', dataset: {} };
