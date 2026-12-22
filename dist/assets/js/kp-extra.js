@@ -60,18 +60,18 @@
     });
     var title = lang === 'hi' ? 'KP प्लैसिडस भाव चक्र' : (lang === 'hg' ? 'KP Placidus Bhava Chakra' : 'KP Placidus House Chart');
     var s = '<svg class="kp-svg" viewBox="0 0 420 420" role="img" aria-label="' + esc(title) + '">';
-    s += '<defs><linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f7efe0"/></linearGradient></defs>';
-    s += '<rect x="4" y="4" width="412" height="412" fill="url(#kpBg)" stroke="#c8922a" stroke-width="2" rx="10"/>';
+    s += '<defs><linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#11131b"/><stop offset="100%" stop-color="#0b0c12"/></linearGradient></defs>';
+    s += '<rect x="4" y="4" width="412" height="412" fill="url(#kpBg)" stroke="rgba(202,165,96,.65)" stroke-width="1.5" rx="4"/>';
     // Highlight Lagna diamond
-    s += '<polygon points="210,4 313,107 210,210 107,107" fill="rgba(200,146,42,.08)"/>';
-    s += '<g stroke="#9a7228" stroke-width="1.25" opacity=".88">';
+    s += '<polygon points="210,4 313,107 210,210 107,107" fill="rgba(202,165,96,.10)"/>';
+    s += '<g stroke="rgba(202,165,96,.48)" stroke-width="1.1">';
     s += '<line x1="4" y1="4" x2="416" y2="416"/><line x1="416" y1="4" x2="4" y2="416"/>';
     s += '<path d="M210 4 L416 210 L210 416 L4 210 Z" fill="none"/>';
     s += '</g>';
     for (var h = 0; h < 12; h++) {
       var sp = SIGN_POS[h], cp = HOUSE_CENTER[h];
       var rashiNum = (res.cusps[h].rashi % 12) + 1;
-      s += '<text x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="700" fill="#8b2a3c" opacity=".82">' + rashiNum + '</text>';
+      s += '<text x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="500" font-family="JetBrains Mono, monospace" fill="#caa560" opacity=".88">' + rashiNum + '</text>';
       var list = byHouse[h + 1] || [];
       if (list.length) {
         var cols = list.length > 3 ? 2 : 1;
@@ -82,7 +82,7 @@
           var xOff = cols === 2 ? (col === 0 ? -24 : 24) : 0;
           var yOff = (row - (totalRows - 1) / 2) * 16;
           var isR = pl.indexOf('(R)') !== -1;
-          s += '<text x="' + (cp[0] + xOff) + '" y="' + (cp[1] + yOff) + '" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="' + (isR ? '#8b2a3c' : '#14122b') + '">' + esc(pl) + '</text>';
+          s += '<text x="' + (cp[0] + xOff) + '" y="' + (cp[1] + yOff) + '" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="500" font-family="JetBrains Mono, monospace" fill="' + (isR ? '#de9296' : '#f2ece0') + '">' + esc(pl) + '</text>';
         });
       }
     }

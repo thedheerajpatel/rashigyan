@@ -167,14 +167,17 @@ function homePage(L) {
   const pan = todayPanchang(L);
   const sl = L.copy.panchang.staticLabels;
   const wheel = (() => {
-    const map = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 10, 7: 4, 8: 11, 11: 5, 12: 9, 13: 8, 14: 7, 15: 6 };
-    let out = '';
-    for (let i = 0; i < 16; i++) {
-      if (map[i] === undefined) { out += '<span class="wheel__cell wheel__cell--empty" aria-hidden="true"></span>'; continue; }
-      const idx = map[i], r = L.rashis[idx], name = dispName(L, r);
-      out += `<a class="wheel__cell wheel__cell--link" href="/rashifal/${SLUGS[idx]}/" aria-label="${name} ${L.rashifalWord}"><span class="wheel__sym" aria-hidden="true">${r.symbol}</span><small>${name}</small></a>`;
-    }
-    return `<nav class="wheel" aria-label="${h.rashiH2}">${out}<div class="wheel__center" aria-hidden="true"><span>${h.wheel[0]}<small>${h.wheel[1]}</small></span></div></nav>`;
+    const links = L.rashis.map((r, idx) => {
+      const name = dispName(L, r);
+      const num = String(idx + 1).padStart(2, '0');
+      return `<a class="wheel__cell wheel__cell--link" href="/rashifal/${SLUGS[idx]}/" aria-label="${name} ${L.rashifalWord}"><span class="wheel__num" aria-hidden="true">${num}</span><small>${name}</small></a>`;
+    }).join('');
+    return `<div class="astrolabe-stage">
+      <div class="astrolabe-frame">
+        <img src="/assets/img/astrolabe.jpg" width="880" height="880" fetchpriority="high" decoding="async" alt="Sidereal brass armillary astrolabe" class="astrolabe-img">
+      </div>
+      <nav class="wheel" aria-label="${h.rashiH2}">${links}</nav>
+    </div>`;
   })();
 
   const rashiCards = L.rashis.map((r, i) => {
@@ -254,7 +257,7 @@ function homePage(L) {
         <p>${h.toolsP}</p>
       </div>
     </div>
-    <div class="grid grid--3">${tools}</div>
+    <div class="grid grid--3 tool-matrix">${tools}</div>
   </div>
 </section>
 
