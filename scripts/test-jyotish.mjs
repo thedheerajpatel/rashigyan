@@ -578,10 +578,44 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
     check('kp-chat.js ?mode=horary&h=108 ऑटो-लोड', chatAlerts.length === 0 && chatEls['kpc-workspace'].hidden === false && chatEls['kpc-chart-status'].textContent.includes('#108') && chatEls['kpc-cusps-table'].innerHTML.includes('<tr>'), chatEls['kpc-chart-status'].textContent);
     chatEls['kpc-input'].value = 'Job kab milegi?';
     await chatEls['kpc-chat-form']._handlers.submit({ preventDefault() {} });
-    check('kp-chat.js चैट सबमिट → ग्राउंडेड Horary JSON + AI उत्तर रेंडर', !!sentPayload && sentPayload.mode === 'horary' && sentPayload.chart.horary.number === 108 && sentPayload.chart.cusps.length === 12 && chatEls['kpc-messages'].children.some(m => !m._removed && m.className.includes('kpc-msg--ai')) && chatEls['kpc-error'].hidden === true);
+    check('kp-chat.js चैट सबमिट → ग्राउंडेड Horary JSON + AI उत्तर रेंडर', !!sentPayload && sentPayload.mode === 'horary' && sentPayload.chart.horary.number === 108 && sentPayload.chart.cusps.length === 12 && !!sentPayload.chart.fortuna && !!sentPayload.chart.d9Navamsa && !!sentPayload.chart.d10Dasamsa && !!sentPayload.chart.dasha.active.sookshma && !!sentPayload.chart.dasha.active.prana && !!sentPayload.chart.gemstoneAudit.byGoal && chatEls['kpc-messages'].children.some(m => !m._removed && m.className.includes('kpc-msg--ai')) && chatEls['kpc-error'].hidden === true);
+    check('kp-chat.js प्रो चिप्स (Fortuna + Sookshma) रेंडर', chatEls['kpc-summary-chips'].innerHTML.includes('Fortuna') && chatEls['kpc-summary-chips'].innerHTML.includes('Sookshma'));
   } finally {
     globalThis.fetch = origFetch2;
   }
+}
+
+/* ================= 3b. Pro KP Accuracy Engine (6 Upgrades) ================= */
+console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
+{
+  const jd0 = A.toJulian(new Date(Date.UTC(2000, 0, 1, 0, 0, 0)));
+  const aNew = J.kpAyanamsa(jd0, 'newcomb');
+  const aOld = J.kpAyanamsa(jd0, 'old');
+  const aStr = J.kpAyanamsa(jd0, 'straight');
+  check('KP Ayanamsa modes (newcomb / old / straight) भिन्न व सटीक', Math.abs(aNew - aOld - 0.0155) < 1e-6 && aStr > 23 && aStr < 24.5 && aStr !== aNew, `${aNew.toFixed(4)}/${aOld.toFixed(4)}/${aStr.toFixed(4)}`);
+
+  const pIn = { year: 1988, month: 11, day: 14, hour: 16, minute: 22, tzOffset: 5.5, lat: 21.74, lon: 84.08 };
+  const cMean = J.kpChart(pIn, { ayanamsaMode: 'newcomb', nodeMode: 'mean' });
+  const cTrue = J.kpChart(pIn, { ayanamsaMode: 'old', nodeMode: 'true' });
+  const rMean = cMean.planets.find(p => p.key === 'rahu').lon;
+  const rTrue = cTrue.planets.find(p => p.key === 'rahu').lon;
+  check('True Node vs Mean Node अंतर (0.01°–2.0°) + nodeMode फ्लैग', cMean.nodeMode === 'mean' && cTrue.nodeMode === 'true' && cTrue.ayanamsaMode === 'old' && Math.abs(rMean - rTrue) > 0.01 && Math.abs(rMean - rTrue) < 2.0, `${(rMean - rTrue).toFixed(4)}`);
+
+  check('Pars Fortuna (Fo) वैध भाव 1–12 व राशि/नक्षत्र/उप स्वामी', cMean.fortuna && cMean.fortuna.house >= 1 && cMean.fortuna.house <= 12 && !!cMean.fortuna.starLord && !!cMean.fortuna.subLord && typeof cMean.fortuna.isDayChart === 'boolean');
+  check('KP Aspects (0/60/90/120/180° orb सहित) व full Node Agents', Array.isArray(cMean.aspects) && cMean.aspects.length > 0 && cMean.aspects.every(a => [0, 60, 90, 120, 180].includes(a.angle) && a.orb >= 0 && a.orb <= 6) && !!cMean.nodeAgents.rahu.signLord && Array.isArray(cMean.nodeAgents.rahu.aspectedBy) && !!cMean.nodeAgents.ketu.starLord);
+  check('D9 Navamsa व D10 Dasamsa 9 ग्रह व लग्न राशि वैध', cMean.d9 && cMean.d9.planets.length === 9 && cMean.d9.ascSign >= 0 && cMean.d9.ascSign < 12 && cMean.d10 && cMean.d10.planets.length === 9 && cMean.d10.planets.every(p => p.house >= 1 && p.house <= 12));
+
+  const bg = cMean.gemstoneAudit.byGoal;
+  check('gemstoneAudit.byGoal (career/marriage/wealth/health)', bg && ['career', 'marriage', 'wealth', 'health'].every(k => bg[k] && bg[k].topPick && bg[k].topPick.stone.length > 0 && Array.isArray(bg[k].avoid)));
+
+  const moon = cMean.planets.find(p => p.key === 'moon');
+  const bMs = Date.UTC(1988, 10, 14, 16, 22) - 5.5 * 3600000;
+  const d5 = J.kpDasha(moon.lon, bMs, Date.UTC(2026, 11, 22, 12, 0));
+  check('5-Level Dasha: Sookshma व Prana (YYYY-MM-DD HH:MM IST)', !!d5.currentSookshma && !!d5.currentPrana && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(d5.currentSookshma.start) && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(d5.currentPrana.end), `${d5.currentSookshma && d5.currentSookshma.start} / ${d5.currentPrana && d5.currentPrana.end}`);
+
+  const rp = J.kpRuling(pIn);
+  const btr = J.kpBtrCheck(pIn, 10, rp.list.map(x => x.lord), { ayanamsaMode: 'newcomb' });
+  check('kpBtrCheck ±10 min: वैध विंडो व signLord/starLord/subLord/rpMatches', Array.isArray(btr) && btr.length >= 1 && btr.every(w => !!w.signLord && !!w.starLord && !!w.subLord && w.rpMatches >= 0 && w.rpMatches <= 3 && /^\d{2}:\d{2}$/.test(w.fromTime)), JSON.stringify(btr[0]));
 }
 
 /* ================= 4. PlacePicker व /api/places जाँच ================= */

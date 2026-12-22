@@ -1617,6 +1617,32 @@ function kpChatPage(L) {
             <datalist id="kpc-cities">${cities.map(x => `<option value="${x}"></option>`).join('')}</datalist>
           </div>
         </div>
+        <details class="kpc-key-box" style="margin-top:12px">
+          <summary>${L.lang === 'hi' ? 'प्रो KP सेटिंग्स (अयनांश, नोड, BTR ±10 मिनट)' : L.lang === 'hg' ? 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)' : 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)'}</summary>
+          <div class="form-grid form-grid--3" style="margin-top:10px">
+            <div class="field">
+              <label for="kpc-ayanamsa">${L.lang === 'hi' ? 'KP अयनांश' : 'KP Ayanamsa'}</label>
+              <select id="kpc-ayanamsa" name="ayanamsa">
+                <option value="newcomb" selected>KP Newcomb (Standard)</option>
+                <option value="old">KP Old (-56″)</option>
+                <option value="straight">KP Straight Line</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kpc-node-mode">${L.lang === 'hi' ? 'राहु / केतु नोड' : 'Rahu / Ketu Node'}</label>
+              <select id="kpc-node-mode" name="nodeMode">
+                <option value="mean" selected>Mean Node (KP Default)</option>
+                <option value="true">True Node (Osculating)</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px">
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600">
+                <input id="kpc-btr-toggle" type="checkbox" style="width:auto;margin:0">
+                <span>${L.lang === 'hi' ? 'BTR ±10 मि. जाँच' : 'BTR ±10 min check'}</span>
+              </label>
+            </div>
+          </div>
+        </details>
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
           <button class="btn btn--gold" type="submit">${l.loadBirth}</button>
           <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
