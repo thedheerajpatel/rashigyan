@@ -199,19 +199,19 @@
         eyebrow: 'लाइव आकाश · KP न्यूकॉम्ब', title: 'इस क्षण का लाइव KP चार्ट',
         asc: 'वर्तमान लग्न', rp: 'रूलिंग प्लैनेट्स (RP)', city: 'नई दिल्ली (IST)',
         cols: ['ग्रह', 'अंश', 'राशि', 'नक्षत्र स्वामी', 'उप स्वामी', 'उप-उप'],
-        ctaChat: 'इस समय पर KP AI से पूछें →', ctaKp: 'KP वर्कस्पेस खोलें →'
+        ctaChat: 'इस समय पर गुरु जी से पूछें →', ctaKp: 'पूरी रिपोर्ट खोलें →'
       },
       en: {
         eyebrow: 'LIVE SKY · KP NEWCOMB', title: 'Real-Time KP Sky Instrument',
         asc: 'Ascendant Now', rp: 'Ruling Planets (RP)', city: 'New Delhi (IST)',
         cols: ['Planet', 'Deg', 'Sign', 'Star', 'Sub', 'Sub-Sub'],
-        ctaChat: 'Ask KP AI About Right Now →', ctaKp: 'Open KP Workspace →'
+        ctaChat: 'Ask Guru Ji About Right Now →', ctaKp: 'Open Full Report →'
       },
       hg: {
         eyebrow: 'LIVE SKY · KP NEWCOMB', title: 'Abhi ka Live KP Chart',
         asc: 'Lagna Abhi', rp: 'Ruling Planets (RP)', city: 'New Delhi (IST)',
         cols: ['Planet', 'Deg', 'Rashi', 'Star', 'Sub', 'Sub-Sub'],
-        ctaChat: 'Abhi ke Time par KP AI se Puchein →', ctaKp: 'KP Workspace Kholein →'
+        ctaChat: 'Abhi ke Time par Guru Ji se Puchein →', ctaKp: 'Full Report Kholein →'
       }
     }[lang] || {};
 

@@ -363,7 +363,7 @@
     var seg = J.kpHorary(num);
     if (!seg) { alert(S.horary.alert); return; }
     var def = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
-    var aiLabel = U.lang === 'hi' ? 'इस होररी पर KP AI से पूछें →' : (U.lang === 'hg' ? 'Is Horary par KP AI se Puchein →' : 'Ask KP AI With This Horary →');
+    var aiLabel = U.lang === 'hi' ? 'इस प्रश्न पर गुरु जी से पूछें →' : (U.lang === 'hg' ? 'Is sawal par Guru Ji se Puchein →' : 'Ask Guru Ji With This Question →');
     var aiHref = U.url('/kp-chat/', { mode: 'horary', h: seg.n, city: (cityEl && cityEl.value.trim()) || 'Delhi' });
     hResult.innerHTML = '<div class="kp-horary">' +
       '<div class="kp-horary__num">#' + seg.n + '</div>' +
