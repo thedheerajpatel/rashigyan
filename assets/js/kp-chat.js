@@ -696,7 +696,7 @@
     });
   }
 
-  function addMessage(role, text, pending) {
+  function addMessage(role, text, pending, modelName) {
     if (emptyEl) emptyEl.hidden = true;
     var wrap = document.createElement('article');
     wrap.className = 'kpc-msg kpc-msg--' + (role === 'user' ? 'user' : 'ai') + (pending ? ' is-pending' : '');
@@ -726,12 +726,22 @@
       dn.className = 'kpc-fb-btn';
       dn.textContent = lang === 'hi' ? '👎 सुधार' : '👎 Improve';
       function saveFb(vote) {
+        var payload = { vote: vote, mode: state.mode, lang: lang, model: modelName || state.lastModel || 'unknown', topic: 'general' };
         try {
           var key = 'dag_kp_feedback_v1';
           var arr = JSON.parse((window.localStorage && window.localStorage.getItem(key)) || '[]');
-          arr.push({ vote: vote, mode: state.mode, lang: lang, ts: Date.now() });
+          arr.push(Object.assign({}, payload, { ts: Date.now() }));
           if (arr.length > 50) arr = arr.slice(-50);
           if (window.localStorage) window.localStorage.setItem(key, JSON.stringify(arr));
+        } catch (e) {}
+        try {
+          if (typeof fetch === 'function') {
+            fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }).catch(function () {});
+          }
         } catch (e) {}
         fb.textContent = lang === 'hi' ? '✓ फ़ीडबैक सहेजा गया' : (lang === 'hg' ? '✓ Feedback saved' : '✓ Feedback saved');
       }
@@ -868,7 +878,8 @@
       }
 
       pendingEl.remove();
-      var aiMsgEl = addMessage('ai', data.answer, false);
+      if (data.model) state.lastModel = data.model;
+      var aiMsgEl = addMessage('ai', data.answer, false, data.model);
       if (aiMsgEl && aiMsgEl.scrollIntoView) aiMsgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       if (data.interactionId) state.interactionId = data.interactionId;
       state.history.push({ role: 'user', text: q }, { role: 'assistant', text: data.answer });

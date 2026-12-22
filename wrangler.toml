@@ -4,3 +4,8 @@ pages_build_output_dir = "dist"
 
 [ai]
 binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dheerajastroguru_db"
+database_id = "5fad19e0-1df3-43f2-b4a9-1cc84233c3b3"

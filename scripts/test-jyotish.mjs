@@ -636,6 +636,27 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   const det = kpFn.detectTopics('Meri shaadi kab hogi aur career ke liye best gemstone kaunsa hai?');
   check('Topic-Aware KP Rulebook: detectTopics marriage+career+remedy', det.includes('marriage') && det.includes('career') && det.includes('remedy'), JSON.stringify(det));
 
+  // Cloudflare D1 Feedback Analytics API test
+  const fbFn = await import(path.join(ROOT, 'functions/api/feedback.js'));
+  const badFb = await fbFn.onRequestPost({ request: new Request('https://dheerajastroguru.pages.dev/api/feedback', { method: 'POST', body: JSON.stringify({ vote: 'maybe' }) }), env: {} });
+  check('/api/feedback गलत vote → 400', badFb.status === 400);
+  const rows = [];
+  const mockDb = {
+    prepare(sql) {
+      let bound = [];
+      return {
+        bind(...args) { bound = args; return this; },
+        async run() { rows.push(bound); return { success: true }; },
+        async first() { return { total: rows.length, up: rows.filter(r => r[0] === 'up').length, down: rows.filter(r => r[0] === 'down').length }; },
+        async all() { return { results: [] }; }
+      };
+    }
+  };
+  const okFb = await fbFn.onRequestPost({ request: new Request('https://dheerajastroguru.pages.dev/api/feedback', { method: 'POST', body: JSON.stringify({ vote: 'up', mode: 'birth', lang: 'hg', model: 'gemini-3.5-flash-lite' }) }), env: { DB: mockDb } });
+  const statFb = await fbFn.onRequestGet({ env: { DB: mockDb } });
+  const statJson = await statFb.json();
+  check('/api/feedback D1 POST + GET aggregates सही', okFb.status === 201 && statFb.status === 200 && statJson.total === 1 && statJson.up === 1 && statJson.accuracyPct === 100, JSON.stringify(statJson));
+
   // Multi-System Consensus Engine (Phase 1 + 2: Vedic SAV/Dignity/Doshas, Jaimini, BNN, Lal Kitab, Numerology, Consensus, Remedy Tree)
   const MS = require(path.join(ROOT, 'assets/js/multi-system.js'));
   const msRes = MS.analyze({ kpChart: cMean, birthUtcMs: bMs, nowMs: Date.UTC(2026, 11, 22, 12, 0), liveTransit: lt, dasha: d5, birthDateStr: '1988-11-14', name: 'Dheeraj' });
