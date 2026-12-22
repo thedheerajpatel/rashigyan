@@ -186,6 +186,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
+<script>try{var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm={hi:'${pathFor('hi', pathKey)}',en:'${pathFor('en', pathKey)}',hg:'${pathFor('hg', pathKey)}'};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){}</script>
 <style>
 ${css}
 </style>
@@ -202,7 +203,10 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     <nav class="nav" id="site-nav" aria-label="${t.navAria}">
       ${navHtml}
     </nav>
-    <div class="lang-switch" role="group" aria-label="${t.langAria}">${switcher}</div>
+    <details class="lang-switch" aria-label="${t.langAria}">
+      <summary class="lang-switch__btn">🌐 ${LANG_LABEL[lang]}</summary>
+      <div class="lang-switch__menu" role="group" aria-label="${t.langAria}">${switcher}</div>
+    </details>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="${t.menuLabel}">
       <span></span><span></span><span></span>
     </button>
@@ -227,22 +231,18 @@ ${localizeLinks(content, lang)}
     <p class="footer-note">${t.footerNote}</p>
   </div>
 </footer>
-<nav class="dock" aria-label="${t.dockAria}">
-  <div class="dock__inner">
-    <a class="dock__item${pathKey.startsWith('/rashifal') ? ' is-active' : ''}" href="${prefix}/rashifal/"${pathKey.startsWith('/rashifal') ? ' aria-current="page"' : ''}>
-      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-      <span>${t.nav[0][1]}</span>
-    </a>
-    <a class="dock__item dock__item--primary${pathKey.startsWith('/kundli') ? ' is-active' : ''}" href="${prefix}/kundli/"${pathKey.startsWith('/kundli') ? ' aria-current="page"' : ''}>
-      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M12 8.2 15.8 12 12 15.8 8.2 12z"/></svg>
-      <span>${t.nav[1][1]}</span>
-    </a>
-    <a class="dock__item${pathKey.startsWith('/panchang') ? ' is-active' : ''}" href="${prefix}/panchang/"${pathKey.startsWith('/panchang') ? ' aria-current="page"' : ''}>
-      <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2"/></svg>
-      <span>${t.nav[3][1]}</span>
-    </a>
+<dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
+  <div class="lang-modal__box">
+    <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
+    <h2 id="dag-lang-title">अपनी भाषा चुनें · Choose Language</h2>
+    <p class="muted" style="font-size:.9rem;margin-bottom:14px">एक बार चुनें — पूरी वेबसाइट इसी भाषा में चलेगी।</p>
+    <div class="lang-modal__btns">
+      <a class="btn btn--gold" href="${pathFor('hi', pathKey)}" data-lang-pick="hi">हिंदी (Devanagari)</a>
+      <a class="btn btn--line" href="${pathFor('en', pathKey)}" data-lang-pick="en">English</a>
+      <a class="btn btn--line" href="${pathFor('hg', pathKey)}" data-lang-pick="hg">Hinglish</a>
+    </div>
   </div>
-</nav>
+</dialog>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>`;

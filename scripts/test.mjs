@@ -70,7 +70,7 @@ check('sitemap में 36+ राशिफल URL (3 भाषाएँ)', (si
 // कोई टूटा इंटरनल लिंक न हो
 const missing = new Set();
 for (const f of htmlFiles) {
-  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<div class="lang-switch"[\s\S]*?<\/div>/, '');
+  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<details class="lang-switch"[\s\S]*?<\/details>/, '').replace(/<dialog class="lang-modal"[\s\S]*?<\/dialog>/, '');
   const refs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1]);
   for (const r of refs) {
     const clean = r.split('#')[0].split('?')[0];
@@ -165,10 +165,7 @@ check('होम राशि कार्ड: 12 स्कोर बैज + �
 check('en होम राशि कार्ड में Aries (Mesh (Aries) नहीं) + Hinglish नाम', enHome.includes('class="rashi-card__name">Aries<') && !enHome.includes('class="rashi-card__name">Mesh (Aries)<') && hgHome.includes('class="rashi-card__name">Mesh<'));
 const toolCardCount = (home.match(/class="card card-link tool-card"/g) || []).length;
 check('होम पर 6 टूल + 4 गाइड अलग-अलग सेक्शन में', toolCardCount === 10 && home.includes('grid--guides') && home.includes('समझने के लिए छोटी गाइड') && ['/kundli/', '/panchang/', '/milan/', '/sadesati/', '/numerology/', '/kp/', '/nakshatra/', '/ratna/', '/rudraksha/', '/puja/'].every(p => home.includes(`class="card card-link tool-card" href="${p}"`)));
-const dockOf = s => (s.match(/<nav class="dock"[\s\S]*?<\/nav>/) || [''])[0];
-const dockHome = dockOf(home), dockEn = dockOf(enHome), dockHg = dockOf(hgHome);
-check('मोबाइल डॉक (hi): राशिफल / कुंडली (प्राइमरी) / पंचांग', (dockHome.match(/class="dock__item/g) || []).length === 3 && dockHome.includes('href="/rashifal/"') && dockHome.includes('href="/kundli/"') && dockHome.includes('href="/panchang/"') && dockHome.includes('dock__item--primary'));
-check('मोबाइल डॉक en/hg प्रीफ़िक्स + सक्रिय आइटम aria-current', dockEn.includes('href="/en/rashifal/"') && dockEn.includes('href="/en/kundli/"') && dockEn.includes('href="/en/panchang/"') && dockHg.includes('href="/hinglish/rashifal/"') && dockHg.includes('href="/hinglish/panchang/"') && dockOf(readHTML('en/rashifal/mesh/index.html')).includes('aria-current="page"'));
+check('मोबाइल डॉक हटाया गया व एक-बार भाषा चयन मोडल मौजूद', !home.includes('<nav class="dock"') && !enHome.includes('<nav class="dock"') && home.includes('id="dag-lang-modal"') && home.includes('dag_lang'));
 const rashiHi = readHTML('rashifal/mesh/index.html');
 check('राशिफल पेज पर WhatsApp शेयर + कॉपी लिंक', rashiHi.includes('https://wa.me/?text=') && rashiHi.includes(`data-copy-link="${ORIGIN}/rashifal/mesh/"`) && rashiHi.includes('data-copy-status') && rashiHi.includes('लिंक कॉपी करें'));
 check('en/hg शेयर लिंक प्रीफ़िक्स सहित + हब शेयर बार', readHTML('en/rashifal/mesh/index.html').includes(`data-copy-link="${ORIGIN}/en/rashifal/mesh/"`) && readHTML('hinglish/rashifal/mesh/index.html').includes(`data-copy-link="${ORIGIN}/hinglish/rashifal/mesh/"`) && readHTML('rashifal/index.html').includes(`data-copy-link="${ORIGIN}/rashifal/"`));
@@ -189,7 +186,7 @@ check('robots.txt: assets खुले, Sitemap सही ओरिजिन', r
 // en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
 const enBad = [];
 for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {
-  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<div class="lang-switch"[\s\S]*?<\/div>/, '');
+  const html = norm(fs.readFileSync(f, 'utf8')).replace(/<details class="lang-switch"[\s\S]*?<\/details>/, '').replace(/<dialog class="lang-modal"[\s\S]*?<\/dialog>/, '');
   const refs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1]);
   for (const r of refs) {
     if (r.startsWith('/en/') || r.startsWith('/hinglish/')) continue;

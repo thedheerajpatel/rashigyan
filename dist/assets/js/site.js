@@ -100,10 +100,41 @@
     }
   }
 
+  // एक बार भाषा चयन (First-visit modal + localStorage persistence)
+  var bodyLang = (document.body && document.body.getAttribute && document.body.getAttribute('data-lang')) || 'hi';
+  function saveLangAndGo(el, langVal) {
+    try { localStorage.setItem('dag_lang', langVal); } catch (e) {}
+    var href = el && el.getAttribute && el.getAttribute('href');
+    if (href && langVal !== bodyLang) {
+      el.setAttribute('href', href + (location.search || '') + (location.hash || ''));
+    }
+  }
+  var langLinks = document.querySelectorAll ? document.querySelectorAll('[data-lang-switch], [data-lang-pick]') : [];
+  for (var li = 0; li < langLinks.length; li++) {
+    (function (a) {
+      a.addEventListener('click', function (e) {
+        var lv = a.getAttribute('data-lang-switch') || a.getAttribute('data-lang-pick');
+        if (!lv) return;
+        saveLangAndGo(a, lv);
+        var modal = document.getElementById('dag-lang-modal');
+        if (lv === bodyLang && modal && modal.open && modal.close) {
+          e.preventDefault();
+          modal.close();
+        }
+      });
+    })(langLinks[li]);
+  }
+  try {
+    var savedL = localStorage.getItem('dag_lang');
+    var modalEl = document.getElementById('dag-lang-modal');
+    if (!savedL && modalEl && typeof modalEl.showModal === 'function') {
+      modalEl.showModal();
+    }
+  } catch (e) {}
+
   // होम पेज: लाइव KP आकाश कार्ड
   var liveEl = document.getElementById('live-kp-sky');
   if (liveEl && window.KpExtra && window.KpExtra.startLiveSky) {
-    var bodyLang = (document.body && document.body.getAttribute && document.body.getAttribute('data-lang')) || 'hi';
     window.KpExtra.startLiveSky(liveEl, bodyLang);
   }
 })();
