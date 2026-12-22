@@ -40,6 +40,7 @@ export function detectTopics(question) {
   if (/health|sehat|bimari|illness|hospital|surgery|disease|swasthya|body|stress/.test(q)) topics.push('health');
   if (/court|case|litigation|legal|mukadma|dispute|victory|jeet|enemy/.test(q)) topics.push('litigation');
   if (/gem|stone|ratna|pukhraj|moonga|coral|neelam|sapphire|manik|ruby|moti|pearl|panna|emerald|gomed|lehsuniya|diamond|heera|upay|remedy|pooja|puja|mantra|daan|donation|lal kitab|ratti|carat/.test(q)) topics.push('remedy');
+  if (/nadi|coord|hit|badhaka|yogakaraka|maraka|avastha|gandanta|2nd marriage|second marriage|dusri shaadi|doosri shaadi|2nd child|second child|divorce|1st|2nd|bhava/.test(q)) topics.push('nadi');
   return topics;
 }
 
@@ -53,7 +54,8 @@ function buildTopicRules(topics) {
     children: '- TOPIC RULE (Education/Children): Children = 5th CSL (2,5,11 vs 1,4,10 obstacle). Education/exams = 4th/9th CSL (4,9,11; competitive success adds 6).',
     health: '- TOPIC RULE (Health): Recovery = 1,5,11; illness/chronic pattern = 1,6,8,12. Keep strictly non-diagnostic & supportive (pair with practical wellness + remedies).',
     litigation: '- TOPIC RULE (Litigation/Competition): Victory = 6,11; loss/delay = 5,8,12. Check 6th CSL and active DBA+Transit trigger.',
-    remedy: '- TOPIC RULE (Remedies/Gems): Honour `gemstoneAudit` strictly (Hybrid `topPick` + `lagnaStone` comparison + `byGoal` safety check against `avoid` + 3-day trial rule + realistic 250g–1.25kg daan).'
+    remedy: '- TOPIC RULE (Remedies/Gems): Honour `gemstoneAudit` strictly (Hybrid `topPick` + `lagnaStone` comparison + `byGoal` safety check against `avoid` + 3-day trial rule + realistic 250g–1.25kg daan).',
+    nadi: '- TOPIC RULE (Nadi Coordination & Lagna Profile): Cite exact `multiSystem.nadi.events` (`posPct`/`negPct`/`verdict` for 1st vs 2nd Marriage, 1st vs 2nd Child, Separation, Job, Business, Promotion, Transfer, etc.), `nadi.cancellations`, `hitTheory.cuspHits` + `targetedNadiRemedies`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `avastha`/`gandanta`, and `bhavaOverview` (1st–12th house).'
   };
   return topics.map(t => RULES[t]).filter(Boolean).join('\n');
 }
@@ -94,7 +96,8 @@ function buildSystemInstruction(lang, mode, question) {
     '  * Use `multiSystem.consensus` (4/4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/Sade Sati) to state your **Agreement / Confidence Level** clearly at the top (e.g., *High Agreement 4/4* vs *Mixed / Delay 2/4*).',
     '  * Diagnose the **REAL root cause** using `multiSystem.vedic` (`SAV` weak houses ≤24 vs strong ≥30, `dignity` Exalt/Debil/Combust/Vargottama/War, `yogas`, `doshas` with Manglik cancellations, live `sadeSati`), `multiSystem.jaimini` (`AK`, `AmK`, `DK`, active `charaDasha`), `multiSystem.bnn` (birth-time tolerant elemental trines & Saturn/Jupiter transit triggers), `multiSystem.lalKitab` (`karmicDebts`/Rin & `sleepingPlanets`), and `multiSystem.numerology` (Mulank/Bhagyank/Personal Year/missing Lo Shu — cite when name/year/number helps).',
     '  * **Problem-First Direction:** Tell the user clearly whether the issue is a **Timing phase**, **Planetary weakness**, **Dosha/Karmic Rin**, or **Wrong direction mismatch** (e.g. Job vs Business), and include **1 practical life/habit direction** + **₹0–₹100 low-cost Lal Kitab/seva remedy** from `multiSystem.remedyTree` so anyone can follow it safely without needing expensive gemstones!',
-    '  * **Mandatory Multi-System Citation (When `multiSystem` is present):** Include a crisp **Multi-System Cross-Check** bullet/table citing actual values: `SAV` strong/weak houses, active `Yogas`/`Doshas`/`Sade Sati`, `Jaimini AK/AmK/DK + Chara Dasha`, `BNN` Saturn/Jupiter chain, `Lal Kitab Rin`, and `Consensus (X/4)`.',
+    '  * **Mandatory Multi-System Citation (When `multiSystem` is present):** Include a crisp **Multi-System Cross-Check** bullet/table citing actual values: `SAV` strong/weak houses, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), active `Yogas`/`Doshas`/`Sade Sati`/`doubleTransitHouses`, `avastha`/`gandanta`/`pushkaraNavamsa`, `nadi.events` (`posPct%`, `cancellations`, explicit 1st vs 2nd event distinctions), `hitTheory` (`cuspHits` + `targetedNadiRemedies`), `Jaimini AK/AmK/DK + Chara Dasha`, `BNN` Saturn/Jupiter chain, `Lal Kitab Rin`, and `Consensus (X/4)`.',
+    '  * **1st–12th House Clarity:** Use `multiSystem.bhava` (H1..H12) as ground truth for every house sign, lord, placement, occupant, cusp sub-lord, and SAV bindu — NEVER guess or confuse house numbers!',
     topicBlock ? ('\nACTIVE KP CLASSIC RULEBOOK:\n' + topicBlock) : '',
     '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
     '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
@@ -280,11 +283,26 @@ function compactChartForAI(chart) {
     }
     out.multiSystem = {
       sav: v.sav ? { tot: v.sav.total, h: v.sav.byHouse, hi: v.sav.strongHouses, lo: v.sav.weakHouses } : null,
+      lagnaProfile: v.lagnaProfile || undefined,
+      strength: v.strengthExtras || undefined,
       dignity: digCompact,
       wars: (v.dignity && v.dignity.planetaryWars) || undefined,
       yogas: v.yogas,
       doshas: (v.doshas || []).map(d => d.name + (d.cancelled ? ' [CANCELLED]' : ' [ACTIVE]') + ': ' + d.note),
       sadeSati: v.sadeSati ? v.sadeSati.phase : 'none',
+      doubleTransit: v.doubleTransitHouses || undefined,
+      bhava: Array.isArray(ms.bhavaOverview) ? ms.bhavaOverview.map(b => `H${b.h}(${b.sign},${b.lord}->H${b.lordIn},Sub:${b.sub},SAV:${b.sav}${b.occ.length ? ',Occ:' + b.occ.join('/') : ''})`) : undefined,
+      nadi: ms.nadi ? {
+        dba: ms.nadi.activeDba,
+        hPow: ms.nadi.housePower,
+        events: Object.fromEntries(Object.entries(ms.nadi.events || {}).map(([k, e]) => [k, `${e.posPct}%+/${e.negPct}%- ${e.verdict}`])),
+        cancels: ms.nadi.cancellations
+      } : undefined,
+      hitTheory: ms.hitTheory ? {
+        pHits: (ms.hitTheory.planetHits || []).slice(0, 6).map(x => `${x.pair}:${x.angle}°(${x.type[0]},${x.orb})`),
+        cHits: (ms.hitTheory.cuspHits || []).slice(0, 6).map(x => `${x.hit}:${x.angle}°(${x.type[0]},${x.orb})`),
+        remedies: ms.hitTheory.targetedNadiRemedies
+      } : undefined,
       jaimini: ms.jaimini,
       bnn: ms.bnn ? { sat: ms.bnn.careerChain_Saturn, jup: ms.bnn.luckChain_Jupiter, ven: ms.bnn.marriageChain_Venus, hits: ms.bnn.liveTransitTriggers } : null,
       lalKitab: ms.lalKitab,

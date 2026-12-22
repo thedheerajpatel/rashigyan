@@ -638,12 +638,22 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
 
   // Multi-System Consensus Engine (Phase 1 + 2: Vedic SAV/Dignity/Doshas, Jaimini, BNN, Lal Kitab, Numerology, Consensus, Remedy Tree)
   const MS = require(path.join(ROOT, 'assets/js/multi-system.js'));
-  const msRes = MS.analyze({ kpChart: cMean, birthUtcMs: bMs, nowMs: Date.UTC(2026, 11, 22, 12, 0), liveTransit: lt, birthDateStr: '1988-11-14', name: 'Dheeraj' });
+  const msRes = MS.analyze({ kpChart: cMean, birthUtcMs: bMs, nowMs: Date.UTC(2026, 11, 22, 12, 0), liveTransit: lt, dasha: d5, birthDateStr: '1988-11-14', name: 'Dheeraj' });
   check('Ashtakavarga SAV कुल ठीक 337 bindus व 12 भाव', msRes.vedic.sav.total === 337 && msRes.vedic.sav.byHouse.length === 12 && msRes.vedic.sav.byHouse.reduce((s, x) => s + x, 0) === 337, String(msRes.vedic.sav.total));
   check('Vedic Dignity + Yogas/Doshas + Sade Sati लाइव', !!msRes.vedic.dignity.planets.sun.status && Array.isArray(msRes.vedic.yogas) && Array.isArray(msRes.vedic.doshas) && !!msRes.vedic.sadeSati && !!msRes.vedic.sadeSati.phase);
   check('Jaimini 7 Karakas (AK/AmK/DK) + Chara Dasha सक्रिय', !!msRes.jaimini.karakas.AK && !!msRes.jaimini.karakas.AmK && !!msRes.jaimini.karakas.DK && !!msRes.jaimini.charaDasha.mahadasha && !!msRes.jaimini.charaDasha.antardasha);
   check('BNN Elemental Trines + Lal Kitab Rin/Sleeping + Numerology', Array.isArray(msRes.bnn.careerChain_Saturn) && Array.isArray(msRes.lalKitab.karmicDebts) && msRes.numerology.personalYear >= 1 && msRes.numerology.personalYear <= 9);
   check('Multi-System Consensus (4/4 votes) व Safe Remedy Decision Tree', msRes.consensus.marriage && /\/4$/.test(msRes.consensus.marriage.votes) && msRes.remedyTree.topAction.length > 0 && msRes.remedyTree.lowCostFocus.length > 0 && !!msRes.remedyTree.byPlanet.Saturn);
+  check('Nadi Coordination (PL/NL/SL + 15 events incl. 1st/2nd Marriage & Child + Cancellations)', msRes.nadi && msRes.nadi.housePower.length === 12 && msRes.nadi.events.marriage_1st && msRes.nadi.events.marriage_2nd && msRes.nadi.events.child_1st && msRes.nadi.events.child_2nd && typeof msRes.nadi.events.marriage_1st.posPct === 'number' && Array.isArray(msRes.nadi.cancellations));
+  check('Nadi Degree Hit Theory (0/30/45/60/90/120/135/150/180° + remedies)', msRes.hitTheory && Array.isArray(msRes.hitTheory.planetHits) && Array.isArray(msRes.hitTheory.cuspHits) && Array.isArray(msRes.hitTheory.targetedNadiRemedies));
+  check('Complete 12-House Overview (H1..H12) + LagnaProfile (Badhaka/Maraka/Yogakaraka) + Avastha/Gandanta/DoubleTransit',
+    Array.isArray(msRes.bhavaOverview) && msRes.bhavaOverview.length === 12 &&
+    msRes.vedic.lagnaProfile.badhakaHouse === 11 && // Aries (movable) => 11th house Badhaka!
+    Array.isArray(msRes.vedic.lagnaProfile.marakaLords) && msRes.vedic.lagnaProfile.marakaLords.length >= 1 &&
+    msRes.vedic.lagnaProfile.marakaLords.includes('Venus') &&
+    !!msRes.vedic.strengthExtras.avastha.Sun && Array.isArray(msRes.vedic.doubleTransitHouses));
+  check('Badhaka/Yogakaraka textbook check (Taurus=Sat YK/H9, Gemini=H7)',
+    MS.computeLagnaProfile(1).yogakaraka.includes('Saturn') && MS.computeLagnaProfile(1).badhakaHouse === 9 && MS.computeLagnaProfile(2).badhakaHouse === 7);
 
   // Birth Chart + MultiSystem DOM-shim regression guard (prevents ReferenceError in serializeChart)
   const bAlerts = [];

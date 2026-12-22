@@ -420,7 +420,276 @@
     };
   }
 
-  // 7. Multi-System Consensus Score (4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/SadeSati)
+  // 7. Full 12-House Summary (1st..12th — zero confusion on house meanings, lords, occupants, SAV)
+  var HOUSE_THEMES = [
+    '1st Self/Body/Health', '2nd Wealth/Family/Speech', '3rd Courage/Effort/Travel',
+    '4th Home/Mother/Property', '5th Children/Education/Love', '6th Job/Debt/Disease',
+    '7th Marriage/Business/Partner', '8th Obstacles/Transform/Sudden', '9th Luck/Father/2nd-Marriage',
+    '10th Career/Status/Karma', '11th Gains/Fulfillment/Network', '12th Loss/Foreign/Sleep'
+  ];
+  function computeBhavaOverview(kpChart, sav) {
+    var byKey = {};
+    kpChart.planets.forEach(function (p) { byKey[p.key] = p; });
+    var occ = {};
+    for (var h = 1; h <= 12; h++) occ[h] = [];
+    kpChart.planets.forEach(function (p) { occ[p.house].push(CAP(p.key)); });
+    return kpChart.cusps.map(function (c, i) {
+      var lord = SIGN_LORD[c.rashi];
+      var lordH = byKey[lord] ? byKey[lord].house : null;
+      return {
+        h: i + 1,
+        theme: HOUSE_THEMES[i],
+        sign: SIGN_NAMES[c.rashi],
+        lord: CAP(lord),
+        lordIn: lordH,
+        sub: CAP(c.subLord),
+        occ: occ[i + 1],
+        sav: sav.byHouse[i]
+      };
+    });
+  }
+
+  // 8. Lagna Profile: Yogakaraka, Maraka, Badhaka (hidden obstacle lord!), Functional Benefic/Malefic
+  function computeLagnaProfile(ascSign) {
+    var hLord = function (h) { return SIGN_LORD[(ascSign + h - 1) % 12]; };
+    var mod = ascSign % 3; // 0 Movable, 1 Fixed, 2 Dual
+    var badhakaHouse = mod === 0 ? 11 : (mod === 1 ? 9 : 7);
+    var badhakaLord = hLord(badhakaHouse);
+    var kendra = [hLord(1), hLord(4), hLord(7), hLord(10)];
+    var trikona = [hLord(5), hLord(9)];
+    var yk = [];
+    kendra.forEach(function (kl) {
+      if (trikona.indexOf(kl) !== -1 && yk.indexOf(kl) === -1 && kl !== hLord(1)) yk.push(kl);
+    });
+    // Also mark if Lagna lord owns a trikona? No, classical Yogakaraka = owns both Kendra (4/7/10) + Trikona (5/9)
+    var ykClassic = yk.filter(function (k) {
+      var ownsK = [4, 7, 10].some(function (h) { return hLord(h) === k; });
+      var ownsT = [5, 9].some(function (h) { return hLord(h) === k; });
+      return ownsK && ownsT;
+    });
+    var uniq = function (arr) { return arr.filter(function (x, i) { return arr.indexOf(x) === i; }).map(CAP); };
+    return {
+      lagnaSign: SIGN_NAMES[ascSign],
+      lagnaLord: CAP(hLord(1)),
+      yogakaraka: ykClassic.length ? ykClassic.map(CAP) : ['None'],
+      marakaLords: uniq([hLord(2), hLord(7)]),
+      badhakaHouse: badhakaHouse,
+      badhakaLord: CAP(badhakaLord),
+      functionalBenefics: uniq([hLord(1), hLord(5), hLord(9)]),
+      functionalMalefics: uniq([hLord(3), hLord(6), hLord(8), hLord(11)]),
+      dusthanaLords: uniq([hLord(6), hLord(8), hLord(12)])
+    };
+  }
+
+  // 9. Baladi Avastha + Gandanta + Pushkara Navamsa
+  var PUSHKARA_NAV = {
+    0: [7, 9], 1: [3, 5], 2: [6, 8], 3: [1, 3],
+    4: [7, 9], 5: [3, 5], 6: [6, 8], 7: [1, 3],
+    8: [7, 9], 9: [3, 5], 10: [6, 8], 11: [1, 3]
+  };
+  function computeStrengthExtras(kpChart) {
+    var avastha = {};
+    var gandanta = [];
+    var pushkara = [];
+    var NAMES_ODD = ['Bala(Infant,25%)', 'Kumara(50%)', 'Yuva(Youth,100%)', 'Vriddha(Old,25%)', 'Mrita(Dead,10%)'];
+    var NAMES_EVEN = NAMES_ODD.slice().reverse();
+    SEVEN.forEach(function (k) {
+      var p = kpChart.planets.filter(function (x) { return x.key === k; })[0];
+      if (!p) return;
+      var deg = norm360(p.lon) % 30;
+      var bucket = Math.min(4, Math.floor(deg / 6));
+      var isEven = (p.rashi % 2) === 1;
+      avastha[CAP(k)] = (isEven ? NAMES_EVEN : NAMES_ODD)[bucket];
+      // Gandanta: within 3°20′ of Pisces-Aries (0°), Cancer-Leo (120°), Scorpio-Sagittarius (240°)
+      var d360 = norm360(p.lon);
+      if ([0, 120, 240].some(function (j) { return angDist(d360, j) <= 3.3334; })) {
+        gandanta.push(CAP(k) + ' (' + SIGN_NAMES[p.rashi] + ' ' + deg.toFixed(1) + '°)');
+      }
+      var navPart = Math.min(8, Math.floor(deg / (30 / 9))) + 1;
+      if (PUSHKARA_NAV[p.rashi] && PUSHKARA_NAV[p.rashi].indexOf(navPart) !== -1) {
+        pushkara.push(CAP(k));
+      }
+    });
+    return { avastha: avastha, gandanta: gandanta, pushkaraNavamsa: pushkara };
+  }
+
+  // 10. Full Nakshatra Nadi Coordination Engine (PL/NL/SL + Active MD+AD+PD + 15 Primary/Secondary Events + Cancellations)
+  var NADI_EVENTS = {
+    marriage_1st: { pos: [2, 7, 11],     neg: [1, 6, 10, 12] },
+    marriage_2nd: { pos: [2, 9, 11],     neg: [1, 8, 10, 12] },
+    separation:   { pos: [1, 6, 10, 12], neg: [2, 7, 11] },
+    child_1st:    { pos: [2, 5, 11],     neg: [1, 4, 10] },
+    child_2nd:    { pos: [2, 7, 11],     neg: [1, 6, 10] },
+    job:          { pos: [2, 6, 10, 11], neg: [5, 8, 9, 12] },
+    business:     { pos: [2, 7, 10, 11], neg: [5, 8, 12] },
+    promotion:    { pos: [2, 6, 10, 11], neg: [5, 8, 9, 12] },
+    transfer:     { pos: [3, 9, 12],     neg: [2, 6, 11] },
+    wealth:       { pos: [2, 6, 11],     neg: [5, 8, 12] },
+    property:     { pos: [4, 11, 12],    neg: [3, 6, 8] },
+    foreign:      { pos: [3, 9, 12],     neg: [2, 4, 11] },
+    education:    { pos: [4, 9, 11],     neg: [3, 6, 8, 12] },
+    health_risk:  { pos: [1, 6, 8, 12],  neg: [1, 5, 11] },
+    litigation:   { pos: [6, 11],        neg: [5, 8, 12] }
+  };
+
+  function computeNadiCoordination(kpChart, dasha) {
+    var bySc = {};
+    var coords = {};
+    (kpChart.scripts || []).forEach(function (sc) {
+      bySc[sc.key] = sc;
+      coords[CAP(sc.key)] = {
+        pl: sc.planetHouses,
+        nl: sc.starLordHouses,
+        sl: sc.subLordHouses,
+        star: CAP(sc.starLord),
+        sub: CAP(sc.subLord),
+        untenanted: !!sc.untenanted
+      };
+    });
+    // Active MD + AD + PD weighted Nadi house power (SL=3, NL=2, PL=1; PD slightly higher trigger weight)
+    var mdKey = dasha && dasha.currentMaha ? dasha.currentMaha.lord : null;
+    var adKey = dasha && dasha.currentBhukti ? dasha.currentBhukti.lord : null;
+    var pdKey = dasha && dasha.currentAntara ? dasha.currentAntara.lord : null;
+    var houseWt = {};
+    for (var h = 1; h <= 12; h++) houseWt[h] = 0;
+    function addDbaPlanet(pk, mult) {
+      var sc = bySc[pk];
+      if (!sc) return;
+      (sc.planetHouses || []).forEach(function (x) { houseWt[x] += 1 * mult; });
+      (sc.starLordHouses || []).forEach(function (x) { houseWt[x] += 2 * mult; });
+      (sc.subLordHouses || []).forEach(function (x) { houseWt[x] += 3 * mult; });
+    }
+    addDbaPlanet(mdKey, 1.0);
+    addDbaPlanet(adKey, 1.4);
+    addDbaPlanet(pdKey, 1.2);
+
+    var events = {};
+    Object.keys(NADI_EVENTS).forEach(function (ek) {
+      var ev = NADI_EVENTS[ek];
+      var posW = 0, negW = 0;
+      ev.pos.forEach(function (x) { posW += houseWt[x] || 0; });
+      ev.neg.forEach(function (x) { negW += houseWt[x] || 0; });
+      var tot = posW + negW;
+      var posPct = tot > 0 ? Math.round((posW / tot) * 100) : 50;
+      var negPct = 100 - posPct;
+      var verdict = posPct >= 65 ? 'Strong Support' : posPct >= 52 ? 'Moderate / Mixed' : posPct >= 40 ? 'Mixed / Delay' : 'Negated / Weak';
+      events[ek] = { posPct: posPct, negPct: negPct, verdict: verdict };
+    });
+
+    // Nadi Cancellation Notes (what blocks what right now in MD+AD+PD)
+    var cancels = [];
+    if (houseWt[12] > houseWt[11] && houseWt[12] >= 6) cancels.push('12th > 11th (losses/foreign cut gains)');
+    if (houseWt[8] > houseWt[7] && houseWt[8] >= 6) cancels.push('8th > 7th (sudden friction in partnership)');
+    if ((houseWt[5] + houseWt[9]) > (houseWt[6] + houseWt[10]) + 4) cancels.push('5+9 > 6+10 (job change/instability pressure)');
+    if ((houseWt[1] + houseWt[6] + houseWt[10]) > (houseWt[2] + houseWt[7] + houseWt[11]) + 4) cancels.push('1+6+10 > 2+7+11 (marriage delay/conflict)');
+
+    return {
+      activeDba: [mdKey, adKey, pdKey].filter(Boolean).map(CAP).join(' / '),
+      housePower: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (x) { return Math.round(houseWt[x]); }),
+      coordinates: coords,
+      events: events,
+      cancellations: cancels
+    };
+  }
+
+  // 11. Nadi Hit Theory (Tight-orb Minor + Major degree hits: 0, 30, 45, 60, 90, 120, 135, 150, 180°)
+  var HIT_ANGLES = [
+    { a: 0, orb: 3, n: 'Conj', t: 'S' },
+    { a: 30, orb: 1.5, n: 'SemiSext', t: 'S' },
+    { a: 45, orb: 1.5, n: 'SemiSq', t: 'F' },
+    { a: 60, orb: 3, n: 'Sextile', t: 'S' },
+    { a: 90, orb: 3, n: 'Square', t: 'F' },
+    { a: 120, orb: 3, n: 'Trine', t: 'S' },
+    { a: 135, orb: 1.5, n: 'SesqSq', t: 'F' },
+    { a: 150, orb: 1.5, n: 'Quincunx', t: 'F' },
+    { a: 180, orb: 3, n: 'Opp', t: 'F' }
+  ];
+  var HIT_REMEDY = {
+    sun: 'Surya Arghya (copper lota) + respect authority',
+    moon: 'Silver / Shiva jal + emotional grounding',
+    mars: 'Hanuman Chalisa + brisk workout / anger control',
+    mercury: 'Green moong charity + clear written communication',
+    jupiter: 'Chana dal/haldi on Thu + honour mentors',
+    venus: 'White food/cow seva + relationship patience',
+    saturn: 'Mustard oil lamp Sat + disciplined routine',
+    rahu: 'Feed stray dogs + avoid shortcuts/illusions',
+    ketu: 'Meditation + feed stray dogs / temple seva'
+  };
+  function computeHitTheory(kpChart) {
+    var pls = kpChart.planets;
+    var pHits = [];
+    for (var i = 0; i < pls.length; i++) {
+      for (var j = i + 1; j < pls.length; j++) {
+        if ((pls[i].key === 'rahu' && pls[j].key === 'ketu') || (pls[i].key === 'ketu' && pls[j].key === 'rahu')) continue;
+        var diff = angDist(pls[i].lon, pls[j].lon);
+        for (var k = 0; k < HIT_ANGLES.length; k++) {
+          var def = HIT_ANGLES[k];
+          var orb = Math.abs(diff - def.a);
+          if (orb <= def.orb) {
+            pHits.push({
+              pair: CAP(pls[i].key) + '–' + CAP(pls[j].key),
+              angle: def.a,
+              type: def.t === 'F' ? 'Friction' : 'Support',
+              orb: Number(orb.toFixed(2))
+            });
+            break;
+          }
+        }
+      }
+    }
+    var cHits = [];
+    var keyCusps = [1, 2, 6, 7, 10, 11];
+    keyCusps.forEach(function (ch) {
+      var cLon = kpChart.cusps[ch - 1].lon;
+      pls.forEach(function (pl) {
+        var diff = angDist(pl.lon, cLon);
+        for (var k = 0; k < HIT_ANGLES.length; k++) {
+          var def = HIT_ANGLES[k];
+          var orb = Math.abs(diff - def.a);
+          if (orb <= Math.min(2.0, def.orb)) {
+            cHits.push({
+              hit: CAP(pl.key) + '→C' + ch,
+              angle: def.a,
+              type: def.t === 'F' ? 'Friction' : 'Support',
+              orb: Number(orb.toFixed(2)),
+              _pk: pl.key
+            });
+            break;
+          }
+        }
+      });
+    });
+    pHits.sort(function (a, b) { return a.orb - b.orb; });
+    cHits.sort(function (a, b) { return a.orb - b.orb; });
+    var fric = cHits.filter(function (x) { return x.type === 'Friction'; }).slice(0, 3);
+    var remedies = fric.map(function (x) { return x.hit + ' (' + x.angle + '°): ' + (HIT_REMEDY[x._pk] || 'Mantra & seva'); });
+    return {
+      planetHits: pHits.slice(0, 10),
+      cuspHits: cHits.slice(0, 10).map(function (x) { return { hit: x.hit, angle: x.angle, type: x.type, orb: x.orb }; }),
+      targetedNadiRemedies: remedies
+    };
+  }
+
+  // 12. K.N. Rao Double Transit (Jupiter + Saturn simultaneously activating natal houses)
+  function computeDoubleTransit(kpChart, liveTransit) {
+    if (!liveTransit || !Array.isArray(liveTransit.planets)) return [];
+    var ascSign = kpChart.cusps[0].rashi;
+    var jup = liveTransit.planets.filter(function (p) { return p.key === 'jupiter'; })[0];
+    var sat = liveTransit.planets.filter(function (p) { return p.key === 'saturn'; })[0];
+    if (!jup || !sat) return [];
+    var jSigns = [0, 4, 6, 8].map(function (o) { return (jup.rashi + o) % 12; });
+    var sSigns = [0, 2, 6, 9].map(function (o) { return (sat.rashi + o) % 12; });
+    var active = [];
+    for (var h = 1; h <= 12; h++) {
+      var sg = (ascSign + h - 1) % 12;
+      if (jSigns.indexOf(sg) !== -1 && sSigns.indexOf(sg) !== -1) {
+        active.push('H' + h + ' (' + SIGN_NAMES[sg] + ')');
+      }
+    }
+    return active;
+  }
+
+  // 13. Multi-System Consensus Score (4 votes: KP + Vedic SAV/Dignity + Jaimini/BNN + Gochar/SadeSati)
   function computeConsensus(kpChart, sav, dignity, yd, jaimini, bnn) {
     var pm = kpChart.promiseMatrix || {};
     var ascSign = kpChart.cusps[0].rashi;
@@ -444,7 +713,7 @@
     return out;
   }
 
-  // 8. Safe Remedy Decision Tree (Strengthen / Balance / Pacify Only)
+  // 14. Safe Remedy Decision Tree (Strengthen / Balance / Pacify Only)
   function computeRemedyTree(kpChart, dignity, yd) {
     var ga = kpChart.gemstoneAudit;
     var avoidSet = {};
@@ -468,6 +737,7 @@
     var birthUtcMs = opts.birthUtcMs || Date.now();
     var nowMs = opts.nowMs || Date.now();
     var liveTransit = opts.liveTransit || null;
+    var dasha = opts.dasha || null;
     var birthDateStr = opts.birthDateStr || '';
     var name = opts.name || '';
     var birthYear = birthDateStr ? Number(birthDateStr.slice(0, 4)) : new Date(birthUtcMs).getUTCFullYear();
@@ -483,6 +753,12 @@
     var bnn = computeBNN(kpChart, liveTransit);
     var lalKitab = computeLalKitab(kpChart);
     var num = computeNumerology(name, birthDateStr, nowMs);
+    var bhavaOverview = computeBhavaOverview(kpChart, sav);
+    var lagnaProfile = computeLagnaProfile(ascSign);
+    var strengthExtras = computeStrengthExtras(kpChart);
+    var nadi = computeNadiCoordination(kpChart, dasha);
+    var hitTheory = computeHitTheory(kpChart);
+    var doubleTransit = computeDoubleTransit(kpChart, liveTransit);
     var consensus = computeConsensus(kpChart, sav, dignity, yd, jaimini, bnn);
     var remedyTree = computeRemedyTree(kpChart, dignity, yd);
 
@@ -490,10 +766,16 @@
       vedic: {
         sav: sav,
         dignity: dignity,
+        lagnaProfile: lagnaProfile,
+        strengthExtras: strengthExtras,
         yogas: yd.yogas,
         doshas: yd.doshas,
-        sadeSati: yd.sadeSati
+        sadeSati: yd.sadeSati,
+        doubleTransitHouses: doubleTransit
       },
+      bhavaOverview: bhavaOverview,
+      nadi: nadi,
+      hitTheory: hitTheory,
       jaimini: jaimini,
       bnn: bnn,
       lalKitab: lalKitab,
@@ -505,6 +787,9 @@
 
   return {
     analyze: analyze,
-    computeSAV: computeSAV
+    computeSAV: computeSAV,
+    computeLagnaProfile: computeLagnaProfile,
+    computeNadiCoordination: computeNadiCoordination,
+    computeHitTheory: computeHitTheory
   };
 });

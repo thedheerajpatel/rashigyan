@@ -492,7 +492,7 @@
         var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
         var liveTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dasha, opts) : null;
         var multiSystem = (window.MultiSystem && window.MultiSystem.analyze)
-          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, birthDateStr: bDateEl.value, name: name })
+          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, dasha: dasha, birthDateStr: bDateEl.value, name: name })
           : null;
 
         state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows, liveTransit, btrEventWindows, multiSystem);
@@ -539,7 +539,7 @@
         var hTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), res.dasha) : null;
         var hUtcMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
         var hMs = (window.MultiSystem && window.MultiSystem.analyze)
-          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: hUtcMs, nowMs: Date.now(), liveTransit: hTransit, birthDateStr: dateVal, name: '' })
+          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: hUtcMs, nowMs: Date.now(), liveTransit: hTransit, dasha: res.dasha, birthDateStr: dateVal, name: '' })
           : null;
         state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null, hMs);
         state.urlParams = { mode: 'horary', h: n, city: city };
