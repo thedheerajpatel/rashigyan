@@ -141,31 +141,33 @@
     var dt = U.parseIso(dateEl && dateEl.value);
     var tm = U.parseTime(timeEl && timeEl.value);
     if (!dt || !tm) { alert(S.alertDateTime); return; }
-    var coords = U.cityCoords(cityEl ? cityEl.value : '');
-    try {
-      var input = {
-        year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1],
-        lat: coords[0], lon: coords[1]
-      };
-      var res = J.kpChart(input);
-      var rp = J.kpRuling(input);
-      chart = res;
-      renderSummary(res);
-      renderPlanets(res);
-      renderCusps(res);
-      renderRuling(rp);
-      renderSig(houseSel ? (+houseSel.value || 1) : 1);
-      if (result) result.hidden = false;
-      U.setUrl('/kp/', params());
-      if (askAiEl) {
-        var bp = params();
-        bp.mode = 'birth';
-        askAiEl.href = U.url('/kp-chat/', bp);
+    U.resolvePlace(cityEl, dateEl.value, timeEl.value, function (place) {
+      try {
+        var input = {
+          year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1],
+          tzOffset: place.tzOffset, lat: place.lat, lon: place.lon
+        };
+        var res = J.kpChart(input);
+        var rp = J.kpRuling(input);
+        chart = res;
+        renderSummary(res);
+        renderPlanets(res);
+        renderCusps(res);
+        renderRuling(rp);
+        renderSig(houseSel ? (+houseSel.value || 1) : 1);
+        if (result) result.hidden = false;
+        U.setUrl('/kp/', params());
+        if (askAiEl) {
+          var bp = params();
+          bp.mode = 'birth';
+          if (place.lat && place.lon) { bp.lat = place.lat; bp.lon = place.lon; if (place.tz) bp.tz = place.tz; }
+          askAiEl.href = U.url('/kp-chat/', bp);
+        }
+        if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        alert(S.errCalc);
       }
-      if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      alert(S.errCalc);
-    }
+    });
   }
 
   function showHorary(num, scroll) {
@@ -213,6 +215,8 @@
       U.share(shareBtn, copiedEl, '/kp/', params());
     });
   }
+
+  if (window.PlacePicker && cityEl) window.PlacePicker.attach(cityEl);
 
   // URL से पूर्व-भरण: कुंडली (dob, bt, city, name) और होररी (h)
   var qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');

@@ -784,6 +784,15 @@ strong { font-weight: 600; }
 .kpc-key-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 .kpc-key-row input { flex: 1 1 220px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); font-family: var(--sans); }
 
+/* Place Picker Autocomplete */
+.place-wrap { position: relative; display: grid; gap: 4px; }
+.place-menu { position: absolute; left: 0; right: 0; top: calc(100% - 18px); z-index: 40; background: #fff; border: 1px solid var(--gold); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); max-height: 260px; overflow-y: auto; padding: 4px; }
+.place-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 9px 11px; cursor: pointer; font-family: var(--sans); font-size: .92rem; color: var(--ink); }
+.place-item:hover, .place-item.is-active { background: var(--paper-2); }
+.place-item__name { flex: 1; min-width: 0; }
+.place-item__coords { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.place-meta { display: block; min-height: 1.1em; font-size: .78rem; color: var(--green); font-weight: 600; }
+
 /* Mobile quick dock (shown ≤1040px) */
 .dock { display: none; }
 @keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -1057,6 +1066,7 @@ strong { font-weight: 600; }
 <script src="/assets/js/kundli-i18n.js" defer></script>
 <script src="/assets/js/tools-i18n.js" defer></script>
 <script src="/assets/js/tools-common.js" defer></script>
+<script src="/assets/js/places.js" defer></script>
 <script src="/assets/js/panchang.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 </body>

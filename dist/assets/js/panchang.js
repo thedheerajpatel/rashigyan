@@ -31,8 +31,8 @@
     var dt = U.parseIso(dateEl && dateEl.value);
     if (!dt) { alert(I.alertDate); return; }
     var city = cityEl ? cityEl.value.trim() : '';
-    var c = U.cityCoords(city);
-    var p = J.panchang({ year: dt.y, month: dt.m, day: dt.d, tzOffset: 5.5, lat: c[0], lon: c[1] });
+    U.resolvePlace(cityEl, dateEl.value, '06:00', function (place) {
+      var p = J.panchang({ year: dt.y, month: dt.m, day: dt.d, tzOffset: place.tzOffset, lat: place.lat, lon: place.lon });
 
     if (statsEl) {
       statsEl.innerHTML =
@@ -74,10 +74,11 @@
       }).join('');
     }
 
-    if (result) result.hidden = false;
-    if (cityEl) cityEl.value = city;
-    U.setUrl('/panchang/', { date: U.isoOf(dt.y, dt.m, dt.d), city: city });
-    if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (result) result.hidden = false;
+      if (cityEl) cityEl.value = city;
+      U.setUrl('/panchang/', { date: U.isoOf(dt.y, dt.m, dt.d), city: city });
+      if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   form.addEventListener('submit', function (e) {
@@ -90,6 +91,8 @@
       U.share(shareBtn, copiedEl, '/panchang/', { date: dateEl ? dateEl.value : '', city: cityEl ? cityEl.value.trim() : '' });
     });
   }
+
+  if (window.PlacePicker && cityEl) window.PlacePicker.attach(cityEl);
 
   // आरंभ: कैश में पुरानी तारीख न रहे – आज की तारीख; URL में date हो तो वही
   var qDate = U.param('date'), qCity = U.param('city');

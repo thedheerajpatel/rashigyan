@@ -44,6 +44,10 @@
   ];
 
   function cityCoords(v) {
+    if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.findOffline) {
+      var hit = window.PlacePicker.findOffline(v);
+      if (hit) return [hit.lat, hit.lon];
+    }
     v = (v || '').toLowerCase().trim();
     for (var i = 0; i < CITIES.length; i++) {
       for (var j = 0; j < CITIES[i][0].length; j++) {
@@ -51,6 +55,16 @@
       }
     }
     return [25.3176, 82.9739]; // वाराणसी – मध्य भारत देशांतर fallback
+  }
+
+  function resolvePlace(inputEl, dateStr, timeStr, cb) {
+    if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
+      window.PlacePicker.resolveCb(inputEl, dateStr, timeStr, cb);
+      return;
+    }
+    var val = inputEl ? String(inputEl.value || '').trim() : '';
+    var c = cityCoords(val);
+    cb({ label: val, lat: c[0], lon: c[1], tz: 'Asia/Kolkata', tzOffset: 5.5 });
   }
 
   function fmt(str, vars) {
@@ -167,7 +181,7 @@
 
   window.ToolsUI = {
     lang: lang, I: I, K: K, PREFIX: PREFIX, base: base,
-    fmt: fmt, esc: esc, pad: pad, cityCoords: cityCoords,
+    fmt: fmt, esc: esc, pad: pad, cityCoords: cityCoords, resolvePlace: resolvePlace,
     parseIso: parseIso, parseTime: parseTime,
     fmtDate: fmtDate, isoOf: isoOf, todayIso: todayIso,
     param: param, url: url, setUrl: setUrl, copyText: copyText, share: share

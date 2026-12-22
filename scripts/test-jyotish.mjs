@@ -176,7 +176,8 @@ const SRC = {
   numerology: src('numerology.js'),
   kp: src('kp.js'),
   kpChatI18n: src('kp-chat-i18n.js'),
-  kpChat: src('kp-chat.js')
+  kpChat: src('kp-chat.js'),
+  places: src('places.js')
 };
 // tools-i18n.js को एक बार चलाकर अपेक्षित संदेश निकालें
 const i18nBox = { window: {} };
@@ -561,6 +562,45 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
     check('kp-chat.js चैट सबमिट → ग्राउंडेड Horary JSON + AI उत्तर रेंडर', !!sentPayload && sentPayload.mode === 'horary' && sentPayload.chart.horary.number === 108 && sentPayload.chart.cusps.length === 12 && chatEls['kpc-messages'].children.some(m => !m._removed && m.className.includes('kpc-msg--ai')) && chatEls['kpc-error'].hidden === true);
   } finally {
     globalThis.fetch = origFetch2;
+  }
+}
+
+/* ================= 4. PlacePicker व /api/places जाँच ================= */
+console.log('\nPlacePicker व /api/places जियोकोडिंग:');
+{
+  const ppBox = { window: {} };
+  new Function('window', SRC.places)(ppBox.window);
+  const PP = ppBox.window.PlacePicker;
+  const gkp = PP.findOffline('Gorakhpur');
+  const london = PP.findOffline('London');
+  check('ऑफ़लाइन सूची में Gorakhpur व London मौजूद', !!gkp && gkp.tz === 'Asia/Kolkata' && !!london && london.tz === 'Europe/London');
+  const nySummer = PP.tzOffsetFor('America/New_York', '2026-07-01', '12:00');
+  const nyWinter = PP.tzOffsetFor('America/New_York', '2026-01-15', '12:00');
+  const np = PP.tzOffsetFor('Asia/Kathmandu', '2026-12-22', '12:00');
+  check('ऐतिहासिक DST टाइमज़ोन गणना (NY -4/-5, Nepal +5.75)', nySummer === -4 && nyWinter === -5 && np === 5.75, `${nySummer}/${nyWinter}/${np}`);
+
+  const placesFn = await import(path.join(ROOT, 'functions/api/places.js'));
+  const badP = await placesFn.onRequestGet({ request: new Request('https://dheerajastroguru.pages.dev/api/places?q=a') });
+  check('/api/places छोटी क्वेरी → 400', badP.status === 400);
+
+  const origFetch3 = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    if (String(u).includes('photon.komoot.io')) {
+      return new Response(JSON.stringify({
+        features: [{
+          geometry: { coordinates: [83.5882, 26.6494] },
+          properties: { name: 'Chauri Chaura', district: 'Gorakhpur', state: 'Uttar Pradesh', country: 'India', countrycode: 'IN' }
+        }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    throw new Error('Unexpected fetch ' + u);
+  };
+  try {
+    const okP = await placesFn.onRequestGet({ request: new Request('https://dheerajastroguru.pages.dev/api/places?q=Chauri%20Chaura') });
+    const okJ = await okP.json();
+    check('/api/places लाइव Photon → Chauri Chaura + Asia/Kolkata', okP.status === 200 && okJ.ok === true && okJ.places.length === 1 && okJ.places[0].tz === 'Asia/Kolkata' && okJ.places[0].label.includes('Chauri Chaura'), JSON.stringify(okJ));
+  } finally {
+    globalThis.fetch = origFetch3;
   }
 }
 

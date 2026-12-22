@@ -268,29 +268,30 @@
     if (!dt || !tm) { alert(L.alertDateTime); return false; }
     var city = (bCityEl && bCityEl.value.trim()) || 'Delhi';
     var name = (bNameEl && bNameEl.value.trim()) || '';
-    var coords = U.cityCoords(city);
-    try {
-      var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], lat: coords[0], lon: coords[1] };
-      var res = J.kpChart(input);
-      var rp = J.kpRuling(input);
-      var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
-      var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - 5.5 * 3600000;
-      var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
+    U.resolvePlace(bCityEl, bDateEl.value, bTimeEl.value, function (place) {
+      try {
+        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+        var res = J.kpChart(input);
+        var rp = J.kpRuling(input);
+        var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+        var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
+        var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
 
-      state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city }, res, rp, dasha);
-      state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
-      if (name) state.urlParams.name = name;
+        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha);
+        state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
+        if (name) state.urlParams.name = name;
+        if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-      renderSummary('birth', res, rp, dasha);
-      resetConversation();
-      if (workspace) workspace.hidden = false;
-      U.setUrl('/kp-chat/', state.urlParams);
-      if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return true;
-    } catch (e) {
-      alert(L.errCalc);
-      return false;
-    }
+        renderSummary('birth', res, rp, dasha);
+        resetConversation();
+        if (workspace) workspace.hidden = false;
+        U.setUrl('/kp-chat/', state.urlParams);
+        if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        alert(L.errCalc);
+      }
+    });
+    return true;
   }
 
   function loadHoraryChart(scroll) {
@@ -305,24 +306,25 @@
     var tm = U.parseTime(timeVal);
     if (!dt || !tm) { alert(L.alertDateTime); return false; }
     var city = (hCityEl && hCityEl.value.trim()) || 'Delhi';
-    var coords = U.cityCoords(city);
-    try {
-      var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], lat: coords[0], lon: coords[1] };
-      var res = J.kpHoraryChart(n, input);
-      if (!res) { alert(L.alertHorary); return false; }
-      state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city }, res, res.ruling, res.dasha);
-      state.urlParams = { mode: 'horary', h: n, city: city };
+    U.resolvePlace(hCityEl, dateVal, timeVal, function (place) {
+      try {
+        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+        var res = J.kpHoraryChart(n, input);
+        if (!res) { alert(L.alertHorary); return; }
+        state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha);
+        state.urlParams = { mode: 'horary', h: n, city: city };
+        if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
-      renderSummary('horary', res, res.ruling, res.dasha);
-      resetConversation();
-      if (workspace) workspace.hidden = false;
-      U.setUrl('/kp-chat/', state.urlParams);
-      if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return true;
-    } catch (e) {
-      alert(L.errCalc);
-      return false;
-    }
+        renderSummary('horary', res, res.ruling, res.dasha);
+        resetConversation();
+        if (workspace) workspace.hidden = false;
+        U.setUrl('/kp-chat/', state.urlParams);
+        if (scroll && workspace && workspace.scrollIntoView) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        alert(L.errCalc);
+      }
+    });
+    return true;
   }
 
   // सुरक्षित Markdown-lite रेंडरर (कोई raw innerHTML XSS नहीं)
@@ -532,16 +534,34 @@
     });
   }
 
+  if (window.PlacePicker) {
+    if (bCityEl) window.PlacePicker.attach(bCityEl);
+    if (hCityEl) window.PlacePicker.attach(hCityEl);
+  }
+
   // URL क्वेरी पैरामीटर से ऑटो-लोड (?mode=birth&dob=...&bt=...&city=... या ?mode=horary&h=108&city=...)
   var qMode = U.param('mode'), qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');
+  var qLat = U.param('lat'), qLon = U.param('lon'), qTz = U.param('tz');
+  function prefillCoords(el) {
+    if (el && qLat && qLon && el.dataset) {
+      el.dataset.placeLabel = qCity || el.value;
+      el.dataset.lat = qLat;
+      el.dataset.lon = qLon;
+      if (qTz) el.dataset.tz = qTz;
+    }
+  }
   if (qMode === 'horary' || (!qDob && qH)) {
     setMode('horary');
     if (qH && hNumEl) hNumEl.value = qH;
     if (qCity && hCityEl) hCityEl.value = qCity;
+    prefillCoords(hCityEl);
     if (qH) loadHoraryChart(false);
   } else if (qDob && qBt) {
     setMode('birth');
-    if (bDobSet(qDob, qBt, qCity, qName)) loadBirthChart(false);
+    if (bDobSet(qDob, qBt, qCity, qName)) {
+      prefillCoords(bCityEl);
+      loadBirthChart(false);
+    }
   }
 
   function bDobSet(dob, bt, city, name) {

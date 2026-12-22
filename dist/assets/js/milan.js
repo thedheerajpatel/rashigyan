@@ -20,19 +20,22 @@
   function setVal(id, v) { var e = document.getElementById(id); if (e && v) e.value = v; }
 
   // एक व्यक्ति की चन्द्र स्थिति + मंगल दोष (लग्न व चन्द्र दोनों से)
-  function person(prefix) {
-    var d = U.parseIso(val(prefix + '-date'));
-    var t = U.parseTime(val(prefix + '-time'));
-    if (!d || !t) return null;
-    var c = U.cityCoords(val(prefix + '-city'));
-    var input = { year: d.y, month: d.m, day: d.d, hour: t[0], minute: t[1], tzOffset: 5.5, lat: c[0], lon: c[1] };
-    var chart = A.compute(input);
-    var all = A.computeAll(input);
-    return {
-      name: val(prefix + '-name'),
-      moonLon: chart.moon, moonRashi: chart.moonRashi, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada,
-      marsDosha: !!all.marsDosha, marsHouse: all.planets[2].house, marsMoonHouse: all.marsFromMoonHouse
-    };
+  function person(prefix, cb) {
+    var dateStr = val(prefix + '-date'), timeStr = val(prefix + '-time');
+    var d = U.parseIso(dateStr);
+    var t = U.parseTime(timeStr);
+    if (!d || !t) { cb(null); return; }
+    var cityEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById(prefix + '-city') : null;
+    U.resolvePlace(cityEl || { value: val(prefix + '-city') }, dateStr, timeStr, function (place) {
+      var input = { year: d.y, month: d.m, day: d.d, hour: t[0], minute: t[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+      var chart = A.compute(input);
+      var all = A.computeAll(input);
+      cb({
+        name: val(prefix + '-name'),
+        moonLon: chart.moon, moonRashi: chart.moonRashi, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada,
+        marsDosha: !!all.marsDosha, marsHouse: all.planets[2].house, marsMoonHouse: all.marsFromMoonHouse
+      });
+    });
   }
 
   function params() {
@@ -118,16 +121,20 @@
   }
 
   function run(scroll) {
-    var boy = person('ml-b'), girl = person('ml-g');
-    if (!boy || !girl) { alert(M.alertDate); return; }
-    var r = J.ashtakoot(boy, girl);
-    if (els.score) els.score.innerHTML = scoreHtml(r, boy, girl);
-    if (els.kootas) els.kootas.innerHTML = kootasHtml(r);
-    if (els.mangal) els.mangal.innerHTML = mangalHtml(boy, girl);
-    if (els.notes) els.notes.innerHTML = notesHtml(r, boy, girl);
-    if (els.result) els.result.hidden = false;
-    U.setUrl('/milan/', params());
-    if (scroll && els.result && els.result.scrollIntoView) els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    person('ml-b', function (boy) {
+      if (!boy) { alert(M.alertDate); return; }
+      person('ml-g', function (girl) {
+        if (!girl) { alert(M.alertDate); return; }
+        var r = J.ashtakoot(boy, girl);
+        if (els.score) els.score.innerHTML = scoreHtml(r, boy, girl);
+        if (els.kootas) els.kootas.innerHTML = kootasHtml(r);
+        if (els.mangal) els.mangal.innerHTML = mangalHtml(boy, girl);
+        if (els.notes) els.notes.innerHTML = notesHtml(r, boy, girl);
+        if (els.result) els.result.hidden = false;
+        U.setUrl('/milan/', params());
+        if (scroll && els.result && els.result.scrollIntoView) els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   }
 
   form.addEventListener('submit', function (e) {
@@ -146,6 +153,12 @@
       U.setUrl('/milan/', {});
       if (form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+
+  if (window.PlacePicker && typeof document.getElementById === 'function') {
+    var bCity = document.getElementById('ml-b-city'), gCity = document.getElementById('ml-g-city');
+    if (bCity) window.PlacePicker.attach(bCity);
+    if (gCity) window.PlacePicker.attach(gCity);
   }
 
   // URL से पूर्व-भरण (?bd=&bt=&bc=&gd=&gt=&gc=)

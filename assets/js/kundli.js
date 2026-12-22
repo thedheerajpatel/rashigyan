@@ -17,6 +17,10 @@
   }
 
   function cityCoords(v) {
+    if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.findOffline) {
+      var hit = window.PlacePicker.findOffline(v);
+      if (hit) return [hit.lat, hit.lon];
+    }
     v = (v || '').toLowerCase();
     var C = [
       [['दिल्ली', 'delhi', 'new delhi'], [28.6139, 77.2090]],
@@ -156,6 +160,10 @@
       ' <a href="' + gemLink + '">' + I.gemLink + '</a>';
   }
 
+  if (typeof window !== 'undefined' && window.PlacePicker && form.city) {
+    window.PlacePicker.attach(form.city);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var y = +form.year.value, m = +form.month.value, d = +form.day.value;
@@ -164,15 +172,26 @@
       alert(I.alertDate);
       return;
     }
-    var coords = cityCoords(form.city.value.trim());
-    try {
-      var res = A.computeAll({ year: y, month: m, day: d, hour: hh, minute: mm, tzOffset: 5.5, lat: coords[0], lon: coords[1] });
-      // NB: don't use form.name – on a real HTMLFormElement that's the form's own name string, not the input.
-      var nameEl = document.getElementById('k-name');
-      render(res, nameEl ? nameEl.value.trim() : '');
-      document.getElementById('kundli-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      alert(I.errCalc);
+    var dateIso = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    var timeStr = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    function calcWith(lat, lon, tzOff) {
+      try {
+        var res = A.computeAll({ year: y, month: m, day: d, hour: hh, minute: mm, tzOffset: tzOff, lat: lat, lon: lon });
+        // NB: don't use form.name – on a real HTMLFormElement that's the form's own name string, not the input.
+        var nameEl = document.getElementById('k-name');
+        render(res, nameEl ? nameEl.value.trim() : '');
+        document.getElementById('kundli-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        alert(I.errCalc);
+      }
+    }
+    if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
+      window.PlacePicker.resolveCb(form.city, dateIso, timeStr, function (place) {
+        calcWith(place.lat, place.lon, place.tzOffset);
+      });
+    } else {
+      var coords = cityCoords(form.city.value.trim());
+      calcWith(coords[0], coords[1], 5.5);
     }
   });
 })();

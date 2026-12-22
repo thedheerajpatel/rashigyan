@@ -696,7 +696,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- नक्षत्र पेज ---------------- */
@@ -940,6 +940,7 @@ function withToolsScripts(html, pageScript) {
     '<script src="/assets/js/kundli-i18n.js" defer></script>\n' +
     '<script src="/assets/js/tools-i18n.js" defer></script>\n' +
     '<script src="/assets/js/tools-common.js" defer></script>\n' +
+    '<script src="/assets/js/places.js" defer></script>\n' +
     `<script src="/assets/js/${pageScript}" defer></script>\n` +
     '<script src="/assets/js/site.js" defer></script>');
 }

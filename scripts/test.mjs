@@ -101,7 +101,7 @@ const hgRash = readHTML('hinglish/rashifal/kark/index.html');
 check('hinglish कर्क पेज', hgRash.includes('Kark Rashifal') && hgRash.includes('Kark rashi walon'));
 check('hinglish राशिफल पूल', hgRash.includes('Aaj ka din nayi shuruaat'));
 const enKundli = readHTML('en/kundli/index.html');
-check('en कुंडली पेज्स स्क्रिप्ट्स', enKundli.includes('astro.js') && enKundli.includes('kundli-i18n.js') && enKundli.includes('kundli.js'));
+check('en कुंडली पेज्स स्क्रिप्ट्स', enKundli.includes('astro.js') && enKundli.includes('kundli-i18n.js') && enKundli.includes('places.js') && enKundli.includes('kundli.js'));
 check('en कुंडली फ़ॉर्म अंग्रेज़ी में', enKundli.includes('Birth day') && enKundli.includes('Calculate kundli'));
 check('en पूजा पेज', readHTML('en/puja/index.html').includes('Navagraha Shanti Puja'));
 check('hinglish रत्न पेज', readHTML('hinglish/ratna/index.html').includes('Manikya'));
@@ -125,7 +125,7 @@ const hgKp = readHTML('hinglish/kp/index.html');
 const hiKpChat = readHTML('kp-chat/index.html');
 const enKpChat = readHTML('en/kp-chat/index.html');
 const hgKpChat = readHTML('hinglish/kp-chat/index.html');
-const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js']];
+const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js', 'places.js']];
 for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi sadesati', hiSS, 'sadesati.js'], ['en sadesati', enSS, 'sadesati.js'], ['hg sadesati', hgSS, 'sadesati.js'], ['hi numerology', hiNum, 'numerology.js'], ['en numerology', enNum, 'numerology.js'], ['hg numerology', hgNum, 'numerology.js'], ['hi kp', hiKp, 'kp.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js'], ['hi kp-chat', hiKpChat, 'kp-chat.js'], ['en kp-chat', enKpChat, 'kp-chat.js'], ['hg kp-chat', hgKpChat, 'kp-chat.js']]) {
   const all = [...toolScripts[0], own];
   const missingJs = all.filter(s => !html.includes(`<script src="/assets/js/${s}" defer></script>`));
