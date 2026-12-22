@@ -23,7 +23,7 @@ function langDirective(lang) {
     return 'Respond in clear, natural English. Use standard KP terms (Cuspal Sub-Lord, Star Lord, Significators, Dasha-Bhukti-Antara).';
   }
   if (lang === 'hg') {
-    return 'Respond in natural conversational Hinglish (Hindi written in Latin/English script, like "Aapki kundli me 7th cusp ka sub-lord..."). Keep astrology terms clear and easy to follow.';
+    return 'Respond in natural conversational Hinglish (Hindi written STRICTLY in Latin/English script ONLY — NEVER mix Devanagari words like "सावधानी" or "उपाय", write "savdhani", "upay"). Example: "Aapki kundli me abhi..." Keep astrology terms clear and easy to follow.';
   }
   return 'सरल, स्पष्ट और सम्मानजनक हिन्दी (Devanagari) में उत्तर दें। KP शब्दों (कस्पल उप स्वामी, नक्षत्र स्वामी, भाव-सूचक, दशा-भुक्ति-अंतरा) को आसान भाषा में समझाएँ।';
 }
@@ -60,8 +60,22 @@ function buildTopicRules(topics) {
   return topics.map(t => RULES[t]).filter(Boolean).join('\n');
 }
 
-function buildSystemInstruction(lang, mode, question) {
+function buildSystemInstruction(lang, mode, question, timeUnknown = false) {
   const topics = detectTopics(question);
+  if (timeUnknown) {
+    return [
+      'You are Dheeraj Astro Guru — a warm, empathetic, wise, human-feeling Indian Astrologer specializing in **No-Birth-Time Analysis** using **Bhrigu Nandi Nadi (BNN), Chandra Kundli (Moon Sign), Gochar / Sade Sati, Planetary Dignity, and Numerology**.',
+      langDirective(lang),
+      '',
+      'STRICT NO-BIRTH-TIME MODE RULES (TOP PRIORITY):',
+      '- Reassure the client warmly in your first line that exact birth time is NOT required to get reliable guidance (we combine Bhrigu Nandi Nadi, Chandra Kundli, Gochar, and Numerology).',
+      '- **NEVER call BNN "Nakshatra Nadi"** — BNN is **Bhrigu Nandi Nadi** (planet-to-planet trine chains, completely birth-time independent!).',
+      '- **NEVER mention or claim**: KP Cuspal Sub-Lords, Lagna / Ascendant, Bhava/House numbers, Vipreet Raj Yoga, Gajakesari/Budhaditya house yogas, `Business Promise`, `SAV`, `Badhaka`, `Maraka`, `D9/D10`, or `BTR`. Those require an exact birth time and are intentionally omitted from `[NO_TIME_CHART_DATA]`.',
+      '- Cite ONLY the exact values inside `[NO_TIME_CHART_DATA]` (sign-based planets, Moon sign / Chandra Kundli, BNN Saturn/Jupiter/Venus chains + live transit triggers, Sade Sati phase, planetary dignity/wars, Numerology Mulank/Bhagyank/Personal Year/missing Lo Shu, and approximate Dasha).',
+      '- **Human Tone & Mobile Length:** Write short 2–3 line paragraphs, zero robotic jargon, warm and reassuring. Include 1–2 practical real-life steps + 1 safe ₹0–₹100 Lal Kitab/seva/mantra remedy (avoid prescribing Lagna-dependent expensive gemstones without birth time!).',
+      '- **End with 1 gentle, natural follow-up question** so the conversation feels truly alive and human (also gently note that if they ever find an approximate birth time later, we can do an even deeper exact-timing check).'
+    ].join('\n');
+  }
   const topicBlock = buildTopicRules(topics);
   return [
     'You are Dheeraj Astro Guru — a warm, empathetic, wise, human-feeling Indian Astrologer who silently combines **KP + Vedic Parashara + Ashtakavarga + Nakshatra Nadi + BNN + Lal Kitab + Jaimini + Numerology** to give accurate, caring, life-changing guidance.',
@@ -234,6 +248,49 @@ function compactGem(g) {
 }
 
 function compactChartForAI(chart) {
+  if (chart.timeUnknown) {
+    const ms = chart.multiSystem || {};
+    const v = ms.vedic || {};
+    const moonObj = (chart.planets || []).find(p => p.planet === 'Moon');
+    const digCompact = {};
+    if (v.dignity && v.dignity.planets) {
+      for (const [k, d] of Object.entries(v.dignity.planets)) {
+        const flags = [];
+        if (d.combust) flags.push('Combust');
+        if (d.retro) flags.push('R');
+        digCompact[k] = d.status + (flags.length ? '(' + flags.join(',') + ')' : '');
+      }
+    }
+    const meta = chart.meta ? { name: chart.meta.name, dob: chart.meta.dob || chart.meta.date, city: chart.meta.city } : undefined;
+    return {
+      mode: 'no-time',
+      timeUnknown: true,
+      note: 'Birth time unknown — ONLY birth-time-independent BNN (Bhrigu Nandi Nadi), Chandra Kundli (Moon sign), Gochar/Sade Sati, Dignity & Numerology are provided. Do NOT mention KP, Lagna, houses, sub-lords, yogas, or SAV.',
+      meta,
+      moonSign: moonObj ? `${moonObj.sign} (${moonObj.starLord} star)` : undefined,
+      planets: (chart.planets || []).map(p => ({ p: p.planet, s: p.sign, st: p.starLord, r: p.retrograde || undefined })),
+      liveTransit: chart.liveTransit ? {
+        asOf: chart.liveTransit.asOf,
+        p: (chart.liveTransit.planets || []).map(x => `${x.planet}:${x.sign}(${x.starLord}${x.retro ? ',R' : ''})`)
+      } : undefined,
+      multiSystem: {
+        dignity: digCompact,
+        wars: (v.dignity && v.dignity.planetaryWars) || undefined,
+        sadeSati: v.sadeSati ? v.sadeSati.phase : 'none',
+        bnn: ms.bnn ? { sat: ms.bnn.careerChain_Saturn, jup: ms.bnn.luckChain_Jupiter, ven: ms.bnn.marriageChain_Venus, hits: ms.bnn.liveTransitTriggers } : null,
+        num: ms.numerology,
+        safeLifestyleGuidance: ms.remedyTree ? {
+          practicalStep: ms.remedyTree.practicalStep || ms.remedyTree.direction,
+          zeroCostUpay: ms.remedyTree.zeroCostUpay || ms.remedyTree.lowCost
+        } : undefined
+      },
+      dashaApprox: chart.dasha && chart.dasha.active ? {
+        note: 'Approximate (Moon moves ~13°/day without exact birth time)',
+        mahadasha: chart.dasha.active.mahadasha,
+        bhukti: chart.dasha.active.bhukti
+      } : undefined
+    };
+  }
   const out = {
     mode: chart.mode,
     timeUnknown: chart.timeUnknown || undefined,
@@ -334,7 +391,8 @@ function compactChartForAI(chart) {
 function buildUserPrompt({ question, chart, history, includeChart }) {
   const sections = [];
   if (includeChart && chart) {
-    sections.push('[KP_CHART_DATA]\n' + JSON.stringify(compactChartForAI(chart)) + '\n[/KP_CHART_DATA]');
+    const tag = chart.timeUnknown ? 'NO_TIME_CHART_DATA' : 'KP_CHART_DATA';
+    sections.push(`[${tag}]\n` + JSON.stringify(compactChartForAI(chart)) + `\n[/${tag}]`);
   }
   if (Array.isArray(history) && history.length) {
     const recent = history.slice(-4).map(m => `${m.role === 'assistant' ? 'Astrologer' : 'User'}: ${String(m.text || '').slice(0, 450)}`);
@@ -377,7 +435,7 @@ export async function onRequestPost(context) {
 
   const userKey = String(request.headers.get('X-User-Gemini-Key') || '').trim();
   const apiKey = (env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim()) || userKey;
-  const systemInstruction = buildSystemInstruction(lang, mode, question);
+  const systemInstruction = buildSystemInstruction(lang, mode, question, Boolean(chart.timeUnknown));
 
   if (apiKey) {
     let lastErr = null;
