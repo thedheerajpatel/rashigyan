@@ -309,7 +309,7 @@ strong { font-weight: 600; }
 
 /* Footer */
 .site-footer { background: #0b0d2a; color: rgba(246,241,230,.76); padding: clamp(36px, 6vw, 56px) 0 0; margin-top: 0; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
 .footer-brand p { font-size: .9rem; margin-top: 12px; max-width: 30em; }
 .footer-col h3 { color: #fbf6ea; font-family: var(--sans); font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
 .footer-col a { display: block; color: rgba(246,241,230,.76); text-decoration: none; font-size: .93rem; padding: 4px 0; }

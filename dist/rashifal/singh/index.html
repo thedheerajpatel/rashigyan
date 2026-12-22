@@ -534,7 +534,7 @@ strong { font-weight: 600; }
 
 /* Footer */
 .site-footer { background: #0b0d2a; color: rgba(246,241,230,.76); padding: clamp(36px, 6vw, 56px) 0 0; margin-top: 0; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
 .footer-brand p { font-size: .9rem; margin-top: 12px; max-width: 30em; }
 .footer-col h3 { color: #fbf6ea; font-family: var(--sans); font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
 .footer-col a { display: block; color: rgba(246,241,230,.76); text-decoration: none; font-size: .93rem; padding: 4px 0; }
@@ -979,7 +979,7 @@ strong { font-weight: 600; }
       <span class="brand__text"><strong>धीरज एस्ट्रो गुरु</strong><small>ज्योतिष, सरल भाषा में</small></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="मुख्य मेन्यू">
-      <a href="/rashifal/" class="is-active">राशिफल</a><a href="/kundli/" class="">कुंडली</a><a href="/milan/" class="">मिलान</a><a href="/panchang/" class="">पंचांग</a><a href="/sadesati/" class="">साढ़े साती</a><a href="/kp/" class="">KP</a><a href="/ratna/" class="">रत्न</a><a href="/rudraksha/" class="">रुद्राक्ष</a><a href="/puja/" class="">पूजा</a>
+      <a href="/kp-chat/" class="">KP AI चैट</a><a href="/kp/" class="">KP कुंडली</a><a href="/kundli/" class="">कुंडली</a><a href="/milan/" class="">मिलान</a><a href="/panchang/" class="">पंचांग</a><a href="/rashifal/" class="is-active">राशिफल</a>
     </nav>
     <details class="lang-switch" aria-label="भाषा चुनें">
       <summary class="lang-switch__btn">🌐 हिंदी</summary>
@@ -1025,8 +1025,7 @@ strong { font-weight: 600; }
   <span class="copy-status" data-copy-status role="status" aria-live="polite"></span>
 </div>
 </div>
-<!-- AdSense स्थान (top): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
-<div class="ad-slot ad-slot--top"><span>विज्ञापन</span></div>
+
 
 <section class="section--tight">
   <div class="wrap">
@@ -1073,37 +1072,20 @@ strong { font-weight: 600; }
   </div>
 </section>
 
-<!-- AdSense स्थान (mid): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
-<div class="ad-slot ad-slot--mid"><span>विज्ञापन</span></div>
+
 
 <section class="section--tight">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">सिंह राशि के उपाय</span>
-        <h2>रत्न, रुद्राक्ष और पूजा</h2>
-        <p>सिंह राशि के स्वामी सूर्य हैं। परंपरागत रूप से सुझाया गया रत्न <strong>माणिक्य</strong> और रुद्राक्ष <strong>1 मुखी रुद्राक्ष</strong> माना जाता है। धारण से पहले योग्य ज्योतिषी से परामर्श अवश्य करें।</p>
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+      <div style="flex:1 1 320px">
+        <span class="eyebrow">KP AI चैट</span>
+        <h2 style="margin:0 0 6px;font-size:1.3rem">सिंह राशि + KP Chart</h2>
+        <p class="muted" style="margin:0">सिंह राशि के स्वामी सूर्य हैं। परंपरागत रूप से सुझाया गया रत्न <strong>माणिक्य</strong> और रुद्राक्ष <strong>1 मुखी रुद्राक्ष</strong> माना जाता है। धारण से पहले योग्य ज्योतिषी से परामर्श अवश्य करें।</p>
       </div>
-    </div>
-    <div class="product-grid">
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">रत्न</span>
-    <strong>माणिक्य (Ruby)</strong>
-    <span class="product-card__text">सिंह राशि के लिए परंपरागत रूप से सुझाया गया रत्न। प्रमाणित विकल्प देखें।</span>
-    <span class="product-card__foot"><span class="product-card__cta">जल्द उपलब्ध</span></span>
-  </a>
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">रुद्राक्ष</span>
-    <strong>1 मुखी रुद्राक्ष</strong>
-    <span class="product-card__text">पूजा और धारण हेतु शुद्ध रुद्राक्ष।</span>
-    <span class="product-card__foot"><span class="product-card__cta">जल्द उपलब्ध</span></span>
-  </a>
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">पूजा</span>
-    <strong>सूर्य ग्रह शांति पूजा</strong>
-    <span class="product-card__text">सूर्य ग्रह की शांति हेतु पारंपरिक पूजा।</span>
-    <span class="product-card__foot"><span class="product-card__cta">जल्द उपलब्ध</span></span>
-  </a>
+      <div class="hero__actions">
+        <a class="btn btn--gold" href="/kp-chat/">✦ KP AI चैट</a>
+        <a class="btn btn--line" href="/kp/">KP कुंडली</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1134,9 +1116,9 @@ strong { font-weight: 600; }
   </svg>
         <span class="brand__text"><strong>धीरज एस्ट्रो गुरु</strong><small>ज्योतिष, सरल भाषा में</small></span>
       </a>
-      <p>राशिफल, कुंडली और ज्योतिषीय मार्गदर्शन – सरल हिन्दी में। हमारा उद्देश्य परंपरा को आधुनिक, साफ़ और समझने योग्य रूप में रखना है।</p>
+      <p>धीरज एस्ट्रो गुरु – सटीक KP ज्योतिष (प्लैसिडस कस्प, उप-स्वामी), वैदिक कुंडली, पंचांग और ग्राउंडेड AI मार्गदर्शन, आपकी भाषा में।</p>
     </div>
-    <div class="footer-col"><h3>ज्योतिष</h3><a href="/rashifal/">आज का राशिफल</a><a href="/kundli/">कुंडली बनाएँ</a><a href="/milan/">कुंडली मिलान</a><a href="/panchang/">आज का पंचांग</a><a href="/sadesati/">साढ़े साती</a><a href="/nakshatra/">27 नक्षत्र</a></div><div class="footer-col"><h3>टूल्स और उपाय</h3><a href="/numerology/">अंक ज्योतिष</a><a href="/kp/">KP ज्योतिष</a><a href="/kp-chat/">KP AI चैट</a><a href="/ratna/">रत्न</a><a href="/rudraksha/">रुद्राक्ष</a><a href="/puja/">पूजा</a></div><div class="footer-col"><h3>जानकारी</h3><a href="/about/">हमारे बारे में</a><a href="/contact/">संपर्क</a><a href="/privacy-policy/">गोपनीयता नीति</a><a href="/terms/">नियम</a><a href="/disclaimer/">अस्वीकरण</a></div>
+    <div class="footer-col"><h3>मुख्य सेवाएँ</h3><a href="/kp-chat/">KP AI चैट</a><a href="/kp/">KP ज्योतिष</a><a href="/kundli/">कुंडली कैलकुलेटर</a><a href="/milan/">कुंडली मिलान</a><a href="/panchang/">आज का पंचांग</a><a href="/rashifal/">आज का राशिफल</a></div><div class="footer-col"><h3>ब्रांड व नियम</h3><a href="/about/">हमारे बारे में</a><a href="/contact/">संपर्क</a><a href="/privacy-policy/">गोपनीयता नीति</a><a href="/terms/">नियम</a><a href="/disclaimer/">अस्वीकरण</a></div>
   </div>
   <div class="wrap footer-bottom">
     <p>© 2026 धीरज एस्ट्रो गुरु · सभी अधिकार सुरक्षित</p>

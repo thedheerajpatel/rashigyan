@@ -72,12 +72,9 @@ export function localizeLinks(html, lang) {
 }
 
 export function adSlot(placement, lang = 'hi', label) {
+  if (!SITE.adsenseClient) return '';
   const t = COMMON[lang] || COMMON.hi;
   const lbl = label || t.adLabel;
-  if (!SITE.adsenseClient) {
-    return `<!-- AdSense स्थान (${placement}): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
-<div class="ad-slot ad-slot--${placement}"><span>${lbl}</span></div>`;
-  }
   return `<div class="ad-slot ad-slot--${placement}">
   <span class="ad-label">${lbl}</span>
   <ins class="adsbygoogle" style="display:block" data-ad-client="${SITE.adsenseClient}" data-ad-slot="${SITE.adsenseSlots[placement] || ''}" data-ad-format="auto" data-full-width-responsive="true"></ins>

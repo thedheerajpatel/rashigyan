@@ -32,7 +32,7 @@ export const PAGES_EN = {
         ['Lagna', 'The sign rising on the eastern horizon at birth. It indicates the body, personality and direction of life.'],
         ['Moon sign & nakshatra', 'Significator of mind and emotions. Your birth nakshatra decides the Vimshottari mahadasha.'],
         ['Mahadasha', 'The time periods of planets that set the tone of different chapters of life.'],
-        ['Nakshatra', 'The 27 lunar mansions reflect your core nature and karmic path. <a href="/nakshatra/">Read about the 27 nakshatras →</a>'],
+        ['Nakshatra', 'The 27 lunar mansions reflect your core nature, planetary lord and karmic path.'],
         ['Houses (Bhava)', 'The 12 houses represent areas of life – money, family, career, marriage and more.'],
         ['Mangal Dosha', 'Mars in certain houses is considered a sign of delay in marriage – but it is only one factor.']
       ],
@@ -503,7 +503,7 @@ export const PAGES_HG = {
         ['Lagna', 'Birth ke time eastern horizon par rising rashi. Ye body, personality aur life ki direction batati hai.'],
         ['Moon sign aur Nakshatra', 'Man aur emotions ka significator. Birth nakshatra se Vimshottari mahadasha tay hoti hai.'],
         ['Mahadasha', 'Graho ki time period, jo life ke alag-alag chapters ka tone set karti hai.'],
-        ['Nakshatra', 'Chandrama ki 27 positions se aapka core nature aur karmic path dikhta hai. <a href="/nakshatra/">27 nakshatra padhein →</a>'],
+        ['Nakshatra', 'Chandrama ki 27 positions se aapka core nature, star lord aur karmic path dikhta hai.'],
         ['Bhava', '12 bhava life ke areas batate hain – paisa, family, career, shaadi aur zyada.'],
         ['Mangal Dosha', 'Kuch bhavo me Mangal hona shaadi me delay ka signal maana jaata hai – par ye sirf ek factor hai.']
       ],

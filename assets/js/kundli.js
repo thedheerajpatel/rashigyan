@@ -154,10 +154,10 @@
     }
 
     var gem = I.gems[res.moonRashi];
-    var gemLink = base + PREFIX + '/ratna/';
+    var kpChatLink = base + PREFIX + '/kp-chat/';
     document.getElementById('k-gem').innerHTML =
       fmt(I.gemIntro, { rashi: rashiName(res.moonRashi), gem: gem }) +
-      ' <a href="' + gemLink + '">' + I.gemLink + '</a>';
+      ' <a href="' + kpChatLink + '">' + I.gemLink + '</a>';
   }
 
   if (typeof window !== 'undefined' && window.PlacePicker && form.city) {

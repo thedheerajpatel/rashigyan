@@ -190,12 +190,9 @@ function homePage(L) {
 
   const toolCard = ([href, title, text, tag]) =>
     `<a class="card card-link tool-card" href="${href}"><span class="eyebrow">${tag}</span><h3>${title}</h3><p class="muted">${text}</p></a>`;
-  const tools = h.tools.slice(0, 6).map(toolCard).join('');
-  const guides = h.tools.slice(6).map(toolCard).join('');
+  const tools = h.tools.map(toolCard).join('');
 
   const faqs = h.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-
-  const products = h.products.map(([kind, title, text, price]) => affiliateCard(kind, title, text, price, L.lang)).join('');
 
   const content = `
 <section class="hero">
@@ -205,9 +202,9 @@ function homePage(L) {
       <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
       <p class="hero__lead">${h.lead}</p>
       <div class="hero__actions">
-        <a class="btn btn--gold" href="/rashifal/">${h.cta1}</a>
+        <a class="btn btn--gold" href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title}</a>
+        <a class="btn btn--line-gold" href="/kp/">${COMMON[L.lang].nav[1][1]}</a>
         <a class="btn btn--ghost" href="/kundli/">${h.cta2}</a>
-        <a class="btn btn--line-gold" href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title}</a>
       </div>
       <div class="hero__trust">
         ${h.trust.map(x => `<span>${x}</span>`).join('\n        ')}
@@ -248,6 +245,19 @@ function homePage(L) {
   </div>
 </section>
 
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">${h.toolsEyebrow}</span>
+        <h2>${h.toolsH2}</h2>
+        <p>${h.toolsP}</p>
+      </div>
+    </div>
+    <div class="grid grid--3">${tools}</div>
+  </div>
+</section>
+
 <section class="section" id="rashifal">
   <div class="wrap">
     <div class="section-head">
@@ -262,51 +272,7 @@ function homePage(L) {
   </div>
 </section>
 
-${adSlot('mid', L.lang)}
-
 <section class="section section--tight">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${h.toolsEyebrow}</span>
-        <h2>${h.toolsH2}</h2>
-        <p>${h.toolsP}</p>
-      </div>
-    </div>
-    <div class="grid grid--3">${tools}</div>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${h.guidesEyebrow}</span>
-        <h2>${h.guidesH2}</h2>
-        <p>${h.guidesP}</p>
-      </div>
-    </div>
-    <div class="grid grid--guides">${guides}</div>
-  </div>
-</section>
-
-<section class="section section--tight" aria-label="${h.prodEyebrow}">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${h.prodEyebrow}</span>
-        <h2>${h.prodH2}</h2>
-        <p>${h.prodP}</p>
-      </div>
-    </div>
-    <div class="product-grid">
-      ${products}
-    </div>
-    <p class="form-note">${h.affNote}</p>
-  </div>
-</section>
-
-<section class="section">
   <div class="wrap">
     <div class="section-head"><div><span class="eyebrow">${h.faqEyebrow}</span><h2>${h.faqH2}</h2></div></div>
     <div class="faq">${faqs}</div>
@@ -414,22 +380,6 @@ function rashiPage(L, idx) {
   const otherRashis = L.rashis.map((x, i) => i === idx ? '' :
     `<a class="chip" href="/rashifal/${SLUGS[i]}/">${x.symbol} ${dispName(L, x)}</a>`).join('');
 
-  const cardHtml = rs.cards;
-  const gemCard = affiliateCard(
-    'gemstones',
-    fmt(cardHtml[0], { gem: r.gemstone, gemEn: r.gemstoneEn }),
-    fmt(cardHtml[1], { name: disp, lord: r.lord }),
-    '', L.lang);
-  const rudraCard = affiliateCard(
-    'rudraksha',
-    fmt(cardHtml[2], { rudra: r.rudraksha }),
-    cardHtml[3], '', L.lang);
-  const pujaCard = affiliateCard(
-    'puja',
-    fmt(cardHtml[4], { puja: r.puja }),
-    fmt(cardHtml[5], { lord: r.lord }),
-    '', L.lang);
-
   const metaVals = [r.lord, r.element, r.type, r.day];
   const metaHtml = rs.meta.map((lbl, i) => `<span>${lbl}: ${metaVals[i]}</span>`).join('\n        ');
 
@@ -509,17 +459,16 @@ ${adSlot('mid', L.lang)}
 
 <section class="section--tight">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${fmt(rs.remedyEyebrow, { name: disp })}</span>
-        <h2>${rs.remedyH}</h2>
-        <p>${fmt(rs.remedyP, { name: disp, lord: r.lord, gem: r.gemstone, rudra: r.rudraksha })}</p>
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+      <div style="flex:1 1 320px">
+        <span class="eyebrow">${KP_CHAT_COPY[L.lang].chat.title}</span>
+        <h2 style="margin:0 0 6px;font-size:1.3rem">${disp} ${L.heroSuffix} + KP Chart</h2>
+        <p class="muted" style="margin:0">${fmt(rs.remedyP, { name: disp, lord: r.lord, gem: r.gemstone, rudra: r.rudraksha })}</p>
       </div>
-    </div>
-    <div class="product-grid">
-      ${gemCard}
-      ${rudraCard}
-      ${pujaCard}
+      <div class="hero__actions">
+        <a class="btn btn--gold" href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title}</a>
+        <a class="btn btn--line" href="/kp/">${COMMON[L.lang].nav[1][1]}</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1181,7 +1130,7 @@ function milanPage(L) {
       <div class="card">
         <h2>${r.notesTitle}</h2>
         <div id="ml-notes"></div>
-        <p style="margin:12px 0 0"><a href="/puja/">${c.remedyMore}</a></p>
+        <p style="margin:12px 0 0"><a href="/kp-chat/">✦ ${KP_CHAT_COPY[L.lang].chat.title} →</a></p>
       </div>
     </div>
     <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
@@ -1189,7 +1138,6 @@ function milanPage(L) {
 </div>
 ${adSlot('bottom', L.lang)}
 ${explainSection(c, 'grid--4')}
-${remedySection(L, c)}
 ${ctaBand(L.lang)}
 `;
 
@@ -1753,14 +1701,8 @@ function sitemap() {
     ['/kundli/', '0.9', 'monthly'],
     ['/milan/', '0.85', 'monthly'],
     ['/panchang/', '0.9', 'daily'],
-    ['/sadesati/', '0.8', 'monthly'],
-    ['/numerology/', '0.8', 'monthly'],
-    ['/kp/', '0.8', 'monthly'],
-    ['/kp-chat/', '0.85', 'monthly'],
-    ['/nakshatra/', '0.7', 'monthly'],
-    ['/ratna/', '0.7', 'monthly'],
-    ['/rudraksha/', '0.7', 'monthly'],
-    ['/puja/', '0.65', 'monthly'],
+    ['/kp/', '0.9', 'monthly'],
+    ['/kp-chat/', '0.95', 'monthly'],
     ['/about/', '0.4', 'monthly'],
     ['/contact/', '0.4', 'monthly'],
     ['/privacy-policy/', '0.3', 'yearly'],
@@ -1807,14 +1749,8 @@ function build() {
     write(`${base}kundli/index.html`, kundliPage(L));
     write(`${base}milan/index.html`, milanPage(L));
     write(`${base}panchang/index.html`, panchangPage(L));
-    write(`${base}sadesati/index.html`, sadesatiPage(L));
-    write(`${base}numerology/index.html`, numerologyPage(L));
     write(`${base}kp/index.html`, kpPage(L));
     write(`${base}kp-chat/index.html`, kpChatPage(L));
-    write(`${base}nakshatra/index.html`, nakshatraPage(L));
-    write(`${base}ratna/index.html`, ratnaPage(L));
-    write(`${base}rudraksha/index.html`, rudrakshaPage(L));
-    write(`${base}puja/index.html`, pujaPage(L));
     write(`${base}about/index.html`, simplePage(L, L.copy.about, '/about/'));
     write(`${base}contact/index.html`, simplePage(L, L.copy.contact, '/contact/'));
     write(`${base}privacy-policy/index.html`, simplePage(L, L.copy.privacy, '/privacy-policy/'));

@@ -534,7 +534,7 @@ strong { font-weight: 600; }
 
 /* Footer */
 .site-footer { background: #0b0d2a; color: rgba(246,241,230,.76); padding: clamp(36px, 6vw, 56px) 0 0; margin-top: 0; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr; gap: 28px; padding-bottom: 32px; }
 .footer-brand p { font-size: .9rem; margin-top: 12px; max-width: 30em; }
 .footer-col h3 { color: #fbf6ea; font-family: var(--sans); font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
 .footer-col a { display: block; color: rgba(246,241,230,.76); text-decoration: none; font-size: .93rem; padding: 4px 0; }
@@ -979,7 +979,7 @@ strong { font-weight: 600; }
       <span class="brand__text"><strong>Dheeraj Astro Guru</strong><small>Astrology, in plain language</small></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main menu">
-      <a href="/en/rashifal/" class="is-active">Rashifal</a><a href="/en/kundli/" class="">Kundli</a><a href="/en/milan/" class="">Milan</a><a href="/en/panchang/" class="">Panchang</a><a href="/en/sadesati/" class="">Sade Sati</a><a href="/en/kp/" class="">KP</a><a href="/en/ratna/" class="">Gemstones</a><a href="/en/rudraksha/" class="">Rudraksha</a><a href="/en/puja/" class="">Puja</a>
+      <a href="/en/kp-chat/" class="">KP AI Chat</a><a href="/en/kp/" class="">KP Chart</a><a href="/en/kundli/" class="">Kundli</a><a href="/en/milan/" class="">Milan</a><a href="/en/panchang/" class="">Panchang</a><a href="/en/rashifal/" class="is-active">Rashifal</a>
     </nav>
     <details class="lang-switch" aria-label="Choose language">
       <summary class="lang-switch__btn">🌐 English</summary>
@@ -1025,8 +1025,7 @@ strong { font-weight: 600; }
   <span class="copy-status" data-copy-status role="status" aria-live="polite"></span>
 </div>
 </div>
-<!-- AdSense स्थान (top): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
-<div class="ad-slot ad-slot--top"><span>Advertisement</span></div>
+
 
 <section class="section--tight">
   <div class="wrap">
@@ -1073,37 +1072,20 @@ strong { font-weight: 600; }
   </div>
 </section>
 
-<!-- AdSense स्थान (mid): SITE.adsenseClient भरने पर यहाँ विज्ञापन दिखेगा -->
-<div class="ad-slot ad-slot--mid"><span>Advertisement</span></div>
+
 
 <section class="section--tight">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Capricorn remedies</span>
-        <h2>Gemstone, rudraksha and puja</h2>
-        <p>Capricorn is ruled by Saturn. Traditionally, <strong>Blue Sapphire</strong> is suggested as the gemstone and <strong>7 Mukhi Rudraksha</strong> as the rudraksha. Always consult a qualified astrologer before wearing them.</p>
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+      <div style="flex:1 1 320px">
+        <span class="eyebrow">Ask KP AI</span>
+        <h2 style="margin:0 0 6px;font-size:1.3rem">Capricorn Rashifal + KP Chart</h2>
+        <p class="muted" style="margin:0">Capricorn is ruled by Saturn. Traditionally, <strong>Blue Sapphire</strong> is suggested as the gemstone and <strong>7 Mukhi Rudraksha</strong> as the rudraksha. Always consult a qualified astrologer before wearing them.</p>
       </div>
-    </div>
-    <div class="product-grid">
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">Gemstone</span>
-    <strong>Blue Sapphire</strong>
-    <span class="product-card__text">Traditionally suggested gemstone for Capricorn. See certified options.</span>
-    <span class="product-card__foot"><span class="product-card__cta">Coming soon</span></span>
-  </a>
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">Rudraksha</span>
-    <strong>7 Mukhi Rudraksha</strong>
-    <span class="product-card__text">Pure rudraksha for puja and wearing.</span>
-    <span class="product-card__foot"><span class="product-card__cta">Coming soon</span></span>
-  </a>
-      <a class="product-card product-card--soon" href="#" aria-disabled="true" onclick="return false">
-    <span class="product-card__tag">Puja</span>
-    <strong>Shani Shanti Puja</strong>
-    <span class="product-card__text">Traditional puja for peace of Saturn.</span>
-    <span class="product-card__foot"><span class="product-card__cta">Coming soon</span></span>
-  </a>
+      <div class="hero__actions">
+        <a class="btn btn--gold" href="/en/kp-chat/">✦ Ask KP AI</a>
+        <a class="btn btn--line" href="/en/kp/">KP Chart</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1134,9 +1116,9 @@ strong { font-weight: 600; }
   </svg>
         <span class="brand__text"><strong>Dheeraj Astro Guru</strong><small>Astrology, in plain language</small></span>
       </a>
-      <p>Daily rashifal, kundli and practical astrology guidance in plain language. Our aim is to present tradition in a modern, clear and understandable way.</p>
+      <p>Dheeraj Astro Guru – Precision KP Astrology (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang & Grounded AI Q&A in plain language.</p>
     </div>
-    <div class="footer-col"><h3>Astrology</h3><a href="/en/rashifal/">Today's Rashifal</a><a href="/en/kundli/">Create Kundli</a><a href="/en/milan/">Kundli Milan</a><a href="/en/panchang/">Today's Panchang</a><a href="/en/sadesati/">Sade Sati</a><a href="/en/nakshatra/">27 Nakshatras</a></div><div class="footer-col"><h3>Tools & Remedies</h3><a href="/en/numerology/">Numerology</a><a href="/en/kp/">KP Astrology</a><a href="/en/kp-chat/">KP AI Chat</a><a href="/en/ratna/">Gemstones</a><a href="/en/rudraksha/">Rudraksha</a><a href="/en/puja/">Puja</a></div><div class="footer-col"><h3>Info</h3><a href="/en/about/">About Us</a><a href="/en/contact/">Contact</a><a href="/en/privacy-policy/">Privacy Policy</a><a href="/en/terms/">Terms</a><a href="/en/disclaimer/">Disclaimer</a></div>
+    <div class="footer-col"><h3>Core Tools</h3><a href="/en/kp-chat/">KP AI Chat</a><a href="/en/kp/">KP Astrology</a><a href="/en/kundli/">Kundli Calculator</a><a href="/en/milan/">Kundli Milan</a><a href="/en/panchang/">Today's Panchang</a><a href="/en/rashifal/">Today's Rashifal</a></div><div class="footer-col"><h3>Brand & Legal</h3><a href="/en/about/">About Us</a><a href="/en/contact/">Contact</a><a href="/en/privacy-policy/">Privacy Policy</a><a href="/en/terms/">Terms</a><a href="/en/disclaimer/">Disclaimer</a></div>
   </div>
   <div class="wrap footer-bottom">
     <p>© 2026 Dheeraj Astro Guru · All rights reserved</p>

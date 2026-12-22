@@ -18,11 +18,11 @@ function check(name, ok, extra = '') {
 }
 
 const cases = [
-  { lang: 'hi', pathname: '/kundli/', expectLang: 'hi', gemLink: '/ratna/' },
-  { lang: 'en', pathname: '/en/kundli/', expectLang: 'en', gemLink: '/en/ratna/' },
-  { lang: 'hg', pathname: '/hinglish/kundli/', expectLang: 'hg', gemLink: '/hinglish/ratna/' },
-  { lang: 'en', pathname: '/rashigyan/en/kundli/', expectLang: 'en', gemLink: '/rashigyan/en/ratna/' },
-  { lang: 'hg', pathname: '/rashigyan/hinglish/kundli/', expectLang: 'hg', gemLink: '/rashigyan/hinglish/ratna/' }
+  { lang: 'hi', pathname: '/kundli/', expectLang: 'hi', kpChatLink: '/kp-chat/' },
+  { lang: 'en', pathname: '/en/kundli/', expectLang: 'en', kpChatLink: '/en/kp-chat/' },
+  { lang: 'hg', pathname: '/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/hinglish/kp-chat/' },
+  { lang: 'en', pathname: '/rashigyan/en/kundli/', expectLang: 'en', kpChatLink: '/rashigyan/en/kp-chat/' },
+  { lang: 'hg', pathname: '/rashigyan/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/rashigyan/hinglish/kp-chat/' }
 ];
 
 for (const tc of cases) {
@@ -68,12 +68,12 @@ for (const tc of cases) {
   check('9 ग्रहों की टेबल', (els['k-planets'].innerHTML.match(/<tr>/g) || []).length === 10, String((els['k-planets'].innerHTML.match(/<tr>/g) || []).length));
   check('महादशा 4 पंक्तियाँ', (els['k-dasha'].innerHTML.match(/<tr>/g) || []).length === 5);
   check('मंगल दोष बॉक्स भरा', els['k-mangal'].innerHTML.length > 20);
-  check('रत्न लिंक प्रीफ़िक्स सही', els['k-gem'].innerHTML.includes(`href="${tc.gemLink}"`), (els['k-gem'].innerHTML.match(/href="[^"]*"/) || [''])[0]);
+  check('KP AI लिंक प्रीफ़िक्स सही', els['k-gem'].innerHTML.includes(`href="${tc.kpChatLink}"`), (els['k-gem'].innerHTML.match(/href="[^"]*"/) || [''])[0]);
   check('कोई {token} नहीं बचा', !/\{[a-zA-Z]+\}/.test(els['k-basic'].innerHTML + els['k-planets'].innerHTML + els['k-dasha'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML));
   const langWords = {
-    hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'रत्न गाइड'],
-    en: ['Lagna', 'Moon sign', 'Mahadasha', 'gemstone guide'],
-    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'Ratna guide']
+    hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'KP AI'],
+    en: ['Lagna', 'Moon sign', 'Mahadasha', 'Ask KP AI'],
+    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'KP AI']
   }[tc.lang];
   const all = els['k-basic'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML;
   check('भाषा-शब्द सही (' + langWords[0] + ')', langWords.every(w => all.includes(w) || els['k-dasha'].innerHTML.includes(w)), langWords.filter(w => !all.includes(w) && !els['k-dasha'].innerHTML.includes(w)).join(','));

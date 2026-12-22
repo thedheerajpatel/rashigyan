@@ -3,14 +3,13 @@ export const COMMON = {
   hi: {
     brand: 'धीरज एस्ट्रो गुरु', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
     skip: 'मुख्य सामग्री पर जाएँ', homeLabel: 'होम', navAria: 'मुख्य मेन्यू', langAria: 'भाषा चुनें', dockAria: 'मुख्य टूल्स', menuLabel: 'मेन्यू खोलें या बंद करें',
-    nav: [['/rashifal/', 'राशिफल'], ['/kundli/', 'कुंडली'], ['/milan/', 'मिलान'], ['/panchang/', 'पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/kp/', 'KP'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']],
+    nav: [['/kp-chat/', 'KP AI चैट'], ['/kp/', 'KP कुंडली'], ['/kundli/', 'कुंडली'], ['/milan/', 'मिलान'], ['/panchang/', 'पंचांग'], ['/rashifal/', 'राशिफल']],
     adLabel: 'विज्ञापन', soon: 'जल्द उपलब्ध', see: 'देखें →',
     tags: { gemstones: 'रत्न', rudraksha: 'रुद्राक्ष', puja: 'पूजा' },
-    footerAbout: 'राशिफल, कुंडली और ज्योतिषीय मार्गदर्शन – सरल हिन्दी में। हमारा उद्देश्य परंपरा को आधुनिक, साफ़ और समझने योग्य रूप में रखना है।',
+    footerAbout: 'धीरज एस्ट्रो गुरु – सटीक KP ज्योतिष (प्लैसिडस कस्प, उप-स्वामी), वैदिक कुंडली, पंचांग और ग्राउंडेड AI मार्गदर्शन, आपकी भाषा में।',
     footerCols: [
-      ['ज्योतिष', [['/rashifal/', 'आज का राशिफल'], ['/kundli/', 'कुंडली बनाएँ'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/sadesati/', 'साढ़े साती'], ['/nakshatra/', '27 नक्षत्र']]],
-      ['टूल्स और उपाय', [['/numerology/', 'अंक ज्योतिष'], ['/kp/', 'KP ज्योतिष'], ['/kp-chat/', 'KP AI चैट'], ['/ratna/', 'रत्न'], ['/rudraksha/', 'रुद्राक्ष'], ['/puja/', 'पूजा']]],
-      ['जानकारी', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
+      ['मुख्य सेवाएँ', [['/kp-chat/', 'KP AI चैट'], ['/kp/', 'KP ज्योतिष'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
+      ['ब्रांड व नियम', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
     footerNote: 'ज्योतिषीय जानकारी मार्गदर्शन के लिए है, चिकित्सा या कानूनी सलाह नहीं।',
@@ -19,49 +18,36 @@ export const COMMON = {
     ctaP: 'जन्म तिथि, समय और स्थान भरें – राशि, नक्षत्र, लग्न और तिथि की तुरंत जानकारी पाएँ। पूरी जानकारी आपकी भाषा में।',
     ctaBtn: 'मुफ़्त कुंडली बनाएँ',
     home: {
-      eyebrow: 'ज्योतिष · सरल हिन्दी में',
-      h1a: 'अपनी राशि जानें,', h1b: 'आज के दिन', h1c: ' को समझें',
-      lead: 'दैनिक राशिफल, मुफ़्त कुंडली गणना, 27 नक्षत्र और रत्न-रुद्राक्ष के भरोसेमंद उपाय – सब एक जगह, आसान हिन्दी में।',
+      eyebrow: 'धीरज एस्ट्रो गुरु · KP व वैदिक ज्योतिष',
+      h1a: 'सटीक KP ज्योतिष,', h1b: 'स्पष्ट उत्तर', h1c: ' आपकी कुंडली से',
+      lead: 'KP AI चैट (Birth + Horary 249), प्लैसिडस कस्प व उप-स्वामी, वैदिक कुंडली, 36 गुण मिलान और दैनिक पंचांग – बिना भीड़-भाड़, शुद्ध खगोलीय गणना के साथ।',
       cta1: 'आज का राशिफल देखें', cta2: 'मुफ़्त कुंडली बनाएँ',
-      trust: ['बिना रजिस्ट्रेशन', 'गणना ब्राउज़र में', 'शुद्ध हिन्दी'],
+      trust: ['बिना रजिस्ट्रेशन', 'सटीक KP प्लैसिडस गणित', 'शुद्ध हिन्दी'],
       wheel: ['राशि', 'चक्र'],
       panchang: 'आज का पंचांग',
-      rashiEyebrow: '12 राशियाँ', rashiH2: 'अपनी राशि चुनें',
-      rashiP: 'अपनी चन्द्र राशि चुनकर आज का विस्तृत राशिफल, शुभ रंग, अंक और उपाय देखें।',
+      rashiEyebrow: '12 राशियाँ', rashiH2: 'आज का राशिफल',
+      rashiP: 'अपनी चन्द्र राशि चुनकर आज का फलादेश, शुभ रंग, अंक और सुझाव देखें।',
       rashiAll: 'सभी राशिफल →', rashiMeta: 'स्वामी',
-      toolsEyebrow: 'मुफ़्त टूल्स', toolsH2: 'ज्योतिष, बिना उलझन के',
-      toolsP: 'जो काम आपके काम आए – सिर्फ़ वही। गणना आपके ब्राउज़र में होती है, हर पेज साफ़ भाषा में।',
-      guidesEyebrow: 'ज्योतिष ज्ञान', guidesH2: 'समझने के लिए छोटी गाइड',
-      guidesP: 'नक्षत्र, रत्न, रुद्राक्ष और पूजा – परंपरा को सरल भाषा में समझें, बिना डर और बिना भ्रम के।',
+      toolsEyebrow: 'मुख्य ज्योतिष टूल्स', toolsH2: 'सिर्फ़ वही जो सच में काम आए',
+      toolsP: 'कोई फालतू गाइड या दिखावा नहीं – सिर्फ़ सटीक KP व वैदिक गणना और स्पष्ट AI मार्गदर्शन।',
+      guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'पूरा पंचांग →', panchangNote: 'समय दिल्ली के अनुसार; अपने शहर के लिए पूरा पंचांग देखें।', scoreLabel: 'रेटिंग',
       tools: [
-        ['/kundli/', 'कुंडली कैलकुलेटर', 'जन्म तिथि, समय और स्थान से लग्न, चन्द्र राशि, नक्षत्र, दशा और मंगल दोष की तुरंत गणना।', 'मुफ़्त · ऑफ़लाइन गणना'],
-        ['/panchang/', 'आज का पंचांग', 'किसी भी तारीख व शहर के लिए तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और चौघड़िया।', 'दैनिक · मुफ़्त'],
-        ['/milan/', 'कुंडली मिलान', 'वर-वधू की जन्म तिथि से 36 गुण अष्टकूट मिलान और मंगल दोष का संकेत।', 'मुफ़्त · 36 गुण'],
-        ['/sadesati/', 'साढ़े साती कैलकुलेटर', 'चन्द्र राशि से जानें शनि की साढ़े साती और ढैया की अवधियाँ – अभी और आगे।', 'शनि गोचर'],
-        ['/numerology/', 'अंक ज्योतिष', 'जन्म तिथि और नाम से मूलांक, भाग्यांक, नामांक, स्वभाव और सरल उपाय।', 'मुफ़्त · अंक'],
-        ['/kp/', 'KP ज्योतिष', 'कृष्णमूर्ति पद्धति से नक्षत्र-उप स्वामी, प्लैसिडस भाव, भाव-सूचक, रूलिंग प्लैनेट्स और होररी 249।', 'मुफ़्त · KP'],
-        ['/nakshatra/', '27 नक्षत्र गाइड', 'जन्म नक्षत्र का स्वभाव, देवता और जीवन पर प्रभाव – सरल हिन्दी में।', 'ज्योतिष ज्ञान'],
-        ['/ratna/', 'रत्न गाइड', 'नवरत्न, किस ग्रह के लिए कौन-सा रत्न और धारण करने से पहले क्या ध्यान रखें।', 'उपाय'],
-        ['/rudraksha/', 'रुद्राक्ष गाइड', '1 से 14 मुखी रुद्राक्ष का महत्व और किसके लिए उपयुक्त है।', 'उपाय'],
-        ['/puja/', 'पूजा एवं शांति उपाय', 'ग्रह शांति, दोष निवारण और मंगल कामनाओं की पूजा – कब और क्यों।', 'उपाय']
+        ['/kp-chat/', 'KP AI चैट (Birth + Horary 249)', 'पहले सटीक KP कस्प, उप-स्वामी और दशा की गणना होती है – फिर AI उन्हीं रियल नंबरों पर सीधा, स्पष्ट उत्तर देता है।', 'प्रमुख · KP AI'],
+        ['/kp/', 'KP ज्योतिष वर्कस्पेस', 'KP अयनांश, प्लैसिडस भाव कस्प, 4-स्तरीय भाव-सूचक (A–D), रूलिंग प्लैनेट्स, लाइव गोचर और दशा-भुक्ति-अंतरा।', 'मुफ़्त · KP सिस्टम'],
+        ['/kundli/', 'वैदिक कुंडली कैलकुलेटर', 'जन्म विवरण से उत्तर भारतीय लग्न कुंडली, नवग्रह, नक्षत्र, विंशोत्तरी दशा और मंगल दोष जाँच।', 'मुफ़्त · ऑफ़लाइन'],
+        ['/milan/', 'कुंडली मिलान (36 गुण)', 'वर-वधू की जन्म तिथि व शहर से अष्टकूट मिलान, नाड़ी-भकूट विश्लेषण और मंगल विचार।', 'मुफ़्त · 36 गुण'],
+        ['/panchang/', 'आज का पंचांग', 'किसी भी तारीख व शहर के लिए सूर्योदय-सूर्यास्त, तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और चौघड़िया।', 'दैनिक · सटीक'],
+        ['/rashifal/', 'दैनिक राशिफल (12 राशियाँ)', 'चन्द्र राशि के अनुसार आज का करियर, धन, प्रेम, स्वास्थ्य और व्यावहारिक सुझाव।', 'दैनिक अपडेट']
       ],
-      prodEyebrow: 'उपाय · रत्न · रुद्राक्ष', prodH2: 'ग्रह-शांति के पारंपरिक साधन',
-      prodP: 'ज्योतिषीय परंपरा में रत्न, रुद्राक्ष और पूजा को ग्रहों को संतुलित करने का साधन माना गया है। नीचे चुनिंदा विकल्प देखें।',
-      products: [
-        ['gemstones', 'जन्म राशि का रत्न', 'मूँगा, पुखराज, नीलम, पन्ना, माणिक्य – प्रमाणित और उपयुक्त रत्न चुनें।', '₹599 से'],
-        ['rudraksha', 'मूल रुद्राक्ष माला', '1 से 14 मुखी रुद्राक्ष, पूजा और धारण हेतु।', '₹299 से'],
-        ['puja', 'ग्रह शांति पूजा', 'नवग्रह शांति, मंगल दोष और शनि शांति के लिए अनुभवी पंडितों द्वारा पूजा।', '₹999 से']
-      ],
-      affNote: 'ऊपर के कार्ड साझेदार लिंक (affiliate) हो सकते हैं – खरीद पर हमें छोटा कमीशन मिल सकता है, आपको कोई अतिरिक्त शुल्क नहीं।',
-      faqEyebrow: 'सवाल-जवाब', faqH2: 'अक्सर पूछे जाने वाले प्रश्न',
+      prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
+      faqEyebrow: 'ब्रांड व सटीकता', faqH2: 'अक्सर पूछे जाने वाले प्रश्न',
       faqs: [
-        ['क्या धीरज एस्ट्रो गुरु पर कुंडली बनाना मुफ़्त है?', 'हाँ। कुंडली कैलकुलेटर पूरी तरह मुफ़्त है और आपके ब्राउज़र में ही गणना करता है। जन्म विवरण कहीं भेजा नहीं जाता।'],
-        ['राशिफल किस आधार पर बनता है?', 'हम चन्द्र राशि के आधार पर दैनिक फलादेश देते हैं, जो भारतीय ज्योतिष की परंपरा है। साथ ही सूर्य राशि और नक्षत्र की जानकारी कुंडली पेज पर मिलती है।'],
-        ['कुंडली की गणना कितनी सटीक है?', 'सूर्य, चन्द्र और लग्न की गणना खगोलीय सूत्रों से होती है। यह सामान्य मार्गदर्शन के लिए पर्याप्त है, लेकिन पेशेवर फलादेश हेतु पूर्ण एफेमेरिस और योग्य ज्योतिषी की आवश्यकता होती है।'],
-        ['क्या रत्न हमेशा धारण करने चाहिए?', 'नहीं। रत्न धारण करने से पहले अपनी पूरी कुंडली और ग्रह-स्थिति योग्य ज्योतिषी से जँचवाएँ। गलत रत्न नुकसान भी कर सकता है।']
+        ['क्या धीरज एस्ट्रो गुरु पर KP AI और सभी टूल्स मुफ़्त हैं?', 'हाँ। KP AI चैट, KP कस्प कैलकुलेटर, कुंडली, मिलान और पंचांग पूरी तरह मुफ़्त हैं और बिना लॉगिन तुरंत चलते हैं।'],
+        ['KP AI बिना भ्रम के स्पष्ट उत्तर कैसे देता है?', 'पहले आपके ब्राउज़र में सटीक KP अयनांश, प्लैसिडस भाव कस्प, उप-स्वामी, A–D भाव-सूचक और दशा निकाली जाती है। AI को सिर्फ़ यही सटीक डेटा दिया जाता है ताकि वह कोई अनुमान न लगाए।'],
+        ['क्या मेरा जन्म डेटा सुरक्षित रहता है?', 'हाँ। कुंडली व KP गणना सीधे आपके ब्राउज़र में होती है और सेव किए गए चार्ट केवल आपके डिवाइस (localStorage) में रहते हैं।']
       ],
-      seoDesc: 'धीरज एस्ट्रो गुरु – आज का राशिफल हिन्दी में, मुफ़्त कुंडली गणना, KP ज्योतिष, 27 नक्षत्र, रत्न, रुद्राक्ष और पूजा की भरोसेमंद जानकारी।'
+      seoDesc: 'धीरज एस्ट्रो गुरु – सटीक KP AI चैट, KP प्लैसिडस कुंडली, वैदिक कुंडली, 36 गुण मिलान, पंचांग और दैनिक राशिफल।'
     },
     hub: {
       crumb: 'आज का राशिफल', eyebrow: 'दैनिक राशिफल', h1: 'आज का राशिफल – सभी 12 राशियाँ',
@@ -95,14 +81,13 @@ export const COMMON = {
   en: {
     brand: 'Dheeraj Astro Guru', tagline: 'Astrology, in plain language', htmlLang: 'en', inLanguage: 'en-IN',
     skip: 'Skip to main content', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Choose language', dockAria: 'Quick tools', menuLabel: 'Open or close menu',
-    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/kp/', 'KP'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
+    nav: [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Chart'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/rashifal/', 'Rashifal']],
     adLabel: 'Advertisement', soon: 'Coming soon', see: 'View →',
     tags: { gemstones: 'Gemstone', rudraksha: 'Rudraksha', puja: 'Puja' },
-    footerAbout: 'Daily rashifal, kundli and practical astrology guidance in plain language. Our aim is to present tradition in a modern, clear and understandable way.',
+    footerAbout: 'Dheeraj Astro Guru – Precision KP Astrology (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang & Grounded AI Q&A in plain language.',
     footerCols: [
-      ['Astrology', [['/rashifal/', "Today's Rashifal"], ['/kundli/', 'Create Kundli'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatras']]],
-      ['Tools & Remedies', [['/numerology/', 'Numerology'], ['/kp/', 'KP Astrology'], ['/kp-chat/', 'KP AI Chat'], ['/ratna/', 'Gemstones'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
-      ['Info', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
+      ['Core Tools', [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Astrology'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
+      ['Brand & Legal', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
     footerNote: 'Astrological information is for guidance only, not medical or legal advice.',
@@ -111,49 +96,36 @@ export const COMMON = {
     ctaP: 'Enter your birth date, time and place – get your rashi, nakshatra, lagna and tithi instantly. Everything in your language.',
     ctaBtn: 'Create free kundli',
     home: {
-      eyebrow: 'Jyotish · in plain language',
-      h1a: 'Know your rashi,', h1b: 'understand today', h1c: ' with clarity',
-      lead: 'Daily rashifal, a free kundli calculator, 27 nakshatras and trusted gemstone and rudraksha guidance – all in one place, in simple language.',
+      eyebrow: 'Dheeraj Astro Guru · KP & Vedic Astrology',
+      h1a: 'Precision KP Astrology,', h1b: 'Clear Answers', h1c: ' from Your Chart',
+      lead: 'Grounded KP AI Chat (Birth + Horary 249), Placidus Cusps & Sub-Lords, Vedic Kundli, 36-Guna Milan and Daily Panchang – zero clutter, pure astronomical calculation.',
       cta1: "See today's rashifal", cta2: 'Free kundli calculator',
-      trust: ['No registration', 'Calculated in your browser', 'Plain English'],
+      trust: ['No registration', 'KP Placidus Engine', 'Plain English'],
       wheel: ['Rashi', 'Chakra'],
       panchang: "Today's Panchang",
-      rashiEyebrow: '12 Rashis', rashiH2: 'Choose your rashi',
-      rashiP: 'Pick your moon sign to read today\'s detailed rashifal, lucky colour, number and remedy.',
+      rashiEyebrow: '12 Rashis', rashiH2: "Today's Rashifal",
+      rashiP: 'Pick your moon sign to read today\'s forecast, lucky colour, number and takeaway.',
       rashiAll: 'All rashifals →', rashiMeta: 'Lord',
-      toolsEyebrow: 'Free tools', toolsH2: 'Astrology without the confusion',
-      toolsP: 'Only what is genuinely useful – calculated in your browser, every page written clearly.',
-      guidesEyebrow: 'Jyotish knowledge', guidesH2: 'Short guides to understand',
-      guidesP: 'Nakshatras, gemstones, rudraksha and puja – tradition in plain language, without fear or confusion.',
+      toolsEyebrow: 'Core Astrology Tools', toolsH2: 'Only What Truly Works',
+      toolsP: 'No generic filler or fluff – just exact KP & Vedic math with clear, grounded AI insights.',
+      guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'Full panchang →', panchangNote: 'Times are for Delhi; open the full panchang for your city.', scoreLabel: 'Rating',
       tools: [
-        ['/kundli/', 'Kundli Calculator', 'Instantly calculate lagna, moon sign, nakshatra, dasha and Mangal Dosha from your birth details.', 'Free · offline calculation'],
-        ['/panchang/', "Today's Panchang", 'Tithi, nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya for any date and city.', 'Daily · free'],
-        ['/milan/', 'Kundli Milan', '36-guna Ashtakoot match and Mangal Dosha indication from the couple\'s birth details.', 'Free · 36 gunas'],
-        ['/sadesati/', 'Sade Sati Calculator', 'See Saturn\'s Sade Sati and Dhaiya periods from your moon sign – now and ahead.', 'Shani transit'],
-        ['/numerology/', 'Numerology', 'Mulank, Bhagyank, Namank, nature and simple remedies from your birth date and name.', 'Free · numbers'],
-        ['/kp/', 'KP Astrology', 'Krishnamurti Paddhati chart with star-sub lords, Placidus cusps, significators, ruling planets and Horary 249.', 'Free · KP'],
-        ['/nakshatra/', '27 Nakshatra Guide', 'Birth nakshatra nature, deity and life influence explained simply.', 'Jyotish knowledge'],
-        ['/ratna/', 'Gemstone Guide', 'Navaratna – which gemstone for which planet, and what to check before wearing.', 'Remedies'],
-        ['/rudraksha/', 'Rudraksha Guide', 'Meaning of 1 to 14 Mukhi rudraksha and who it suits.', 'Remedies'],
-        ['/puja/', 'Puja & Shanti Remedies', 'Planetary shanti, dosha nivaran and auspicious pujas – when and why.', 'Remedies']
+        ['/kp-chat/', 'KP AI Chat (Birth + Horary 249)', 'Computes exact KP cusps, sub-lords and dasha first — then AI gives direct, zero-hallucination answers.', 'Flagship · KP AI'],
+        ['/kp/', 'KP Astrology Workspace', 'KP Ayanamsa, Placidus house cusps, A–D significators, Ruling Planets, Live Transit and Dasha-Bhukti-Antara.', 'Free · KP System'],
+        ['/kundli/', 'Vedic Kundli Calculator', 'Instant North Indian Lagna chart, planetary degrees, nakshatra, Vimshottari dasha and Mangal Dosha check.', 'Free · Offline'],
+        ['/milan/', 'Kundli Milan (36 Gunas)', '8-Koota marriage compatibility, Nadi-Bhakoot evaluation and Mangal Dosha analysis by birth city & time.', 'Free · 36 Gunas'],
+        ['/panchang/', "Today's Panchang", 'Sunrise, sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya for any date and city.', 'Daily · Precision'],
+        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Moon-sign daily insights covering career, finance, relationships, health and grounded guidance.', 'Daily Update']
       ],
-      prodEyebrow: 'Remedies · Gems · Rudraksha', prodH2: 'Traditional tools for planetary peace',
-      prodP: 'In Vedic tradition, gemstones, rudraksha and puja are considered means to balance planetary energies. Here are selected options.',
-      products: [
-        ['gemstones', 'Birth Rashi Gemstone', 'Red Coral, Yellow Sapphire, Blue Sapphire, Emerald, Ruby – choose certified, suitable stones.', 'From ₹599'],
-        ['rudraksha', 'Original Rudraksha Mala', '1 to 14 Mukhi rudraksha for puja and wearing.', 'From ₹299'],
-        ['puja', 'Graha Shanti Puja', 'Navagraha Shanti, Mangal Dosha and Shani Shanti puja by experienced pandits.', 'From ₹999']
-      ],
-      affNote: 'Cards above may be partner (affiliate) links – we may earn a small commission on purchases at no extra cost to you.',
-      faqEyebrow: 'Questions & answers', faqH2: 'Frequently asked questions',
+      prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
+      faqEyebrow: 'Brand & Accuracy', faqH2: 'Frequently Asked Questions',
       faqs: [
-        ['Is creating a kundli on Dheeraj Astro Guru free?', 'Yes. The kundli calculator is completely free and runs in your browser. Your birth details are never sent to us.'],
-        ['What is the daily rashifal based on?', 'We give the daily reading by moon sign (chandra rashi), which is the Indian tradition. Sun sign and nakshatra details are available on the kundli page.'],
-        ['How accurate is the kundli calculation?', 'Sun, moon and lagna are calculated from astronomical formulas. This is enough for general guidance, but professional reading needs a full ephemeris and a qualified astrologer.'],
-        ['Should everyone wear gemstones?', 'No. Before wearing any gemstone, get your full chart and planetary positions checked by a qualified astrologer. The wrong stone can cause harm.']
+        ['Are KP AI Chat and all astrology tools free on Dheeraj Astro Guru?', 'Yes. KP AI Chat, the KP Placidus calculator, Kundli, Milan and Panchang are 100% free with no login required.'],
+        ['How does KP AI give clear, non-generic answers?', 'Your browser first calculates true KP Ayanamsa, Placidus house cusps, sub-lords, A–D significators and dasha dates. The AI is strictly grounded on that JSON chart data.'],
+        ['Is my birth data kept private?', 'Yes. Chart calculations run locally in your browser, and saved charts stay only on your own device (localStorage).']
       ],
-      seoDesc: "Dheeraj Astro Guru – today's rashifal in English, free kundli & KP astrology calculator, 27 nakshatras, gemstones, rudraksha and puja guides."
+      seoDesc: 'Dheeraj Astro Guru – Precision KP AI Chat, KP Placidus Kundli, Vedic Kundli, 36-Guna Milan, Panchang and daily rashifal.'
     },
     hub: {
       crumb: "Today's Rashifal", eyebrow: 'Daily rashifal', h1: "Today's Rashifal – all 12 rashis",
@@ -187,14 +159,13 @@ export const COMMON = {
   hg: {
     brand: 'Dheeraj Astro Guru', tagline: 'Jyotish, simple bhasha me', htmlLang: 'hi-Latn', inLanguage: 'hi-Latn',
     skip: 'Seedha content par jaayein', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Language choose karein', dockAria: 'Quick tools', menuLabel: 'Menu kholein ya band karein',
-    nav: [['/rashifal/', 'Rashifal'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/sadesati/', 'Sade Sati'], ['/kp/', 'KP'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']],
+    nav: [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Kundli'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/rashifal/', 'Rashifal']],
     adLabel: 'Advertisement', soon: 'Jald uplabdh', see: 'Dekhein →',
     tags: { gemstones: 'Ratna', rudraksha: 'Rudraksha', puja: 'Puja' },
-    footerAbout: 'Rashifal, kundli aur jyotish guidance – simple Hinglish me. Hamara aim hai tradition ko modern, saaf aur samajhne layak roop me rakhna.',
+    footerAbout: 'Dheeraj Astro Guru – Sateek KP Jyotish (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang aur Grounded AI guidance, simple Hinglish me.',
     footerCols: [
-      ['Jyotish', [['/rashifal/', 'Aaj ka rashifal'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/sadesati/', 'Sade Sati'], ['/nakshatra/', '27 Nakshatra']]],
-      ['Tools aur Upay', [['/numerology/', 'Numerology'], ['/kp/', 'KP Jyotish'], ['/kp-chat/', 'KP AI Chat'], ['/ratna/', 'Ratna'], ['/rudraksha/', 'Rudraksha'], ['/puja/', 'Puja']]],
-      ['Jaankari', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
+      ['Core Tools', [['/kp-chat/', 'KP AI Chat'], ['/kp/', 'KP Jyotish'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
+      ['Brand & Info', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
     footerNote: 'Jyotish jaankari sirf guidance ke liye hai, medical ya legal advice nahi.',
@@ -203,49 +174,36 @@ export const COMMON = {
     ctaP: 'Birth date, time aur place bharo – rashi, nakshatra, lagna aur tithi turant pao. Poori jaankari aapki bhasha me.',
     ctaBtn: 'Free kundli banayein',
     home: {
-      eyebrow: 'Jyotish · simple bhasha me',
-      h1a: 'Apni rashi jaano,', h1b: 'aaj ka din', h1c: ' samjho',
-      lead: 'Daily rashifal, free kundli calculator, 27 nakshatra aur ratna-rudraksha ke bharose-mand upay – sab ek jagah, aasan bhasha me.',
+      eyebrow: 'Dheeraj Astro Guru · KP & Vedic Jyotish',
+      h1a: 'Sateek KP Jyotish,', h1b: 'Clear Jawaab', h1c: ' Aapki Kundli Se',
+      lead: 'Grounded KP AI Chat (Birth + Horary 249), Placidus Cusps & Sub-Lords, Vedic Kundli, 36-Guna Milan aur Daily Panchang – bina clutter, pure astronomical calculation.',
       cta1: 'Aaj ka rashifal dekho', cta2: 'Free kundli banayein',
-      trust: ['Bina registration', 'Calculation browser me', 'Simple bhasha'],
+      trust: ['Bina registration', 'KP Placidus Engine', 'Simple Hinglish'],
       wheel: ['Rashi', 'Chakra'],
       panchang: 'Aaj ka Panchang',
-      rashiEyebrow: '12 Rashiyan', rashiH2: 'Apni rashi choose karo',
-      rashiP: 'Apni moon rashi choose karke aaj ka detailed rashifal, lucky colour, number aur upay dekho.',
+      rashiEyebrow: '12 Rashiyan', rashiH2: 'Aaj ka Rashifal',
+      rashiP: 'Apni moon rashi choose karke aaj ka forecast, lucky colour, number aur takeaway dekho.',
       rashiAll: 'Sab rashifal →', rashiMeta: 'Swami',
-      toolsEyebrow: 'Free tools', toolsH2: 'Jyotish, bina uljhan ke',
-      toolsP: 'Jo sach me kaam aaye – sirf wahi. Calculation aapke browser me, har page saaf bhasha me.',
-      guidesEyebrow: 'Jyotish gyaan', guidesH2: 'Samajhne ke liye chhoti guides',
-      guidesP: 'Nakshatra, ratna, rudraksha aur puja – tradition ko simple bhasha me samjho, bina dar aur bina confusion ke.',
+      toolsEyebrow: 'Core Astrology Tools', toolsH2: 'Sirf Wahi Jo Kaam Aaye',
+      toolsP: 'Koi faltu guide ya bheed-bhaad nahi – sirf exact KP & Vedic math aur clear AI guidance.',
+      guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'Poora Panchang →', panchangNote: 'Samay Delhi ke hisaab se; apne city ke liye poora panchang dekhein.', scoreLabel: 'Rating',
       tools: [
-        ['/kundli/', 'Kundli Calculator', 'Birth date, time aur place se lagna, moon sign, nakshatra, dasha aur Mangal Dosha ki turant calculation.', 'Free · offline calculation'],
-        ['/panchang/', 'Aaj ka Panchang', 'Kisi bhi date aur city ke liye tithi, nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya.', 'Daily · free'],
-        ['/milan/', 'Kundli Milan', 'Var-vadhu ki birth details se 36 guna Ashtakoot match aur Mangal Dosha ka indication.', 'Free · 36 gunas'],
-        ['/sadesati/', 'Sade Sati Calculator', 'Moon sign se jaano Shani ki Sade Sati aur Dhaiya ki periods – abhi aur aage.', 'Shani transit'],
-        ['/numerology/', 'Numerology', 'Birth date aur naam se Mulank, Bhagyank, Namank, swabhav aur simple upay.', 'Free · numbers'],
-        ['/kp/', 'KP Jyotish', 'Krishnamurti Paddhati se star-sub lords, Placidus cusps, significators, ruling planets aur Horary 249.', 'Free · KP'],
-        ['/nakshatra/', '27 Nakshatra Guide', 'Birth nakshatra ka nature, deity aur life par asar – simple bhasha me.', 'Jyotish gyaan'],
-        ['/ratna/', 'Ratna Guide', 'Navratna – kis grah ke liye kaun sa ratna aur pehnne se pehle kya dhyan rakhein.', 'Upay'],
-        ['/rudraksha/', 'Rudraksha Guide', '1 se 14 Mukhi rudraksha ka importance aur kiske liye suitable hai.', 'Upay'],
-        ['/puja/', 'Puja aur Shanti Upay', 'Graha shanti, dosha nivaran aur mangal kaamnaon ki puja – kab aur kyun.', 'Upay']
+        ['/kp-chat/', 'KP AI Chat (Birth + Horary 249)', 'Pehle browser me exact KP cusps, sub-lords aur dasha calculate hoti hai — phir AI seedha, clear-cut jawaab deta hai.', 'Flagship · KP AI'],
+        ['/kp/', 'KP Jyotish Workspace', 'KP Ayanamsa, Placidus cusps, A–D significators, Ruling Planets, Live Transit aur Dasha-Bhukti-Antara.', 'Free · KP System'],
+        ['/kundli/', 'Vedic Kundli Calculator', 'Birth details se North Indian Lagna chart, planetary degrees, nakshatra, dasha aur Mangal Dosha check.', 'Free · Offline'],
+        ['/milan/', 'Kundli Milan (36 Gunas)', 'Var-vadhu ki birth details se 36 guna Ashtakoot match, Nadi-Bhakoot aur Mangal check.', 'Free · 36 Gunas'],
+        ['/panchang/', 'Aaj ka Panchang', 'Kisi bhi date aur city ke liye Sunrise, Sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya.', 'Daily · Precision'],
+        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Moon sign ke hisaab se aaj ka career, paisa, love, health aur practical advice.', 'Daily Update']
       ],
-      prodEyebrow: 'Upay · Ratna · Rudraksha', prodH2: 'Graha-shanti ke traditional saadhan',
-      prodP: 'Vedic tradition me ratna, rudraksha aur puja ko grahon ko balance karne ka saadhan maana gaya hai. Neeche chuninda options dekho.',
-      products: [
-        ['gemstones', 'Birth Rashi ka Ratna', 'Moonga, Pukhraj, Neelam, Panna, Manikya – certified aur suitable ratna choose karo.', '₹599 se'],
-        ['rudraksha', 'Original Rudraksha Mala', '1 se 14 Mukhi rudraksha, puja aur dharan ke liye.', '₹299 se'],
-        ['puja', 'Graha Shanti Puja', 'Navagraha Shanti, Mangal Dosha aur Shani Shanti ke liye experienced pandits dwara puja.', '₹999 se']
-      ],
-      affNote: 'Upar ke cards partner (affiliate) links ho sakte hain – purchase par hume chhota commission mil sakta hai, aapko koi extra charge nahi.',
-      faqEyebrow: 'Sawal-jawab', faqH2: 'Aksar poochhe jaane wale sawal',
+      prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
+      faqEyebrow: 'Brand & Accuracy', faqH2: 'Aksar Poochhe Jaane Wale Sawal',
       faqs: [
-        ['Kya Dheeraj Astro Guru par kundli banana free hai?', 'Haan. Kundli calculator poori tarah free hai aur calculation aapke browser me hoti hai. Birth details kahin bheji nahi jaati.'],
-        ['Rashifal kis basis par banta hai?', 'Hum moon sign (chandra rashi) ke hisaab se daily forecast dete hain, jo Indian tradition hai. Sun sign aur nakshatra ki jaankari kundli page par milti hai.'],
-        ['Kundli calculation kitni accurate hai?', 'Sun, moon aur lagna astronomical formulas se nikalte hain. Ye general guidance ke liye kaafi hai, par professional reading ke liye full ephemeris aur qualified astrologer chahiye.'],
-        ['Kya ratna hamesha pehnna chahiye?', 'Nahi. Koi bhi ratna pehnne se pehle apni poori kundli aur planetary positions qualified astrologer se check karayein. Galat ratna nuksan bhi kar sakta hai.']
+        ['Kya Dheeraj Astro Guru par KP AI aur sabhi tools free hain?', 'Haan. KP AI Chat, KP Placidus calculator, Kundli, Milan aur Panchang 100% free hain, bina login ke turant chalte hain.'],
+        ['KP AI ulta jawaab ki jagah clear-cut answer kaise deta hai?', 'Pehle aapke browser me exact KP Ayanamsa, Placidus cusps, Sub-Lords, A–D significators aur Dasha calculate hoti hai. AI sirf usi JSON data par answer deta hai.'],
+        ['Kya mera birth data private rehta hai?', 'Haan. Chart calculation aapke browser me hoti hai aur saved charts sirf aapke device (localStorage) me rehte hain.']
       ],
-      seoDesc: 'Dheeraj Astro Guru – aaj ka rashifal Hinglish me, free kundli aur KP astrology calculator, 27 nakshatra, ratna, rudraksha aur puja guides.'
+      seoDesc: 'Dheeraj Astro Guru – Sateek KP AI Chat, KP Placidus Kundli, Vedic Kundli, 36-Guna Milan, Panchang aur daily rashifal.'
     },
     hub: {
       crumb: 'Aaj ka Rashifal', eyebrow: 'Daily rashifal', h1: 'Aaj ka Rashifal – sabhi 12 rashiyan',
