@@ -1243,9 +1243,20 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
 .kpc-ws > .card:first-child { overflow: hidden; }
 .kp-svg { width: 100% !important; max-width: 340px !important; height: auto !important; margin: 0 auto; display: block; }
 .chip-row { max-width: 100%; }
+.kpc-details { min-width: 0; max-width: 100%; overflow: hidden; }
 .kpc-tables { min-width: 0; max-width: 100%; }
 .kpc-tables .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .at-messages { overflow-anchor: none; overscroll-behavior-y: contain; }
+@media (max-width: 600px) {
+  .site-header__inner { gap: 6px; min-height: 54px; }
+  .brand { min-width: 0; flex: 1 1 auto; gap: 7px; }
+  .brand__text { min-width: 0; overflow: hidden; }
+  .brand__text strong { font-size: .96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo-mark { width: 26px; height: 26px; }
+  .lang-switch__btn { padding: 4px 8px; font-size: .62rem; gap: 3px; }
+  .nav-toggle { padding: 6px; flex: 0 0 auto; }
+  .wrap { padding: 0 12px; }
+}
 @media (max-width: 720px) {
   .at-messages { max-height: 58vh; }
   .at-messages .kpc-msg--ai { max-width: 96%; }
