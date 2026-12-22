@@ -179,27 +179,33 @@ function homePage(L) {
   const topicsByLang = {
     hi: [
       ['💍', 'शादी कब होगी?', '/kp-chat/?q=' + encodeURIComponent('मेरी शादी कब तक होगी और जीवनसाथी कैसा होगा?')],
+      ['❤️', 'लव / ब्रेकअप / Ex', '/kp-chat/?q=' + encodeURIComponent('मेरी लव लाइफ, रिलेशनशिप या पार्टनर के साथ भविष्य कैसा है? असली स्थिति और सही रास्ता बताएँ।')],
       ['💼', 'नौकरी या व्यवसाय?', '/kp-chat/?q=' + encodeURIComponent('मेरे लिए नौकरी बेहतर रहेगी या व्यवसाय?')],
       ['💰', 'पैसा व करियर ग्रोथ', '/kp-chat/?q=' + encodeURIComponent('मेरी आर्थिक स्थिति, आय वृद्धि और करियर ग्रोथ कब बेहतर होगी?')],
+      ['📱', 'मोबाइल नंबर व घड़ी', '/numerology/#num-pro-hub'],
       ['💎', 'बेस्ट रत्न व उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (रत्ती/कैरेट, धातु, उंगली, दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।')],
-      ['🔮', 'होररी Yes/No (249)', '/kp-chat/?mode=horary'],
-      ['❤️', 'कुंडली मिलान (36 गुण)', '/milan/']
+      ['🔢', 'अंक ज्योतिष व नाम', '/numerology/'],
+      ['🔮', 'तुरंत Yes/No (249)', '/kp-chat/?mode=horary']
     ],
     en: [
       ['💍', 'Marriage Timing', '/kp-chat/?q=' + encodeURIComponent('When is marriage promised and what kind of partner is indicated?')],
-      ['💼', 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me according to KP?')],
+      ['❤️', 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('What is the real truth and future of my love life or current relationship? Give honest guidance and remedies.')],
+      ['💼', 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me?')],
       ['💰', 'Wealth & Growth', '/kp-chat/?q=' + encodeURIComponent('How is my financial growth and when will money flow improve?')],
+      ['📱', 'Mobile No & Watch', '/numerology/#num-pro-hub'],
       ['💎', 'Gemstone & Remedies', '/kp-chat/?q=' + encodeURIComponent('What is the root problem in my chart? Suggest the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.')],
-      ['🔮', 'Horary Yes/No (249)', '/kp-chat/?mode=horary'],
-      ['❤️', 'Kundli Milan (36)', '/milan/']
+      ['🔢', 'Numerology & Name', '/numerology/'],
+      ['🔮', 'Instant Yes/No (249)', '/kp-chat/?mode=horary']
     ],
     hg: [
       ['💍', 'Shaadi Kab Hogi?', '/kp-chat/?q=' + encodeURIComponent('Meri shaadi kab tak hogi aur partner kaisa hoga?')],
+      ['❤️', 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('Meri love life, relationship ya partner ke saath future kaisa hai? Honest baat aur sahi rasta batayein.')],
       ['💼', 'Job ya Business?', '/kp-chat/?q=' + encodeURIComponent('Mere liye job better rahegi ya khud ka business?')],
       ['💰', 'Paisa & Career', '/kp-chat/?q=' + encodeURIComponent('Meri financial growth aur paisa rukne ki problem kab door hogi?')],
+      ['📱', 'Mobile No & Watch', '/numerology/#num-pro-hub'],
       ['💎', 'Best Gemstone & Upay', '/kp-chat/?q=' + encodeURIComponent('Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.')],
-      ['🔮', 'Horary Yes/No (249)', '/kp-chat/?mode=horary'],
-      ['❤️', 'Kundli Milan (36)', '/milan/']
+      ['🔢', 'Numerology & Name', '/numerology/'],
+      ['🔮', 'Quick Yes/No (249)', '/kp-chat/?mode=horary']
     ]
   }[L.lang];
   const topicPills = topicsByLang.map(([ico, lbl, href]) =>
@@ -1399,6 +1405,58 @@ function numerologyPage(L) {
     </div>
     <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
   </section>
+
+  <section class="np-hub" id="num-pro-hub" aria-label="Advanced Numerology Tools">
+    <div class="np-hub__head">
+      <span class="eyebrow">${L.lang === 'hi' ? 'आधुनिक अंक ज्योतिष लैब' : (L.lang === 'hg' ? 'Modern Numerology Lab' : 'Modern Numerology Lab')}</span>
+      <h2>${L.lang === 'hi' ? 'मोबाइल नंबर, कलाई घड़ी, वाहन व लव मैच' : (L.lang === 'hg' ? 'Mobile Number, Wrist Watch, Vehicle & Love Match' : 'Mobile Number, Wrist Watch, Vehicle & Love Match')}</h2>
+      <p class="muted">${L.lang === 'hi' ? 'ऊपर जन्म तिथि भरने पर सभी परिणाम आपके मूलांक व भाग्यांक से अपने-आप जुड़ जाते हैं — 100% मुफ़्त और तुरंत।' : (L.lang === 'hg' ? 'Upar DOB bharne par sab tools aapke Mulank/Bhagyank se auto-match ho jate hain — 100% free & instant.' : 'Once you enter your DOB above, every tool automatically matches against your Mulank & Bhagyank — 100% free & instant.')}</p>
+    </div>
+
+    <div class="np-hub-grid">
+      <div class="card np-tool-card">
+        <h3>📱 ${L.lang === 'hi' ? 'मोबाइल नंबर विश्लेषण' : (L.lang === 'hg' ? 'Mobile Number Lucky Check' : 'Mobile Number Analyzer')}</h3>
+        <p>${L.lang === 'hi' ? 'कुल योग, अंतिम 4 अंक, शून्य (0), शुभ/अशुभ अंक जोड़ी और लापता Lo Shu अंक तुरंत जाँचें।' : (L.lang === 'hg' ? 'Total, last 4 digits, zeroes, good/bad digit pairs aur missing Lo Shu check karein.' : 'Check compound total, last 4 digits, zero count, active digit pairs & missing Lo Shu fill.')}</p>
+        <form id="np-mob-form" class="np-inline-form" novalidate>
+          <input id="np-mob-input" type="tel" inputmode="numeric" maxlength="15" placeholder="e.g. 9876543210" aria-label="Mobile number">
+          <button class="btn btn--gold" type="submit">${L.lang === 'hi' ? 'जाँचें' : (L.lang === 'hg' ? 'Check Karein' : 'Analyze')}</button>
+        </form>
+        <div id="np-mob-out"></div>
+      </div>
+
+      <div class="card np-tool-card">
+        <h3>⌚ ${L.lang === 'hi' ? 'शुभ कलाई घड़ी गाइड' : (L.lang === 'hg' ? 'Lucky Wrist Watch Advisor' : 'Lucky Wrist Watch Advisor')}</h3>
+        <p>${L.lang === 'hi' ? 'आपके मूलांक और कमी वाले ग्रह के अनुसार सबसे शुभ डायल रंग, आकार, पट्टा और हाथ।' : (L.lang === 'hg' ? 'Aapke Mulank & missing planet ke hisab se best dial color, shape, strap & wrist.' : 'Recommended dial color, shape, strap material & wrist aligned to your ruling numbers.')}</p>
+        <div id="np-watch-out"></div>
+      </div>
+
+      <div class="card np-tool-card">
+        <h3>🚗 ${L.lang === 'hi' ? 'वाहन, मकान व बिज़नेस नाम जाँच' : (L.lang === 'hg' ? 'Vehicle, House & Business Name' : 'Vehicle, House & Business Name')}</h3>
+        <p>${L.lang === 'hi' ? 'गाड़ी नंबर (MH 12 AB 4567), फ़्लैट नंबर (304) या ब्रांड/दुकान नाम का शुभ योग जाँचें।' : (L.lang === 'hg' ? 'Gaadi number, flat number ya business/brand naam ka Chaldean lucky score dekhein.' : 'Check Chaldean compound luck for any car plate, flat/house number or business name.')}</p>
+        <form id="np-ent-form" class="np-inline-form" novalidate>
+          <input id="np-ent-input" type="text" placeholder="${L.lang === 'hi' ? 'जैसे: DL 01 AB 5678 या नाम' : 'e.g. DL 01 AB 5678 or Brand'}" aria-label="Vehicle, house or business name">
+          <button class="btn btn--gold" type="submit">${L.lang === 'hi' ? 'जाँचें' : (L.lang === 'hg' ? 'Check Karein' : 'Check')}</button>
+        </form>
+        <div id="np-ent-out"></div>
+      </div>
+
+      <div class="card np-tool-card">
+        <h3>❤️ ${L.lang === 'hi' ? 'लव व पार्टनर नंबर मैच' : (L.lang === 'hg' ? 'Love & Partner Number Match' : 'Love & Partner Number Match')}</h3>
+        <p>${L.lang === 'hi' ? 'अपनी और पार्टनर की जन्म तिथि से आपसी आकर्षण, सामंजस्य और सलाह तुरंत जानें।' : (L.lang === 'hg' ? 'Apni aur partner ki DOB se love harmony % aur understanding turant check karein.' : 'Instant Mulank & Bhagyank harmony score for couples, crushes & marriage prospects.')}</p>
+        <form id="np-love-form" class="np-inline-form" novalidate>
+          <input id="np-love-dob" type="date" aria-label="Partner date of birth">
+          <button class="btn btn--gold" type="submit">${L.lang === 'hi' ? 'मिलान देखें' : (L.lang === 'hg' ? 'Match Dekhein' : 'Match')}</button>
+        </form>
+        <div id="np-love-out"></div>
+      </div>
+    </div>
+
+    <div class="card np-tool-card" style="border-top-color:var(--night)">
+      <h3>✨ ${L.lang === 'hi' ? 'पर्सनल ईयर (2026–2027) भविष्यफल' : (L.lang === 'hg' ? 'Personal Year (2026–2027) Guide' : 'Personal Year (2026–2027) Forecast')}</h3>
+      <p>${L.lang === 'hi' ? 'ऊपर जन्म तिथि भरकर देखें कि आने वाला साल करियर, पैसे और रिश्तों में किस दिशा में जा रहा है।' : (L.lang === 'hg' ? 'Upar DOB bharkar dekhein ki is saal aur agle saal ka main theme kya hai.' : 'Enter your DOB above to see your active personal year theme for career, money & love.')}</p>
+      <div id="np-py-out"></div>
+    </div>
+  </section>
 </div>
 ${adSlot('bottom', L.lang)}
 ${explainSection(c, 'grid--3')}
@@ -1412,7 +1470,7 @@ ${ctaBand(L.lang)}
     content,
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/numerology/', L.lang), toolFaqLd(c.faqs, L.lang)]
-  }), 'numerology.js');
+  }), 'numerology.js').replace('numerology.js" defer></script>', 'numerology.js" defer></script>\n<script src="/assets/js/numerology-pro.js" defer></script>');
 }
 
 /* ---- KP ज्योतिष ---- */
@@ -1913,6 +1971,8 @@ function sitemap() {
     ...SLUGS.map(s => [`/rashifal/${s}/`, '0.85', 'daily']),
     ['/kundli/', '0.9', 'monthly'],
     ['/milan/', '0.85', 'monthly'],
+    ['/numerology/', '0.95', 'weekly'],
+    ['/sadesati/', '0.85', 'monthly'],
     ['/panchang/', '0.9', 'daily'],
     ['/kp/', '0.9', 'monthly'],
     ['/kp-chat/', '0.95', 'monthly'],
@@ -1961,6 +2021,8 @@ function build() {
     L.rashis.forEach((_, i) => write(`${base}rashifal/${SLUGS[i]}/index.html`, rashiPage(L, i)));
     write(`${base}kundli/index.html`, kundliPage(L));
     write(`${base}milan/index.html`, milanPage(L));
+    write(`${base}numerology/index.html`, numerologyPage(L));
+    write(`${base}sadesati/index.html`, sadesatiPage(L));
     write(`${base}panchang/index.html`, panchangPage(L));
     write(`${base}kp/index.html`, kpPage(L));
     write(`${base}kp-chat/index.html`, kpChatPage(L));

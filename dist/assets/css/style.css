@@ -783,3 +783,41 @@ strong { font-weight: 600; color: var(--ink); }
   .kpc-messages { max-height: none !important; overflow: visible !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- Numerology Pro Hub (Mobile · Watch · Vehicle · Love · Personal Year) ---------- */
+.np-hub { margin-top: 26px; display: grid; gap: 18px; }
+.np-hub__head { text-align: left; }
+.np-hub__head h2 { margin: 4px 0 6px; color: var(--night); }
+.np-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.np-tool-card { display: grid; gap: 12px; align-content: start; border-top: 3px solid var(--gold); }
+.np-tool-card h3 { margin: 0; font-size: 1.2rem; color: var(--night); }
+.np-tool-card p { margin: 0; font-size: .88rem; color: var(--muted); }
+.np-inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.np-inline-form input { flex: 1 1 180px; min-height: 46px; padding: 10px 12px; border: 1px solid #d6ccb8; border-radius: 4px; background: #fff; color: var(--ink); font-size: .96rem; }
+.np-inline-form .btn { min-height: 46px; white-space: nowrap; }
+.np-score-box { margin-top: 6px; padding: 13px 14px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--paper); display: grid; gap: 9px; }
+.np-score-box h3 { margin: 4px 0 0; font-size: 1.26rem; color: var(--night); }
+.np-score-box.is-best { border-left: 4px solid #175c48; background: #f2f8f5; }
+.np-score-box.is-good { border-left: 4px solid #2d7a5f; background: #f4f9f6; }
+.np-score-box.is-mixed { border-left: 4px solid var(--gold); background: var(--gold-soft); }
+.np-score-box.is-avoid { border-left: 4px solid var(--maroon); background: #fcf3f4; }
+.np-badge { display: inline-block; font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--night); background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 99px; padding: 3px 9px; }
+.np-mini-stats { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; color: var(--ink-2); }
+.np-mini-stats b { color: var(--night); }
+.np-pairs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .78rem; }
+.np-pair { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.np-pair--good { border-color: #9dc9b5; background: #eef7f2; }
+.np-pair--bad { border-color: #e4b4ba; background: #fdf1f2; }
+.np-pair--mid { border-color: #dec896; background: #fbf6e9; }
+.np-watch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.np-watch-grid > div { padding: 10px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); display: grid; gap: 3px; }
+.np-watch-grid > div.is-avoid { background: #fcf3f4; border-color: #e9c2c6; }
+.np-watch-grid span { font-family: var(--mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.np-watch-grid strong { font-size: .88rem; color: var(--night); }
+.np-py-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.np-py-card { padding: 12px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--paper); display: grid; gap: 4px; }
+.np-py-card strong { font-size: 1.04rem; color: var(--night); }
+.np-py-card p { margin: 0; font-size: .82rem; color: var(--ink-2); }
+@media (max-width: 720px) {
+  .np-hub-grid, .np-watch-grid, .np-py-row { grid-template-columns: 1fr; }
+}

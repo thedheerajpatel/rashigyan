@@ -3,12 +3,12 @@ export const COMMON = {
   hi: {
     brand: 'धीरज एस्ट्रो गुरु', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
     skip: 'मुख्य सामग्री पर जाएँ', homeLabel: 'होम', navAria: 'मुख्य मेन्यू', langAria: 'भाषा चुनें', dockAria: 'मुख्य टूल्स', menuLabel: 'मेन्यू खोलें या बंद करें',
-    nav: [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/kundli/', 'कुंडली'], ['/milan/', 'मिलान'], ['/panchang/', 'पंचांग'], ['/rashifal/', 'राशिफल']],
+    nav: [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/numerology/', 'अंक ज्योतिष'], ['/milan/', 'मिलान'], ['/kundli/', 'कुंडली'], ['/panchang/', 'पंचांग']],
     adLabel: 'विज्ञापन', soon: 'जल्द उपलब्ध', see: 'देखें →',
     tags: { gemstones: 'रत्न', rudraksha: 'रुद्राक्ष', puja: 'पूजा' },
     footerAbout: 'धीरज एस्ट्रो गुरु – सटीक KP ज्योतिष (प्लैसिडस कस्प, उप-स्वामी), वैदिक कुंडली, पंचांग और ग्राउंडेड AI मार्गदर्शन, आपकी भाषा में।',
     footerCols: [
-      ['मुख्य सेवाएँ', [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
+      ['मुख्य सेवाएँ', [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/numerology/', 'अंक ज्योतिष · मोबाइल · घड़ी'], ['/sadesati/', 'शनि साढ़े साती व ढैया'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
       ['ब्रांड व नियम', [['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
@@ -34,11 +34,14 @@ export const COMMON = {
       panchangLink: 'पूरा पंचांग →', panchangNote: 'नई दिल्ली के अनुसार सूर्योदय आधारित मानक समय; अपने नगर हेतु पूरा पंचांग देखें।', scoreLabel: 'रेटिंग',
       tools: [
         ['/kp-chat/', 'AI गुरु चैट (सभी सवाल + उपाय)', 'आपकी समस्या, सही समय और आसान उपाय सरल भाषा में — जन्म समय न हो तो BNN + चन्द्र कुंडली से भी।', '01 · AI गुरु'],
-        ['/kp/', 'KP ज्योतिष वर्कस्पेस', 'KP अयनांश, प्लैसिडस कस्प, A–D भाव-सूचक, रूलिंग प्लैनेट्स, लाइव गोचर और दशा-भुक्ति-अंतरा तालिका।', '02 · KP सिस्टम'],
-        ['/kundli/', 'वैदिक जन्म कुंडली', 'उत्तर भारतीय लग्न चक्र, नवग्रह अंश, नक्षत्र-पद, विंशोत्तरी दशा व मंगल दोष विचार।', '03 · वैदिक'],
-        ['/milan/', 'अष्टकूट मिलान (36 गुण)', 'वर-वधू की जन्म तिथि व नगर से नाड़ी, भकूट, गण और मांगलिक संतुलन का स्पष्ट विश्लेषण।', '04 · विवाह'],
-        ['/panchang/', 'दैनिक पंचांग व मुहूर्त', 'सूर्योदय-सूर्यास्त, तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और दिन-रात चौघड़िया।', '05 · काल गणना'],
-        ['/rashifal/', 'द्वादश राशिफल', 'चन्द्र राशि के आधार पर करियर, वित्त, संबंध और स्वास्थ्य का दैनिक आकलन।', '06 · दैनिक']
+        ['/milan/', 'लव, विवाह व 36 गुण मिलान', 'प्रेम संबंध, विवाह अनुकूलता, नाड़ी-भकूट-गण और मांगलिक दोष का स्पष्ट संतुलन।', '02 · लव व विवाह'],
+        ['/numerology/', 'अंक ज्योतिष · मोबाइल · घड़ी', 'मूलांक-भाग्यांक, Lo Shu ग्रिड, मोबाइल नंबर, शुभ कलाई घड़ी, वाहन/मकान नंबर व पर्सनल ईयर।', '03 · अंक ज्योतिष'],
+        ['/kp/', 'पूरी कुंडली रिपोर्ट (KP · SAV · नाड़ी)', 'बहु-प्रणाली विश्लेषण: SAV 337, 15-इवेंट नाड़ी, दशा, अगले 24 महीने व रत्न ऑडिट।', '04 · फुल रिपोर्ट'],
+        ['/kundli/', 'वैदिक जन्म कुंडली', 'उत्तर भारतीय लग्न चक्र, नवग्रह अंश, नक्षत्र-पद, विंशोत्तरी दशा व मंगल दोष विचार।', '05 · वैदिक'],
+        ['/sadesati/', 'शनि साढ़े साती व ढैया', '2025–2032+ तक शनि गोचर, उदय/शिखर/अस्त चरण और सरल सुरक्षात्मक उपाय।', '06 · शनि गोचर'],
+        ['/panchang/', 'दैनिक पंचांग व मुहूर्त', 'सूर्योदय-सूर्यास्त, तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और दिन-रात चौघड़िया।', '07 · काल गणना'],
+        ['/rashifal/', 'द्वादश राशिफल', 'चन्द्र राशि के आधार पर करियर, वित्त, संबंध और स्वास्थ्य का दैनिक आकलन।', '08 · दैनिक'],
+        ['/kp-chat/?mode=horary', 'तुरंत Yes/No प्रश्न (1–249)', 'जन्म समय पक्का न हो या किसी जरूरी सवाल का तुरंत हाँ/ना जवाब चाहिए तो 1–249 चुनें।', '09 · तुरंत प्रश्न']
       ],
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'पद्धति व विश्वसनीयता', faqH2: 'अक्सर पूछे जाने वाले प्रश्न',
@@ -81,12 +84,12 @@ export const COMMON = {
   en: {
     brand: 'Dheeraj Astro Guru', tagline: 'Astrology, in plain language', htmlLang: 'en', inLanguage: 'en-IN',
     skip: 'Skip to main content', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Choose language', dockAria: 'Quick tools', menuLabel: 'Open or close menu',
-    nav: [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/rashifal/', 'Rashifal']],
+    nav: [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology'], ['/milan/', 'Milan'], ['/kundli/', 'Kundli'], ['/panchang/', 'Panchang']],
     adLabel: 'Advertisement', soon: 'Coming soon', see: 'View →',
     tags: { gemstones: 'Gemstone', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Dheeraj Astro Guru – Precision KP Astrology (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang & Grounded AI Q&A in plain language.',
     footerCols: [
-      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
+      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology · Mobile & Watch'], ['/sadesati/', 'Shani Sade Sati & Dhaiya'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
       ['Brand & Legal', [['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -112,11 +115,14 @@ export const COMMON = {
       panchangLink: 'Full panchang →', panchangNote: 'Calculated for New Delhi sunrise. Open the full ephemeris for any city worldwide.', scoreLabel: 'Index',
       tools: [
         ['/kp-chat/', 'AI Guru Chat (Answers + Remedies)', 'Clear answers, timing and simple remedies in plain language — works even without birth time via BNN + Moon Sign.', '01 · AI Guru'],
-        ['/kp/', 'KP Astrology Workspace', 'KP Newcomb ayanamsa, Placidus cusps, A–D significators, Ruling Planets, live transits and Dasha-Bhukti-Antara.', '02 · KP System'],
-        ['/kundli/', 'Vedic Birth Chart', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha and Mangal Dosha review.', '03 · Vedic'],
-        ['/milan/', 'Ashtakoot Milan (36 Gunas)', 'Marriage compatibility examining Nadi, Bhakoot, Gana and Mangal balance across global birthplaces.', '04 · Synastry'],
-        ['/panchang/', 'Daily Panchang & Muhurat', 'Sunrise, sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya for any coordinate.', '05 · Ephemeris'],
-        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Concise moon-sign outlook for work, finances, relationships and focus each day.', '06 · Daily']
+        ['/milan/', 'Love, Marriage & 36-Guna Milan', 'Compatibility analyzing Nadi, Bhakoot, Gana, Mangal balance & relationship harmony.', '02 · Love & Match'],
+        ['/numerology/', 'Numerology · Mobile & Watch', 'Mulank/Bhagyank, Lo Shu Grid, Mobile Number score, Lucky Wrist Watch, Vehicle/House & Personal Year.', '03 · Numerology'],
+        ['/kp/', 'Full Report (KP · SAV · Nadi)', 'Multi-system dashboard: SAV 337, 15-event Nadi, next 24m golden windows, Yogas & safe gemstone audit.', '04 · Full Report'],
+        ['/kundli/', 'Vedic Birth Chart', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha and Mangal Dosha review.', '05 · Vedic'],
+        ['/sadesati/', 'Shani Sade Sati & Dhaiya', 'Live Saturn transit phase, 2025–2032+ timeline & calm practical remedies.', '06 · Saturn Transit'],
+        ['/panchang/', 'Daily Panchang & Muhurat', 'Sunrise, sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat and Choghadiya for any coordinate.', '07 · Ephemeris'],
+        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Concise moon-sign outlook for work, finances, relationships and focus each day.', '08 · Daily'],
+        ['/kp-chat/?mode=horary', 'Instant Yes/No (1–249 Horary)', 'Pick a number 1–249 for an urgent single question — works even without birth time.', '09 · Instant Q&A']
       ],
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'Methodology & Trust', faqH2: 'Frequently Asked Questions',
@@ -159,12 +165,12 @@ export const COMMON = {
   hg: {
     brand: 'Dheeraj Astro Guru', tagline: 'Jyotish, simple bhasha me', htmlLang: 'hi-Latn', inLanguage: 'hi-Latn',
     skip: 'Seedha content par jaayein', homeLabel: 'Home', navAria: 'Main menu', langAria: 'Language choose karein', dockAria: 'Quick tools', menuLabel: 'Menu kholein ya band karein',
-    nav: [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli'], ['/milan/', 'Milan'], ['/panchang/', 'Panchang'], ['/rashifal/', 'Rashifal']],
+    nav: [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology'], ['/milan/', 'Milan'], ['/kundli/', 'Kundli'], ['/panchang/', 'Panchang']],
     adLabel: 'Advertisement', soon: 'Jald uplabdh', see: 'Dekhein →',
     tags: { gemstones: 'Ratna', rudraksha: 'Rudraksha', puja: 'Puja' },
     footerAbout: 'Dheeraj Astro Guru – Sateek KP Jyotish (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang aur Grounded AI guidance, simple Hinglish me.',
     footerCols: [
-      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
+      ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology · Mobile & Watch'], ['/sadesati/', 'Shani Sade Sati & Dhaiya'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
       ['Brand & Info', [['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
@@ -190,11 +196,14 @@ export const COMMON = {
       panchangLink: 'Poora Panchang →', panchangNote: 'New Delhi sunrise par based samay; kisi bhi city ke liye poora panchang kholein.', scoreLabel: 'Index',
       tools: [
         ['/kp-chat/', 'AI Guru Chat (Seedha Samadhan + Upay)', 'Aapki problem, sahi timing aur easy upay bilkul simple bhasha me — birth time na ho to BNN + Chandra Kundli se bhi.', '01 · AI Guru'],
-        ['/kp/', 'KP Jyotish Workspace', 'KP Newcomb ayanamsa, Placidus cusps, A–D significators, Ruling Planets, Live Transit aur DBA timeline.', '02 · KP System'],
-        ['/kundli/', 'Vedic Janam Kundli', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha aur Mangal vichar.', '03 · Vedic'],
-        ['/milan/', 'Ashtakoot Milan (36 Gunas)', 'Marriage compatibility me Nadi, Bhakoot, Gana aur Mangal santulan ka exact vishleshan.', '04 · Synastry'],
-        ['/panchang/', 'Dainik Panchang & Muhurat', 'Sunrise, sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya kisi bhi city ke liye.', '05 · Ephemeris'],
-        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Har roz kaam, paisa, rishte aur focus ke liye concise moon-sign outlook.', '06 · Daily']
+        ['/milan/', 'Love, Shaadi & 36-Guna Milan', 'Relationship tuning, shaadi compatibility, Nadi-Bhakoot-Gana aur Mangal dosh balance.', '02 · Love & Match'],
+        ['/numerology/', 'Numerology · Mobile & Watch', 'Mulank/Bhagyank, Lo Shu Grid, Mobile Number score, Lucky Wrist Watch, Car/House & Personal Year.', '03 · Numerology'],
+        ['/kp/', 'Full Report (KP · SAV · Nadi)', 'Complete multi-system report: SAV 337, 15-event Nadi, next 24m golden windows & safe gemstone audit.', '04 · Full Report'],
+        ['/kundli/', 'Vedic Janam Kundli', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha aur Mangal vichar.', '05 · Vedic'],
+        ['/sadesati/', 'Shani Sade Sati & Dhaiya', 'Live Shani transit phase, 2025–2032+ timeline aur shaant karne wale easy upay.', '06 · Shani Transit'],
+        ['/panchang/', 'Dainik Panchang & Muhurat', 'Sunrise, sunset, Tithi, Nakshatra, Rahu Kaal, Abhijit Muhurat aur Choghadiya kisi bhi city ke liye.', '07 · Ephemeris'],
+        ['/rashifal/', 'Daily Rashifal (12 Signs)', 'Har roz kaam, paisa, rishte aur focus ke liye concise moon-sign outlook.', '08 · Daily'],
+        ['/kp-chat/?mode=horary', 'Instant Yes/No (1–249)', 'Urgent haan/na sawal ya birth time nahi pata to 1–249 number chunein aur turant jawab paayein.', '09 · Instant Q&A']
       ],
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'Methodology & Trust', faqH2: 'Aksar Poochhe Jaane Wale Sawal',

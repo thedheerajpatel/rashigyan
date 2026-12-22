@@ -97,6 +97,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://dheerajastroguru.pages.dev/numerology/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://dheerajastroguru.pages.dev/sadesati/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://dheerajastroguru.pages.dev/panchang/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>daily</changefreq>
@@ -241,6 +253,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://dheerajastroguru.pages.dev/en/numerology/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://dheerajastroguru.pages.dev/en/sadesati/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://dheerajastroguru.pages.dev/en/panchang/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>daily</changefreq>
@@ -380,6 +404,18 @@
   </url>
   <url>
     <loc>https://dheerajastroguru.pages.dev/hinglish/milan/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://dheerajastroguru.pages.dev/hinglish/numerology/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://dheerajastroguru.pages.dev/hinglish/sadesati/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>

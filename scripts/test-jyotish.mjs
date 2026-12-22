@@ -781,6 +781,32 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   check('KpExtra startLiveSky: लाइव घड़ी, लग्न व RP रेंडर', liveBox.innerHTML.includes('LIVE SKY') && liveBox.innerHTML.includes('/kp-chat/') && liveBox.innerHTML.includes('<table'));
   KE.SavedCharts.save({ name: 'Dheeraj Patel', dob: '1988-11-14', bt: '16:22', city: 'Laida' });
   check('KpExtra SavedCharts localStorage सेव/लिस्ट', KE.SavedCharts.list().length === 1 && KE.SavedCharts.list()[0].name === 'Dheeraj Patel');
+
+  // Numerology Pro Hub (Mobile, Wrist Watch, Vehicle/Name, Love Match, Personal Year)
+  const npSrc = fs.readFileSync(path.join(ROOT, 'assets/js/numerology-pro.js'), 'utf8');
+  const npMod = { exports: {} };
+  new Function('module', 'exports', npSrc)(npMod, npMod.exports);
+  const NP = npMod.exports;
+  const mob = NP.analyzeMobile('9876543210', 5, 6, { 1: 2, 5: 1, 9: 1 });
+  check('NumerologyPro analyzeMobile: 10-digit total=45, root=9, valid score',
+    mob && mob.compound === 45 && mob.root === 9 && mob.score >= 10 && mob.score <= 99 && Array.isArray(mob.pairHits));
+  const wa = NP.watchAdvice(5, 6, { 1: 1, 5: 0 }, 'hg');
+  check('NumerologyPro watchAdvice: dial/shape/strap/hand/avoid present',
+    wa && wa.dial && wa.shape && wa.strap && wa.hand && wa.avoid);
+  const veh = NP.analyzeEntity('DL 01 AB 5678', 5, 6);
+  check('NumerologyPro analyzeEntity: Chaldean vehicle/business calculation',
+    veh && veh.compound > 0 && veh.root >= 1 && veh.root <= 9);
+  const lm = NP.loveMatch(5, 6, 1, 5);
+  check('NumerologyPro loveMatch: valid harmony score & tier',
+    lm && lm.score >= 20 && lm.score <= 98 && ['best', 'good', 'mixed', 'avoid'].includes(lm.tier));
+  const py = NP.personalYear(14, 11, 2026);
+  check('NumerologyPro personalYear: 14+11+2026 => 5+2+1 = 8',
+    py && py.number === 8 && py.planet === 'Saturn');
+
+  // detectTopics love + lifestyle
+  const kpApiMod = await import('../functions/api/kp-chat.js');
+  const lt = kpApiMod.detectTopics('Mera breakup hua hai aur kaunsa mobile number aur wrist watch lucky rahega?');
+  check('detectTopics: love + lifestyle detect', lt.includes('love') && lt.includes('lifestyle'), lt.join(','));
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

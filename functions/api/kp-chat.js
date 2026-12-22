@@ -40,6 +40,8 @@ export function detectTopics(question) {
   if (/health|sehat|bimari|illness|hospital|surgery|disease|swasthya|body|stress/.test(q)) topics.push('health');
   if (/court|case|litigation|legal|mukadma|dispute|victory|jeet|enemy/.test(q)) topics.push('litigation');
   if (/gem|stone|ratna|pukhraj|moonga|coral|neelam|sapphire|manik|ruby|moti|pearl|panna|emerald|gomed|lehsuniya|diamond|heera|upay|remedy|pooja|puja|mantra|daan|donation|lal kitab|ratti|carat/.test(q)) topics.push('remedy');
+  if (/love|breakup|ex\b|crush|bf\b|gf\b|boyfriend|girlfriend|cheat|loyalty|affair|patch ?up|reconcile|pyar|pyaar|mohabbat|dhoka|shaadi vs love|love marriage/.test(q)) topics.push('love');
+  if (/mobile|phone number|sim|lucky number|wrist ?watch|ghadi|watch|dial|strap|car number|bike number|vehicle|plate|flat number|house number|business name|brand name|name correction|spelling|vastu|direction|dish[a]/.test(q)) topics.push('lifestyle');
   if (/nadi|coord|hit|badhaka|yogakaraka|maraka|avastha|gandanta|2nd marriage|second marriage|dusri shaadi|doosri shaadi|2nd child|second child|divorce|1st|2nd|bhava/.test(q)) topics.push('nadi');
   return topics;
 }
@@ -55,6 +57,8 @@ function buildTopicRules(topics) {
     health: '- TOPIC RULE (Health): Recovery = 1,5,11; illness/chronic pattern = 1,6,8,12. Keep strictly non-diagnostic & supportive (pair with practical wellness + remedies).',
     litigation: '- TOPIC RULE (Litigation/Competition): Victory = 6,11; loss/delay = 5,8,12. Check 6th CSL and active DBA+Transit trigger.',
     remedy: '- TOPIC RULE (Remedies/Gems): Honour `gemstoneAudit` strictly (Hybrid `topPick` + `lagnaStone` comparison + `byGoal` safety check against `avoid` + 3-day trial rule + realistic 250g–1.25kg daan).',
+    love: '- TOPIC RULE (Love / Relationship / Breakup): Check 5th house (attraction/romance), 7th (long-term commitment), 8th/12th (hidden stress/breakup), Venus/Moon/Rahu & D9/BNN Venus chains. Be deeply empathetic, honest (never give false guarantees about an ex returning), give clear relationship timing + gentle self-care/Venus remedies.',
+    lifestyle: '- TOPIC RULE (Mobile No / Wrist Watch / Name / Vehicle / House / Vastu): Use classical Chaldean-Vedic Numerology (`Mulank`, `Bhagyank`, `Personal Year`, missing Lo Shu digits, friendly/enemy planets). For **Mobile Numbers** evaluate compound sum, single root, last 4 digits, zero count, and good/caution pairs (`15/51`, `19/91`, `56/65` positive vs `28/82`, `48/84`, `18/81`, `16/61` caution). For **Wrist Watches** recommend exact dial color, shape, strap material, wrist, and colors to avoid matched to the chart\'s dominant/missing friendly planet. For **Vastu** keep tips strictly practical (North=career/Mercury, East=health/Sun, NE=clarity/Jupiter, SE=cashflow/Venus, SW=stability/Rahu).',
     nadi: '- TOPIC RULE (Nadi Coordination & Lagna Profile): Cite exact `multiSystem.nadi.events` (`posPct`/`negPct`/`verdict` for 1st vs 2nd Marriage, 1st vs 2nd Child, Separation, Job, Business, Promotion, Transfer, etc.), `nadi.cancellations`, `hitTheory.cuspHits` + `targetedNadiRemedies`, `lagnaProfile` (`Yogakaraka`, `Maraka`, `Badhaka`), `avastha`/`gandanta`, and `bhavaOverview` (1st–12th house).'
   };
   return topics.map(t => RULES[t]).filter(Boolean).join('\n');
