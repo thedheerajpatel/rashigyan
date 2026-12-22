@@ -613,9 +613,111 @@
       var p = byKey[k];
       return { key: k, house: p.house, signLord: p.signLord, starLord: p.starLord, subLord: p.subLord, subSubLord: p.subSubLord };
     });
+    var gemstoneAudit = kpGemstoneAudit({ cusps: cusps, scripts: scripts });
     return {
       jd: jd, ayanamsa: ayan, ayanLahiri: A.ayanamsa(jd), fallback: fallback,
-      cusps: cusps, planets: planets, sig: sig, scripts: scripts, nodes: nodes
+      cusps: cusps, planets: planets, sig: sig, scripts: scripts, nodes: nodes,
+      gemstoneAudit: gemstoneAudit
+    };
+  }
+
+  // KP + Lagna-Lord Hybrid Gemstone Audit (100% deterministic, zero AI guessing)
+  var KP_GEMS = {
+    sun:     { stone: 'Ruby (Manikya)', metal: 'Gold / Copper', finger: 'Right Ring Finger (Anamika)', day: 'Sunday' },
+    moon:    { stone: 'Pearl (Moti)', metal: 'Silver', finger: 'Right Little Finger (Kanishtha)', day: 'Monday' },
+    mars:    { stone: 'Red Coral (Moonga)', metal: 'Gold / Copper', finger: 'Right Ring Finger (Anamika)', day: 'Tuesday' },
+    mercury: { stone: 'Emerald (Panna)', metal: 'Gold / Silver', finger: 'Right Little Finger (Kanishtha)', day: 'Wednesday' },
+    jupiter: { stone: 'Yellow Sapphire (Pukhraj)', metal: 'Gold / Panchdhatu', finger: 'Right Index Finger (Tarjani)', day: 'Thursday' },
+    venus:   { stone: 'Diamond / Opal / White Sapphire', metal: 'Silver / Platinum / Gold', finger: 'Right Ring or Middle Finger', day: 'Friday' },
+    saturn:  { stone: 'Blue Sapphire (Neelam)', metal: 'Panchdhatu / Silver', finger: 'Right Middle Finger (Madhyama)', day: 'Saturday', trial: true },
+    rahu:    { stone: 'Hessonite (Gomed)', metal: 'Silver / Panchdhatu', finger: 'Right Middle Finger (Madhyama)', day: 'Saturday', trial: true },
+    ketu:    { stone: "Cat's Eye (Lehsuniya)", metal: 'Silver / Panchdhatu', finger: 'Right Little or Middle Finger', day: 'Tuesday / Thursday', trial: true }
+  };
+  function kpGemstoneAudit(chart) {
+    var cusps = chart && chart.cusps || [];
+    var scripts = chart && chart.scripts || [];
+    if (cusps.length < 12 || !scripts.length) return null;
+    var lagnaLord = cusps[0].signLord;
+    var panchamLord = cusps[4].signLord;
+    var bhagyaLord = cusps[8].signLord;
+    var elevLord = cusps[10].signLord;
+    var POS_SET = { 1: 1, 2: 1, 4: 1, 5: 1, 7: 1, 9: 1, 10: 1, 11: 1 };
+    function scoreHouses(list, wPos, w8, w12, w6) {
+      var pts = 0;
+      (list || []).forEach(function (h) {
+        if (POS_SET[h]) pts += (h === 11 ? wPos + 2 : wPos);
+        if (h === 8) pts -= w8;
+        else if (h === 12) pts -= w12;
+        else if (h === 6) pts -= w6;
+      });
+      return pts;
+    }
+    var rankings = scripts.map(function (sc) {
+      var k = sc.key;
+      var role = 'Other';
+      var pillarBonus = 0;
+      if (k === lagnaLord) { role = 'Lagna Lord (1st)'; pillarBonus += 40; }
+      if (k === bhagyaLord) { role = role === 'Other' ? 'Bhagya Lord (9th)' : role + ' + 9th'; pillarBonus += 32; }
+      if (k === panchamLord) { role = role === 'Other' ? 'Trikona Lord (5th)' : role + ' + 5th'; pillarBonus += 26; }
+      if (k === elevLord && pillarBonus === 0) { role = 'Labh Lord (11th)'; pillarBonus += 12; }
+
+      var pScore = scoreHouses(sc.planetHouses, sc.untenanted ? 4 : 2, sc.untenanted ? 8 : 5, 4, 1);
+      var slScore = scoreHouses(sc.starLordHouses, 3, 9, 5, 1);
+      var subScore = scoreHouses(sc.subLordHouses, 5, 12, 7, 1);
+      var has8Sub = sc.subLordHouses.indexOf(8) !== -1;
+      var has8Star = sc.starLordHouses.indexOf(8) !== -1;
+      var has8Self = sc.planetHouses.indexOf(8) !== -1;
+      var has12Sub = sc.subLordHouses.indexOf(12) !== -1;
+      var untenBonus = (sc.untenanted && !has8Sub && !has12Sub) ? 8 : 0;
+      var retroAdj = sc.retro ? -3 : 0;
+      var isNode = (k === 'rahu' || k === 'ketu');
+      var nodeAdj = isNode ? -25 : 0;
+      var total = pillarBonus + pScore + slScore + subScore + untenBonus + retroAdj + nodeAdj;
+
+      var isPillar = (k === lagnaLord || k === bhagyaLord || k === panchamLord);
+      var hasHeavy8 = has8Sub || (has8Self && has8Star);
+      var verdict;
+      if (!isNode && isPillar && !hasHeavy8) verdict = 'Highly Recommended';
+      else if (!isNode && isPillar && hasHeavy8) verdict = 'Recommended (With Caution — 3-Day Trial)';
+      else if (!isNode && !has8Sub && !has8Star && total >= 16) verdict = 'Safe Alternative';
+      else if (total >= 8 && !has8Sub) verdict = 'Neutral / Optional';
+      else verdict = 'Avoid — Pacify Only';
+
+      var g = KP_GEMS[k] || {};
+      return {
+        planet: k,
+        stone: g.stone || '',
+        metal: g.metal || '',
+        finger: g.finger || '',
+        day: g.day || '',
+        trialRequired: Boolean(g.trial || hasHeavy8),
+        role: role,
+        score: total,
+        tenancy: sc.untenanted ? 'Untenanted' : 'Tenanted by ' + sc.tenantedBy.join(', '),
+        has8: { planet: has8Self, starLord: has8Star, subLord: has8Sub },
+        verdict: verdict,
+        script: {
+          planet: sc.planetHouses,
+          starLord: sc.starLordHouses,
+          subLord: sc.subLordHouses
+        }
+      };
+    });
+    rankings.sort(function (a, b) { return b.score - a.score; });
+    var topPick = rankings.filter(function (r) { return r.planet !== 'rahu' && r.planet !== 'ketu'; })[0] || rankings[0];
+    var lagnaStone = rankings.filter(function (r) { return r.planet === lagnaLord; })[0] || topPick;
+    var safeList = rankings.filter(function (r) {
+      return r.planet !== topPick.planet && (r.verdict === 'Highly Recommended' || r.verdict === 'Safe Alternative');
+    }).slice(0, 2);
+    var avoidList = rankings.filter(function (r) { return r.verdict === 'Avoid — Pacify Only'; });
+    return {
+      method: 'KP + Lagna-Lord Hybrid (1st/5th/9th Pillar + 3-Level Script + Tenancy)',
+      pillars: { lagnaLord: lagnaLord, panchamLord: panchamLord, bhagyaLord: bhagyaLord, elevLord: elevLord },
+      topPick: topPick,
+      lagnaStone: lagnaStone,
+      safeAlternatives: safeList,
+      avoid: avoidList,
+      rankings: rankings
     };
   }
 
@@ -839,6 +941,7 @@
     kpDasha: kpDasha,
     kpHoraryTable: kpHoraryTable,
     kpHorary: kpHorary,
-    kpHoraryChart: kpHoraryChart
+    kpHoraryChart: kpHoraryChart,
+    kpGemstoneAudit: kpGemstoneAudit
   };
 });

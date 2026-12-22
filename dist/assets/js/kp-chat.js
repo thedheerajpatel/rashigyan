@@ -182,6 +182,19 @@
           levelD_houseLord: s.d.map(cap)
         };
       }),
+      gemstoneAudit: res.gemstoneAudit ? {
+        method: res.gemstoneAudit.method,
+        pillars: {
+          lagnaLord: cap(res.gemstoneAudit.pillars.lagnaLord),
+          panchamLord: cap(res.gemstoneAudit.pillars.panchamLord),
+          bhagyaLord: cap(res.gemstoneAudit.pillars.bhagyaLord)
+        },
+        topPick: Object.assign({}, res.gemstoneAudit.topPick, { planet: cap(res.gemstoneAudit.topPick.planet) }),
+        lagnaStone: Object.assign({}, res.gemstoneAudit.lagnaStone, { planet: cap(res.gemstoneAudit.lagnaStone.planet) }),
+        safeAlternatives: res.gemstoneAudit.safeAlternatives.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); }),
+        avoid: res.gemstoneAudit.avoid.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); }),
+        rankings: res.gemstoneAudit.rankings.map(function (r) { return Object.assign({}, r, { planet: cap(r.planet) }); })
+      } : null,
       nodes: res.nodes.map(function (n) {
         return {
           node: cap(n.key),

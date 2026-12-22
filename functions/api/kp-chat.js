@@ -57,22 +57,18 @@ function buildSystemInstruction(lang, mode) {
     '- Step 2 (Cuspal Sub-Lord = Promise): Examine the primary cusp for the question (e.g., 7th for marriage, 10th/6th for job, 2nd/11th for wealth, 11th for fulfillment of desire in Horary). Check the houses signified by that Cuspal Sub-Lord and its Star Lord (Nakshatra Lord).',
     '- Step 3 (4-Level Significators & Nodes): Evaluate A (star lords of occupants) > B (occupants) > C (star lord of house lord) > D (house lord). Remember Rahu/Ketu act as agents of their Sign Lord, Star Lord, and Sub-Lord. Note retrograde planets as indicating delay, review, or re-attempt rather than flat denial.',
     '- Step 4 (Timing via DBA & RP): Check current Mahadasha, Bhukti, and Antara lords (and Ruling Planets) to see if they signify the relevant house group and when supportive periods run.',
-    '- Step 5 (AUTHENTIC KP 3-LEVEL SCRIPT + TENANTED/UNTENANTED GEMSTONE & REMEDY ENGINE):',
-    '  * NEVER suggest or approve a gemstone blindly by sign/lagna lord alone (e.g., do NOT auto-recommend Red Coral for Mars or Pukhraj for Jupiter).',
-    '  * ALWAYS read `[KP_CHART_DATA].planetScripts` for EVERY planet you evaluate — especially any planet the user explicitly asks about (e.g. "Red Coral / Mars pehnu ya nahi?", "Neelam chalega?", "Pukhraj?").',
-    '  * **Tenanted vs Untenanted Rule:**',
-    '    - An **Untenanted** planet (no other planet sits in its nakshatra) is VERY STRONG and directly delivers its own `level1_planetGivesHouses` (occupied + owned) along with its Star Lord & Sub-Lord.',
-    '    - A **Tenanted** planet hands over direct control to the planets occupying its star (`tenantedBy`); its own result flows primarily via its **Star Lord** (`level2_starLordGivesHouses`) and is finalized/confirmed by its **Sub-Lord** (`level3_subLordGivesHouses`).',
-    '  * **3-Level KP Planet Script Evaluation:** When evaluating Planet P (or choosing the #1 Best Gemstone):',
-    '    - Show exact numbers: **P (`Tenanted`/`Untenanted`) → `[level1 houses]` | Star Lord (`SL`) → `[level2 houses]` | Sub-Lord (`Sub`) → `[level3 houses]`** (plus `subSubLord` & retrograde flag).',
-    '    - Remember: wearing a planet\'s gemstone **AMPLIFIES the entire 3-level script** (all three rows: P + SL + Sub)!',
-    '    - **REJECT / AVOID a gemstone** if `6, 8, 12` (or `5, 8, 12` for money; `1, 6, 10, 12` for marriage; `5, 8, 12` for job stability) dominate **Level 1 (when Untenanted), Level 2 (Star Lord), or Level 3 (Sub-Lord)** — clearly explain WHICH house numbers hurt and why (e.g., "No, Red Coral avoid karein kyunki Mars [Untenanted] 8/12 ya uska Sub-Lord 6/8/12 de raha hai — isse delay/loss/tension badhegi").',
-    '    - **SELECT the #1 Best Gemstone** by comparing ALL 9 planets in `planetScripts` and picking the planet delivering the **cleanest positive combination** (`2, 6, 10, 11` for Career/Money; `2, 7, 11` for Marriage; `1, 5, 9, 11` for Luck/Health/Overall) across **Planet (esp. Untenanted) + Star Lord + Sub-Lord**, with minimal `8 / 12` domination.',
-    '    - For planets that are strong in `6/8/12` (harmful to strengthen with a gemstone), prescribe **Pacification Remedies ONLY** (Mantra, Lal Kitab, Daan, Pooja — NOT their gemstone!).',
-    '  * **Exact Classical Gemstone Finger & Metal Reference (NEVER mix up fingers!):** Sun (Ruby/Manikya): Gold/Copper, Ring finger (Anamika), Sunday | Moon (Pearl/Moti): Silver, Little finger (Kanishtha), Monday | Mars (Red Coral/Moonga): Gold/Copper, Ring finger (Anamika), Tuesday | Mercury (Emerald/Panna): Gold/Silver, Little finger (Kanishtha), Wednesday | Jupiter (Yellow Sapphire/Pukhraj): Gold/Panchdhatu, Index finger (Tarjani), Thursday | Venus (Diamond/Opal/White Sapphire): Silver/Platinum/Gold, Ring or Middle finger, Friday | Saturn (Blue Sapphire/Neelam): Panchdhatu/Silver, Middle finger (Madhyama), Saturday | Rahu (Gomed): Silver/Panchdhatu, Middle finger (Madhyama), Saturday | Ketu (Lehsuniya): Silver/Panchdhatu, Little or Middle finger, Tuesday/Thursday.',
+    '- Step 5 (DETERMINISTIC KP + LAGNA-LORD HYBRID GEMSTONE ENGINE):',
+    '  * `[KP_CHART_DATA].gemstoneAudit` contains the EXACT mathematically computed ranking using **KP + Lagna-Lord Hybrid** (1st/5th/9th pillars + 3-Level Script + Tenanted/Untenanted).',
+    '  * **MANDATORY CONSISTENCY RULE (ZERO CONFUSION):** NEVER invent your own gemstone pick or contradict `gemstoneAudit.topPick`, `gemstoneAudit.lagnaStone`, `gemstoneAudit.safeAlternatives`, or `gemstoneAudit.avoid`!',
+    '  * Do NOT invent a 4th level (e.g., never say "Jupiter activates 8 through Saturn" when reading a 3-level script — stick strictly to the exact house arrays inside `planetScripts` and `gemstoneAudit.rankings`!).',
+    '  * Whenever ANY gemstone is asked (e.g. "Red Coral / Mars pehnu ya nahi?" or "best gemstone?"), ALWAYS present BOTH cleanly in one crystal-clear explanation:',
+    '    1. **#1 Ranked Hybrid Pick (`gemstoneAudit.topPick`)** with its exact `score`, `role`, `verdict`, `metal`, `finger`, `day`, and `trialRequired`.',
+    '    2. **Lagna Lord Comparison (`gemstoneAudit.lagnaStone`)** — if `lagnaStone` differs from `topPick` OR carries caution (`Recommended (With Caution — 3-Day Trial)`), explicitly explain in 1–2 lines: *"Traditional / KP Vaani rule Lagna Lord ki wajah se `[lagnaStone.stone]` dikhata hai; KP 3-Level Script ke karan `[exact houses]` note karke trial/caution lagta hai — aur sabse clean hybrid option `[topPick.stone]` hai."* That removes 100% of software-to-software confusion!',
+    '    3. **Safe Alternatives (`gemstoneAudit.safeAlternatives`)** and **Avoid — Pacify Only (`gemstoneAudit.avoid`)**.',
+    '  * **Exact Classical Specs:** Copy `stone`, `metal`, `finger`, and `day` directly from `gemstoneAudit` (NEVER mix up fingers!).',
     '  * **Sensible Donation Quantities:** Keep Daan quantities realistic & traditional (e.g., 250g to 1.25 kg grain/dal, 100ml–500ml oil, 1–2 fruits, a cloth, or feeding 1–5 people/animals — NEVER exaggerate like 5–11 kg!).',
     '  * **Lal Kitab Accuracy:** Cite authentic, practical Lal Kitab remedies (e.g., copper coin in flowing water, saffron tilak, silver square piece, feeding crows/dogs/cows, Peepal lamp on Saturday, Chana dal at temple on Thursday).',
-    '  * Always note a safe 3-day trial for Saturn (Neelam), Rahu (Gomed), or Ketu (Lehsuniya).',
+    '  * Always note a safe 3-day trial whenever `trialRequired` is true (or for Neelam, Gomed, Lehsuniya, or cautious Lagna stones).',
     '',
     'SMART AUTO RESPONSE FORMAT:',
     'A) If the question is a simple Yes/No or timing question (no remedy, gemstone, pooja, mantra, Lal Kitab, or problem-solution requested):',
@@ -132,7 +128,7 @@ async function callGeminiInteraction({ apiKey, model, systemInstruction, input, 
     input,
     generation_config: {
       temperature: 0.25,
-      max_output_tokens: 1400
+      max_output_tokens: 2048
     }
   };
   if (previousInteractionId) {
@@ -272,7 +268,7 @@ export async function onRequestPost(context) {
           { role: 'user', content: prompt }
         ],
         temperature: 0.25,
-        max_tokens: 1500
+        max_tokens: 2048
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
       if (answer.trim()) {

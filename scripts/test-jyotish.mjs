@@ -642,6 +642,11 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
     sampleRes.scripts.every(s => s.untenanted === (s.tenantedBy.length === 0) && s.tenanted === !s.untenanted &&
       s.planetHouses.length >= 1 && s.planetHouses.every(h => h >= 1 && h <= 12) &&
       s.starLordHouses.length >= 1 && s.subLordHouses.length >= 1));
+  const ga = sampleRes.gemstoneAudit;
+  check('KP + Lagna-Lord Hybrid Gemstone Audit deterministic + topPick/avoid',
+    ga && ga.pillars && ga.topPick && ga.lagnaStone && Array.isArray(ga.rankings) && ga.rankings.length === 9 &&
+    ga.rankings[0].score >= ga.rankings[8].score &&
+    ga.topPick.stone.length > 0 && ga.topPick.finger.length > 0);
   const tr = KE.computeTransit(sampleRes, DELHI.lat, DELHI.lon, 5.5);
   check('KpExtra computeTransit: 9 गोचर ग्रह वैध जन्म भाव 1–12 में', tr.length === 9 && tr.every(p => p.natalHouse >= 1 && p.natalHouse <= 12));
   const liveBox = { innerHTML: '', dataset: {} };
