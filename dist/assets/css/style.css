@@ -1076,6 +1076,11 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
    AstroTalk / AstroSage / WhatsApp-Grade Mobile Chat UI (/kp-chat/)
    ========================================================================= */
 .at-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 0 !important;
   overflow: hidden;
   border: 1px solid rgba(79, 70, 229, .14) !important;
@@ -1083,38 +1088,42 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
   gap: 0 !important;
   background: #ffffff;
 }
+.at-chat > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .at-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+  padding: 11px 12px;
   background: linear-gradient(135deg, #2e1d6e 0%, #4338ca 100%);
   color: #ffffff;
 }
-.at-guru { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.at-guru { display: flex; align-items: center; gap: 9px; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.at-guru > div:last-child { min-width: 0; overflow: hidden; }
 .at-avatar {
-  position: relative; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%;
+  position: relative; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%;
   background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-  color: #ffffff; font-weight: 800; font-size: .95rem;
+  color: #ffffff; font-weight: 800; font-size: .88rem;
   display: inline-flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
 }
 .at-online {
-  position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%;
+  position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 50%;
   background: #22c55e; border: 2px solid #2e1d6e;
 }
-.at-head h2 { margin: 0; font-size: 1rem; font-weight: 800; color: #ffffff; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.at-status { display: flex; align-items: center; gap: 5px; font-size: .7rem; color: rgba(255, 255, 255, .86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-head h2 { margin: 0; font-size: .94rem; font-weight: 800; color: #ffffff; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-status { display: flex; align-items: center; gap: 5px; font-size: .66rem; color: rgba(255, 255, 255, .86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .at-status span { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; flex: 0 0 6px; }
-.at-head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.at-head-actions .btn--line { padding: 6px 11px; min-height: 34px; font-size: .72rem; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .28); color: #ffffff; }
+.at-head-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.at-head-actions .btn--line { padding: 5px 9px; min-height: 32px; font-size: .68rem; white-space: nowrap; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .28); color: #ffffff; }
 .at-head-actions .btn--line:hover { background: rgba(255, 255, 255, .24); color: #fff; }
 .at-consult-mini {
-  padding: 6px 11px; min-height: 34px; border-radius: 99px;
+  padding: 5px 10px; min-height: 32px; border-radius: 99px;
   background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-  color: #fff; font-size: .72rem; font-weight: 700; text-decoration: none;
+  color: #fff; font-size: .68rem; font-weight: 700; text-decoration: none;
   display: inline-flex; align-items: center; white-space: nowrap;
 }
 .at-prompts {
   display: flex !important; flex-wrap: nowrap; gap: 7px;
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
   overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   padding: 10px 12px; margin: 0;
   background: #f8f7ff; border-bottom: 1px solid rgba(79, 70, 229, .09);
@@ -1128,16 +1137,23 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
 }
 .at-prompts .kpc-prompt-btn:hover { background: #ede9fe; border-color: #6d28d9; }
 .at-messages {
+  display: flex !important; flex-direction: column;
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
   padding: 14px 12px;
   gap: 10px;
   min-height: 220px;
   max-height: 60vh;
   overflow-y: auto;
+  overflow-x: hidden;
   background: #f3f0fc radial-gradient(rgba(79, 70, 229, .06) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 .at-messages .kpc-msg {
   padding: 11px 13px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   border: 0 !important;
   box-shadow: 0 2px 10px rgba(46, 29, 110, .07);
 }
@@ -1145,62 +1161,64 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
   background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%) !important;
   color: #ffffff;
   border-radius: 18px 18px 4px 18px !important;
-  justify-self: end;
-  max-width: 82%;
+  align-self: flex-end;
+  max-width: 85%;
 }
 .at-messages .kpc-msg--user .kpc-msg__role { color: rgba(255, 255, 255, .75); font-size: .6rem; margin-bottom: 2px; }
 .at-messages .kpc-msg--ai {
   background: #ffffff !important;
   color: #1d1a38;
   border-radius: 18px 18px 18px 4px !important;
-  justify-self: start;
-  max-width: 92%;
+  align-self: flex-start;
+  max-width: 94%;
   border-left: 0 !important;
 }
 .at-messages .kpc-msg--ai .kpc-msg__role { color: #6d28d9; font-size: .62rem; font-weight: 700; margin-bottom: 4px; }
 .at-actions {
   display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
   margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(79, 70, 229, .08);
-  overflow-x: auto; scrollbar-width: none;
+  overflow-x: auto; scrollbar-width: none; max-width: 100%;
 }
 .at-act {
   min-width: 34px !important; min-height: 32px !important; padding: 4px 8px !important;
   border-radius: 99px !important; font-size: .88rem !important;
   background: #f5f3ff !important; border: 1px solid rgba(79, 70, 229, .14) !important;
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
 }
 .at-act:hover { background: #ede9fe !important; border-color: #6d28d9 !important; }
 .at-composer {
   position: sticky !important; bottom: 0 !important; z-index: 15;
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
   margin: 0 !important; padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   background: #ffffff !important;
   border-top: 1px solid rgba(79, 70, 229, .12) !important;
   border-radius: 0 !important;
 }
 .at-bar {
-  display: flex; align-items: flex-end; gap: 7px;
+  display: flex; align-items: flex-end; gap: 6px;
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
   background: #f5f3ff;
   border: 1.5px solid #d5cef2;
   border-radius: 26px;
-  padding: 4px 5px 4px 14px;
+  padding: 4px 5px 4px 13px;
 }
 .at-bar:focus-within { border-color: #6d28d9; background: #ffffff; box-shadow: 0 0 0 3px rgba(109, 40, 217, .12); }
 .at-bar textarea {
-  flex: 1; min-width: 0; min-height: 36px !important; max-height: 112px !important;
+  flex: 1 1 0; width: 100%; min-width: 0; min-height: 36px !important; max-height: 112px !important;
   border: 0 !important; background: transparent !important; box-shadow: none !important;
   padding: 8px 0 !important; margin: 0 !important;
-  font-size: .96rem !important; line-height: 1.35; resize: none;
+  font-size: .95rem !important; line-height: 1.35; resize: none;
   color: #171333; outline: none;
 }
 .at-icon-btn {
-  flex: 0 0 40px; width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important;
+  flex: 0 0 38px; width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important;
   border-radius: 50% !important; border: 0 !important;
   background: transparent !important; color: #4338ca;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .at-icon-btn.is-listening { background: #fee2e2 !important; color: #b91c1c !important; animation: kpcPulse 1.2s ease-in-out infinite; }
 .at-send-btn {
-  flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; border: 0;
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 0;
   background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%);
   color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; box-shadow: 0 4px 12px rgba(234, 88, 12, .32);
@@ -1216,9 +1234,11 @@ h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.025em; color: #171333; }
 .at-key-box summary { font-size: .68rem !important; min-height: 24px !important; padding: 0 !important; }
 .kpc-chat-card .kpc-error { margin: 8px 12px 0; }
 /* Fix chart side clipping on mobile & ChatGPT/AntiGem scroll feel */
+@media (max-width: 959px) { .kpc-ws { grid-template-columns: minmax(0, 1fr); } }
 .kpc-ws, .kpc-ws > .card, .kpc-mobile-chart, .kpc-chart-wrap, .cs-wrap, .kpc-dash {
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
 }
 .kpc-ws > .card:first-child { overflow: hidden; }
 .kp-svg { width: 100% !important; max-width: 340px !important; height: auto !important; margin: 0 auto; display: block; }
