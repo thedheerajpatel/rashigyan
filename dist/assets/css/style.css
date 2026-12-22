@@ -590,6 +590,12 @@ strong { font-weight: 600; color: var(--ink); }
 .kpc-msg__body ul { margin: 0 0 .6em; padding-left: 1.25em; }
 .kpc-msg__body li { margin-bottom: .3em; }
 .kpc-msg__body strong { color: var(--night); }
+.kpc-next-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 7px; }
+.kpc-next-lbl { font-family: var(--mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .1em; color: var(--gold-ink); }
+.kpc-next-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.kpc-next-btn { padding: 8px 13px; min-height: 40px; border: 1px solid var(--gold); border-radius: 99px; background: var(--gold-soft); color: var(--night); font-family: var(--sans); font-size: .82rem; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+.kpc-next-btn:hover { background: #efe1be; border-color: var(--night); }
+.kpc-next-btn:active { transform: scale(.98); }
 .kpc-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 9px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: .68rem; color: var(--muted); }
 .kpc-fb-btn { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--night); font-family: var(--sans); font-size: .76rem; cursor: pointer; transition: border-color .15s, background .15s; }
 .kpc-fb-btn:hover { border-color: var(--gold); background: var(--gold-soft); }
@@ -773,7 +779,7 @@ strong { font-weight: 600; color: var(--ink); }
   html { scroll-behavior: auto; }
 }
 @media print {
-  .site-header, .site-footer, .cta-band, .nav-toggle, .lang-modal, .kpc-feedback, .kpc-consult, .kpc-composer, .kpc-prompts, .kpc-key-box, .saved-bar { display: none !important; }
+  .site-header, .site-footer, .cta-band, .nav-toggle, .lang-modal, .kpc-next-wrap, .kpc-feedback, .kpc-consult, .kpc-composer, .kpc-prompts, .kpc-key-box, .saved-bar { display: none !important; }
   .kpc-messages { max-height: none !important; overflow: visible !important; }
   body { background: #fff; color: #000; }
 }

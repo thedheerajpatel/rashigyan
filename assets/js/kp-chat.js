@@ -713,8 +713,26 @@
     });
   }
 
+  function extractNextChips(raw) {
+    var src = String(raw || '');
+    var chips = [];
+    var clean = src.replace(/\[\[\s*NEXT\s*:\s*([^\]]+)\]\]/gi, function (_, list) {
+      String(list || '').split('|').forEach(function (item) {
+        var t = item.replace(/^[-*•\d.)\s]+/, '').trim();
+        if (t && t.length <= 64 && chips.length < 3) chips.push(t);
+      });
+      return '';
+    }).trim();
+    if (!chips.length) {
+      chips = Array.isArray(L.nextDefaults) ? L.nextDefaults.slice(0, 3) : ['Give me easy remedies', 'When is the best timing?', 'How are career & finances?'];
+    }
+    return { cleanText: clean, chips: chips };
+  }
+
   function addMessage(role, text, pending, modelName) {
     if (emptyEl) emptyEl.hidden = true;
+    var parsed = (role !== 'user' && !pending) ? extractNextChips(text) : { cleanText: text, chips: [] };
+    var displayText = parsed.cleanText;
     var wrap = document.createElement('article');
     wrap.className = 'kpc-msg kpc-msg--' + (role === 'user' ? 'user' : 'ai') + (pending ? ' is-pending' : '');
     var meta = document.createElement('div');
@@ -733,14 +751,38 @@
         pTxt.textContent = text;
         body.appendChild(pTxt);
       } else {
-        body.textContent = text;
+        body.textContent = displayText;
       }
     } else {
-      renderFormattedBody(body, text);
+      renderFormattedBody(body, displayText);
     }
     wrap.appendChild(meta);
     wrap.appendChild(body);
     if (role !== 'user' && !pending && typeof wrap.appendChild === 'function') {
+      if (parsed.chips && parsed.chips.length) {
+        var nextWrap = document.createElement('div');
+        nextWrap.className = 'kpc-next-wrap';
+        var nextLbl = document.createElement('span');
+        nextLbl.className = 'kpc-next-lbl';
+        nextLbl.textContent = L.nextPrompt || (lang === 'hi' ? 'आगे क्या पूछें?' : (lang === 'hg' ? 'Aage kya puchein?' : 'Continue chatting:'));
+        var nextRow = document.createElement('div');
+        nextRow.className = 'kpc-next-row';
+        parsed.chips.forEach(function (chipLabel) {
+          var nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = 'kpc-next-btn';
+          nb.textContent = chipLabel + ' →';
+          if (nb.addEventListener) {
+            nb.addEventListener('click', function () {
+              askQuestion(chipLabel);
+            });
+          }
+          nextRow.appendChild(nb);
+        });
+        nextWrap.appendChild(nextLbl);
+        nextWrap.appendChild(nextRow);
+        wrap.appendChild(nextWrap);
+      }
       var fb = document.createElement('div');
       fb.className = 'kpc-feedback';
       var lbl = document.createElement('span');
@@ -783,7 +825,7 @@
         waBtn.addEventListener('click', function () {
           var chartMeta = state.chartPayload && state.chartPayload.meta ? state.chartPayload.meta : {};
           var head = 'Dheeraj Astro Guru Report' + (chartMeta.name ? ' — ' + chartMeta.name : '') + (chartMeta.date ? ' (' + chartMeta.date + ')' : '') + '\n\n';
-          var plain = head + String(text || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '').slice(0, 1600) + '\n\nhttps://dheerajastroguru.pages.dev';
+          var plain = head + String(displayText || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '').slice(0, 1600) + '\n\nhttps://dheerajastroguru.pages.dev';
           var waUrl = 'https://wa.me/?text=' + encodeURIComponent(plain);
           if (window.open) window.open(waUrl, '_blank', 'noopener');
         });
@@ -803,7 +845,7 @@
       copyBtn.textContent = lang === 'hi' ? '📋 कॉपी' : '📋 Copy';
       if (copyBtn.addEventListener) {
         copyBtn.addEventListener('click', function () {
-          var plain = String(text || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '');
+          var plain = String(displayText || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '');
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(plain).then(function () { copyBtn.textContent = '✓ Copied'; });
           } else {
@@ -816,7 +858,7 @@
       speakBtn.className = 'kpc-fb-btn kpc-speak-btn';
       speakBtn.textContent = L.listen || '🔊 Listen';
       if (speakBtn.addEventListener) {
-        speakBtn.addEventListener('click', function () { toggleSpeak(text, speakBtn); });
+        speakBtn.addEventListener('click', function () { toggleSpeak(displayText, speakBtn); });
       }
       fb.appendChild(lbl);
       fb.appendChild(up);
@@ -827,9 +869,10 @@
       fb.appendChild(pdfBtn);
       wrap.appendChild(fb);
 
-      // Smart Personal Consultation CTA (especially highlighted on BTR border or 2/4 mixed signals)
+      // Smart Personal Consultation CTA (never show border-time warning in No-Time Mode!)
+      var isNoTime = !!(state.chartPayload && state.chartPayload.timeUnknown);
       var ms = state.chartPayload && state.chartPayload.multiSystem;
-      var needsVerify = !!(ms && ((ms.boundaryAlerts && ms.boundaryAlerts.length) || (ms.dashaSandhi && ms.dashaSandhi.active)));
+      var needsVerify = !isNoTime && !!(ms && ((ms.boundaryAlerts && ms.boundaryAlerts.length) || (ms.dashaSandhi && ms.dashaSandhi.active)));
       var consult = document.createElement('div');
       consult.className = 'kpc-consult' + (needsVerify ? ' is-urgent' : '');
       var cMsg = document.createElement('span');
@@ -837,6 +880,10 @@
         cMsg.textContent = lang === 'hi'
           ? '⚠️ जन्म समय सीमा के पास है — सटीक सत्यापन के लिए धीरज जी से व्यक्तिगत परामर्श लें।'
           : (lang === 'hg' ? '⚠️ Birth time border par hai — 100% verify karne ke liye Dheeraj ji se personal consultation lein.' : '⚠️ Birth time is near a sub-lord border — book personal verification with Dheeraj ji.');
+      } else if (isNoTime) {
+        cMsg.textContent = lang === 'hi'
+          ? 'सही जन्म समय मिलने पर और गहराई से विश्लेषण होगा — व्यक्तिगत मार्गदर्शन के लिए धीरज जी से बात करें।'
+          : (lang === 'hg' ? 'Exact birth time mil jaye to aur gehrai se check karenge — personal guidance ke liye Dheeraj ji se baat karein.' : 'Want deeper personal guidance without an exact birth time? Speak directly with Dheeraj ji.');
       } else {
         cMsg.textContent = lang === 'hi'
           ? 'व्यक्तिगत कुंडली व गहरा उपाय चाहिए?'
@@ -918,7 +965,8 @@
       var aiMsgEl = addMessage('ai', data.answer, false, data.model);
       if (aiMsgEl && aiMsgEl.scrollIntoView) aiMsgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       if (data.interactionId) state.interactionId = data.interactionId;
-      state.history.push({ role: 'user', text: q }, { role: 'assistant', text: data.answer });
+      var cleanForHist = extractNextChips(data.answer).cleanText;
+      state.history.push({ role: 'user', text: q }, { role: 'assistant', text: cleanForHist });
       if (state.history.length > 16) state.history = state.history.slice(-16);
       saveChatHistory();
     } catch (err) {

@@ -33,7 +33,7 @@ export const COMMON = {
       guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'पूरा पंचांग →', panchangNote: 'नई दिल्ली के अनुसार सूर्योदय आधारित मानक समय; अपने नगर हेतु पूरा पंचांग देखें।', scoreLabel: 'रेटिंग',
       tools: [
-        ['/kp-chat/', 'KP AI विश्लेषण (Birth + Horary 249)', 'असली प्लैसिडस कस्प, उप-स्वामी और दशा की गणना के बाद केवल उन्हीं तथ्यों पर स्पष्ट, बिंदुवार निर्णय।', '01 · KP AI'],
+        ['/kp-chat/', 'AI गुरु चैट (सभी सवाल + उपाय)', 'आपकी समस्या, सही समय और आसान उपाय सरल भाषा में — जन्म समय न हो तो BNN + चन्द्र कुंडली से भी।', '01 · AI गुरु'],
         ['/kp/', 'KP ज्योतिष वर्कस्पेस', 'KP अयनांश, प्लैसिडस कस्प, A–D भाव-सूचक, रूलिंग प्लैनेट्स, लाइव गोचर और दशा-भुक्ति-अंतरा तालिका।', '02 · KP सिस्टम'],
         ['/kundli/', 'वैदिक जन्म कुंडली', 'उत्तर भारतीय लग्न चक्र, नवग्रह अंश, नक्षत्र-पद, विंशोत्तरी दशा व मंगल दोष विचार।', '03 · वैदिक'],
         ['/milan/', 'अष्टकूट मिलान (36 गुण)', 'वर-वधू की जन्म तिथि व नगर से नाड़ी, भकूट, गण और मांगलिक संतुलन का स्पष्ट विश्लेषण।', '04 · विवाह'],
@@ -43,11 +43,11 @@ export const COMMON = {
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'पद्धति व विश्वसनीयता', faqH2: 'अक्सर पूछे जाने वाले प्रश्न',
       faqs: [
-        ['क्या धीरज एस्ट्रो गुरु की सभी सेवाएँ निःशुल्क हैं?', 'हाँ। KP AI विश्लेषण, KP प्लैसिडस वर्कस्पेस, कुंडली, अष्टकूट मिलान और दैनिक पंचांग बिना पंजीकरण निःशुल्क उपलब्ध हैं।'],
-        ['KP AI सामान्य चैट से अलग कैसे है?', 'सामान्य AI ग्रहों की स्थिति का अनुमान लगाते हैं। यहाँ आपका ब्राउज़र पहले वास्तविक KP अयनांश, प्लैसिडस कस्प, उप-स्वामी और दशा निकालता है — AI को केवल उसी डेटा पर उत्तर देने की अनुमति है।'],
+        ['क्या धीरज एस्ट्रो गुरु की सभी सेवाएँ निःशुल्क हैं?', 'हाँ। AI गुरु चैट, पूरी कुंडली रिपोर्ट, अष्टकूट मिलान और दैनिक पंचांग बिना पंजीकरण निःशुल्क उपलब्ध हैं।'],
+        ['AI गुरु चैट सामान्य चैट से अलग कैसे है?', 'सामान्य AI ग्रहों की स्थिति का अनुमान लगाते हैं। यहाँ आपका ब्राउज़र पहले वास्तविक वैदिक, KP, नाड़ी और BNN गणना करता है — AI को केवल उसी डेटा पर उत्तर देने की अनुमति है।'],
         ['क्या जन्म विवरण सर्वर पर सहेजा जाता है?', 'नहीं। गणना आपके डिवाइस के ब्राउज़र में होती है और सेव किए गए चार्ट केवल आपके localStorage में रहते हैं।']
       ],
-      seoDesc: 'धीरज एस्ट्रो गुरु – सटीक KP AI विश्लेषण, प्लैसिडस कुंडली, वैदिक कुंडली, 36 गुण मिलान और दैनिक पंचांग।'
+      seoDesc: 'धीरज एस्ट्रो गुरु – सटीक AI गुरु चैट, वैदिक व KP कुंडली रिपोर्ट, 36 गुण मिलान और दैनिक पंचांग।'
     },
     hub: {
       crumb: 'आज का राशिफल', eyebrow: 'दैनिक राशिफल', h1: 'आज का राशिफल – सभी 12 राशियाँ',
@@ -111,7 +111,7 @@ export const COMMON = {
       guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'Full panchang →', panchangNote: 'Calculated for New Delhi sunrise. Open the full ephemeris for any city worldwide.', scoreLabel: 'Index',
       tools: [
-        ['/kp-chat/', 'KP AI Analysis (Birth + Horary 249)', 'Exact Placidus cusps and sub-lords are computed first — then AI delivers a direct verdict anchored to your chart.', '01 · KP AI'],
+        ['/kp-chat/', 'AI Guru Chat (Answers + Remedies)', 'Clear answers, timing and simple remedies in plain language — works even without birth time via BNN + Moon Sign.', '01 · AI Guru'],
         ['/kp/', 'KP Astrology Workspace', 'KP Newcomb ayanamsa, Placidus cusps, A–D significators, Ruling Planets, live transits and Dasha-Bhukti-Antara.', '02 · KP System'],
         ['/kundli/', 'Vedic Birth Chart', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha and Mangal Dosha review.', '03 · Vedic'],
         ['/milan/', 'Ashtakoot Milan (36 Gunas)', 'Marriage compatibility examining Nadi, Bhakoot, Gana and Mangal balance across global birthplaces.', '04 · Synastry'],
@@ -121,11 +121,11 @@ export const COMMON = {
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'Methodology & Trust', faqH2: 'Frequently Asked Questions',
       faqs: [
-        ['Is Dheeraj Astro Guru accessible without registration?', 'Yes. KP AI Analysis, the KP Placidus workspace, Vedic Kundli, Ashtakoot Milan and daily Panchang are open with zero signup.'],
-        ['Why are KP AI answers reliable here?', 'Conventional AI models invent planetary positions from memory. Our engine computes true KP ayanamsa, Placidus cusps, sub-lords and dasha dates first, restricting the AI exclusively to that dataset.'],
+        ['Is Dheeraj Astro Guru accessible without registration?', 'Yes. AI Guru Chat, the full report workspace, Vedic Kundli, Ashtakoot Milan and daily Panchang are open with zero signup.'],
+        ['Why are AI Guru answers reliable here?', 'Conventional AI models invent planetary positions from memory. Our engine computes true Vedic, KP, Nadi, BNN and dasha data first, restricting the AI exclusively to that dataset.'],
         ['How is my birth data handled?', 'Calculations execute inside your browser. Saved charts remain strictly in your device localStorage.']
       ],
-      seoDesc: 'Dheeraj Astro Guru – Precision KP AI Analysis, Placidus KP Workspace, Vedic Kundli, 36-Guna Milan and Daily Panchang.'
+      seoDesc: 'Dheeraj Astro Guru – Personal AI Astrologer Chat, Vedic & KP Full Report, 36-Guna Milan and Daily Panchang.'
     },
     hub: {
       crumb: "Today's Rashifal", eyebrow: 'Daily rashifal', h1: "Today's Rashifal – all 12 rashis",
@@ -189,7 +189,7 @@ export const COMMON = {
       guidesEyebrow: '', guidesH2: '', guidesP: '',
       panchangLink: 'Poora Panchang →', panchangNote: 'New Delhi sunrise par based samay; kisi bhi city ke liye poora panchang kholein.', scoreLabel: 'Index',
       tools: [
-        ['/kp-chat/', 'KP AI Vishleshan (Birth + Horary 249)', 'Pehle real Placidus cusps aur sub-lords calculate hote hain — phir AI seedha, clear-cut verdict deta hai.', '01 · KP AI'],
+        ['/kp-chat/', 'AI Guru Chat (Seedha Samadhan + Upay)', 'Aapki problem, sahi timing aur easy upay bilkul simple bhasha me — birth time na ho to BNN + Chandra Kundli se bhi.', '01 · AI Guru'],
         ['/kp/', 'KP Jyotish Workspace', 'KP Newcomb ayanamsa, Placidus cusps, A–D significators, Ruling Planets, Live Transit aur DBA timeline.', '02 · KP System'],
         ['/kundli/', 'Vedic Janam Kundli', 'North Indian Lagna geometry, planetary degrees, nakshatra pada, Vimshottari dasha aur Mangal vichar.', '03 · Vedic'],
         ['/milan/', 'Ashtakoot Milan (36 Gunas)', 'Marriage compatibility me Nadi, Bhakoot, Gana aur Mangal santulan ka exact vishleshan.', '04 · Synastry'],
@@ -199,11 +199,11 @@ export const COMMON = {
       prodEyebrow: '', prodH2: '', prodP: '', products: [], affNote: '',
       faqEyebrow: 'Methodology & Trust', faqH2: 'Aksar Poochhe Jaane Wale Sawal',
       faqs: [
-        ['Kya Dheeraj Astro Guru bina login ke uplabdh hai?', 'Haan. KP AI Vishleshan, KP Placidus Workspace, Kundli, Milan aur Panchang sabhi bina signup direct open hote hain.'],
-        ['KP AI baaki AI chats se alag kyon hai?', 'Aam AI models planets ka andaaza lagate hain. Yahan browser pehle asli KP ayanamsa, Placidus cusps, sub-lords aur dasha nikalta hai — AI sirf usi data par answer deta hai.'],
+        ['Kya Dheeraj Astro Guru bina login ke uplabdh hai?', 'Haan. AI Guru Chat, Full Report, Kundli, Milan aur Panchang sabhi bina signup direct open hote hain.'],
+        ['AI Guru baaki AI chats se alag kyon hai?', 'Aam AI models planets ka andaaza lagate hain. Yahan browser pehle asli Vedic, KP, Nadi, BNN aur dasha nikalta hai — AI sirf usi data par answer deta hai.'],
         ['Kya mera birth data private rehta hai?', 'Haan. Poori calculation browser me hoti hai aur saved charts sirf aapke device ke localStorage me rehte hain.']
       ],
-      seoDesc: 'Dheeraj Astro Guru – Sateek KP AI Vishleshan, Placidus KP Workspace, Vedic Kundli, 36-Guna Milan aur Daily Panchang.'
+      seoDesc: 'Dheeraj Astro Guru – Personal AI Astrologer Chat, Vedic & KP Full Report, 36-Guna Milan aur Daily Panchang.'
     },
     hub: {
       crumb: 'Aaj ka Rashifal', eyebrow: 'Daily rashifal', h1: 'Aaj ka Rashifal – sabhi 12 rashiyan',

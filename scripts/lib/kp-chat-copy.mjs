@@ -20,7 +20,7 @@ export const KP_CHAT_COPY = {
       newChat: 'नई चैट',
       share: 'चार्ट लिंक कॉपी करें',
       copied: 'लिंक कॉपी हो गया ✓',
-      summaryToggle: 'गणना किए गए KP आँकड़े देखें',
+      summaryToggle: 'गणना किए गए विस्तृत आँकड़े देखें',
       promptH: 'आज आप क्या जानना चाहते हैं?',
       inputLabel: 'अपना सवाल लिखें या बोलकर पूछें',
       inputPh: 'जैसे: मेरी शादी कब तक होगी? / नौकरी करूँ या व्यापार?',
@@ -44,16 +44,16 @@ export const KP_CHAT_COPY = {
       ['आने वाला 1 साल कैसा रहेगा?', 'मेरा आने वाला 1 साल (2026–27) करियर, धन और सेहत के लिए कैसा रहेगा?']
     ],
     explainEyebrow: 'क्यों सटीक है?',
-    explainH2: 'KP AI चैट बिना मनगढ़ंत उत्तर के कैसे काम करता है',
+    explainH2: 'AI गुरु चैट बिना मनगढ़ंत उत्तर के कैसे काम करता है',
     cards: [
-      ['1. पहले असली KP गणित', 'AI से ग्रहों की स्थिति का अंदाज़ा नहीं लगवाया जाता। पहले आपके ब्राउज़र में KP अयनांश, प्लैसिडस कस्प, नक्षत्र-उप-उप स्वामी, भाव-सूचक (A–D) और दशा-भुक्ति-अंतरा की गणना होती है।'],
-      ['2. कस्पल उप स्वामी नियम', 'AI को निर्देश दिया गया है कि हर प्रश्न में पहले संबंधित भाव (जैसे विवाह के लिए 7वाँ, करियर के लिए 10वाँ/6ठा) के कस्पल उप स्वामी और उसके नक्षत्र स्वामी की जाँच करे।'],
-      ['3. दशा + रूलिंग प्लैनेट्स', 'किसी घटना का समय बताने के लिए वर्तमान महादशा-भुक्ति-अंतरा (DBA) और होररी में रूलिंग प्लैनेट्स (RP) का मिलान किया जाता है।']
+      ['1. पहले असली ज्योतिष गणित', 'AI से ग्रहों की स्थिति का अंदाज़ा नहीं लगवाया जाता। पहले आपके ब्राउज़र में वैदिक, KP, नाड़ी, BNN, लाल किताब और दशा की सटीक गणना होती है।'],
+      ['2. हर स्थिति के लिए सही प्रणाली', 'जन्म समय पता हो तो सूक्ष्म समय के लिए KP + नाड़ी + वैदिक का मिलान होता है। समय न पता हो तो BNN + चन्द्र कुंडली + अंक ज्योतिष से दिशा दी जाती है।'],
+      ['3. आसान भाषा व व्यावहारिक उपाय', 'भारी शब्दों की जगह सीधी समस्या, सही समय और सुरक्षित ₹0–₹100 लाल किताब व जीवनशैली उपाय बताए जाते हैं।']
     ],
     faqs: [
-      ['क्या यह चैट सामान्य ChatGPT से अलग है?', 'हाँ। सामान्य AI चैट में कुंडली की गणना खुद AI करता है जिससे ग्रह-भाव गलत हो जाते हैं। यहाँ पहले jyotish.js इंजन से असली KP डेटा बनता है और AI केवल उसी डेटा पर KP नियम लागू करता है।'],
-      ['जन्म कुंडली और होररी 249 में किसे चुनें?', 'यदि जन्म तिथि, सही समय और स्थान पता है तो जन्म कुंडली चुनें। यदि जन्म समय पक्का नहीं है या कोई तात्कालिक हाँ/नहीं वाला प्रश्न है तो मन में 1–249 के बीच कोई संख्या सोचकर KP होररी चुनें।'],
-      ['क्या मेरा जन्म विवरण सुरक्षित रहता है?', 'गणना आपके ब्राउज़र में होती है और केवल सवाल पूछते समय गणना किया गया KP चार्ट JSON विश्लेषण के लिए API को भेजा जाता है।']
+      ['क्या यह चैट सामान्य ChatGPT से अलग है?', 'हाँ। सामान्य AI चैट में कुंडली की गणना खुद AI करता है जिससे ग्रह-भाव गलत हो जाते हैं। यहाँ पहले असली ज्योतिष इंजन डेटा बनाता है और AI केवल उसी डेटा पर उत्तर देता है।'],
+      ['जन्म विवरण और तुरंत सवाल (1–249) में किसे चुनें?', 'यदि जन्म तिथि पता है (समय हो या न हो) तो जन्म विवरण चुनें। किसी तात्कालिक हाँ/नहीं प्रश्न के लिए 1–249 के बीच कोई संख्या चुनकर तुरंत उत्तर पाएँ।'],
+      ['क्या मेरा जन्म विवरण सुरक्षित रहता है?', 'गणना आपके ब्राउज़र में होती है और केवल सवाल पूछते समय गणना किया गया चार्ट डेटा विश्लेषण के लिए API को भेजा जाता है।']
     ],
     seoTitle: 'धीरज एस्ट्रो गुरु – AI ज्योतिष गुरु चैट (वैदिक, KP, नाड़ी, BNN)',
     seoDesc: 'मुफ़्त AI ज्योतिष चैट: जन्म विवरण (या बिना जन्म समय BNN मोड) से विवाह, करियर, धन और सरल उपाय तुरंत जानें।'
@@ -78,7 +78,7 @@ export const KP_CHAT_COPY = {
       newChat: 'New chat',
       share: 'Copy chart link',
       copied: 'Link copied ✓',
-      summaryToggle: 'Inspect calculated KP data',
+      summaryToggle: 'Inspect full calculated data',
       promptH: 'What would you like to know today?',
       inputLabel: 'Type or speak your question',
       inputPh: 'e.g. When will I get married? / Job or business?',
@@ -102,16 +102,16 @@ export const KP_CHAT_COPY = {
       ['Next 1 Year Outlook', 'How will my coming year (2026–27) be for career, money, and health?']
     ],
     explainEyebrow: 'Why It Works',
-    explainH2: 'How KP AI Chat Prevents Wrong Predictions',
+    explainH2: 'How AI Guru Chat Prevents Wrong Predictions',
     cards: [
-      ['1. Exact KP Math First', 'The AI never guesses planetary degrees. Our browser engine first computes KP ayanamsa, Placidus cusps, star-sub-sub lords, A–D significators and current Dasha-Bhukti-Antara.'],
-      ['2. Cuspal Sub-Lord Rules', 'Every answer follows KP methodology: checking the primary cusp sub-lord for promise, its star lord for house connections, and retrograde/node influences.'],
-      ['3. DBA & Ruling Planets', 'Event timing is judged strictly against the active Mahadasha, Bhukti and Antara lords — plus Ruling Planets (RP) in Horary 249 mode.']
+      ['1. Real Astronomical Math First', 'The AI never guesses planetary positions. Our browser engine first computes exact Vedic, KP, Nadi, BNN, Lal Kitab, Numerology and dasha data.'],
+      ['2. Right System Automatically', 'With birth time we combine KP, Nadi and Vedic for exact timing. Without birth time we seamlessly switch to BNN, Moon Sign and Numerology.'],
+      ['3. Clear, Human Remedies', 'Instead of jargon, you get straight root-cause answers, realistic timing, and safe low-cost remedies plus clickable next-step questions.']
     ],
     faqs: [
-      ['How is this different from asking ChatGPT directly?', 'Standard LLMs try to guess planetary positions and sub-lords from memory, causing major errors. Here, jyotish.js computes the exact KP chart first and forces the AI to cite only those real values.'],
-      ['When should I use Birth Chart vs Horary 249?', 'Use Birth Chart when your birth date, accurate time and place are known. Use Horary 249 when birth time is uncertain or for a specific urgent yes/no question using a number between 1 and 249.'],
-      ['Is my birth data stored on a server?', 'Calculations run locally in your browser; only the calculated KP JSON and your question are sent when you submit a chat turn.']
+      ['How is this different from asking ChatGPT directly?', 'Standard LLMs guess planetary positions from memory, causing major errors. Here, our engine computes exact astronomical data first and restricts the AI to those values.'],
+      ['When should I use Birth Details vs Quick Yes/No (1–249)?', 'Use Birth Details whenever you know your date of birth (even without birth time!). Use Quick Yes/No (1–249) for an urgent single question.'],
+      ['Is my birth data stored on a server?', 'Calculations run locally in your browser; only the calculated chart JSON and your question are sent when you submit a chat turn.']
     ],
     seoTitle: 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)',
     seoDesc: 'Free personal AI astrology chat: get clear answers on marriage, career, money, timing and practical remedies — works even without birth time via BNN.'
@@ -136,7 +136,7 @@ export const KP_CHAT_COPY = {
       newChat: 'New chat',
       share: 'Chart link copy karein',
       copied: 'Link copy ho gaya ✓',
-      summaryToggle: 'Calculated KP data dekhein',
+      summaryToggle: 'Full calculated data dekhein',
       promptH: 'Aaj aap kya jaanna chahte hain?',
       inputLabel: 'Apna sawal likhein ya bolkar puchein',
       inputPh: 'jaise: Meri shaadi kab tak hogi? / Job karun ya business?',
@@ -160,16 +160,16 @@ export const KP_CHAT_COPY = {
       ['2026–27 Kaisa Rahega?', 'Mera aane wala 1 saal (2026–27) career, paisa aur health ke liye kaisa rahega?']
     ],
     explainEyebrow: 'Kaise Kaam Karta Hai?',
-    explainH2: 'KP AI Chat Sateek Jawaab aur Upay Kaise Deta Hai',
+    explainH2: 'AI Guru Chat Sateek Jawaab aur Upay Kaise Deta Hai',
     cards: [
-      ['1. Pehle Exact KP Math', 'AI se degrees ya sub-lord ka andaza nahi lagwaya jata. Pehle jyotish.js browser me exact KP ayanamsa, Placidus cusps, star-sub-sub lords, A–D significators aur DBA nikalta hai.'],
-      ['2. Strict Cuspal Sub-Lord Rules', 'AI har sawal me pehle relevant cusp ke Sub-Lord aur Star Lord ko check karta hai — taaki promise aur result clear dikhe.'],
-      ['3. DBA & Ruling Planets', 'Kab hoga (timing) batane ke liye active Mahadasha-Bhukti-Antara aur Horary me Ruling Planets (RP) ko match kiya jata hai.']
+      ['1. Pehle Real Astronomical Math', 'AI se planets ya dasha ka andaza nahi lagwaya jata. Pehle browser me Vedic, KP, Nadi, BNN, Lal Kitab aur Numerology ka real data banta hai.'],
+      ['2. Sahi Jagah Sahi System', 'Birth time ho to KP + Nadi + Vedic mix karke exact timing milti hai. Time na ho to automatically BNN + Chandra Kundli + Numerology lagti hai.'],
+      ['3. Simple Baat & Next-Step Chips', 'Bina boring jargon ke clear answer, easy upay aur har jawab ke neeche 1-tap next questions — taaki aap asaani se aage badh sakein.']
     ],
     faqs: [
-      ['Ye normal ChatGPT se alag kaise hai?', 'Normal AI me agar aap DOB doge to wo galat planet/sub-lord calculate karke hallucinate kar deta hai. Yahan pehle code real KP chart nikalta hai aur AI strictly usi JSON par KP rules lagata hai.'],
-      ['Birth Kundli aur Horary 249 me se kya chunein?', 'Agar sahi birth date, time aur place pata hai to Birth Kundli chunein. Agar time pakka nahi hai ya koi urgent yes/no sawal hai to mann me 1–249 number sochkar KP Horary chunein.'],
-      ['Kya mera data save hota hai?', 'Calculation aapke browser me hoti hai; sirf sawal puchne par calculated KP JSON analysis ke liye bheja jata hai.']
+      ['Ye normal ChatGPT se alag kaise hai?', 'Normal AI me DOB doge to wo galat planet calculate karke hallucinate kar deta hai. Yahan pehle real astrology engine data nikalta hai aur AI sirf usi data par answer deta hai.'],
+      ['Janam Details aur Quick Yes/No (1–249) me se kya chunein?', 'Agar birth date pata hai (time ho ya na ho) to Janam Details chunein. Kisi urgent yes/no sawal ke liye 1–249 number chunein.'],
+      ['Kya mera data save hota hai?', 'Calculation aapke browser me hoti hai; sirf sawal puchne par calculated chart data analysis ke liye bheja jata hai.']
     ],
     seoTitle: 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)',
     seoDesc: 'Free Personal AI Astrologer Chat: simple Hinglish me shaadi, job, business, paisa aur asaan upay jaanein — bina birth time bhi BNN + Chandra Kundli se.'
