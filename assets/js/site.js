@@ -148,7 +148,16 @@
   var hqToChart = document.getElementById('hq-to-chart');
   var hqCity = document.getElementById('hq-city');
   var hqHCity = document.getElementById('hq-h-city');
+  var hqNoTime = document.getElementById('hq-no-time');
+  var hqTime = document.getElementById('hq-time');
   var hqPrefix = bodyLang === 'en' ? '/en' : (bodyLang === 'hg' ? '/hinglish' : '');
+
+  if (hqNoTime && hqTime) {
+    hqNoTime.addEventListener('change', function () {
+      hqTime.disabled = hqNoTime.checked;
+      hqTime.style.opacity = hqNoTime.checked ? '0.45' : '1';
+    });
+  }
 
   if (window.PlacePicker) {
     if (hqCity) window.PlacePicker.attach(hqCity);
@@ -167,10 +176,11 @@
   function buildBirthParams() {
     var name = (document.getElementById('hq-name') || {}).value || '';
     var dob = (document.getElementById('hq-date') || {}).value || '';
-    var bt = (document.getElementById('hq-time') || {}).value || '';
+    var noTime = Boolean(hqNoTime && hqNoTime.checked);
+    var bt = noTime ? '12:00' : ((document.getElementById('hq-time') || {}).value || '');
     var city = (hqCity && hqCity.value) || '';
-    if (!dob || !bt) {
-      alert(bodyLang === 'en' ? 'Please enter birth date and time.' : (bodyLang === 'hg' ? 'Kripya birth date aur time bharein.' : 'कृपया जन्म तिथि और समय भरें।'));
+    if (!dob || (!noTime && !bt)) {
+      alert(bodyLang === 'en' ? 'Please enter birth date (and time, or tick "Don\'t know birth time").' : (bodyLang === 'hg' ? 'Kripya birth date bharein (time na ho to checkbox tick karein).' : 'कृपया जन्म तिथि भरें (समय न हो तो चेकबॉक्स चुनें)।'));
       return null;
     }
     var params = new URLSearchParams();
@@ -178,6 +188,7 @@
     if (name.trim()) params.set('name', name.trim());
     params.set('dob', dob);
     params.set('bt', bt);
+    if (noTime) params.set('noTime', '1');
     if (city.trim()) params.set('city', city.trim());
     if (hqCity && hqCity.dataset && hqCity.dataset.lat && hqCity.dataset.lon) {
       params.set('lat', hqCity.dataset.lat);
@@ -222,5 +233,9 @@
       }
       location.href = hqPrefix + '/kp-chat/?' + params.toString();
     });
+  }
+  // PWA Service Worker registration (Play Store / TWA app-ready)
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
   }
 })();

@@ -1,18 +1,24 @@
 {
+  "id": "/",
   "name": "धीरज एस्ट्रो गुरु – ज्योतिष, सरल भाषा में",
-  "short_name": "धीरज एस्ट्रो गुरु",
-  "description": "दैनिक राशिफल, कुंडली कैलकुलेटर और ज्योतिष गाइड – सरल हिन्दी में।",
+  "short_name": "Astro Guru",
+  "description": "Accurate astrology guidance combining Vedic, KP, Nadi, BNN, Lal Kitab & Numerology in Hindi, English & Hinglish.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#fbf7ef",
-  "theme_color": "#0b0d2a",
+  "orientation": "portrait-primary",
+  "background_color": "#fcfbf7",
+  "theme_color": "#12203a",
   "lang": "hi",
+  "categories": [
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

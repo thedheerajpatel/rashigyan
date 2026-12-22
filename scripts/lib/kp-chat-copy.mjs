@@ -1,18 +1,18 @@
 // KP AI Chat पृष्ठ की बहुभाषी कॉपी – hi / en / hg
 export const KP_CHAT_COPY = {
   hi: {
-    crumb: 'KP AI चैट',
-    eyebrow: 'कृष्णमूर्ति पद्धति · कस्पल उप स्वामी · AI विश्लेषण',
-    h1: 'KP AI चैट – अपनी कुंडली या होररी 249 से सीधा सवाल पूछें',
-    lead: 'अपना जन्म विवरण या KP होररी संख्या (1–249) भरें। सिस्टम पहले आपके ब्राउज़र में सटीक KP अयनांश, प्लैसिडस भाव कस्प, उप स्वामी, भाव-सूचक और दशा-भुक्ति-अंतरा निकालता है — फिर AI केवल उन्हीं असली आँकड़ों और KP नियमों के आधार पर उत्तर देता है।',
-    modes: { birth: 'जन्म कुंडली (Birth)', horary: 'KP होररी (1–249)' },
+    crumb: 'AI गुरु चैट',
+    eyebrow: 'वैदिक · KP · नाड़ी · BNN · लाल किताब · अंक ज्योतिष',
+    h1: 'अपने ज्योतिष गुरु से सीधा सवाल पूछें',
+    lead: 'अपनी समस्या, सही समय और आसान उपाय बिल्कुल सरल भाषा में जानें। जन्म समय पता हो तो पूरा विश्लेषण, और समय न पता हो तो BNN + चन्द्र कुंडली + अंक ज्योतिष से भी सटीक दिशा।',
+    modes: { birth: 'जन्म विवरण', horary: '1 सवाल (Yes/No · 1–249)' },
     labels: {
       name: 'नाम (वैकल्पिक)', namePh: 'जैसे: राहुल शर्मा',
       date: 'जन्म तिथि', time: 'जन्म समय', city: 'जन्म स्थान', cityPh: 'जैसे: दिल्ली, मुंबई, जयपुर…',
-      hNum: 'होररी संख्या (1–249)', hDate: 'प्रश्न की तिथि', hTime: 'प्रश्न का समय', hCity: 'प्रश्न स्थान',
-      loadBirth: 'KP कुंडली लोड करें व चैट शुरू करें',
-      loadHorary: 'KP होररी लोड करें व चैट शुरू करें',
-      tzNote: 'IST · KP अयनांश · प्लैसिडस कस्प + विंशोत्तरी DBA'
+      hNum: 'कोई 1 संख्या (1–249)', hDate: 'प्रश्न की तिथि', hTime: 'प्रश्न का समय', hCity: 'स्थान',
+      loadBirth: 'मेरा समाधान व चैट शुरू करें →',
+      loadHorary: 'तुरंत जवाब पाएँ →',
+      tzNote: '100% निजी · सभी ज्योतिष प्रणालियाँ बैकग्राउंड में काम करती हैं'
     },
     defaultCity: 'दिल्ली',
     chat: {
@@ -58,18 +58,18 @@ export const KP_CHAT_COPY = {
     seoDesc: 'मुफ़्त KP AI चैट: जन्म विवरण या होररी 249 से सटीक KP कस्पल उप स्वामी, भाव-सूचक और दशा-भुक्ति के आधार पर विवाह, करियर, धन और जीवन के प्रश्नों के उत्तर पाएँ।'
   },
   en: {
-    crumb: 'KP AI Chat',
-    eyebrow: 'Krishnamurti Paddhati · Cuspal Sub-Lords · Grounded AI',
-    h1: 'KP AI Chat – Ask Questions on Your Birth Chart or Horary 249',
-    lead: 'Enter your birth details or pick a KP Horary number (1–249). Your browser first computes the exact KP ayanamsa, Placidus house cusps, star-sub-sub lords, A–D significators and Dasha-Bhukti-Antara — then the AI answers strictly from those calculated KP numbers.',
-    modes: { birth: 'Birth Chart', horary: 'KP Horary (1–249)' },
+    crumb: 'AI Guru Chat',
+    eyebrow: 'Vedic · KP · Nadi · BNN · Lal Kitab · Numerology',
+    h1: 'Ask Your Personal Astrologer Anything',
+    lead: 'Get clear answers, timing, and practical remedies in warm, plain language. We blend every classical system behind the scenes — and if you don\'t know your birth time, we use BNN + Moon Sign + Numerology automatically.',
+    modes: { birth: 'Birth Details', horary: 'Quick Yes/No (1–249)' },
     labels: {
       name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
       date: 'Date of birth', time: 'Time of birth', city: 'Place of birth', cityPh: 'e.g. Delhi, Mumbai, Jaipur…',
-      hNum: 'Horary number (1–249)', hDate: 'Question date', hTime: 'Question time', hCity: 'Place',
-      loadBirth: 'Load KP Chart & Start Chat',
-      loadHorary: 'Load Horary Chart & Start Chat',
-      tzNote: 'IST · KP Ayanamsa · Placidus Cusps + Vimshottari DBA'
+      hNum: 'Pick any number (1–249)', hDate: 'Question date', hTime: 'Question time', hCity: 'Place',
+      loadBirth: 'Start My Personal Chat →',
+      loadHorary: 'Get Instant Answer →',
+      tzNote: '100% Private · Complete Multi-System Astrology'
     },
     defaultCity: 'Delhi',
     chat: {
@@ -115,18 +115,18 @@ export const KP_CHAT_COPY = {
     seoDesc: 'Free KP Astrology AI Chat: load your Birth Chart or Horary 1–249 number and get grounded KP answers on marriage, career, wealth and dasha timing.'
   },
   hg: {
-    crumb: 'KP AI Chat',
-    eyebrow: 'Krishnamurti Paddhati · Cuspal Sub-Lord · Grounded AI',
-    h1: 'KP AI Chat – Apni Kundli ya Horary 249 se Seedha Sawal Puchein',
-    lead: 'Apni birth details ya KP Horary number (1–249) daalein. System pehle aapke browser me exact KP ayanamsa, Placidus house cusps, star-sub-sub lords, A–D significators aur Dasha-Bhukti-Antara nikalta hai — phir AI sirf unhi real numbers aur KP rules se jawaab deta hai.',
-    modes: { birth: 'Birth Kundli', horary: 'KP Horary (1–249)' },
+    crumb: 'AI Guru Chat',
+    eyebrow: 'Vedic · KP · Nadi · BNN · Lal Kitab · Numerology',
+    h1: 'Apne Personal Astrologer Se Seedha Baat Karein',
+    lead: 'Koi confusion nahi, koi boring bhashan nahi — apni problem, sahi timing aur easy upay bilkul insaan jaisi simple baat me jaanein. Birth time na ho to BNN + Chandra Kundli + Numerology se bhi sahi direction milti hai.',
+    modes: { birth: 'Janam Details', horary: 'Quick Yes/No (1–249)' },
     labels: {
       name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
       date: 'Birth Date', time: 'Birth Time', city: 'Birth Place', cityPh: 'jaise: Delhi, Mumbai, Jaipur…',
-      hNum: 'Horary Number (1–249)', hDate: 'Sawal ki Date', hTime: 'Sawal ka Time', hCity: 'Place',
-      loadBirth: 'KP Chart Load Karein & Chat Shuru Karein',
-      loadHorary: 'Horary Chart Load Karein & Chat Shuru Karein',
-      tzNote: 'IST · KP Ayanamsa · Placidus Cusps + Vimshottari DBA'
+      hNum: 'Koi 1 Number (1–249)', hDate: 'Sawal ki Date', hTime: 'Sawal ka Time', hCity: 'Place',
+      loadBirth: 'Meri Chat Shuru Karein →',
+      loadHorary: 'Turant Jawaab Paayein →',
+      tzNote: '100% Private · Sabhi Systems Background Me Kaam Karte Hain'
     },
     defaultCity: 'Delhi',
     chat: {

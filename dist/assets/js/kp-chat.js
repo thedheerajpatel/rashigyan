@@ -29,6 +29,13 @@
   var bDateEl = document.getElementById('kpc-date');
   var bTimeEl = document.getElementById('kpc-time');
   var bCityEl = document.getElementById('kpc-city');
+  var bNoTimeEl = document.getElementById('kpc-no-time');
+  if (bNoTimeEl && bTimeEl) {
+    bNoTimeEl.addEventListener('change', function () {
+      bTimeEl.disabled = bNoTimeEl.checked;
+      bTimeEl.style.opacity = bNoTimeEl.checked ? '0.45' : '1';
+    });
+  }
   var ayanEl = document.getElementById('kpc-ayanamsa');
   var nodeEl = document.getElementById('kpc-node-mode');
   var btrEl = document.getElementById('kpc-btr-toggle');
@@ -427,8 +434,11 @@
     if (multiSystem && multiSystem.dashaSandhi && multiSystem.dashaSandhi.active) {
       items.push(['Sandhi Alert', 'Active (' + multiSystem.dashaSandhi.days + 'd)']);
     }
-    if (multiSystem && Array.isArray(multiSystem.boundaryAlerts) && multiSystem.boundaryAlerts.length) {
+    if (multiSystem && Array.isArray(multiSystem.boundaryAlerts) && multiSystem.boundaryAlerts.length && !(state.chartPayload && state.chartPayload.timeUnknown)) {
       items.push(['BTR Alert', multiSystem.boundaryAlerts.length + ' border cusp(s)']);
+    }
+    if (state.chartPayload && state.chartPayload.timeUnknown) {
+      items.unshift(['No Time Mode', 'BNN + Chandra + Numerology']);
     }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
@@ -555,12 +565,14 @@
 
   function loadBirthChart(scroll) {
     setError('');
+    var noTime = Boolean(bNoTimeEl && bNoTimeEl.checked);
     var dt = U.parseIso(bDateEl && bDateEl.value);
-    var tm = U.parseTime(bTimeEl && bTimeEl.value);
+    var tm = noTime ? [12, 0] : U.parseTime(bTimeEl && bTimeEl.value);
     if (!dt || !tm) { alert(L.alertDateTime); return false; }
     var city = (bCityEl && bCityEl.value.trim()) || 'Delhi';
     var name = (bNameEl && bNameEl.value.trim()) || '';
-    U.resolvePlace(bCityEl, bDateEl.value, bTimeEl.value, function (place) {
+    var timeStr = noTime ? '12:00' : bTimeEl.value;
+    U.resolvePlace(bCityEl, bDateEl.value, timeStr, function (place) {
       try {
         var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
         var opts = {
@@ -587,8 +599,10 @@
           ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, dasha: dasha, birthDateStr: bDateEl.value, name: name })
           : null;
 
-        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, btrWindows, liveTransit, btrEventWindows, multiSystem);
-        state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: bTimeEl.value, city: city };
+        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: noTime ? 'Unknown (12:00 ref)' : bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, noTime ? null : btrWindows, liveTransit, noTime ? null : btrEventWindows, multiSystem);
+        if (noTime) state.chartPayload.timeUnknown = true;
+        state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: timeStr, city: city };
+        if (noTime) state.urlParams.noTime = '1';
         if (name) state.urlParams.name = name;
         if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
@@ -993,7 +1007,11 @@
 
   // URL क्वेरी पैरामीटर से ऑटो-लोड (?mode=birth&dob=...&bt=...&city=... या ?mode=horary&h=108&city=...)
   var qMode = U.param('mode'), qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');
-  var qLat = U.param('lat'), qLon = U.param('lon'), qTz = U.param('tz');
+  var qLat = U.param('lat'), qLon = U.param('lon'), qTz = U.param('tz'), qNoTime = U.param('noTime');
+  if (qNoTime === '1' && bNoTimeEl) {
+    bNoTimeEl.checked = true;
+    if (bTimeEl) { bTimeEl.disabled = true; bTimeEl.style.opacity = '0.45'; }
+  }
   function prefillCoords(el) {
     if (el && qLat && qLon && el.dataset) {
       el.dataset.placeLabel = qCity || el.value;

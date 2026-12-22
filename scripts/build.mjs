@@ -207,34 +207,37 @@ function homePage(L) {
 
   const qfLabels = {
     hi: {
-      tabBirth: 'जन्म कुंडली', tabHorary: 'होररी 249 (Yes/No)',
-      title: 'अपनी कुंडली तुरंत खोलें',
+      tabBirth: 'जन्म विवरण', tabHorary: '1 सवाल (Yes/No)',
+      title: 'अपनी समस्या का समाधान पाएँ',
       name: 'नाम (वैकल्पिक)', namePh: 'जैसे: राहुल शर्मा',
-      date: 'जन्म तिथि', time: 'जन्म समय', city: 'जन्म स्थान', cityPh: 'शहर खोजें (दिल्ली, मुंबई, न्यूयॉर्क…)',
-      submitAi: '✦ KP AI से पूछें →', submitChart: 'KP चार्ट देखें',
-      hNum: 'होररी संख्या (1–249)', hSub: 'मन में 1 से 249 तक कोई एक संख्या चुनें',
-      hBtn: '✦ होररी AI से पूछें →', defaultCity: 'दिल्ली',
-      note: '100% मुफ़्त · बिना लॉगिन · सटीक KP अयनांश + प्लैसिडस'
+      date: 'जन्म तिथि', time: 'जन्म समय', noTime: 'जन्म समय नहीं पता? (BNN + चन्द्र कुंडली से देखें)',
+      city: 'जन्म स्थान', cityPh: 'शहर खोजें (दिल्ली, मुंबई, न्यूयॉर्क…)',
+      submitAi: '✦ गुरु जी से पूछें →', submitChart: 'अपनी कुंडली देखें',
+      hNum: 'कोई 1 संख्या चुनें (1–249)', hSub: 'जन्म समय न हो या तुरंत हाँ/ना जानना हो तो 1–249 चुनें',
+      hBtn: '✦ तुरंत जवाब पाएँ →', defaultCity: 'दिल्ली',
+      note: '100% मुफ़्त · निजी · वैदिक + KP + नाड़ी + लाल किताब'
     },
     en: {
-      tabBirth: 'Birth Chart', tabHorary: 'Horary 249 (Yes/No)',
-      title: 'Start Your KP Chart Instantly',
+      tabBirth: 'Birth Details', tabHorary: 'Quick Yes/No (1–249)',
+      title: 'Get Your Personal Astrology Solution',
       name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
-      date: 'Date of birth', time: 'Time of birth', city: 'Birth place', cityPh: 'Search any city (Delhi, London, NY…)',
-      submitAi: '✦ Ask KP AI →', submitChart: 'View KP Chart',
-      hNum: 'Horary Number (1–249)', hSub: 'Think of any number between 1 and 249',
-      hBtn: '✦ Ask Horary AI →', defaultCity: 'Delhi',
-      note: '100% Free · No Login · Real KP Placidus Engine'
+      date: 'Date of birth', time: 'Time of birth', noTime: "Don't know birth time? (Use BNN + Moon + Numerology)",
+      city: 'Birth place', cityPh: 'Search any city (Delhi, London, NY…)',
+      submitAi: '✦ Ask Astrologer →', submitChart: 'View My Kundli',
+      hNum: 'Pick Any Number (1–249)', hSub: 'Best for instant Yes/No or when birth time is unknown',
+      hBtn: '✦ Get Instant Answer →', defaultCity: 'Delhi',
+      note: '100% Free · Private · Vedic + KP + Nadi + Lal Kitab'
     },
     hg: {
-      tabBirth: 'Janam Kundli', tabHorary: 'Horary 249 (Yes/No)',
-      title: 'Apni Kundli Turant Kholein',
+      tabBirth: 'Janam Details', tabHorary: 'Quick Yes/No (1–249)',
+      title: 'Apni Problem Ka Sahi Samadhan Paayein',
       name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
-      date: 'Birth Date', time: 'Birth Time', city: 'Birth Place', cityPh: 'Koi bhi city search karein (Delhi, London…)',
-      submitAi: '✦ Ask KP AI →', submitChart: 'KP Chart Dekhein',
-      hNum: 'Horary Number (1–249)', hSub: 'Mann me 1 se 249 tak ek number sochein',
-      hBtn: '✦ Ask Horary AI →', defaultCity: 'Delhi',
-      note: '100% Free · No Login · Real KP Placidus Engine'
+      date: 'Birth Date', time: 'Birth Time', noTime: 'Birth time nahi pata? (BNN + Chandra Kundli se dekhenge)',
+      city: 'Birth Place', cityPh: 'Koi bhi city search karein (Delhi, London…)',
+      submitAi: '✦ Guru Ji Se Puchein →', submitChart: 'Apni Kundli Dekhein',
+      hNum: 'Koi 1 Number Chunein (1–249)', hSub: 'Urgent Yes/No sawal ke liye mann me 1–249 sochein',
+      hBtn: '✦ Turant Jawaab Paayein →', defaultCity: 'Delhi',
+      note: '100% Free · Private · Vedic + KP + Nadi + Lal Kitab'
     }
   }[L.lang];
 
@@ -287,6 +290,12 @@ function homePage(L) {
             <div class="field">
               <label for="hq-time">${qfLabels.time}</label>
               <input id="hq-time" type="time" required value="10:30">
+            </div>
+            <div class="field field--full" style="margin-top:-6px">
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--ink-2);margin:0">
+                <input id="hq-no-time" type="checkbox" style="width:auto;margin:0">
+                <span>${qfLabels.noTime}</span>
+              </label>
             </div>
             <div class="field field--full">
               <label for="hq-city">${qfLabels.city}</label>
@@ -1623,6 +1632,12 @@ function kpChatPage(L) {
             <input id="kpc-city" name="city" type="text" list="kpc-cities" placeholder="${l.cityPh}" value="${c.defaultCity}">
             <datalist id="kpc-cities">${cities.map(x => `<option value="${x}"></option>`).join('')}</datalist>
           </div>
+          <div class="field field--full" style="margin-top:-4px">
+            <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--night-2);margin:0">
+              <input id="kpc-no-time" type="checkbox" style="width:auto;margin:0">
+              <span>${L.lang === 'hi' ? 'जन्म समय नहीं पता? (BNN + चन्द्र कुंडली + अंक ज्योतिष से देखें)' : (L.lang === 'hg' ? 'Birth time nahi pata? (BNN + Chandra Kundli + Numerology se dekhenge)' : "Don't know birth time? (Use BNN + Moon Sign + Numerology)")}</span>
+            </label>
+          </div>
         </div>
         <details class="kpc-key-box" style="margin-top:12px">
           <summary>${L.lang === 'hi' ? 'प्रो KP सेटिंग्स (अयनांश, नोड, BTR ±10 मिनट)' : L.lang === 'hg' ? 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)' : 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)'}</summary>
@@ -1846,16 +1861,44 @@ ${Array.from({ length: 12 }, (_, i) => {
 
 function manifest() {
   return JSON.stringify({
+    id: '/',
     name: COMMON.hi.brand + ' – ' + COMMON.hi.tagline,
-    short_name: COMMON.hi.brand,
-    description: 'दैनिक राशिफल, कुंडली कैलकुलेटर और ज्योतिष गाइड – सरल हिन्दी में।',
+    short_name: 'Astro Guru',
+    description: 'Accurate astrology guidance combining Vedic, KP, Nadi, BNN, Lal Kitab & Numerology in Hindi, English & Hinglish.',
     start_url: '/',
+    scope: '/',
     display: 'standalone',
-    background_color: '#fbf7ef',
-    theme_color: '#0b0d2a',
+    orientation: 'portrait-primary',
+    background_color: '#fcfbf7',
+    theme_color: '#12203a',
     lang: 'hi',
-    icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+    categories: ['lifestyle'],
+    icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
   }, null, 2);
+}
+
+function serviceWorker() {
+  return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
+const CACHE = 'dag-v1';
+const SHELL = ['/', '/favicon.svg', '/manifest.json'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/assets/fonts/') || url.pathname.startsWith('/assets/img/')) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return res;
+    })));
+    return;
+  }
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then(r => r || caches.match('/'))));
+});
+`;
 }
 
 function sitemap() {
@@ -1928,6 +1971,7 @@ function build() {
   fs.cpSync(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
   write('favicon.svg', faviconSvg());
   write('manifest.json', manifest());
+  write('sw.js', serviceWorker());
   write('sitemap.xml', sitemap());
   write('robots.txt', robotsTxt());
   // सुरक्षित हेडर + स्मार्ट कैशिंग (फ़ॉन्ट्स 1 साल immutable, इमेज 7 दिन, JS/CSS 1 घंटा + SWR)
