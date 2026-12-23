@@ -1,21 +1,27 @@
 // पेज का साँचा – हेडर, फुटर, SEO, भाषा-स्विचर और साझा खंड (hi / en / hg)
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { COMMON, REGIONAL } from './i18n.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
-let _cachedMinCss = '';
-function getMinifiedCss() {
-  if (_cachedMinCss) return _cachedMinCss;
+let _cachedCssMeta = null;
+function getCssBundle() {
+  if (_cachedCssMeta) return _cachedCssMeta;
   const raw = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
-  _cachedMinCss = raw
+  const min = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\s*([{};:,>~])\s*/g, '$1')
     .replace(/;}/g, '}')
     .trim();
-  return _cachedMinCss;
+  const hash = crypto.createHash('sha256').update(min).digest('hex').slice(0, 8);
+  const outDir = path.join(ROOT, 'dist/assets/css');
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'bundle.css'), min, 'utf8');
+  _cachedCssMeta = { href: `/assets/css/bundle.css?v=${hash}`, hash };
+  return _cachedCssMeta;
 }
 
 // प्रोडक्शन ओरिजिन: डिफ़ॉल्ट dheerajastroguru.pages.dev (कस्टम डोमेन आने पर env से ओवरराइड करें – SITE_URL=https://dheerajastroguru.com)
@@ -138,7 +144,7 @@ export function page(opts) {
       : ['og-image.png'];
   const ogFile = ogNames.map(f => path.join(ROOT, 'assets', f)).find(f => fs.existsSync(f)) || '';
   const ogImage = ogFile ? `${base}/assets/${path.basename(ogFile)}` : '';
-  const css = getMinifiedCss();
+  const cssBundle = getCssBundle();
   const regionalFont = { or: 'Noto+Sans+Oriya', mr: 'Noto+Sans+Devanagari', gu: 'Noto+Sans+Gujarati', bn: 'Noto+Sans+Bengali' }[lang];
 
   const navHtml = t.nav.map(([href, label]) =>
@@ -213,9 +219,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
 ${extraHead}
 <script>try{var _t=localStorage.getItem('dag_theme');document.documentElement.setAttribute('data-theme',_t==='light'?'light':'dark');var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
-<style>
-${css}
-</style>
+<link rel="stylesheet" href="${cssBundle.href}">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>
 <body class="${bodyClass}" data-lang="${lang}"${isHome ? ' data-root="1"' : ''}>
