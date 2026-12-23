@@ -124,13 +124,26 @@
       });
     })(langLinks[li]);
   }
-  try {
-    var savedL = localStorage.getItem('dag_lang');
-    var modalEl = document.getElementById('dag-lang-modal');
-    if (!savedL && modalEl && typeof modalEl.showModal === 'function') {
-      modalEl.showModal();
-    }
-  } catch (e) {}
+  // Theme toggle (Midnight Obsidian & Antique Gold default, Warm Ivory light option)
+  var themeBtn = document.getElementById('dag-theme-toggle');
+  function applyTheme(t) {
+    var mode = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem('dag_theme', mode); } catch (e) {}
+    var meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#faf7f2' : '#0b0e16');
+  }
+  if (!document.documentElement.getAttribute('data-theme')) {
+    try { applyTheme(localStorage.getItem('dag_theme') === 'light' ? 'light' : 'dark'); } catch (e) { applyTheme('dark'); }
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(cur === 'light' ? 'dark' : 'light');
+    });
+  }
+
+  // No intrusive blocking language popup on first visit — header dropdown handles language switching cleanly.
 
   // होम पेज: लाइव KP आकाश कार्ड
   var liveEl = document.getElementById('live-kp-sky');

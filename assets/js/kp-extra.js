@@ -74,11 +74,11 @@
         ? (lang === 'hi' ? 'वैदिक लग्न चक्र (D1)' : 'Vedic Lagna Chart (D1)')
         : (lang === 'hi' ? 'KP प्लैसिडस भाव चक्र' : (lang === 'hg' ? 'KP Placidus Bhava Chakra' : 'KP Placidus House Chart')));
     var s = '<svg class="kp-svg" viewBox="0 0 420 420" role="img" aria-label="' + esc(title) + '">';
-    s += '<defs><linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f8f4ea"/></linearGradient></defs>';
-    s += '<rect x="4" y="4" width="412" height="412" fill="url(#kpBg)" stroke="#b58b3e" stroke-width="1.5" rx="4"/>';
+    s += '<defs><linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141a29" class="svg-bg-a"/><stop offset="100%" stop-color="#0d111b" class="svg-bg-b"/></linearGradient></defs>';
+    s += '<rect class="svg-frame" x="4" y="4" width="412" height="412" fill="url(#kpBg)" stroke="#c9a24b" stroke-width="1.4" rx="10"/>';
     // Highlight Lagna diamond
-    s += '<polygon points="210,4 313,107 210,210 107,107" fill="rgba(181,139,62,.09)"/>';
-    s += '<g stroke="#b58b3e" stroke-width="1.1" opacity=".75">';
+    s += '<polygon class="svg-lagna" points="210,4 313,107 210,210 107,107" fill="rgba(212,175,95,.10)"/>';
+    s += '<g class="svg-lines" stroke="#c9a24b" stroke-width="1.0" opacity=".62">';
     s += '<line x1="4" y1="4" x2="416" y2="416"/><line x1="416" y1="4" x2="4" y2="416"/>';
     s += '<path d="M210 4 L416 210 L210 416 L4 210 Z" fill="none"/>';
     s += '</g>';
@@ -87,7 +87,7 @@
       var rashiNum = mode === 'kp'
         ? ((res.cusps[(h + rot - 1) % 12].rashi % 12) + 1)
         : (((baseRashi + h) % 12) + 1);
-      s += '<text x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#8f6b24">' + rashiNum + '</text>';
+      s += '<text class="svg-sign" x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace" fill="#d4af5f">' + rashiNum + '</text>';
       var list = byHouse[h + 1] || [];
       if (list.length) {
         var cols = list.length > 3 ? 2 : 1;
@@ -98,7 +98,7 @@
           var xOff = cols === 2 ? (col === 0 ? -24 : 24) : 0;
           var yOff = (row - (totalRows - 1) / 2) * 16;
           var isR = pl.indexOf('(R)') !== -1;
-          s += '<text x="' + (cp[0] + xOff) + '" y="' + (cp[1] + yOff) + '" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="600" font-family="JetBrains Mono, monospace" fill="' + (isR ? '#9c3641' : '#12203a') + '">' + esc(pl) + '</text>';
+          s += '<text class="' + (isR ? 'svg-pl-r' : 'svg-pl') + '" x="' + (cp[0] + xOff) + '" y="' + (cp[1] + yOff) + '" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace" fill="' + (isR ? '#fb7185' : '#f4efe4') + '">' + esc(pl) + '</text>';
         });
       }
     }

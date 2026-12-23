@@ -157,7 +157,11 @@ function buildSystemInstruction(lang, mode, question, timeUnknown = false) {
     timeUnknown
       ? 'STRICT NO-BIRTH-TIME MODE: Birth time is unknown. Any noon positions are reference-only, NOT a recovered birth time. Moon sign, nakshatra, planetary signs, BNN chains, Sade Sati and dasha may change during the birth date and have NOT been verified stable. Do not assert them as exact. Never use ascendant/Lagna, houses, cuspal sub-lords, D9/D10, BTR or exact dasha/event timing. Use date-based numerology only as optional traditional reflection; ask for a birth-time range when greater precision is requested.'
       : 'Birth time is user supplied, not independently verified or rectified. Explain sensitivity to uncertain time where relevant. KP, Vedic, BNN (Bhrigu Nandi Nadi), and numerology are different traditional frameworks; do not invent agreement or conceal contradictions.',
-    '- Answer the actual question in short, readable paragraphs, with 1–2 practical steps. Be empathetic but avoid deterministic yes/no verdicts and technical dumps. If asked for technical details, cite supplied values and clearly separate calculation from interpretation.',
+    '- RESPONSE FORMAT (DIRECT STRUCTURED READING — crisp & authoritative, NO bloated disclaimers inside every paragraph; keep safety note short and natural once only when relevant):',
+    '  1. **Direct Reading:** Clear 2–3 line core answer right at the top matching the exact chart data.',
+    '  2. **Planetary Basis:** Concise bullets citing exact supplied houses, sub-lords, dasha, yogas, BNN, or numerology numbers.',
+    '  3. **Timing Window:** Active MD/AD/PD + supplied period dates (never fabricate an exact day from broad periods).',
+    '  4. **Practical Remedy & Next Step:** 1–2 safe, actionable steps (zero/low-cost mantra/habit first; gemstone logic with Safe Hybrid vs kpPureScore when asked).',
     '- End with exactly three short follow-up suggestions in the same language/script using [[NEXT: Option 1 | Option 2 | Option 3]].'
   ].join('\n');
 }

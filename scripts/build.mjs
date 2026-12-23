@@ -182,40 +182,51 @@ function homePage(L) {
     return `<nav class="wheel" aria-label="${h.rashiH2}">${links}</nav>`;
   })();
 
+  const svgIco = p => `<svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ICO = {
+    ring: svgIco('<circle cx="12" cy="14" r="7"/><path d="M9 7 12 3l3 4"/>'),
+    heart: svgIco('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+    brief: svgIco('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>'),
+    coin: svgIco('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.9 2.5-2"/>'),
+    phone: svgIco('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/>'),
+    gem: svgIco('<path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M2 9h20M12 21 8 9l4-6 4 6Z"/>'),
+    grid: svgIco('<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>'),
+    orb: svgIco('<circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 17l-1 3m7-3 1 3"/>')
+  };
   const topicsByLang = {
     hi: [
-      ['💍', 'शादी कब होगी?', '/kp-chat/?q=' + encodeURIComponent('मेरी शादी कब तक होगी और जीवनसाथी कैसा होगा?')],
-      ['❤️', 'लव / ब्रेकअप / Ex', '/kp-chat/?q=' + encodeURIComponent('मेरी लव लाइफ, रिलेशनशिप या पार्टनर के साथ भविष्य कैसा है? असली स्थिति और सही रास्ता बताएँ।')],
-      ['💼', 'नौकरी या व्यवसाय?', '/kp-chat/?q=' + encodeURIComponent('मेरे लिए नौकरी बेहतर रहेगी या व्यवसाय?')],
-      ['💰', 'पैसा व करियर ग्रोथ', '/kp-chat/?q=' + encodeURIComponent('मेरी आर्थिक स्थिति, आय वृद्धि और करियर ग्रोथ कब बेहतर होगी?')],
-      ['📱', 'मोबाइल नंबर व घड़ी', '/numerology/#num-pro-hub'],
-      ['💎', 'बेस्ट रत्न व उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (रत्ती/कैरेट, धातु, उंगली, दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।')],
-      ['🔢', 'अंक ज्योतिष व नाम', '/numerology/'],
-      ['🔮', 'तुरंत Yes/No (249)', '/kp-chat/?mode=horary']
+      [ICO.ring, 'शादी कब होगी?', '/kp-chat/?q=' + encodeURIComponent('मेरी शादी कब तक होगी और जीवनसाथी कैसा होगा?')],
+      [ICO.heart, 'लव / ब्रेकअप / Ex', '/kp-chat/?q=' + encodeURIComponent('मेरी लव लाइफ, रिलेशनशिप या पार्टनर के साथ भविष्य कैसा है? असली स्थिति और सही रास्ता बताएँ।')],
+      [ICO.brief, 'नौकरी या व्यवसाय?', '/kp-chat/?q=' + encodeURIComponent('मेरे लिए नौकरी बेहतर रहेगी या व्यवसाय?')],
+      [ICO.coin, 'पैसा व करियर ग्रोथ', '/kp-chat/?q=' + encodeURIComponent('मेरी आर्थिक स्थिति, आय वृद्धि और करियर ग्रोथ कब बेहतर होगी?')],
+      [ICO.phone, 'मोबाइल नंबर व घड़ी', '/numerology/#num-pro-hub'],
+      [ICO.gem, 'बेस्ट रत्न व उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (रत्ती/कैरेट, धातु, उंगली, दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।')],
+      [ICO.grid, 'अंक ज्योतिष व नाम', '/numerology/'],
+      [ICO.orb, 'तुरंत Yes/No (249)', '/kp-chat/?mode=horary']
     ],
     en: [
-      ['💍', 'Marriage Timing', '/kp-chat/?q=' + encodeURIComponent('When is marriage promised and what kind of partner is indicated?')],
-      ['❤️', 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('What is the real truth and future of my love life or current relationship? Give honest guidance and remedies.')],
-      ['💼', 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me?')],
-      ['💰', 'Wealth & Growth', '/kp-chat/?q=' + encodeURIComponent('How is my financial growth and when will money flow improve?')],
-      ['📱', 'Mobile No & Watch', '/numerology/#num-pro-hub'],
-      ['💎', 'Gemstone & Remedies', '/kp-chat/?q=' + encodeURIComponent('What is the root problem in my chart? Suggest the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.')],
-      ['🔢', 'Numerology & Name', '/numerology/'],
-      ['🔮', 'Instant Yes/No (249)', '/kp-chat/?mode=horary']
+      [ICO.ring, 'Marriage Timing', '/kp-chat/?q=' + encodeURIComponent('When is marriage promised and what kind of partner is indicated?')],
+      [ICO.heart, 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('What is the real truth and future of my love life or current relationship? Give honest guidance and remedies.')],
+      [ICO.brief, 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me?')],
+      [ICO.coin, 'Wealth & Growth', '/kp-chat/?q=' + encodeURIComponent('How is my financial growth and when will money flow improve?')],
+      [ICO.phone, 'Mobile No & Watch', '/numerology/#num-pro-hub'],
+      [ICO.gem, 'Gemstone & Remedies', '/kp-chat/?q=' + encodeURIComponent('What is the root problem in my chart? Suggest the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.')],
+      [ICO.grid, 'Numerology & Name', '/numerology/'],
+      [ICO.orb, 'Instant Yes/No (249)', '/kp-chat/?mode=horary']
     ],
     hg: [
-      ['💍', 'Shaadi Kab Hogi?', '/kp-chat/?q=' + encodeURIComponent('Meri shaadi kab tak hogi aur partner kaisa hoga?')],
-      ['❤️', 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('Meri love life, relationship ya partner ke saath future kaisa hai? Honest baat aur sahi rasta batayein.')],
-      ['💼', 'Job ya Business?', '/kp-chat/?q=' + encodeURIComponent('Mere liye job better rahegi ya khud ka business?')],
-      ['💰', 'Paisa & Career', '/kp-chat/?q=' + encodeURIComponent('Meri financial growth aur paisa rukne ki problem kab door hogi?')],
-      ['📱', 'Mobile No & Watch', '/numerology/#num-pro-hub'],
-      ['💎', 'Best Gemstone & Upay', '/kp-chat/?q=' + encodeURIComponent('Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.')],
-      ['🔢', 'Numerology & Name', '/numerology/'],
-      ['🔮', 'Quick Yes/No (249)', '/kp-chat/?mode=horary']
+      [ICO.ring, 'Shaadi Kab Hogi?', '/kp-chat/?q=' + encodeURIComponent('Meri shaadi kab tak hogi aur partner kaisa hoga?')],
+      [ICO.heart, 'Love / Breakup / Ex', '/kp-chat/?q=' + encodeURIComponent('Meri love life, relationship ya partner ke saath future kaisa hai? Honest baat aur sahi rasta batayein.')],
+      [ICO.brief, 'Job ya Business?', '/kp-chat/?q=' + encodeURIComponent('Mere liye job better rahegi ya khud ka business?')],
+      [ICO.coin, 'Paisa & Career', '/kp-chat/?q=' + encodeURIComponent('Meri financial growth aur paisa rukne ki problem kab door hogi?')],
+      [ICO.phone, 'Mobile No & Watch', '/numerology/#num-pro-hub'],
+      [ICO.gem, 'Best Gemstone & Upay', '/kp-chat/?q=' + encodeURIComponent('Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.')],
+      [ICO.grid, 'Numerology & Name', '/numerology/'],
+      [ICO.orb, 'Quick Yes/No (249)', '/kp-chat/?mode=horary']
     ]
   }[L.lang];
   const topicPills = topicsByLang.map(([ico, lbl, href]) =>
-    `<a class="hq-topic" href="${href}"><span aria-hidden="true">${ico}</span><strong>${lbl}</strong></a>`).join('');
+    `<a class="hq-topic" href="${href}"><span class="hq-topic__ico" aria-hidden="true">${ico}</span><strong>${lbl}</strong></a>`).join('');
 
   const qfLabels = {
     hi: {
@@ -723,10 +734,10 @@ function kundliPage(L) {
     `<div class="card"><h3>${h3}</h3><p class="muted">${p}</p></div>`).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -868,10 +879,10 @@ function nakshatraPage(L) {
   }).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -910,10 +921,10 @@ function ratnaPage(L) {
     affiliateCard('gemstones', gem.split(/[ (]/)[0], fmt(c.gemCardText, { planet }), c.gemPrice, L.lang)).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -970,10 +981,10 @@ function rudrakshaPage(L) {
   const cards = c.cards.map(([title, text, price]) => affiliateCard('rudraksha', title, text, price, L.lang)).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1034,10 +1045,10 @@ function pujaPage(L) {
   const products = c.cards.map(([title, text, price]) => affiliateCard('puja', title, text, price, L.lang)).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1161,10 +1172,10 @@ function panchangPage(L) {
   ].map(([k, v]) => `<span class="chip"><strong>${k}:</strong> ${v}</span>`).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1276,10 +1287,10 @@ function milanPage(L) {
   }
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1357,10 +1368,10 @@ function sadesatiPage(L) {
   const opts = L.rashiNames.map((name, i) => `<option value="${SLUGS[i]}">${name}</option>`).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1428,10 +1439,10 @@ function numerologyPage(L) {
   const items = [['/', L.t.homeLabel], ['/numerology/', c.crumb]];
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1556,10 +1567,10 @@ function kpPage(L) {
   const houseOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>
   </div>
@@ -1753,10 +1764,10 @@ function kpChatPage(L) {
   ).join('');
 
   const content = `
-<section class="page-head">
+<section class="page-head page-head--compact">
   <div class="wrap">
     ${breadcrumbs(items, L.lang)}
-    <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
+    <span class="eyebrow" style="margin-top:6px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
     <p class="lead">${c.lead}</p>${regional ? `\n    <p class="form-note regional-note">${regional.text.notice}</p>` : ''}
   </div>

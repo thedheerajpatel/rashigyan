@@ -185,8 +185,8 @@ export function page(opts) {
 <link rel="canonical" href="${canonical}">
 ${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#ede9fe">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b0e16">
+<meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${regionalFont ? `<link href="https://fonts.googleapis.com/css2?family=${regionalFont}:wght@400;500;600;700&display=swap" rel="stylesheet">` : ''}
@@ -212,7 +212,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('dag_theme');document.documentElement.setAttribute('data-theme',_t==='light'?'light':'dark');var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
 <style>
 ${css}
 </style>
@@ -229,8 +229,12 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     <nav class="nav" id="site-nav" aria-label="${t.navAria}">
       ${navHtml}
     </nav>
+    <button class="theme-toggle" id="dag-theme-toggle" type="button" aria-label="Toggle Light/Dark theme" title="Light / Dark theme">
+      <svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
     <details class="lang-switch" aria-label="${t.langAria}">
-      <summary class="lang-switch__btn">🌐 ${LANG_LABEL[lang]}</summary>
+      <summary class="lang-switch__btn">${LANG_LABEL[lang]}</summary>
       <div class="lang-switch__menu" role="group" aria-label="${t.langAria}">${switcher}</div>
     </details>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="${t.menuLabel}">
@@ -260,14 +264,13 @@ ${localizeLinks(content, lang)}
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">${REGIONAL[lang] ? REGIONAL[lang].text.choose : 'अपनी भाषा चुनें · Choose Language'}</h2>
-    <p class="muted" style="font-size:.9rem;margin-bottom:14px">${REGIONAL[lang] ? REGIONAL[lang].text.notice : 'Choose your language. Regional home & AI chat available; other tools in Hindi / English / Hinglish.'}</p>
+    <h2 id="dag-lang-title">${REGIONAL[lang] ? REGIONAL[lang].text.choose : 'Select Language'}</h2>
     <div class="lang-modal__btns">
       ${ALL_LANGS.map(code => `<a class="btn ${code === lang ? 'btn--gold' : 'btn--line'}" href="${pathFor(code, availableLangs(pathKey).includes(code) ? pathKey : '/')}" data-lang-pick="${code}" lang="${COMMON[code].htmlLang}">${LANG_LABEL[code]}</a>`).join('\n      ')}
     </div>
   </div>
 </dialog>
-${pathKey.startsWith('/kp-chat') ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}" title="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
+${(pathKey.startsWith('/kp-chat') || isHome) ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}" title="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>`;
