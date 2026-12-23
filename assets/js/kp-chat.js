@@ -11,6 +11,25 @@
   var L = C[lang] || C.hi;
   var I = U.I || {};
   var K = U.K || {};
+  var regional = window.REGIONAL_LANGUAGES && window.REGIONAL_LANGUAGES[lang];
+  var qualityText = {
+    hi: 'जन्म समय अज्ञात: दोपहर का संदर्भ मात्र। चंद्र राशि, नक्षत्र और दशा निश्चित नहीं हैं।',
+    en: 'Birth time unknown: noon reference only. Moon sign, nakshatra and dasha are uncertain.',
+    hg: 'Birth time unknown: sirf noon reference. Moon sign, nakshatra aur dasha uncertain hain.',
+    or: 'ଜନ୍ମ ସମୟ ଅଜଣା: କେବଳ ମଧ୍ୟାହ୍ନର ସନ୍ଦର୍ଭ। ଚନ୍ଦ୍ର ରାଶି, ନକ୍ଷତ୍ର ଓ ଦଶା ନିଶ୍ଚିତ ନୁହେଁ।',
+    mr: 'जन्मवेळ अज्ञात: दुपारची वेळ केवळ संदर्भासाठी. चंद्रराशी, नक्षत्र आणि दशा निश्चित नाहीत.',
+    gu: 'જન્મ સમય અજ્ઞાત: બપોરનો સમય માત્ર સંદર્ભ માટે. ચંદ્ર રાશિ, નક્ષત્ર અને દશા નિશ્ચિત નથી.',
+    bn: 'জন্মসময় অজানা: দুপুরের সময় শুধু উদাহরণ। চন্দ্ররাশি, নক্ষত্র ও দশা নিশ্চিত নয়।'
+  };
+  var sensitivityText = {
+    hi: '±15 मिनट परीक्षण: कुछ कस्प, भाव या दशा बदलती हैं। यह जन्म-समय सुधार या भविष्यवाणी की गारंटी नहीं है।',
+    en: '±15 min test: some cusps, houses or periods change. This is not birth-time rectification or a prediction guarantee.',
+    hg: '±15 min test: kuch cusps, houses ya dasha badalti hain. Yeh birth-time correction ya prediction guarantee nahi hai.',
+    or: '±15 ମିନିଟ୍ ପରୀକ୍ଷାରେ କିଛି ଭାବ ବା ଦଶା ବଦଳୁଛି। ଏହା ଜନ୍ମ ସମୟ ସଂଶୋଧନ କିମ୍ବା ନିଶ୍ଚିତ ଭବିଷ୍ୟବାଣୀ ନୁହେଁ।',
+    mr: '±15 मिनिटांच्या चाचणीत काही भाव किंवा दशा बदलतात. ही जन्मवेळ दुरुस्ती किंवा भाकिताची हमी नाही.',
+    gu: '±15 મિનિટની કસોટીમાં કેટલાક ભાવ કે દશા બદલાય છે. આ જન્મ સમય સુધારણા કે આગાહીની ખાતરી નથી.',
+    bn: '±15 মিনিটের পরীক্ষায় কিছু ভাব বা দশা বদলায়। এটি জন্মসময় সংশোধন বা ভবিষ্যদ্বাণীর নিশ্চয়তা নয়।'
+  };
 
   var EN_RASHIS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
   var SIGN_LORDS = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
@@ -58,6 +77,13 @@
   var savedEl = document.getElementById('kpc-saved');
   var E = window.KpExtra;
   var shareBtn = document.getElementById('kpc-share');
+  var auditEl = document.getElementById('kpc-calculation-audit');
+  var exportBtn = document.getElementById('kpc-export-chart');
+  var exportStatusEl = document.getElementById('kpc-export-status');
+  var reportBtn = document.getElementById('kpc-report');
+  var reportAutoRequested = U.param('report') === '1';
+  var reportCopy = window.KpReport && (window.KpReport.copy[lang] || window.KpReport.copy.en);
+  var auditCopy = window.CHART_AUDIT_I18N && (window.CHART_AUDIT_I18N[lang] || window.CHART_AUDIT_I18N.en);
   var copiedEl = document.getElementById('kpc-copied');
   var newChatBtn = document.getElementById('kpc-new-chat');
 
@@ -79,12 +105,49 @@
   var state = {
     mode: 'birth',
     chartPayload: null,
+    reportSource: null,
+    reportHandle: null,
     urlParams: {},
     interactionId: null,
     history: [],
     busy: false,
+    requestId: 0,
+    chartLoadId: 0,
+    requestController: null,
     userScrolledUp: false
   };
+  function clearReport() {
+    if (state.reportHandle) state.reportHandle.close();
+    state.reportHandle = null;
+    state.reportSource = null;
+  }
+  function openReport() {
+    if (!state.chartPayload || !state.reportSource) { setError(L.loadFirst); return; }
+    try {
+      if (!window.KpReport) throw new Error('Report unavailable');
+      if (state.reportHandle) state.reportHandle.close();
+      state.reportHandle = window.KpReport.open(state.reportSource, lang);
+    } catch (error) { setError(reportCopy ? reportCopy.error : L.errCalc); }
+  }
+  function prepareReport(res, dasha, referenceUtcMs) {
+    state.reportSource = { chart: state.chartPayload, result: res, dasha: dasha, referenceUtcMs: referenceUtcMs };
+    if (reportAutoRequested) { reportAutoRequested = false; openReport(); }
+  }
+  function invalidateChart() {
+    clearReport();
+    state.chartLoadId++;
+    state.chartPayload = null;
+    resetConversation(true);
+    if (workspace) workspace.hidden = true;
+    if (auditEl) auditEl.innerHTML = '';
+    if (exportStatusEl) { exportStatusEl.hidden = true; exportStatusEl.textContent = ''; }
+  }
+  [birthForm, horaryForm, ayanEl, nodeEl].forEach(function (control) {
+    if (control && control.addEventListener) {
+      control.addEventListener('change', invalidateChart);
+      control.addEventListener('input', invalidateChart);
+    }
+  });
   if (messagesEl && messagesEl.addEventListener) {
     messagesEl.addEventListener('scroll', function () {
       var gap = (messagesEl.scrollHeight || 0) - (messagesEl.scrollTop || 0) - (messagesEl.clientHeight || 0);
@@ -94,16 +157,57 @@
   function scrollChatToBottom() {
     if (!messagesEl || !messagesEl.scrollHeight) return;
     if (typeof messagesEl.scrollTo === 'function') {
-      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: chatScrollBehavior() });
     } else {
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
   }
+  function chatScrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  }
+
+  function renderCalculationAudit() {
+    if (!auditEl || !auditCopy || !state.chartPayload) return;
+    var chart = state.chartPayload, quality = chart.dataQuality, settings = chart.settings;
+    var values = [quality.utc, quality.timezone + ' / UTC' + (quality.tzOffset >= 0 ? '+' : '') + quality.tzOffset,
+      quality.lat + ', ' + quality.lon, chart.meta.ephemeris,
+      settings.ayanamsaMode + ' / ' + settings.nodeMode + ' / ' + chart.meta.ayanamsaDegrees.toFixed(8) + '°',
+      chart.meta.houseSystem, chart.dasha.yearLengthDays + ' / ' + chart.dasha.displayTimezone, settings.calculationRevision];
+    auditEl.innerHTML = values.map(function (value, index) {
+      return '<div><dt>' + U.esc(auditCopy.labels[index]) + '</dt><dd>' + U.esc(value) + '</dd></div>';
+    }).join('');
+    if (exportStatusEl) { exportStatusEl.hidden = true; exportStatusEl.textContent = ''; }
+  }
+
+  function exportChart() {
+    if (!state.chartPayload) { setError(L.loadFirst); return; }
+    var objectUrl = null, anchor = null;
+    try {
+      if (!window.URL || !window.URL.createObjectURL || !window.Blob || !document.body.appendChild) throw new Error('Download unavailable');
+      var snapshot = {
+        schema: 'dheeraj-chart-audit-v1', exportedAtUtc: new Date().toISOString(),
+        validation: 'Client computed, not independently server-verified. Not evidence of predictive accuracy.',
+        privacy: 'Contains birth data; keep private. Excludes conversation, API keys and share URL.', chart: state.chartPayload
+      };
+      objectUrl = window.URL.createObjectURL(new window.Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
+      anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = 'dheeraj-chart-audit.json';
+      anchor.hidden = true;
+      document.body.appendChild(anchor);
+      anchor.click();
+    } catch (error) {
+      if (exportStatusEl) { exportStatusEl.textContent = auditCopy ? auditCopy.error : L.errCalc; exportStatusEl.hidden = false; }
+    } finally {
+      if (anchor && anchor.remove) anchor.remove();
+      if (objectUrl) setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 1000);
+    }
+  }
   function scrollToMessageTop(el) {
     if (!messagesEl || !el || state.userScrolledUp) return;
-    var target = Math.max(0, (el.offsetTop || 0) - 10);
+    var target = Math.max(0, messagesEl.scrollTop + el.getBoundingClientRect().top - messagesEl.getBoundingClientRect().top - 10);
     if (typeof messagesEl.scrollTo === 'function') {
-      messagesEl.scrollTo({ top: target, behavior: 'smooth' });
+      messagesEl.scrollTo({ top: target, behavior: chatScrollBehavior() });
     } else {
       messagesEl.scrollTop = target;
     }
@@ -130,7 +234,7 @@
 
   function nowHm() {
     var n = new Date();
-    return U.pad(n.getHours()) + ':' + U.pad(n.getMinutes());
+    return U.pad(n.getHours()) + ':' + U.pad(n.getMinutes()) + ':' + U.pad(n.getSeconds());
   }
 
   function setError(msg) {
@@ -140,6 +244,7 @@
   }
 
   function setMode(mode) {
+    if (state.mode !== mode) invalidateChart();
     state.mode = mode === 'horary' ? 'horary' : 'birth';
     var isHorary = state.mode === 'horary';
     if (tabBirth) {
@@ -210,24 +315,24 @@
     var yr = Number(String(meta.date || '').slice(0, 4)) || 2026;
     var out = {
       mode: mode,
-      settings: {
-        ayanamsaMode: res.ayanamsaMode || 'newcomb',
-        nodeMode: res.nodeMode || 'mean'
-      },
+      settings: J.kpSettings(res),
       meta: {
         name: meta.name || '',
         date: meta.date,
         time: meta.time,
+        julianDay: res.jd,
+        ayanamsaDegrees: res.ayanamsa,
         city: meta.city,
         ayanamsa: dms(res.ayanamsa, false),
         houseSystem: res.fallback ? 'Equal (polar fallback)' : 'Placidus',
-        ephemeris: 'Meeus ELP2000/82 + Ch.22/25 + True Obliquity',
+        ephemeris: (window.Astro && window.Astro.ephemerisEngine) ? window.Astro.ephemerisEngine() : 'unavailable',
         deltaTSec: (window.Astro && window.Astro.deltaT) ? Number(window.Astro.deltaT(yr).toFixed(1)) : null
       },
       cusps: res.cusps.map(function (c) {
         return {
           house: c.house,
           deg: dms(c.lon, true),
+          longitudeDegrees: c.lon,
           sign: EN_RASHIS[c.rashi],
           signLord: cap(c.signLord),
           nakshatra: EN_NAKS[c.nakshatra],
@@ -243,6 +348,7 @@
           wsHouse: (typeof res.ascRashi === 'number' ? (((p.rashi - res.ascRashi + 12) % 12) + 1) : p.house),
           ownedHouses: p.ownedHouses || [],
           deg: dms(p.lon, true),
+          longitudeDegrees: p.lon,
           sign: EN_RASHIS[p.rashi],
           signLord: cap(p.signLord),
           nakshatra: EN_NAKS[p.nakshatra],
@@ -359,6 +465,13 @@
         roles: rp.items.reduce(function (acc, it) { acc[it.role] = cap(it.lord); return acc; }, {})
       },
       dasha: {
+        yearLengthDays: dasha.yearLengthDays,
+        displayTimezone: dasha.displayTimezone,
+        intervalConvention: 'start-inclusive, end-exclusive',
+        activePeriods: ['currentMaha', 'currentBhukti', 'currentAntara', 'currentSookshma', 'currentPrana'].map(function (level) {
+          var period = dasha[level];
+          return period ? { level: level, lord: cap(period.lord), startUtc: new Date(period.startMs).toISOString(), endUtc: new Date(period.endMs).toISOString() } : null;
+        }).filter(Boolean),
         birthStarLord: cap(dasha.birthStarLord),
         active: {
           mahadasha: cap(dasha.currentMaha.lord) + ' (' + dasha.currentMaha.start + ' to ' + dasha.currentMaha.end + ')',
@@ -471,7 +584,13 @@
       items.push(['BTR Alert', multiSystem.boundaryAlerts.length + ' border cusp(s)']);
     }
     if (state.chartPayload && state.chartPayload.timeUnknown) {
-      items.unshift(['No Time Mode', 'BNN + Chandra + Numerology']);
+      items = [['', qualityText[lang] || qualityText.en]];
+    }
+    var sensitivity = state.chartPayload && state.chartPayload.timeSensitivity;
+    if (sensitivity && sensitivity.method &&
+        [sensitivity.cuspChanges, sensitivity.planetHouseChanges, sensitivity.moonChanges, sensitivity.dashaLordChanges, sensitivity.divisionalChanges]
+          .some(function (changes) { return changes && changes.length; })) {
+      items.unshift(['', sensitivityText[lang] || sensitivityText.en]);
     }
     if (res.horary) {
       items.unshift([L.horarySeg, '#' + res.horary.n + ' · ' + rashiDisplay(res.horary.sign) + ' (' + lordDisplay(res.horary.subLord) + ')']);
@@ -504,14 +623,21 @@
     } else if (chartSvgEl && E && E.northChartSvg) {
       chartSvgEl.innerHTML = E.northChartSvg(res, lang);
     }
+    if (state.chartPayload && state.chartPayload.timeUnknown) {
+      if (cuspsTableEl) cuspsTableEl.innerHTML = '';
+      if (planetsTableEl) planetsTableEl.innerHTML = '';
+      if (chartSvgEl) chartSvgEl.textContent = qualityText[lang] || qualityText.en;
+      if (dashEl) dashEl.innerHTML = '';
+      return;
+    }
     if (dashEl && multiSystem && multiSystem.consensus) {
       var cons = multiSystem.consensus;
       var keys = [
-        ['business', lang === 'hi' ? 'व्यापार' : 'Business'],
-        ['job', lang === 'hi' ? 'नौकरी' : 'Job'],
-        ['marriage', lang === 'hi' ? 'विवाह' : 'Marriage'],
-        ['wealth', lang === 'hi' ? 'धन' : 'Wealth'],
-        ['health', lang === 'hi' ? 'स्वास्थ्य' : 'Health']
+        ['business', L.business || (lang === 'hi' ? 'व्यापार' : 'Business')],
+        ['job', L.job || (lang === 'hi' ? 'नौकरी' : 'Job')],
+        ['marriage', L.marriage || (lang === 'hi' ? 'विवाह' : 'Marriage')],
+        ['wealth', L.wealth || (lang === 'hi' ? 'धन' : 'Wealth')],
+        ['health', L.health || (lang === 'hi' ? 'स्वास्थ्य' : 'Health')]
       ];
       var bars = keys.map(function (pair) {
         var c = cons[pair[0]];
@@ -553,8 +679,9 @@
 
   function chatStoreKey() {
     var p = state.urlParams || {};
-    if (p.mode === 'horary' && p.h) return 'dag_chat_h_' + p.h;
-    if (p.dob && p.bt) return 'dag_chat_b_' + p.dob + '_' + p.bt + '_' + String(p.city || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if ((p.mode === 'horary' && p.h) || (p.dob && p.bt)) {
+      return 'dag_chat_v2_' + JSON.stringify([lang, p.mode, p.h, p.dob, p.bt, p.date, p.time, String(p.city || '').toLowerCase().trim(), p.lat, p.lon, p.tz, p.noTime || '0', (state.chartPayload || {}).settings]);
+    }
     return '';
   }
 
@@ -590,6 +717,13 @@
   }
 
   function resetConversation(skipClear) {
+    state.requestId++;
+    if (state.requestController) state.requestController.abort();
+    state.requestController = null;
+    state.busy = false;
+    state.userScrolledUp = false;
+    if (sendBtn) sendBtn.disabled = false;
+    if (messagesEl && messagesEl.setAttribute) messagesEl.setAttribute('aria-busy', 'false');
     state.interactionId = null;
     state.history = [];
     if (!skipClear) clearChatHistory();
@@ -599,48 +733,62 @@
   }
 
   function loadBirthChart(scroll) {
+    clearReport();
     setError('');
+    var loadId = ++state.chartLoadId;
+    state.chartPayload = null;
+    if (workspace) workspace.hidden = true;
+    resetConversation(true);
     var noTime = Boolean(bNoTimeEl && bNoTimeEl.checked);
+    var dateVal = bDateEl && bDateEl.value;
     var dt = U.parseIso(bDateEl && bDateEl.value);
-    var tm = noTime ? [12, 0] : U.parseTime(bTimeEl && bTimeEl.value);
+    var tm = noTime ? [12, 0, 0] : U.parseTime(bTimeEl && bTimeEl.value);
     if (!dt || !tm) { alert(L.alertDateTime); return false; }
     var city = (bCityEl && bCityEl.value.trim()) || 'Delhi';
     var name = (bNameEl && bNameEl.value.trim()) || '';
     var timeStr = noTime ? '12:00' : bTimeEl.value;
-    U.resolvePlace(bCityEl, bDateEl.value, timeStr, function (place) {
+    var opts = J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value });
+    var btrOn = !noTime && !!(btrEl && btrEl.checked);
+    var evDate = btrEvDateEl && btrEvDateEl.value;
+    var evType = (btrEvTypeEl && btrEvTypeEl.value) || 'marriage';
+    U.resolvePlace(bCityEl, dateVal, timeStr, function (place) {
+      if (loadId !== state.chartLoadId || !place) return;
       try {
-        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
-        var opts = {
-          ayanamsaMode: (ayanEl && ayanEl.value) || 'newcomb',
-          nodeMode: (nodeEl && nodeEl.value) || 'mean'
-        };
+        var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1], tm[2]) - place.tzOffset * 3600000;
+        if (birthMs > Date.now()) { alert(L.alertDateTime); return; }
+        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], second: tm[2], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
         var res = J.kpChart(input, opts);
-        var rp = J.kpRuling(input);
-        var btrOn = !!(btrEl && btrEl.checked);
+        var rp = J.kpRuling(input, opts);
         var rpLords = rp.list.map(function (x) { return x.lord; });
         var btrWindows = (btrOn && J.kpBtrCheck)
           ? J.kpBtrCheck(input, 15, rpLords, opts)
           : null;
-        var evDate = btrEvDateEl && btrEvDateEl.value;
-        var evType = (btrEvTypeEl && btrEvTypeEl.value) || 'marriage';
         var btrEventWindows = (btrOn && evDate && J.kpEventBtr)
           ? J.kpEventBtr(input, evDate, evType, 15, rpLords, opts)
           : null;
         var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
-        var birthMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
-        var dasha = J.kpDasha(moon.lon, birthMs, Date.now());
+        var referenceUtcMs = Date.now();
+        var dasha = J.kpDasha(moon.lon, birthMs, referenceUtcMs);
+        if (!dasha.currentMaha || !dasha.currentMaha.active) { alert(L.errCalc); return; }
         var liveTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dasha, opts) : null;
         var multiSystem = (window.MultiSystem && window.MultiSystem.analyze)
-          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, dasha: dasha, birthDateStr: bDateEl.value, name: name })
+          ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), liveTransit: liveTransit, dasha: dasha, birthDateStr: dateVal, name: name })
           : null;
 
-        state.chartPayload = serializeChart('birth', { name: name, date: bDateEl.value, time: noTime ? 'Unknown (12:00 ref)' : bTimeEl.value, city: city + ' (' + place.tz + ')' }, res, rp, dasha, noTime ? null : btrWindows, liveTransit, noTime ? null : btrEventWindows, multiSystem);
+        state.chartPayload = serializeChart('birth', { name: name, date: dateVal, time: noTime ? 'Unknown (12:00 ref)' : timeStr, city: city + ' (' + place.tz + ')' }, res, rp, dasha, noTime ? null : btrWindows, liveTransit, noTime ? null : btrEventWindows, multiSystem);
+        state.chartPayload.dataQuality = { source: 'client-computed, not independently server-verified', timezone: place.tz, tzOffset: place.tzOffset, utc: new Date(birthMs).toISOString(), lat: place.lat, lon: place.lon, timeAccuracy: noTime ? 'unknown; noon reference only; Moon, signs and dasha may change' : 'user supplied; not rectified', houseFallback: !!res.fallback };
+        if (!noTime && J.kpTimeSensitivity && birthMs + 15 * 60000 <= Date.now()) {
+          try { state.chartPayload.timeSensitivity = J.kpTimeSensitivity(input, opts, Date.now()); }
+          catch (error) { state.chartPayload.timeSensitivity = { status: 'unavailable' }; }
+        }
         if (noTime) state.chartPayload.timeUnknown = true;
-        state.urlParams = { mode: 'birth', dob: bDateEl.value, bt: timeStr, city: city };
+        prepareReport(res, dasha, referenceUtcMs);
+        state.urlParams = { mode: 'birth', dob: dateVal, bt: timeStr, city: city, ayanamsa: opts.ayanamsaMode, nodeMode: opts.nodeMode };
         if (noTime) state.urlParams.noTime = '1';
         if (name) state.urlParams.name = name;
-        if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
+        if (isFinite(place.lat) && isFinite(place.lon)) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
+        renderCalculationAudit();
         renderSummary('birth', res, rp, dasha, liveTransit, multiSystem);
         resetConversation(true);
         restoreChatHistory();
@@ -648,8 +796,8 @@
         U.setUrl('/kp-chat/', state.urlParams);
         if (E && E.SavedCharts) {
           E.SavedCharts.save({
-            name: name, dob: bDateEl.value, bt: bTimeEl.value,
-            city: city, lat: place.lat, lon: place.lon, tz: place.tz
+            name: name, dob: dateVal, bt: timeStr, noTime: noTime,
+            city: city, lat: place.lat, lon: place.lon, tz: place.tz, ayanamsaMode: opts.ayanamsaMode, nodeMode: opts.nodeMode
           });
           E.SavedCharts.render(savedEl, loadSavedBirth, lang);
         }
@@ -661,9 +809,14 @@
   }
 
   function loadHoraryChart(scroll) {
+    clearReport();
     setError('');
-    var n = Math.floor(Number(hNumEl && hNumEl.value));
-    if (!(n >= 1 && n <= 249)) { alert(L.alertHorary); return false; }
+    var loadId = ++state.chartLoadId;
+    state.chartPayload = null;
+    if (workspace) workspace.hidden = true;
+    resetConversation(true);
+    var n = Number(hNumEl && hNumEl.value);
+    if (!(n >= 1 && n <= 249 && n % 1 === 0)) { alert(L.alertHorary); return false; }
     var dateVal = (hDateEl && hDateEl.value) || U.todayIso();
     var timeVal = (hTimeEl && hTimeEl.value) || nowHm();
     if (hDateEl && !hDateEl.value) hDateEl.value = dateVal;
@@ -672,20 +825,25 @@
     var tm = U.parseTime(timeVal);
     if (!dt || !tm) { alert(L.alertDateTime); return false; }
     var city = (hCityEl && hCityEl.value.trim()) || 'Delhi';
+    var opts = J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value });
     U.resolvePlace(hCityEl, dateVal, timeVal, function (place) {
+      if (loadId !== state.chartLoadId || !place) return;
       try {
-        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
-        var res = J.kpHoraryChart(n, input);
+        var input = { year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], second: tm[2], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+        var res = J.kpHoraryChart(n, input, opts);
         if (!res) { alert(L.alertHorary); return; }
-        var hTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), res.dasha) : null;
-        var hUtcMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1]) - place.tzOffset * 3600000;
+        var hTransit = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), res.dasha, opts) : null;
+        var hUtcMs = Date.UTC(dt.y, dt.m - 1, dt.d, tm[0], tm[1], tm[2]) - place.tzOffset * 3600000;
         var hMs = (window.MultiSystem && window.MultiSystem.analyze)
           ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: hUtcMs, nowMs: Date.now(), liveTransit: hTransit, dasha: res.dasha, birthDateStr: dateVal, name: '' })
           : null;
         state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null, hMs);
-        state.urlParams = { mode: 'horary', h: n, city: city };
-        if (place.lat && place.lon) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
+        state.chartPayload.dataQuality = { source: 'client-computed, not independently server-verified', timezone: place.tz, tzOffset: place.tzOffset, utc: new Date(hUtcMs).toISOString(), lat: place.lat, lon: place.lon, timeAccuracy: 'user supplied horary cast time; not a birth time', houseFallback: !!res.fallback };
+        prepareReport(res, res.dasha, hUtcMs);
+        state.urlParams = { mode: 'horary', h: n, city: city, date: dateVal, time: timeVal, ayanamsa: opts.ayanamsaMode, nodeMode: opts.nodeMode };
+        if (isFinite(place.lat) && isFinite(place.lon)) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }
 
+        renderCalculationAudit();
         renderSummary('horary', res, res.ruling, res.dasha, hTransit, hMs);
         resetConversation(true);
         restoreChatHistory();
@@ -833,13 +991,13 @@
       var up = document.createElement('button');
       up.type = 'button';
       up.className = 'kpc-fb-btn at-act';
-      up.title = lang === 'hi' ? 'सटीक लगा' : 'Accurate';
+      up.title = L.accurate || (lang === 'hi' ? 'सटीक लगा' : 'Accurate');
       up.setAttribute('aria-label', up.title);
       up.textContent = '👍';
       var dn = document.createElement('button');
       dn.type = 'button';
       dn.className = 'kpc-fb-btn at-act';
-      dn.title = lang === 'hi' ? 'सुधार चाहिए' : 'Improve';
+      dn.title = L.improve || (lang === 'hi' ? 'सुधार चाहिए' : 'Improve');
       dn.setAttribute('aria-label', dn.title);
       dn.textContent = '👎';
       function detectClientTopic(txt) {
@@ -871,7 +1029,7 @@
             }).catch(function () {});
           }
         } catch (e) {}
-        fb.textContent = lang === 'hi' ? '✓ फ़ीडबैक सहेजा गया' : (lang === 'hg' ? '✓ Feedback saved' : '✓ Feedback saved');
+        fb.textContent = L.feedback || (lang === 'hi' ? '✓ फ़ीडबैक सहेजा गया' : '✓ Feedback saved');
       }
       if (up.addEventListener) up.addEventListener('click', function () { saveFb('up'); });
       if (dn.addEventListener) dn.addEventListener('click', function () { saveFb('down'); });
@@ -894,7 +1052,7 @@
       pdfBtn.type = 'button';
       pdfBtn.className = 'kpc-fb-btn at-act';
       pdfBtn.title = 'PDF / Print';
-      pdfBtn.setAttribute('aria-label', 'PDF / Print');
+      pdfBtn.setAttribute('aria-label', L.print || 'PDF / Print');
       pdfBtn.textContent = '🖨️';
       if (pdfBtn.addEventListener) {
         pdfBtn.addEventListener('click', function () {
@@ -904,8 +1062,8 @@
       var copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'kpc-fb-btn at-act';
-      copyBtn.title = 'Copy';
-      copyBtn.setAttribute('aria-label', 'Copy');
+      copyBtn.title = L.copy || 'Copy';
+      copyBtn.setAttribute('aria-label', L.copy || 'Copy');
       copyBtn.textContent = '📋';
       if (copyBtn.addEventListener) {
         copyBtn.addEventListener('click', function () {
@@ -973,14 +1131,24 @@
         : (lang === 'hg'
           ? 'Namaste! Main Dheeraj Astro Guru hoon. Aapka chart ready hai — aaj kis cheez ke baare me baat karni hai? Neeche tap karein ya seedha sawal puchein!\n[[NEXT: Shaadi kab hogi? | Job ya business? | Pehle past verify karein]]'
           : 'Namaste! I am Dheeraj Astro Guru. Your chart is ready — what would you like guidance on today? Tap an option below or ask freely!\n[[NEXT: Marriage timing | Job vs business | Verify my past first]]');
+      if (regional) greet = L.greeting + '\n[[NEXT: ' + regional.questions.slice(0, 3).join(' | ') + ']]';
       var gEl = addMessage('ai', greet, false, 'instant-greet');
       scrollToMessageTop(gEl);
       return;
     }
     state.busy = true;
+    var requestId = ++state.requestId;
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state.requestController = controller;
+    var timedOut = false;
+    var timeout = setTimeout(function () {
+      timedOut = true;
+      if (controller) controller.abort();
+    }, 65000);
     state.lastQuestion = q;
     if (sendBtn) sendBtn.disabled = true;
-    if (inputEl) inputEl.value = '';
+    if (messagesEl && messagesEl.setAttribute) messagesEl.setAttribute('aria-busy', 'true');
+    if (inputEl) { inputEl.value = ''; if (inputEl.style) inputEl.style.height = ''; }
 
     addMessage('user', q, false);
     var pendingEl = addMessage('ai', L.sending, true);
@@ -992,16 +1160,18 @@
 
       var res = await fetch(apiEndpoint(), {
         method: 'POST',
+        signal: controller ? controller.signal : undefined,
         headers: headers,
         body: JSON.stringify({
           question: q,
           lang: lang,
-          mode: state.mode,
+          mode: state.chartPayload.mode,
           chart: state.chartPayload,
           previousInteractionId: state.interactionId,
           history: state.history
         })
       });
+      if (requestId !== state.requestId) return;
 
       var ct = res.headers.get('content-type') || '';
       if (res.status === 404 || ct.indexOf('application/json') === -1) {
@@ -1010,6 +1180,7 @@
       }
 
       var data = await res.json();
+      if (requestId !== state.requestId) return;
       if (!res.ok || !data.ok) {
         if (data && data.code === 'MISSING_API_KEY') {
           if (keyDetails) keyDetails.open = true;
@@ -1017,6 +1188,7 @@
         }
         throw new Error((data && data.error) || ('HTTP ' + res.status));
       }
+      if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error(L.errEmptyResponse);
 
       pendingEl.remove();
       if (data.model) state.lastModel = data.model;
@@ -1028,11 +1200,19 @@
       if (state.history.length > 16) state.history = state.history.slice(-16);
       saveChatHistory();
     } catch (err) {
+      if (requestId !== state.requestId) return;
       pendingEl.remove();
+      if (inputEl && !inputEl.value) inputEl.value = q;
+      if (timedOut) { setError(L.errTimeout); return; }
       setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric);
     } finally {
-      state.busy = false;
-      if (sendBtn) sendBtn.disabled = false;
+      clearTimeout(timeout);
+      if (requestId === state.requestId) {
+        state.requestController = null;
+        state.busy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (messagesEl && messagesEl.setAttribute) messagesEl.setAttribute('aria-busy', 'false');
+      }
     }
   }
 
@@ -1065,8 +1245,8 @@
     });
     inputEl.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
         if (event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
         if (typeof chatForm.requestSubmit === 'function') chatForm.requestSubmit();
         else chatForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       }
@@ -1124,14 +1304,14 @@
     if (!spoken) return;
     try {
       var u = new window.SpeechSynthesisUtterance(spoken);
-      var wantLang = lang === 'en' ? 'en-IN' : 'hi-IN';
+      var wantLang = regional ? regional.locale : (lang === 'en' ? 'en-IN' : 'hi-IN');
       u.lang = wantLang;
       u.rate = lang === 'en' ? 0.98 : 0.95;
       u.pitch = 1;
       if (typeof window.speechSynthesis.getVoices === 'function') {
         var voices = window.speechSynthesis.getVoices() || [];
         var pick = voices.find(function (v) { return v.lang === wantLang; }) ||
-          voices.find(function (v) { return v.lang && v.lang.indexOf(lang === 'en' ? 'en' : 'hi') === 0; });
+          voices.find(function (v) { return v.lang && v.lang.indexOf(wantLang.split('-')[0]) === 0; });
         if (pick) u.voice = pick;
       }
       u.onend = stopSpeaking;
@@ -1172,7 +1352,7 @@
         stopSpeaking();
         try {
           var rec = new SpeechRec();
-          rec.lang = lang === 'en' ? 'en-IN' : 'hi-IN';
+          rec.lang = regional ? regional.locale : (lang === 'en' ? 'en-IN' : 'hi-IN');
           rec.interimResults = true;
           rec.continuous = false;
           rec.maxAlternatives = 1;
@@ -1228,6 +1408,8 @@
       U.share(shareBtn, copiedEl, '/kp-chat/', state.urlParams);
     });
   }
+  if (exportBtn) exportBtn.addEventListener('click', exportChart);
+  if (reportBtn) reportBtn.addEventListener('click', openReport);
 
   if (keySaveBtn && keyInput) {
     var existing = getSavedKey();
@@ -1245,17 +1427,28 @@
 
   function loadSavedBirth(item) {
     if (!item) return;
+    var settings = J.kpSettings(item);
+    if (ayanEl) ayanEl.value = settings.ayanamsaMode;
+    if (nodeEl) nodeEl.value = settings.nodeMode;
     setMode('birth');
     if (bNameEl) bNameEl.value = item.name || '';
     if (bDateEl) bDateEl.value = item.dob || '';
     if (bTimeEl) bTimeEl.value = item.bt || '10:00';
+    if (bNoTimeEl) bNoTimeEl.checked = !!item.noTime;
+    if (bTimeEl) { bTimeEl.disabled = !!item.noTime; bTimeEl.style.opacity = item.noTime ? '0.45' : '1'; }
     if (bCityEl) {
       bCityEl.value = item.city || 'Delhi';
-      if (item.lat && item.lon && bCityEl.dataset) {
+      if (bCityEl.dataset) {
+        delete bCityEl.dataset.placeLabel;
+        delete bCityEl.dataset.lat;
+        delete bCityEl.dataset.lon;
+        delete bCityEl.dataset.tz;
+      }
+      if (item.lat != null && item.lon != null && isFinite(item.lat) && isFinite(item.lon) && bCityEl.dataset) {
         bCityEl.dataset.placeLabel = item.city;
         bCityEl.dataset.lat = String(item.lat);
         bCityEl.dataset.lon = String(item.lon);
-        if (item.tz) bCityEl.dataset.tz = item.tz;
+        bCityEl.dataset.tz = item.tz || '';
       }
     }
     loadBirthChart(true);
@@ -1271,6 +1464,9 @@
   // URL क्वेरी पैरामीटर से ऑटो-लोड (?mode=birth&dob=...&bt=...&city=... या ?mode=horary&h=108&city=...)
   var qMode = U.param('mode'), qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');
   var qLat = U.param('lat'), qLon = U.param('lon'), qTz = U.param('tz'), qNoTime = U.param('noTime');
+  var querySettings = J.kpSettings({ ayanamsaMode: U.param('ayanamsa'), nodeMode: U.param('nodeMode') });
+  if (ayanEl) ayanEl.value = querySettings.ayanamsaMode;
+  if (nodeEl) nodeEl.value = querySettings.nodeMode;
   if (qNoTime === '1' && bNoTimeEl) {
     bNoTimeEl.checked = true;
     if (bTimeEl) { bTimeEl.disabled = true; bTimeEl.style.opacity = '0.45'; }
@@ -1286,6 +1482,8 @@
   if (qMode === 'horary' || (!qDob && qH)) {
     setMode('horary');
     if (qH && hNumEl) hNumEl.value = qH;
+    if (hDateEl && U.parseIso(U.param('date'))) hDateEl.value = U.param('date');
+    if (hTimeEl && U.parseTime(U.param('time'))) hTimeEl.value = U.param('time');
     if (qCity && hCityEl) hCityEl.value = qCity;
     prefillCoords(hCityEl);
     if (qH) loadHoraryChart(false);

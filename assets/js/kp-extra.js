@@ -51,17 +51,21 @@
     return (lang === 'hi' ? HI_ABBR[key] : EN_ABBR[key]) || key;
   }
 
-  function northChartSvg(res, lang, chartType) {
+  function northChartSvg(res, lang, chartType, rotateFrom) {
     if (!res || !res.cusps || !res.planets) return '';
     var mode = (chartType === 'lagna' || chartType === 'chandra') ? chartType : 'kp';
+    var rot = (typeof rotateFrom === 'number' && rotateFrom >= 1 && rotateFrom <= 12) ? Math.floor(rotateFrom) : 1;
     var moonObj = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
     var baseRashi = mode === 'chandra'
       ? (moonObj ? moonObj.rashi : res.cusps[0].rashi)
       : (typeof res.ascRashi === 'number' ? res.ascRashi : res.cusps[0].rashi);
+    if (mode !== 'kp' && rot > 1) baseRashi = (baseRashi + rot - 1) % 12;
     var byHouse = {};
     res.planets.forEach(function (p) {
       var lbl = abbrOf(p.key, lang) + (p.retro ? '(R)' : '');
-      var hNum = mode === 'kp' ? p.house : (((p.rashi - baseRashi + 12) % 12) + 1);
+      var hNum = mode === 'kp'
+        ? (((p.house - rot) + 12) % 12) + 1
+        : (((p.rashi - baseRashi + 12) % 12) + 1);
       (byHouse[hNum] = byHouse[hNum] || []).push(lbl);
     });
     var title = mode === 'chandra'
@@ -80,7 +84,9 @@
     s += '</g>';
     for (var h = 0; h < 12; h++) {
       var sp = SIGN_POS[h], cp = HOUSE_CENTER[h];
-      var rashiNum = mode === 'kp' ? ((res.cusps[h].rashi % 12) + 1) : (((baseRashi + h) % 12) + 1);
+      var rashiNum = mode === 'kp'
+        ? ((res.cusps[(h + rot - 1) % 12].rashi % 12) + 1)
+        : (((baseRashi + h) % 12) + 1);
       s += '<text x="' + sp[0] + '" y="' + sp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#8f6b24">' + rashiNum + '</text>';
       var list = byHouse[h + 1] || [];
       if (list.length) {
@@ -114,19 +120,30 @@
       if (!entry || !entry.dob || !entry.bt) return;
       try {
         var list = SavedCharts.list();
-        var id = [entry.dob, entry.bt, String(entry.city || '').toLowerCase().trim()].join('|');
+        var ayanamsaMode = entry.ayanamsaMode === 'old' || entry.ayanamsaMode === 'straight' ? entry.ayanamsaMode : 'newcomb';
+        var nodeMode = entry.nodeMode === 'true' ? 'true' : 'mean';
         var item = {
-          id: id,
           name: (entry.name || '').trim() || 'KP Chart',
           dob: entry.dob,
           bt: entry.bt,
+          noTime: !!entry.noTime,
           city: entry.city || 'Delhi',
-          lat: entry.lat || null,
-          lon: entry.lon || null,
+          lat: entry.lat == null ? null : entry.lat,
+          lon: entry.lon == null ? null : entry.lon,
           tz: entry.tz || 'Asia/Kolkata',
+          ayanamsaMode: ayanamsaMode,
+          nodeMode: nodeMode,
           savedAt: Date.now()
         };
-        list = list.filter(function (x) { return x.id !== id; });
+        var id = [item.dob, item.bt, item.city.toLowerCase().trim(), item.noTime ? 'unknown' : 'known', item.lat, item.lon, item.tz, ayanamsaMode, nodeMode].join('|');
+        item.id = id;
+        list = list.filter(function (x) {
+          if (x.id === id) return false;
+          if (x.ayanamsaMode != null || x.nodeMode != null) return true;
+          return !(ayanamsaMode === 'newcomb' && nodeMode === 'mean' && x.dob === item.dob && x.bt === item.bt &&
+            String(x.city || '').toLowerCase().trim() === String(item.city).toLowerCase().trim() && !!x.noTime === item.noTime &&
+            x.lat === item.lat && x.lon === item.lon && x.tz === item.tz);
+        });
         list.unshift(item);
         if (list.length > 10) list = list.slice(0, 10);
         if (root.localStorage) root.localStorage.setItem(STORE_KEY, JSON.stringify(list));
@@ -143,7 +160,8 @@
       var list = SavedCharts.list();
       if (!list.length) { container.hidden = true; container.innerHTML = ''; return; }
       container.hidden = false;
-      var title = lang === 'hi' ? 'सहेजी गई कुंडलियाँ (1-क्लिक खोलें)' : (lang === 'hg' ? 'Saved Kundli Charts (1-Click Load)' : 'Saved Charts (1-Click Load)');
+      var regional = root.REGIONAL_LANGUAGES && root.REGIONAL_LANGUAGES[lang];
+      var title = regional ? regional.text.savedCharts : (lang === 'hi' ? 'सहेजी गई कुंडलियाँ (1-क्लिक खोलें)' : (lang === 'hg' ? 'Saved Kundli Charts (1-Click Load)' : 'Saved Charts (1-Click Load)'));
       var html = '<div class="saved-bar__head"><span>' + esc(title) + '</span></div><div class="saved-chips">';
       list.forEach(function (c, i) {
         var parts = c.name.trim().split(/\s+/);
@@ -151,7 +169,7 @@
         html += '<div class="saved-chip"><button type="button" class="saved-chip__btn" data-saved-idx="' + i + '">' +
           '<span class="saved-chip__av">' + esc(initials) + '</span>' +
           '<span class="saved-chip__info"><strong>' + esc(c.name) + '</strong><small>' + esc(c.dob) + ' · ' + esc(c.bt) + ' · ' + esc(c.city.split(',')[0]) + '</small></span>' +
-          '</button><button type="button" class="saved-chip__del" data-del-id="' + esc(c.id) + '" aria-label="Remove ' + esc(c.name) + '">×</button></div>';
+          '</button><button type="button" class="saved-chip__del" data-del-id="' + esc(c.id) + '" aria-label="' + esc(regional ? regional.text.remove : 'Remove') + ' ' + esc(c.name) + '">×</button></div>';
       });
       html += '</div>';
       container.innerHTML = html;
@@ -239,7 +257,7 @@
       var clock = pad(input.hour) + ':' + pad(input.minute) + ':' + pad(input.second);
       var dateStr = pad(input.day) + '-' + pad(input.month) + '-' + input.year;
       var dobIso = input.year + '-' + pad(input.month) + '-' + pad(input.day);
-      var btStr = pad(input.hour) + ':' + pad(input.minute);
+      var btStr = clock;
 
       var rpHtml = rp.list.slice(0, 5).map(function (x) {
         return '<span class="chip chip--gold"><strong>' + esc(lordLabel(x.lord, lang)) + '</strong>' + (x.count > 1 ? ' ×' + x.count : '') + '</span>';
@@ -285,6 +303,7 @@
     if (!el || !res || !res.cusps || !res.planets) return;
     var isNoTime = !!(opts && opts.timeUnknown);
     var active = isNoTime ? 'chandra' : 'kp';
+    var rotateFrom = 1;
     var asc = typeof res.ascRashi === 'number' ? res.ascRashi : res.cusps[0].rashi;
     var shifts = [];
     if (!isNoTime) {
@@ -293,6 +312,11 @@
         if (wsH !== p.house) shifts.push(lordLabel(p.key, lang) + ': D1 H' + wsH + ' → KP H' + p.house);
       });
     }
+    var rotLabels = [
+      'H1 Lagna', 'H2 Wealth', 'H3 Siblings', 'H4 Home/Mother', 'H5 Child/Love', 'H6 Job/Health',
+      'H7 Spouse/Partner', 'H8 Longevity', 'H9 Luck/Father', 'H10 Career', 'H11 Gains', 'H12 Foreign/Loss'
+    ];
+    var rotPrefix = lang === 'hi' ? 'भाव घुमाएँ (Rotate):' : (lang === 'hg' ? 'Rotate Chart:' : 'Rotate Chart:');
     var labels = lang === 'hi'
       ? { kp: 'KP भाव (Placidus)', lagna: 'लग्न चक्र (D1)', chandra: 'चन्द्र कुंडली', noteKp: 'KP समय व घटना के लिए Bhava Chalit; वैदिक योग/दोष के लिए Lagna (D1); और बिना जन्म समय के लिए Chandra Kundli देखें।', noteNoTime: 'जन्म समय अज्ञात है — इसलिए अभी चन्द्र कुंडली (BNN + गोचर) सक्रिय है।' }
       : (lang === 'hg'
@@ -305,13 +329,24 @@
         : '<button type="button" class="cs-tab' + (active === 'kp' ? ' is-active' : '') + '" data-cs="kp">' + esc(labels.kp) + '</button>' +
           '<button type="button" class="cs-tab' + (active === 'lagna' ? ' is-active' : '') + '" data-cs="lagna">' + esc(labels.lagna) + '</button>' +
           '<button type="button" class="cs-tab' + (active === 'chandra' ? ' is-active' : '') + '" data-cs="chandra">' + esc(labels.chandra) + '</button>';
-      var shiftHtml = (active !== 'chandra' && shifts.length)
+      var rotHtml = isNoTime ? '' : (
+        '<div class="cs-rot"><label>' + esc(rotPrefix) + ' <select class="cs-rot-sel" aria-label="Rotate chart house">' +
+        rotLabels.map(function (lbl, idx) {
+          var v = idx + 1;
+          return '<option value="' + v + '"' + (v === rotateFrom ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+        }).join('') +
+        '</select></label>' +
+        (rotateFrom > 1 ? '<span class="badge badge--gold">Rotated → ' + esc(rotLabels[rotateFrom - 1]) + '</span>' : '') +
+        '</div>'
+      );
+      var shiftHtml = (active !== 'chandra' && rotateFrom === 1 && shifts.length)
         ? '<div class="cs-shifts">' + shifts.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'
         : '';
       el.innerHTML =
         '<div class="cs-wrap">' +
         '<div class="cs-tabs" role="tablist" aria-label="Chart type">' + tabs + '</div>' +
-        northChartSvg(res, lang, active) +
+        rotHtml +
+        northChartSvg(res, lang, active, rotateFrom) +
         '<p class="cs-note">' + esc(isNoTime ? labels.noteNoTime : labels.noteKp) + '</p>' +
         shiftHtml +
         '</div>';
@@ -320,6 +355,13 @@
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener('click', function () {
             active = this.getAttribute('data-cs') || 'kp';
+            draw();
+          });
+        }
+        var rotSel = el.querySelector('.cs-rot-sel');
+        if (rotSel) {
+          rotSel.addEventListener('change', function () {
+            rotateFrom = Math.max(1, Math.min(12, parseInt(this.value, 10) || 1));
             draw();
           });
         }

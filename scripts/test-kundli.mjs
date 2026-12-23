@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const astro = require(path.join(ROOT, 'assets/js/astro.js'));
 const i18nSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kundli-i18n.js'), 'utf8');
 const kundliSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kundli.js'), 'utf8');
+const placesSrc = fs.readFileSync(path.join(ROOT, 'assets/js/places.js'), 'utf8');
 
 let failed = 0;
 function check(name, ok, extra = '') {
@@ -52,7 +53,7 @@ for (const tc of cases) {
     alert: msg => alerts.push(msg),
     console
   };
-  const run = new Function('window', 'document', 'location', 'alert', 'Astro', i18nSrc + '\n' + kundliSrc);
+  const run = new Function('window', 'document', 'location', 'alert', 'Astro', placesSrc + '\n' + i18nSrc + '\n' + kundliSrc);
   run(sandbox.window, sandbox.document, sandbox.location, sandbox.alert, astro);
 
   check('submit हैंडलर मिला', typeof submitHandler === 'function');

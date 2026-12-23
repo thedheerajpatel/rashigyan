@@ -8,8 +8,17 @@
 | हिन्दी (डिफ़ॉल्ट) | `hi` | `/` | `/rashifal/mesh/`, `/kundli/` |
 | English | `en` | `/en/` | `/en/rashifal/mesh/`, `/en/kundli/` |
 | Hinglish | `hi-Latn` | `/hinglish/` | `/hinglish/rashifal/mesh/`, `/hinglish/kundli/` |
+| ଓଡ଼ିଆ (Odia) | `or` | `/or/` | `/or/`, `/or/kp-chat/` |
+| मराठी (Marathi) | `mr` | `/mr/` | `/mr/`, `/mr/kp-chat/` |
+| ગુજરાતી (Gujarati) | `gu` | `/gu/` | `/gu/`, `/gu/kp-chat/` |
+| বাংলা (Bengali) | `bn` | `/bn/` | `/bn/`, `/bn/kp-chat/` |
 
-- हेडर के भाषा स्विचर (`हिंदी | English | Hinglish`) से हर पेज का समान पेज दूसरी भाषा में खुलता है; `hreflang` + `x-default` सेट हैं।
+- हेडर और first-visit language picker में सात भाषाएँ हैं। हिन्दी / English / Hinglish में सभी पेज हैं; Odia / Marathi / Gujarati / Bengali में अभी native home और AI chat हैं (कुल 488 HTML पेज)।
+- Regional chat के forms, errors, suggested questions, planet/sign names और greetings स्थानीय भाषा में हैं। Gemini और Workers AI को उसी भाषा/script में उत्तर देने का निर्देश मिलता है; वास्तविक AI अनुवाद की native-speaker समीक्षा अभी ज़रूरी है।
+- Regional speech locale `or-IN` / `mr-IN` / `gu-IN` / `bn-IN` है; recognition और voices की उपलब्धता browser/device पर निर्भर है। Microphone browser permission के बाद केवल same-origin उपयोग के लिए सक्षम है।
+- बाकी tools स्पष्ट `English` label के साथ `/en/...` पर खुलते हैं; उनके नकली regional pages/hreflang नहीं बनाए जाते। Unsupported tool से regional language चुनने पर उस भाषा का home खुलता है।
+- साझा regional strings/config: `assets/js/regional-i18n.js`; native page copy: `scripts/lib/regional.mjs`; supported regional routes: `REGIONAL_PATHS` in `scripts/lib/layout.mjs`। पूरी तरह अनुवादित tool जोड़ने पर ही इस route list को बढ़ाएँ।
+- Local validation: `pnpm build && pnpm test`। Regional tests में route/SEO checks, native digits/city aliases, browser DOM-shim, language-specific history और mocked Gemini/Workers AI दोनों शामिल हैं।
 - अनुवाद: `scripts/lib/i18n.mjs`, `scripts/lib/data-intl.mjs`, `scripts/lib/pools-intl.mjs`, `scripts/lib/pages-intl.mjs` (हिन्दी पेज-कॉपी `scripts/lib/pages-hi.mjs`), क्लाइंट स्ट्रिंग्स `assets/js/kundli-i18n.js`।
 
 ## तकनीक
@@ -23,6 +32,21 @@
 - राशिफल पेज/हब पर WhatsApp शेयर + "लिंक कॉपी" (कोई ट्रैकिंग नहीं); `assets/og-image.png` / `og-image-en.png` / `og-image-hinglish.png` मौजूद होने पर हर पेज में उसकी भाषा की `og:image` / `twitter:image` अपने-आप जुड़ जाती है
 
 ## बिल्ड व टेस्ट
+### Calculation reliability
+- **Kundli report / PDF:** after creating a chart on `/kp-chat/`, open the dedicated report preview and choose **Print / Save as PDF** (A4). `/kp/` also offers a report handoff. Controls support seven languages; report tables deliberately use consistent English labels for cross-provider verification. Includes birth/UTC/settings, three vector charts, planet/cusp star–sub–sub-sub tables, significators, D9/D10, five active dasha levels, nine Mahadashas and their Bhuktis, plus active-parent Antara/Sookshma/Prana tables. Unknown-time reports withhold time-sensitive sections. This is not an automatic PDF matcher or a full 66-page Vaani clone.
+- Report generation/printing is local and excludes AI messages and keys. If Android WebView cannot print, download the self-contained UTF-8 HTML report, open it in a regular browser and use Print → Save as PDF. No private report is deployed. `node scripts/test-report.mjs` covers report snapshots, intervals, escaping, privacy and print/download lifecycle; a native print dialog still needs device-level user confirmation. See `docs/kp-verification-report.md`.
+- Calculation-basis panels and private local chart JSON exports are available in all seven chat languages. They expose UTC, coordinates/timezone, numerical positions, selected ayanamsa/nodes, house fallback and exact UTC boundaries of five active dasha levels. These are client-computed diagnostics, not independently verified predictions.
+- Ruling Planets and horary now honor the selected ayanamsa; saved charts, chat history and AI links preserve calculation settings. Existing Vimshottari calculations retain the **365.2425-day** year and IST display; these conventions are exposed, not silently changed to force another provider's dates. See `docs/astrology-benchmark-2026-12-23.md` for the primary-source comparison and remaining work.
+- Advanced birth-time sensitivity samples seven charts across ±15 minutes, compares relevant cusps/houses, Moon, D9/D10 and active dashas, and sends explicit evidence limits to the AI every turn. This is not rectification, a confidence interval or proven predictive accuracy.
+- `node scripts/test-prediction.mjs` verifies sensitivity and the offline holdout evaluator. See `docs/prediction-evaluation.md` for consent, private-data handling, prospective/blinded evaluation and fair baseline comparisons. No real prediction-success percentage is claimed without a genuinely evaluated dataset.
+- Birth-place resolution fails closed: select the intended suggestion when multiple cities match. Unknown locations and missing timezones never silently become Varanasi/India.
+- Local time uses historical IANA offsets, including DST. Skipped or repeated local times are rejected rather than guessing a UTC instant; historical precision also depends on the browser's timezone database.
+- KP birth/horary, quick-start and matching time inputs accept seconds (`HH:MM:SS`). Calculations, saved charts and share links preserve them; existing `HH:MM` inputs use zero seconds. This fixes time truncation, not predictive validity or parity with another astrology application.
+- KP-Newcomb uses the date-based epoch/precession convention observed in KP Vaani's public client on 2026-12-23; Old and Straight remain unchanged. This is numerical convention compatibility, not certification, a Swiss Ephemeris integration or copied prediction rules. See `docs/kp-vaani-rea-audit.md` for provenance and limitations. A calculation revision isolates new chat histories from pre-correction chart interpretations.
+- Unknown birth time uses noon only as a reference, not a rectified time. Exact houses, Moon/nakshatra and dasha claims are not justified; the chat hides reference-only chart tables.
+- AI receives client-computed provenance and uncertainty. Traditional interpretations, numerical scores and remedies are not validated probabilities, guaranteed outcomes or medical/financial/legal advice.
+- `node scripts/test-accuracy.mjs` checks 21 saved NASA/JPL Horizons apparent geocentric longitude references (Sun, Moon and five planets at three epochs), with a fixed 0.01° regression threshold. This is a limited reference comparison, not a global error bound or validation of astrology. Fixture metadata records the source/query/frame; routine tests run offline.
+
 ```bash
 node scripts/build.mjs            # → dist/ (90 पेज, 3 भाषाएँ)
 BASE_PATH=/rashigyan node scripts/build.mjs   # सबपाथ प्रीव्यू (GitHub Pages)

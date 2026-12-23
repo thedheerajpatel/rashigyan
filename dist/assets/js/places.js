@@ -3,22 +3,22 @@
   'use strict';
 
   var OFFLINE_PLACES = [
-    ['Delhi, India', ['दिल्ली', 'delhi', 'new delhi', 'नई दिल्ली'], 28.6139, 77.2090, 'Asia/Kolkata'],
-    ['Mumbai, Maharashtra, India', ['मुंबई', 'mumbai', 'bombay'], 19.0760, 72.8777, 'Asia/Kolkata'],
-    ['Kolkata, West Bengal, India', ['कोलकाता', 'kolkata', 'calcutta'], 22.5726, 88.3639, 'Asia/Kolkata'],
+    ['Delhi, India', ['दिल्ली', 'ଦିଲ୍ଲୀ', 'દિલ્હી', 'দিল্লি', 'delhi', 'new delhi', 'नई दिल्ली'], 28.6139, 77.2090, 'Asia/Kolkata'],
+    ['Mumbai, Maharashtra, India', ['मुंबई', 'ମୁମ୍ବାଇ', 'મુંબઈ', 'মুম্বই', 'মুম্বাই', 'mumbai', 'bombay'], 19.0760, 72.8777, 'Asia/Kolkata'],
+    ['Kolkata, West Bengal, India', ['कोलकाता', 'କୋଲକାତା', 'કોલકાતા', 'কলকাতা', 'kolkata', 'calcutta'], 22.5726, 88.3639, 'Asia/Kolkata'],
     ['Chennai, Tamil Nadu, India', ['चेन्नई', 'chennai', 'madras'], 13.0827, 80.2707, 'Asia/Kolkata'],
     ['Bengaluru, Karnataka, India', ['बेंगल', 'bengaluru', 'bangalore'], 12.9716, 77.5946, 'Asia/Kolkata'],
     ['Hyderabad, Telangana, India', ['हैदराबाद', 'hyderabad'], 17.3850, 78.4867, 'Asia/Kolkata'],
     ['Jaipur, Rajasthan, India', ['जयपुर', 'jaipur'], 26.9124, 75.7873, 'Asia/Kolkata'],
     ['Lucknow, Uttar Pradesh, India', ['लखनऊ', 'lucknow'], 26.8467, 80.9462, 'Asia/Kolkata'],
     ['Patna, Bihar, India', ['पटना', 'patna'], 25.5941, 85.1376, 'Asia/Kolkata'],
-    ['Ahmedabad, Gujarat, India', ['अहमदाबाद', 'ahmedabad'], 23.0225, 72.5714, 'Asia/Kolkata'],
-    ['Pune, Maharashtra, India', ['पुणे', 'pune'], 18.5204, 73.8567, 'Asia/Kolkata'],
+    ['Ahmedabad, Gujarat, India', ['अहमदाबाद', 'અમદાવાદ', 'ahmedabad'], 23.0225, 72.5714, 'Asia/Kolkata'],
+    ['Pune, Maharashtra, India', ['पुणे', 'ପୁଣେ', 'પુણે', 'পুনে', 'pune'], 18.5204, 73.8567, 'Asia/Kolkata'],
     ['Bhopal, Madhya Pradesh, India', ['भोपाल', 'bhopal'], 23.2599, 77.4126, 'Asia/Kolkata'],
     ['Indore, Madhya Pradesh, India', ['इंदौर', 'indore'], 22.7196, 75.8577, 'Asia/Kolkata'],
     ['Varanasi, Uttar Pradesh, India', ['वाराणसी', 'varanasi', 'banaras', 'kashi'], 25.3176, 82.9739, 'Asia/Kolkata'],
-    ['Nagpur, Maharashtra, India', ['नागपुर', 'nagpur'], 21.1458, 79.0882, 'Asia/Kolkata'],
-    ['Surat, Gujarat, India', ['सूरत', 'surat'], 21.1702, 72.8311, 'Asia/Kolkata'],
+    ['Nagpur, Maharashtra, India', ['नागपुर', 'नागपूर', 'nagpur'], 21.1458, 79.0882, 'Asia/Kolkata'],
+    ['Surat, Gujarat, India', ['सूरत', 'સુરત', 'surat'], 21.1702, 72.8311, 'Asia/Kolkata'],
     ['Kanpur, Uttar Pradesh, India', ['कानपुर', 'kanpur'], 26.4499, 80.3319, 'Asia/Kolkata'],
     ['Jodhpur, Rajasthan, India', ['जोधपुर', 'jodhpur'], 26.2389, 73.0243, 'Asia/Kolkata'],
     ['Chandigarh, India', ['चंडीगढ़', 'chandigarh'], 30.7333, 76.7794, 'Asia/Kolkata'],
@@ -53,16 +53,16 @@
     ['Jabalpur, Madhya Pradesh, India', ['जबलपुर', 'jabalpur'], 23.1815, 79.9864, 'Asia/Kolkata'],
     ['Gwalior, Madhya Pradesh, India', ['ग्वालियर', 'gwalior'], 26.2183, 78.1828, 'Asia/Kolkata'],
     ['Ujjain, Madhya Pradesh, India', ['उज्जैन', 'ujjain'], 23.1765, 75.7885, 'Asia/Kolkata'],
-    ['Vadodara, Gujarat, India', ['वडोदरा', 'vadodara', 'baroda'], 22.3072, 73.1812, 'Asia/Kolkata'],
+    ['Vadodara, Gujarat, India', ['वडोदरा', 'વડોદરા', 'vadodara', 'baroda'], 22.3072, 73.1812, 'Asia/Kolkata'],
     ['Rajkot, Gujarat, India', ['राजकोट', 'rajkot'], 22.3039, 70.8022, 'Asia/Kolkata'],
     ['Bhavnagar, Gujarat, India', ['भावनगर', 'bhavnagar'], 21.7645, 72.1519, 'Asia/Kolkata'],
     ['Nashik, Maharashtra, India', ['नाशिक', 'nashik'], 19.9975, 73.7898, 'Asia/Kolkata'],
     ['Chhatrapati Sambhajinagar, Maharashtra, India', ['औरंगाबाद', 'aurangabad', 'sambhajinagar'], 19.8762, 75.3433, 'Asia/Kolkata'],
     ['Kolhapur, Maharashtra, India', ['कोल्हापुर', 'kolhapur'], 16.7050, 74.2433, 'Asia/Kolkata'],
     ['Thane, Maharashtra, India', ['ठाणे', 'thane'], 19.2183, 72.9781, 'Asia/Kolkata'],
-    ['Bhubaneswar, Odisha, India', ['भुवनेश्वर', 'bhubaneswar'], 20.2961, 85.8245, 'Asia/Kolkata'],
-    ['Cuttack, Odisha, India', ['कटक', 'cuttack'], 20.4625, 85.8830, 'Asia/Kolkata'],
-    ['Puri, Odisha, India', ['पुरी', 'puri'], 19.8135, 85.8312, 'Asia/Kolkata'],
+    ['Bhubaneswar, Odisha, India', ['भुवनेश्वर', 'ଭୁବନେଶ୍ୱର', 'ଭୁବନେଶ୍ବର', 'bhubaneswar'], 20.2961, 85.8245, 'Asia/Kolkata'],
+    ['Cuttack, Odisha, India', ['कटक', 'କଟକ', 'cuttack'], 20.4625, 85.8830, 'Asia/Kolkata'],
+    ['Puri, Odisha, India', ['पुरी', 'ପୁରୀ', 'puri'], 19.8135, 85.8312, 'Asia/Kolkata'],
     ['Muzaffarpur, Bihar, India', ['मुजफ्फरपुर', 'muzaffarpur'], 26.1197, 85.3910, 'Asia/Kolkata'],
     ['Bhagalpur, Bihar, India', ['भागलपुर', 'bhagalpur'], 25.2425, 86.9842, 'Asia/Kolkata'],
     ['Darbhanga, Bihar, India', ['दरभंगा', 'darbhanga'], 26.1542, 85.8918, 'Asia/Kolkata'],
@@ -119,7 +119,7 @@
     for (var i = 0; i < OFFLINE_PLACES.length; i++) {
       var row = OFFLINE_PLACES[i];
       for (var j = 0; j < row[1].length; j++) {
-        if (q === row[1][j] || q.indexOf(row[1][j]) !== -1) {
+        if (q === row[0].toLowerCase() || q === row[1][j]) {
           return { label: row[0], lat: row[2], lon: row[3], tz: row[4] };
         }
       }
@@ -144,26 +144,45 @@
     return out;
   }
 
-  function tzOffsetFor(ianaTz, dateStr, timeStr) {
-    if (!ianaTz || ianaTz === 'Asia/Kolkata') return 5.5;
+  function resolveLocalTime(ianaTz, dateStr, timeStr) {
     try {
-      var dp = String(dateStr || '').split('-');
-      var tp = String(timeStr || '12:00').split(':');
-      var y = +dp[0] || 2000, m = +dp[1] || 1, day = +dp[2] || 1;
-      var hh = +tp[0] || 12, mm = +tp[1] || 0;
-      var utcGuess = new Date(Date.UTC(y, m - 1, day, hh, mm));
-      var fmt = new Intl.DateTimeFormat('en-US', {
+      if (!ianaTz) return { ok: false, error: 'timezone' };
+      var fmt = new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
         timeZone: ianaTz, year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
       });
-      var map = {};
-      fmt.formatToParts(utcGuess).forEach(function (p) { map[p.type] = p.value; });
-      var hr = +map.hour === 24 ? 0 : +map.hour;
-      var localAsUtc = Date.UTC(+map.year, +map.month - 1, +map.day, hr, +map.minute);
-      return Math.round((localAsUtc - utcGuess.getTime()) / 60000) / 60;
+      function wallAt(utcMs) {
+        var parts = {};
+        fmt.formatToParts(new Date(utcMs)).forEach(function (part) { parts[part.type] = part.value; });
+        return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+      }
+      if (!dateStr) {
+        var now = Math.floor(Date.now() / 1000) * 1000;
+        return { ok: true, tzOffset: (wallAt(now) - now) / 3600000, utcMs: now };
+      }
+      var date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr));
+      var time = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(timeStr || '12:00'));
+      if (!date || !time || +date[1] < 100 || +time[1] > 23 || +time[2] > 59 || +(time[3] || 0) > 59) return { ok: false, error: 'datetime' };
+      var wall = Date.UTC(+date[1], +date[2] - 1, +date[3], +time[1], +time[2], +(time[3] || 0));
+      var check = new Date(wall);
+      if (check.getUTCFullYear() !== +date[1] || check.getUTCMonth() + 1 !== +date[2] || check.getUTCDate() !== +date[3]) return { ok: false, error: 'datetime' };
+      var matches = [];
+      for (var day = -2; day <= 2; day++) {
+        var probe = wall + day * 86400000;
+        var offset = wallAt(probe) - probe;
+        var candidate = wall - offset;
+        if (wallAt(candidate) === wall && matches.indexOf(candidate) === -1) matches.push(candidate);
+      }
+      if (matches.length !== 1) return { ok: false, error: matches.length ? 'ambiguous' : 'nonexistent' };
+      return { ok: true, tzOffset: (wall - matches[0]) / 3600000, utcMs: matches[0] };
     } catch (e) {
-      return 5.5;
+      return { ok: false, error: 'timezone' };
     }
+  }
+
+  function tzOffsetFor(ianaTz, dateStr, timeStr) {
+    var resolved = resolveLocalTime(ianaTz, dateStr, timeStr);
+    return resolved.ok ? resolved.tzOffset : NaN;
   }
 
   function fmtOffset(h) {
@@ -226,7 +245,7 @@
     inputEl.dataset.placeLabel = place.label;
     inputEl.dataset.lat = String(place.lat);
     inputEl.dataset.lon = String(place.lon);
-    inputEl.dataset.tz = place.tz || 'Asia/Kolkata';
+    inputEl.dataset.tz = place.tz || '';
     updateMeta(metaEl, place);
   }
 
@@ -271,10 +290,11 @@
     function pickItem(item) {
       closeMenu();
       setInputPlace(inputEl, item, meta);
+      if (typeof Event === 'function' && inputEl.dispatchEvent) inputEl.dispatchEvent(new Event('change', { bubbles: true }));
       if (!item.tz) {
         fetchTz(item).then(function (updated) {
           if (inputEl.dataset.placeLabel === updated.label) {
-            inputEl.dataset.tz = updated.tz || 'Asia/Kolkata';
+            inputEl.dataset.tz = updated.tz || '';
             updateMeta(meta, updated);
           }
         });
@@ -388,8 +408,8 @@
     if (inputEl && inputEl.dataset && inputEl.dataset.lat && inputEl.dataset.lon &&
         (!inputEl.dataset.placeLabel || val === inputEl.dataset.placeLabel)) {
       var lat0 = Number(inputEl.dataset.lat), lon0 = Number(inputEl.dataset.lon);
-      var tz0 = inputEl.dataset.tz || 'Asia/Kolkata';
-      if (isFinite(lat0) && isFinite(lon0)) {
+      var tz0 = inputEl.dataset.tz || '';
+      if (isFinite(lat0) && isFinite(lon0) && Math.abs(lat0) <= 90 && Math.abs(lon0) <= 180) {
         return {
           label: val, lat: lat0, lon: lon0, tz: tz0, tzOffset: tzOffsetFor(tz0, dateStr, timeStr)
         };
@@ -406,27 +426,42 @@
   }
 
   function resolveCb(inputEl, dateStr, timeStr, cb) {
+    function finish(place) {
+      if (!place || !isFinite(place.lat) || !isFinite(place.lon) || Math.abs(place.lat) > 90 || Math.abs(place.lon) > 180) { cb(null, 'place'); return; }
+      var instant = resolveLocalTime(place.tz, dateStr, timeStr);
+      if (!instant.ok) { cb(null, instant.error); return; }
+      place.tzOffset = instant.tzOffset;
+      place.utcMs = instant.utcMs;
+      cb(place);
+    }
+    var selected = inputEl && inputEl.dataset;
+    if (selected && selected.placeLabel === String(inputEl.value || '').trim() &&
+        (!selected.lat || !selected.lon || !isFinite(Number(selected.lat)) || !isFinite(Number(selected.lon)) || Math.abs(Number(selected.lat)) > 90 || Math.abs(Number(selected.lon)) > 180)) {
+      cb(null, 'place'); return;
+    }
     var hit = resolveSync(inputEl, dateStr, timeStr);
-    if (hit) { cb(hit); return; }
+    if (hit) { finish(hit); return; }
     var val = inputEl ? String(inputEl.value || '').trim() : '';
     if (val.length >= 2) {
       fetchPlaces(val).then(function (list) {
-        if (list && list.length) {
+        if (inputEl && String(inputEl.value || '').trim() !== val) { cb(null, 'stale'); return; }
+        if (list && list.length === 1) {
           return fetchTz(list[0]).then(function (ready) {
-            var tz = ready.tz || 'Asia/Kolkata';
+            if (inputEl && String(inputEl.value || '').trim() !== val) { cb(null, 'stale'); return; }
+            var tz = ready.tz || '';
             var meta = inputEl && inputEl.parentNode ? inputEl.parentNode.querySelector('.place-meta') : null;
             setInputPlace(inputEl, { label: val, lat: ready.lat, lon: ready.lon, tz: tz }, meta);
-            cb({
+            finish({
               label: val, lat: ready.lat, lon: ready.lon, tz: tz,
               tzOffset: tzOffsetFor(tz, dateStr, timeStr)
             });
           });
         }
-        cb({ label: val || 'Varanasi', lat: 25.3176, lon: 82.9739, tz: 'Asia/Kolkata', tzOffset: 5.5 });
+        cb(null, 'place');
       });
       return;
     }
-    cb({ label: val || 'Varanasi', lat: 25.3176, lon: 82.9739, tz: 'Asia/Kolkata', tzOffset: 5.5 });
+    cb(null, 'place');
   }
 
   function resolve(inputEl, dateStr, timeStr) {
@@ -437,6 +472,7 @@
     OFFLINE_PLACES: OFFLINE_PLACES,
     findOffline: findOffline,
     tzOffsetFor: tzOffsetFor,
+    resolveLocalTime: resolveLocalTime,
     attach: attach,
     resolveCb: resolveCb,
     resolve: resolve

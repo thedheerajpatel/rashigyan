@@ -898,6 +898,202 @@
     return out;
   }
 
+  // 16. Customer Nature & Behaviour Profile (Lagna + Moon + Sun + Mercury + Mars + Venus + Saturn)
+  var ELEMENT_TRAITS = {
+    0: { name: 'Fire', style: 'Bold, action-oriented, quick to decide, protective and energetic', watch: 'Impatience, bluntness, or flaring up quickly under pressure' },
+    1: { name: 'Earth', style: 'Practical, steady, detail-focused, security-minded and reliable', watch: 'Stubbornness, over-caution, or holding onto routines too long' },
+    2: { name: 'Air', style: 'Analytical, communicative, adaptable, social and idea-driven', watch: 'Overthinking, restlessness, or jumping between too many plans' },
+    3: { name: 'Water', style: 'Empathetic, intuitive, deeply loyal, emotionally perceptive', watch: 'Mood swings, absorbing others’ stress, or indirect communication' }
+  };
+  var MODALITY_STYLE = {
+    0: 'Movable (initiator — starts fast, prefers momentum)',
+    1: 'Fixed (sustainer — determined, resists forced change)',
+    2: 'Dual (flexible — multitasker, adapts between paths)'
+  };
+  var SIGN_MIND = [
+    'independent and quick-reacting', 'calm yet persistent', 'curious and talkative', 'sensitive and family-bonded',
+    'proud and warm-hearted', 'practical and observant', 'diplomatic and fairness-seeking', 'intense, private and resilient',
+    'optimistic, blunt and principled', 'disciplined, cautious and duty-first', 'unconventional and broad-minded', 'compassionate, dreamy and intuitive'
+  ];
+  var PLANET_BEHAV = {
+    sun: 'self-respect and desire for recognition',
+    moon: 'emotional sensitivity and changing moods',
+    mars: 'drive, courage and direct temper',
+    mercury: 'sharp wit, logic and speech agility',
+    jupiter: 'wisdom, generosity and moral outlook',
+    venus: 'charm, comfort-seeking and affection',
+    saturn: 'patience, endurance and serious tone',
+    rahu: 'ambition, unconventional thinking and restlessness',
+    ketu: 'detachment, introspection and sharp intuition'
+  };
+  function computePersonalityProfile(kpChart, dignity, lagnaProfile) {
+    var byKey = {};
+    kpChart.planets.forEach(function (p) { byKey[p.key] = p; });
+    var ascSign = kpChart.cusps[0].rashi;
+    var ascMod = ascSign % 3;
+    var ascEl = ascSign % 4;
+    var moon = byKey.moon, sun = byKey.sun, merc = byKey.mercury, mars = byKey.mars, ven = byKey.venus, sat = byKey.saturn;
+    var h1Occ = kpChart.planets.filter(function (p) { return p.house === 1; }).map(function (p) { return p.key; });
+    var h1Sub = kpChart.cusps[0].subLord;
+    var h1Influence = h1Occ.slice();
+    if (h1Sub && h1Influence.indexOf(h1Sub) === -1) h1Influence.push(h1Sub);
+
+    var strengths = [
+      ELEMENT_TRAITS[ascEl].style,
+      moon ? ('Emotional core: ' + SIGN_MIND[moon.rashi] + ' (' + SIGN_NAMES[moon.rashi] + ' Moon)') : '',
+      lagnaProfile ? ('Lagna lord ' + lagnaProfile.lagnaLord + ' anchors identity') : ''
+    ].filter(Boolean);
+
+    var watchOuts = [ELEMENT_TRAITS[ascEl].watch];
+    if (mars && (mars.house === 1 || mars.house === 6 || mars.house === 8 || mars.house === 12 || (dignity.planets.mars && dignity.planets.mars.status === 'Debilitated'))) {
+      watchOuts.push('Quick frustration or sharp reactions (Mars in H' + mars.house + ') — pause before arguing');
+    }
+    if (sat && (sat.house === 1 || sat.house === 8 || (moon && sat.rashi === moon.rashi))) {
+      watchOuts.push('Carries silent responsibility & self-pressure (Saturn influence)');
+    }
+    if (merc && (merc.retro || (dignity.planets.mercury && dignity.planets.mercury.combust) || (dignity.planets.mercury && dignity.planets.mercury.status === 'Debilitated'))) {
+      watchOuts.push('Replays conversations or hesitates in key choices (Mercury H' + merc.house + ')');
+    }
+    if (moon && (moon.house === 6 || moon.house === 8 || moon.house === 12)) {
+      watchOuts.push('Private overthinking / emotional stress builds quietly (Moon in H' + moon.house + ')');
+    }
+
+    var traitsFromH1 = h1Influence.slice(0, 3).map(function (k) {
+      return CAP(k) + ': ' + (PLANET_BEHAV[k] || 'distinct aura');
+    });
+
+    var commStyle = merc
+      ? ('Mercury in ' + SIGN_NAMES[merc.rashi] + ' (H' + merc.house + (merc.retro ? ', R' : '') + '): ' + SIGN_MIND[merc.rashi] + ' communication style.')
+      : 'Balanced communication style.';
+    var relStyle = ven
+      ? ('Venus in ' + SIGN_NAMES[ven.rashi] + ' (H' + ven.house + '): values ' + SIGN_MIND[ven.rashi] + ' bonds.')
+      : 'Values loyalty and respect.';
+    var workStyle = sun
+      ? ('Sun in ' + SIGN_NAMES[sun.rashi] + ' (H' + sun.house + '): works best with clear authority, purpose and honest recognition.')
+      : 'Structured goal-oriented work.';
+    var dominantEnergy = ELEMENT_TRAITS[ascEl].name + ' · ' + MODALITY_STYLE[ascMod];
+    var summary = SIGN_NAMES[ascSign] + ' Lagna' + (moon ? (' + ' + SIGN_NAMES[moon.rashi] + ' Moon') : '') + ' — ' + ELEMENT_TRAITS[ascEl].name.toLowerCase() + '-led nature: ' + (traitsFromH1[0] || ELEMENT_TRAITS[ascEl].style);
+
+    return {
+      summary: summary,
+      dominantEnergy: dominantEnergy,
+      lagnaSign: SIGN_NAMES[ascSign],
+      moonSign: moon ? SIGN_NAMES[moon.rashi] : '—',
+      h1Occupants: h1Occ.map(CAP),
+      h1SubLord: CAP(h1Sub),
+      traits: traitsFromH1,
+      strengths: strengths,
+      watchOuts: watchOuts.slice(0, 4),
+      communication: commStyle,
+      relationship: relStyle,
+      workStyle: workStyle
+    };
+  }
+
+  // 17. Health & Disease Tendency Profile (Ayurvedic Dosha + 1/6/8/12 Sign-Planet Body Map)
+  var SIGN_DOSHA = ['Pitta', 'Kapha', 'Vata', 'Kapha', 'Pitta', 'Vata', 'Vata', 'Pitta', 'Pitta', 'Vata', 'Vata', 'Kapha'];
+  var PLANET_DOSHA = { sun: 'Pitta', moon: 'Kapha', mars: 'Pitta', mercury: 'Vata', jupiter: 'Kapha', venus: 'Kapha', saturn: 'Vata', rahu: 'Vata', ketu: 'Pitta' };
+  var SIGN_BODY = [
+    { part: 'Head, brain & face', issues: 'Headaches, migraine, eye strain, heat/BP spikes' },
+    { part: 'Throat, neck & thyroid', issues: 'Tonsils, thyroid shifts, neck stiffness, sugar/weight balance' },
+    { part: 'Shoulders, arms & lungs', issues: 'Respiratory sensitivity, allergies, nervous tension, cervical ache' },
+    { part: 'Chest, stomach & fluids', issues: 'Acidity, fluid retention, chest congestion, stress-linked digestion' },
+    { part: 'Heart, upper back & vitality', issues: 'Blood pressure, cholesterol/heart load, eye strain, back stiffness' },
+    { part: 'Intestines, digestion & nerves', issues: 'IBS/gas, gut sensitivity, skin rashes, anxiety-gut link' },
+    { part: 'Lower back, kidneys & sugar', issues: 'Kidney/hydration load, lower-back ache, hormonal or urinary balance' },
+    { part: 'Reproductive & excretory system', issues: 'Piles/fissure, UT/reproductive sensitivity, hidden infections' },
+    { part: 'Hips, thighs & liver', issues: 'Liver/fatty-liver load, sciatica, weight gain, thigh/hip strain' },
+    { part: 'Knees, bones & joints', issues: 'Joint stiffness, vitamin D/calcium deficit, dental or skin dryness' },
+    { part: 'Calves, ankles & circulation', issues: 'Circulation issues, nerve cramps, sleep disturbance, fatigue' },
+    { part: 'Feet, immunity & sleep', issues: 'Sleep cycle issues, ankle/foot pain, low immunity, lymph/allergy' }
+  ];
+  var PLANET_BODY = {
+    sun: 'eyes, heart, blood pressure, vitamin D',
+    moon: 'sleep, mood/stress, chest fluids, hormones',
+    mars: 'blood/iron, inflammation, BP, minor injuries/cuts',
+    mercury: 'nerves, skin, speech/throat, digestive rhythm',
+    jupiter: 'liver, fat/sugar metabolism, ears, weight',
+    venus: 'kidneys, hormonal/reproductive balance, throat, sugar',
+    saturn: 'joints, bones, teeth, chronic fatigue, constipation',
+    rahu: 'irregular sleep, sudden/hard-to-diagnose allergy or anxiety',
+    ketu: 'nerve/skin sensitivity, low appetite, sudden inflammation'
+  };
+  var DOSHA_TIPS = {
+    Vata: 'Warm cooked meals, fixed sleep schedule, oil massage/stretching, limit cold/skipped meals and late-night screens.',
+    Pitta: 'Cooling hydration, avoid excess spicy/fried food & late anger, evening walks, eye breaks from screens.',
+    Kapha: 'Daily brisk cardio/sweat, lighter dinners before 8 PM, reduce excess sugar/refined carbs, stay active early morning.'
+  };
+  function computeHealthProfile(kpChart, dignity, lagnaProfile, sav) {
+    var doshaPts = { Vata: 0, Pitta: 0, Kapha: 0 };
+    var ascSign = kpChart.cusps[0].rashi;
+    doshaPts[SIGN_DOSHA[ascSign]] += 2;
+    kpChart.planets.forEach(function (p) {
+      var w = (p.key === 'moon' || p.key === 'sun') ? 2 : 0;
+      if (p.house === 1 || p.house === 6 || p.house === 8) w += 1.5;
+      if (w > 0 && PLANET_DOSHA[p.key]) doshaPts[PLANET_DOSHA[p.key]] += w;
+      if (p.key === 'moon') doshaPts[SIGN_DOSHA[p.rashi]] += 1.5;
+    });
+    var doshaSorted = Object.keys(doshaPts).sort(function (a, b) { return doshaPts[b] - doshaPts[a]; });
+    var primaryDosha = doshaSorted[0];
+    var totalD = (doshaPts.Vata + doshaPts.Pitta + doshaPts.Kapha) || 1;
+    var doshaPct = {
+      Vata: Math.round((doshaPts.Vata / totalD) * 100),
+      Pitta: Math.round((doshaPts.Pitta / totalD) * 100),
+      Kapha: Math.round((doshaPts.Kapha / totalD) * 100)
+    };
+
+    var concerns = [];
+    var riskScore = 0;
+    [6, 8, 12].forEach(function (h) {
+      var cusp = kpChart.cusps[h - 1];
+      var occ = kpChart.planets.filter(function (p) { return p.house === h; });
+      var savVal = (sav && sav.byHouse) ? sav.byHouse[h - 1] : 28;
+      var roleLbl = h === 6 ? 'H6 (Acute / Routine)' : (h === 8 ? 'H8 (Chronic / Sudden)' : 'H12 (Sleep / Hospital / Recovery)');
+      var sb = SIGN_BODY[cusp.rashi];
+      var planetNotes = occ.map(function (p) {
+        riskScore += (h === 8 ? 2 : 1);
+        return CAP(p.key) + ' (' + (PLANET_BODY[p.key] || '') + ')';
+      });
+      if (savVal <= 24) riskScore += 2;
+      if (occ.length || savVal <= 25 || h === 6) {
+        concerns.push({
+          house: h,
+          role: roleLbl,
+          sign: SIGN_NAMES[cusp.rashi],
+          subLord: CAP(cusp.subLord),
+          sav: savVal,
+          bodyArea: sb.part,
+          tendencies: sb.issues,
+          planets: planetNotes
+        });
+      }
+    });
+
+    // Check Lagna Lord affliction (vitality)
+    var llKey = SIGN_LORD[ascSign];
+    var llObj = kpChart.planets.filter(function (p) { return p.key === llKey; })[0];
+    var llDig = dignity.planets[llKey];
+    var vitalityNote = 'Steady base vitality';
+    if (llObj && (llObj.house === 6 || llObj.house === 8 || llObj.house === 12)) {
+      riskScore += 2;
+      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' sits in H' + llObj.house + ' — protect stamina, rest & routine checkups.';
+    } else if (llDig && (llDig.status === 'Debilitated' || llDig.combust)) {
+      riskScore += 1;
+      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' is ' + (llDig.combust ? 'combust' : 'debilitated') + ' — pace energy and avoid burnout.';
+    }
+    var level = riskScore >= 6 ? 'Caution (Extra Care)' : (riskScore >= 3 ? 'Moderate' : 'Mild / Preventive');
+    return {
+      riskLevel: level,
+      vitalityNote: vitalityNote,
+      primaryDosha: primaryDosha,
+      secondaryDosha: doshaSorted[1],
+      doshaPct: doshaPct,
+      preventiveTip: DOSHA_TIPS[primaryDosha],
+      concerns: concerns,
+      disclaimer: 'Traditional astrological body-tendency indicator only — NOT a medical diagnosis. For any symptom, pain, or condition, please consult a qualified doctor.'
+    };
+  }
+
   function analyze(opts) {
     var kpChart = opts.kpChart;
     var birthUtcMs = opts.birthUtcMs || Date.now();
@@ -932,6 +1128,8 @@
     var consensus = computeConsensus(kpChart, sav, dignity, yd, jaimini, bnn, nadi);
     var remedyTree = computeRemedyTree(kpChart, dignity, yd);
     var next24m = computeFutureWindows(kpChart, birthUtcMs, nowMs);
+    var personality = computePersonalityProfile(kpChart, dignity, lagnaProfile);
+    var healthProfile = computeHealthProfile(kpChart, dignity, lagnaProfile, sav);
 
     return {
       vedic: {
@@ -957,7 +1155,9 @@
       numerology: num,
       consensus: consensus,
       remedyTree: remedyTree,
-      next24m: next24m
+      next24m: next24m,
+      personality: personality,
+      healthProfile: healthProfile
     };
   }
 
@@ -970,6 +1170,8 @@
     computeBoundaryAlerts: computeBoundaryAlerts,
     computeDashaSandhi: computeDashaSandhi,
     computeVarshphal: computeVarshphal,
-    computeFutureWindows: computeFutureWindows
+    computeFutureWindows: computeFutureWindows,
+    computePersonalityProfile: computePersonalityProfile,
+    computeHealthProfile: computeHealthProfile
   };
 });

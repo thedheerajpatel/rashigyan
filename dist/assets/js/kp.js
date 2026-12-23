@@ -9,6 +9,8 @@
   var dateEl = document.getElementById('kp-date');
   var timeEl = document.getElementById('kp-time');
   var cityEl = document.getElementById('kp-city');
+  var ayanEl = document.getElementById('kp-ayanamsa');
+  var nodeEl = document.getElementById('kp-node-mode');
   var result = document.getElementById('kp-result');
   var summaryEl = document.getElementById('kp-summary');
   var planetsEl = document.getElementById('kp-planets');
@@ -21,6 +23,7 @@
   var shareBtn = document.getElementById('kp-share');
   var copiedEl = document.getElementById('kp-copied');
   var askAiEl = document.getElementById('kp-ask-ai');
+  var reportEl = document.getElementById('kp-report');
   var chartSvgEl = document.getElementById('kp-chart-svg');
   var dashaEl = document.getElementById('kp-dasha');
   var transitEl = document.getElementById('kp-transit');
@@ -31,6 +34,9 @@
   var hNumEl = document.getElementById('kph-num');
   var hResult = document.getElementById('kph-result');
   var chart = null;
+  var lastInput = null;
+  var dashaYearDays = 365.2425;
+  var sliceOffsetSec = 0;
   var E = window.KpExtra;
 
   function lordName(key) {
@@ -60,6 +66,9 @@
 
   function params() {
     var p = {};
+    var settings = J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value });
+    if (settings.ayanamsaMode !== 'newcomb') p.ayanamsa = settings.ayanamsaMode;
+    if (settings.nodeMode !== 'mean') p.nodeMode = settings.nodeMode;
     if (nameEl && nameEl.value.trim()) p.name = nameEl.value.trim();
     if (dateEl && dateEl.value) p.dob = dateEl.value;
     if (timeEl && timeEl.value) p.bt = timeEl.value;
@@ -81,8 +90,20 @@
       chip(S.moonSign, rashiName(moon.rashi)),
       chip(S.birthStar, nakName(moon.nakshatra) + ' · ' + S.pada + ' ' + moon.pada),
       chip(S.houseSystem, S.placidus)
-    ].join('');
-    summaryEl.innerHTML = who + '<div class="chip-row">' + chips + '</div>';
+    ];
+    var bd = J.kpBasicData && lastInput ? J.kpBasicData(res, lastInput) : null;
+    if (bd) {
+      chips.push(chip('Paaya', bd.paaya));
+      chips.push(chip('Sidereal Time', bd.siderealTime));
+      chips.push(chip('Janma Symbol', bd.janmaSymbol));
+      chips.push(chip('Ati-Mitra', bd.atiMitra));
+      if (bd.sunrise !== '—') chips.push(chip('Sunrise / Sunset', bd.sunrise + ' / ' + bd.sunset));
+      chips.push(chip('UTC', bd.utcIso));
+    }
+    var sliceBadge = sliceOffsetSec !== 0
+      ? '<p class="form-note" style="margin:6px 0 0"><strong>⏱ Time Slice Active:</strong> ' + (sliceOffsetSec > 0 ? '+' : '') + sliceOffsetSec + 's → ' + U.pad(lastInput.hour) + ':' + U.pad(lastInput.minute) + ':' + U.pad(lastInput.second || 0) + ' (birth input unchanged until saved)</p>'
+      : '';
+    summaryEl.innerHTML = who + '<div class="chip-row">' + chips.join('') + '</div>' + sliceBadge;
   }
 
   function renderPlanets(res) {
@@ -148,34 +169,96 @@
     if (!dashaEl || !J.kpDasha) return;
     var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
     var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
-    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - tz * 3600000;
-    var dba = J.kpDasha(moon.lon, birthMs, Date.now());
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - tz * 3600000;
+    var nowMs = Date.now();
+    var dba = J.kpDasha(moon.lon, birthMs, nowMs, dashaYearDays);
     var lblM = U.lang === 'hi' ? 'महादशा' : 'Mahadasha';
     var lblB = U.lang === 'hi' ? 'भुक्ति (अंतर्दशा)' : 'Bhukti';
     var lblA = U.lang === 'hi' ? 'अंतरा (प्रत्यंतर)' : 'Antara';
-    var thM = U.lang === 'hi' ? ['महादशा स्वामी', 'प्रारंभ', 'समाप्ति', 'स्थिति'] : (U.lang === 'hg' ? ['Mahadasha', 'Start', 'End', 'Status'] : ['Mahadasha', 'Start', 'End', 'Status']);
+    var pctM = (dba.elapsedPct && dba.elapsedPct.maha) || 0;
+    var pctB = (dba.elapsedPct && dba.elapsedPct.bhukti) || 0;
+    var pctA = (dba.elapsedPct && dba.elapsedPct.antara) || 0;
     var activeTxt = U.lang === 'hi' ? 'सक्रिय' : 'Active';
-    var html = '<div class="dba-cards">' +
-      '<div class="dba-card"><span>' + lblM + '</span><strong>' + lordName(dba.currentMaha.lord) + '</strong><small class="t-num">' + dba.currentMaha.start + ' – ' + dba.currentMaha.end + '</small></div>' +
-      '<div class="dba-card"><span>' + lblB + '</span><strong>' + lordName(dba.currentBhukti.lord) + '</strong><small class="t-num">' + dba.currentBhukti.start + ' – ' + dba.currentBhukti.end + '</small></div>' +
-      '<div class="dba-card"><span>' + lblA + '</span><strong>' + lordName(dba.currentAntara.lord) + '</strong><small class="t-num">' + dba.currentAntara.start + ' – ' + dba.currentAntara.end + '</small></div>' +
+
+    var html = '<div class="dasha-yr-bar">' +
+      '<span><strong>Year Length:</strong></span>' +
+      '<button type="button" class="ts-btn' + (dashaYearDays === 365.2425 ? ' is-active' : '') + '" data-dyr="365.2425">365.2425 d (Standard)</button>' +
+      '<button type="button" class="ts-btn' + (dashaYearDays === 365.25 ? ' is-active' : '') + '" data-dyr="365.25">365.25 d (KP Vaani / Julian)</button>' +
       '</div>';
-    html += '<div class="table-scroll" style="margin-top:14px"><table class="planet-table"><thead><tr>' +
-      thM.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
-      '</tr></thead><tbody>' +
-      dba.mahas.map(function (m) {
-        return '<tr' + (m.active ? ' class="is-active-row"' : '') + '><td><strong>' + lordName(m.lord) + '</strong></td>' +
-          '<td class="t-num">' + m.start + '</td><td class="t-num">' + m.end + '</td>' +
-          '<td>' + (m.active ? '<span class="badge badge--green">' + activeTxt + '</span>' : '—') + '</td></tr>';
+
+    html += '<div class="dba-cards">' +
+      '<div class="dba-card"><span>' + lblM + '</span><strong>' + lordName(dba.currentMaha.lord) + '</strong><small class="t-num">' + dba.currentMaha.start + ' – ' + dba.currentMaha.end + '</small><div class="dasha-prog"><i style="width:' + pctM + '%"></i></div><small class="muted">' + pctM + '% elapsed</small></div>' +
+      '<div class="dba-card"><span>' + lblB + '</span><strong>' + lordName(dba.currentBhukti.lord) + '</strong><small class="t-num">' + dba.currentBhukti.start + ' – ' + dba.currentBhukti.end + '</small><div class="dasha-prog"><i style="width:' + pctB + '%"></i></div><small class="muted">' + pctB + '% elapsed</small></div>' +
+      '<div class="dba-card"><span>' + lblA + '</span><strong>' + lordName(dba.currentAntara.lord) + '</strong><small class="t-num">' + dba.currentAntara.start + ' – ' + dba.currentAntara.end + '</small><div class="dasha-prog"><i style="width:' + pctA + '%"></i></div><small class="muted">' + pctA + '% elapsed</small></div>' +
+      '</div>';
+    if (dba.currentSookshma && dba.currentPrana) {
+      html += '<p class="form-note" style="margin:10px 0 0"><strong>Active Sookshma / Prana (IST):</strong> ' + lordName(dba.currentSookshma.lord) + ' (' + dba.currentSookshma.start + ' → ' + dba.currentSookshma.end + ') · <strong>Prana:</strong> ' + lordName(dba.currentPrana.lord) + ' (' + dba.currentPrana.start + ' → ' + dba.currentPrana.end + ')</p>';
+    }
+
+    // Interactive 5-level expandable D-B-A-S-P tree
+    var treeHint = U.lang === 'hi'
+      ? 'किसी भी दशा पंक्ति पर क्लिक करें → भुक्ति → अंतरा → सूक्ष्म → प्राण खुलेंगे।'
+      : (U.lang === 'hg' ? 'Kisi bhi row par click karein → Bhukti → Antara → Sookshma → Prana khulenge.' : 'Click any row to expand Bhukti → Antara → Sookshma → Prana (5 levels).');
+    html += '<h3 style="margin:16px 0 6px;font-size:1rem">Interactive 5-Level D-B-A-S-P Tree</h3><p class="form-note" style="margin:0 0 10px">' + treeHint + '</p>';
+    html += '<div class="dasha-tree" id="kp-dasha-tree">' +
+      dba.mahas.map(function (m, idx) {
+        return '<div class="dt-node" data-lvl="1" data-lord="' + m.lord + '" data-fs="' + m.fullStartMs + '" data-fe="' + m.endMs + '">' +
+          '<button type="button" class="dt-row' + (m.active ? ' is-active' : '') + '" data-dt-idx="' + idx + '">' +
+          '<span class="dt-chev">▸</span><strong>Maha: ' + lordName(m.lord) + '</strong>' +
+          '<span class="t-num dt-dates">' + m.start + ' → ' + m.end + '</span>' +
+          (m.active ? '<span class="badge badge--green">' + activeTxt + '</span>' : '') +
+          '</button><div class="dt-children" hidden></div></div>';
       }).join('') +
-      '</tbody></table></div>';
-    var bTitle = U.lang === 'hi' ? 'सक्रिय महादशा की 9 भुक्तियाँ (' + lordName(dba.currentMaha.lord) + ')' :
-      (U.lang === 'hg' ? 'Active Mahadasha ki 9 Bhukti (' + lordName(dba.currentMaha.lord) + ')' : '9 Bhuktis in Current Mahadasha (' + lordName(dba.currentMaha.lord) + ')');
-    html += '<h3 style="margin:18px 0 8px;font-size:1.05rem">' + bTitle + '</h3><div class="dba-bhuktis">' +
-      dba.bhuktis.map(function (b) {
-        return '<div class="dba-bhukti' + (b.active ? ' is-active' : '') + '"><strong>' + lordName(b.lord) + '</strong><span class="t-num">' + b.start + ' → ' + b.end + '</span></div>';
-      }).join('') + '</div>';
+      '</div>';
+
     dashaEl.innerHTML = html;
+
+    if (dashaEl.querySelectorAll) {
+      var yrBtns = dashaEl.querySelectorAll('[data-dyr]');
+      for (var yi = 0; yi < yrBtns.length; yi++) {
+        yrBtns[yi].addEventListener('click', function () {
+          dashaYearDays = parseFloat(this.getAttribute('data-dyr')) || 365.2425;
+          renderDasha(res, input);
+        });
+      }
+      var tree = dashaEl.querySelector('#kp-dasha-tree');
+      if (tree && J.kpSubPeriods) {
+        tree.addEventListener('click', function (ev) {
+          var row = ev.target && ev.target.closest ? ev.target.closest('.dt-row') : null;
+          if (!row) return;
+          var node = row.parentNode;
+          var childBox = node && node.querySelector ? node.querySelector('.dt-children') : null;
+          var chev = row.querySelector ? row.querySelector('.dt-chev') : null;
+          if (!childBox) return;
+          var isOpen = !childBox.hidden;
+          if (isOpen) {
+            childBox.hidden = true;
+            if (chev) chev.textContent = '▸';
+            return;
+          }
+          var lvl = parseInt(node.getAttribute('data-lvl'), 10) || 1;
+          if (!childBox.innerHTML && lvl < 5) {
+            var fs = parseFloat(node.getAttribute('data-fs'));
+            var fe = parseFloat(node.getAttribute('data-fe'));
+            var parentLord = node.getAttribute('data-lord');
+            var withTime = lvl >= 3;
+            var kids = J.kpSubPeriods(parentLord, fs, fe, birthMs, nowMs, withTime);
+            var lvlLbl = ['', 'Bhukti', 'Antara', 'Sookshma', 'Prana'][lvl] || '';
+            childBox.innerHTML = kids.map(function (k) {
+              var hasMore = lvl + 1 < 5;
+              var cls = 'dt-row dt-row--l' + (lvl + 1) + (k.active ? ' is-active' : '');
+              return '<div class="dt-node" data-lvl="' + (lvl + 1) + '" data-lord="' + k.lord + '" data-fs="' + k.fullStartMs + '" data-fe="' + k.endMs + '">' +
+                (hasMore
+                  ? '<button type="button" class="' + cls + '"><span class="dt-chev">▸</span><strong>' + lvlLbl + ': ' + lordName(k.lord) + '</strong><span class="t-num dt-dates">' + k.start + ' → ' + k.end + '</span>' + (k.active ? '<span class="badge badge--green">' + activeTxt + '</span>' : '') + '</button><div class="dt-children" hidden></div>'
+                  : '<div class="' + cls + ' is-leaf"><strong>' + lvlLbl + ': ' + lordName(k.lord) + '</strong><span class="t-num dt-dates">' + k.start + ' → ' + k.end + '</span>' + (k.active ? '<span class="badge badge--green">' + activeTxt + '</span>' : '') + '</div>') +
+                '</div>';
+            }).join('');
+          }
+          childBox.hidden = false;
+          if (chev) chev.textContent = '▾';
+        });
+      }
+    }
   }
 
   function renderTransit(res, input) {
@@ -200,7 +283,7 @@
     if (!msEl || !window.MultiSystem || !window.MultiSystem.analyze) return;
     var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
     var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
-    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - tz * 3600000;
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - tz * 3600000;
     var dba = J.kpDasha ? J.kpDasha(moon.lon, birthMs, Date.now()) : null;
     var lt = J.kpLiveTransit ? J.kpLiveTransit(res, Date.now(), dba) : null;
     var ms = window.MultiSystem.analyze({
@@ -282,17 +365,51 @@
       ? '<ul style="margin:6px 0 0;padding-left:1.2em">' + ms.hitTheory.targetedNadiRemedies.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>'
       : '<p class="muted" style="margin:0">No tight-orb friction hits on key cusps.</p>';
     var ga = res.gemstoneAudit;
+    var gemRows = ga && ga.rankings ? ga.rankings.map(function (r) {
+      var kpBadge = (typeof r.kpPureScore === 'number')
+        ? ((r.kpPureScore > 0 ? '+' : '') + r.kpPureScore + ' <small class="muted">(' + esc(r.kpPureAdvice || '') + ')</small>')
+        : '—';
+      var vCls = r.verdict.indexOf('Highly') === 0 ? 'badge--green' : (r.verdict.indexOf('Avoid') === 0 ? 'badge--red' : '');
+      return '<tr><td><strong>' + cap(r.planet) + '</strong><br><small class="muted">' + esc(r.stone) + '</small></td>' +
+        '<td class="t-num"><strong>' + r.score + '</strong></td>' +
+        '<td class="t-num">' + kpBadge + '</td>' +
+        '<td><span class="badge ' + vCls + '">' + esc(r.verdict) + '</span>' + (r.kpPureDiffReason ? '<br><small class="muted">' + esc(r.kpPureDiffReason) + '</small>' : '') + '</td></tr>';
+    }).join('') : '';
     var gemHtml = ga ? (
-      '<p style="margin:0 0 8px"><strong>#1 Safe Hybrid Pick:</strong> ' + esc(ga.topPick.stone) + ' (' + cap(ga.topPick.planet) + ', Score ' + ga.topPick.score + ') · ' + esc(ga.topPick.metal) + ' · ' + esc(ga.topPick.finger) + ' · ' + esc(ga.topPick.day) + '</p>' +
-      '<p style="margin:0 0 8px"><strong>Lagna Lord Stone:</strong> ' + esc(ga.lagnaStone.stone) + ' (' + esc(ga.lagnaStone.verdict) + ')</p>' +
-      '<p style="margin:0"><strong>Avoid (Pacify Only):</strong> ' + (ga.avoid.length ? ga.avoid.map(function (a) { return esc(a.stone) + ' (' + cap(a.planet) + ')'; }).join(', ') : 'None') + '</p>'
+      '<p style="margin:0 0 6px"><strong>#1 Safe Hybrid Pick:</strong> ' + esc(ga.topPick.stone) + ' (' + cap(ga.topPick.planet) + ', Score ' + ga.topPick.score + ') · ' + esc(ga.topPick.metal) + ' · ' + esc(ga.topPick.finger) + ' · ' + esc(ga.topPick.day) + '</p>' +
+      '<p style="margin:0 0 6px"><strong>Lagna Lord Stone:</strong> ' + esc(ga.lagnaStone.stone) + ' (' + esc(ga.lagnaStone.verdict) + ')</p>' +
+      '<p style="margin:0 0 10px"><strong>Avoid (Pacify Only):</strong> ' + (ga.avoid.length ? ga.avoid.map(function (a) { return esc(a.stone) + ' (' + cap(a.planet) + ')'; }).join(', ') : 'None') + '</p>' +
+      '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet / Stone</th><th>Safe Hybrid</th><th>KP Star+Sub (KP Vaani)</th><th>Verdict & Why Different</th></tr></thead><tbody>' + gemRows + '</tbody></table></div>'
     ) : '';
+    var per = ms.personality;
+    var perHtml = per ? (
+      '<p style="margin:0 0 8px"><strong>' + esc(per.dominantEnergy) + '</strong> — ' + esc(per.summary) + '</p>' +
+      '<p style="margin:0 0 6px"><strong>Strengths:</strong> ' + esc(per.strengths.join(' · ')) + '</p>' +
+      '<p style="margin:0 0 6px"><strong>Watch-outs:</strong> ' + esc(per.watchOuts.join(' · ')) + '</p>' +
+      '<p style="margin:0 0 4px"><strong>Communication:</strong> ' + esc(per.communication) + '</p>' +
+      '<p style="margin:0 0 4px"><strong>Relationships:</strong> ' + esc(per.relationship) + '</p>' +
+      '<p style="margin:0"><strong>Work Style:</strong> ' + esc(per.workStyle) + '</p>'
+    ) : '<p class="muted">Unavailable</p>';
+    var hp = ms.healthProfile;
+    var hpHtml = hp ? (
+      '<p style="margin:0 0 8px"><span class="badge ' + (hp.riskLevel.indexOf('Caution') === 0 ? 'badge--red' : (hp.riskLevel === 'Moderate' ? '' : 'badge--green')) + '">' + esc(hp.riskLevel) + '</span> · <strong>Dosha:</strong> ' + esc(hp.primaryDosha) + ' ' + hp.doshaPct[hp.primaryDosha] + '% / ' + esc(hp.secondaryDosha) + ' ' + hp.doshaPct[hp.secondaryDosha] + '%</p>' +
+      '<p style="margin:0 0 8px">' + esc(hp.vitalityNote) + '</p>' +
+      '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>House / Sign</th><th>Body Area</th><th>Traditional Tendencies</th><th>Planets</th></tr></thead><tbody>' +
+      hp.concerns.map(function (c) {
+        return '<tr><td><strong>' + esc(c.role) + '</strong><br><small>' + esc(c.sign) + ' · Sub ' + esc(c.subLord) + ' · SAV ' + c.sav + '</small></td><td>' + esc(c.bodyArea) + '</td><td>' + esc(c.tendencies) + '</td><td>' + esc(c.planets.join(', ') || '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p style="margin:8px 0 4px"><strong>Preventive Routine (' + esc(hp.primaryDosha) + '):</strong> ' + esc(hp.preventiveTip) + '</p>' +
+      '<p class="form-note" style="margin:4px 0 0">' + esc(hp.disclaimer) + '</p>'
+    ) : '<p class="muted">Unavailable</p>';
     var jaim = ms.jaimini;
     var num = ms.numerology;
 
     msEl.innerHTML =
       '<div class="card ms-sec"><h2>Multi-System Consensus (4/4 Agreement)</h2>' + barsHtml +
       '<div class="chip-row" style="margin-top:12px">' + chips.join('') + '</div>' + alertHtml + '</div>' +
+      '<div class="grid grid--2" style="margin-top:14px">' +
+      '<div class="card"><h2>Nature & Behaviour Profile</h2>' + perHtml + '</div>' +
+      '<div class="card"><h2>Health & Disease Tendencies</h2>' + hpHtml + '</div></div>' +
       '<div class="card ms-sec"><h2>Ashtakavarga SAV (' + sav.total + ' Bindus)</h2>' + savGrid +
       '<p class="form-note">Strong (≥30): ' + (sav.strongHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + ' · Weak (≤24): ' + (sav.weakHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + '</p></div>' +
       '<div class="card ms-sec"><h2>Nakshatra Nadi Coordination (50% Promise + 50% Dasha)</h2>' +
@@ -310,32 +427,67 @@
       '</div></div>' +
       '<div class="grid grid--2" style="margin-top:14px">' +
       '<div class="card"><h3>Nadi Hit Theory Remedies</h3>' + hitRem + '</div>' +
-      '<div class="card"><h3>Hybrid Gemstone Safety Audit</h3>' + gemHtml + '</div></div>';
+      '<div class="card"><h3>Hybrid Gemstone vs KP Vaani Score Audit</h3>' + gemHtml + '</div></div>';
   }
+
+  function applyOffset(input, offsetSec) {
+    if (!offsetSec) return input;
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - tz * 3600000 + offsetSec * 1000;
+    var shifted = new Date(utcMs + tz * 3600000);
+    return {
+      year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate(),
+      hour: shifted.getUTCHours(), minute: shifted.getUTCMinutes(), second: shifted.getUTCSeconds(),
+      tzOffset: tz, lat: input.lat, lon: input.lon
+    };
+  }
+
+  function renderAllFromInput(input, opts, doSave) {
+    var effInput = applyOffset(input, sliceOffsetSec);
+    var res = J.kpChart(effInput, opts);
+    var rp = J.kpRuling(effInput, opts);
+    chart = res;
+    lastInput = effInput;
+    renderSummary(res);
+    if (chartSvgEl && E && E.renderChartSwitcher) E.renderChartSwitcher(chartSvgEl, res, U.lang);
+    else if (chartSvgEl && E && E.northChartSvg) chartSvgEl.innerHTML = E.northChartSvg(res, U.lang);
+    renderPlanets(res);
+    renderCusps(res);
+    renderRuling(rp);
+    renderSig(houseSel ? (+houseSel.value || 1) : 1);
+    renderDasha(res, effInput);
+    renderTransit(res, effInput);
+    renderMultiSystem(res, effInput);
+    if (doSave) {
+      var tsBar = document.getElementById('kp-timeslice');
+      if (tsBar && !tsBar.dataset.bound) {
+        tsBar.dataset.bound = '1';
+        tsBar.addEventListener('click', function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest('[data-ts]') : null;
+          if (!b || !baseInputRef) return;
+          var val = b.getAttribute('data-ts');
+          sliceOffsetSec = val === '0' ? 0 : (sliceOffsetSec + parseInt(val, 10));
+          renderAllFromInput(baseInputRef, opts, false);
+        });
+      }
+    }
+  }
+  var baseInputRef = null;
 
   function run(scroll) {
     var dt = U.parseIso(dateEl && dateEl.value);
     var tm = U.parseTime(timeEl && timeEl.value);
     if (!dt || !tm) { alert(S.alertDateTime); return; }
+    var opts = J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value });
     U.resolvePlace(cityEl, dateEl.value, timeEl.value, function (place) {
       try {
+        sliceOffsetSec = 0;
         var input = {
-          year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1],
+          year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], second: tm[2],
           tzOffset: place.tzOffset, lat: place.lat, lon: place.lon
         };
-        var res = J.kpChart(input);
-        var rp = J.kpRuling(input);
-        chart = res;
-        renderSummary(res);
-        if (chartSvgEl && E && E.renderChartSwitcher) E.renderChartSwitcher(chartSvgEl, res, U.lang);
-        else if (chartSvgEl && E && E.northChartSvg) chartSvgEl.innerHTML = E.northChartSvg(res, U.lang);
-        renderPlanets(res);
-        renderCusps(res);
-        renderRuling(rp);
-        renderSig(houseSel ? (+houseSel.value || 1) : 1);
-        renderDasha(res, input);
-        renderTransit(res, input);
-        renderMultiSystem(res, input);
+        baseInputRef = input;
+        renderAllFromInput(input, opts, true);
         if (result) result.hidden = false;
         U.setUrl('/kp/', params());
         if (E && E.SavedCharts) {
@@ -343,15 +495,16 @@
             name: nameEl ? nameEl.value.trim() : '',
             dob: dateEl.value, bt: timeEl.value,
             city: cityEl ? cityEl.value.trim() : 'Delhi',
-            lat: place.lat, lon: place.lon, tz: place.tz
+            lat: place.lat, lon: place.lon, tz: place.tz, ayanamsaMode: opts.ayanamsaMode, nodeMode: opts.nodeMode
           });
           E.SavedCharts.render(savedEl, loadSaved, U.lang);
         }
-        if (askAiEl) {
+        if (askAiEl || reportEl) {
           var bp = params();
           bp.mode = 'birth';
-          if (place.lat && place.lon) { bp.lat = place.lat; bp.lon = place.lon; if (place.tz) bp.tz = place.tz; }
-          askAiEl.href = U.url('/kp-chat/', bp);
+          if (isFinite(place.lat) && isFinite(place.lon)) { bp.lat = place.lat; bp.lon = place.lon; if (place.tz) bp.tz = place.tz; }
+          if (askAiEl) askAiEl.href = U.url('/kp-chat/', bp);
+          if (reportEl) { bp.report = '1'; reportEl.href = U.url('/kp-chat/', bp); }
         }
         if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
@@ -411,12 +564,21 @@
 
   function loadSaved(item) {
     if (!item) return;
+    var settings = J.kpSettings(item);
+    if (ayanEl) ayanEl.value = settings.ayanamsaMode;
+    if (nodeEl) nodeEl.value = settings.nodeMode;
     if (nameEl) nameEl.value = item.name || '';
     if (dateEl) dateEl.value = item.dob || '';
     if (timeEl) timeEl.value = item.bt || '10:00';
     if (cityEl) {
       cityEl.value = item.city || 'Delhi';
-      if (item.lat && item.lon && cityEl.dataset) {
+      if (cityEl.dataset) {
+        delete cityEl.dataset.placeLabel;
+        delete cityEl.dataset.lat;
+        delete cityEl.dataset.lon;
+        delete cityEl.dataset.tz;
+      }
+      if (item.lat != null && item.lon != null && isFinite(item.lat) && isFinite(item.lon) && cityEl.dataset) {
         cityEl.dataset.placeLabel = item.city;
         cityEl.dataset.lat = String(item.lat);
         cityEl.dataset.lon = String(item.lon);
@@ -452,6 +614,15 @@
 
   // URL से पूर्व-भरण: कुंडली (dob, bt, city, name) और होररी (h)
   var qDob = U.param('dob'), qBt = U.param('bt'), qCity = U.param('city'), qName = U.param('name'), qH = U.param('h');
+  var querySettings = J.kpSettings({ ayanamsaMode: U.param('ayanamsa'), nodeMode: U.param('nodeMode') });
+  if (ayanEl) ayanEl.value = querySettings.ayanamsaMode;
+  if (nodeEl) nodeEl.value = querySettings.nodeMode;
+  if (cityEl && cityEl.dataset && U.param('lat') !== '' && U.param('lat') != null && U.param('lon') !== '' && U.param('lon') != null) {
+    cityEl.dataset.placeLabel = qCity || cityEl.value;
+    cityEl.dataset.lat = U.param('lat');
+    cityEl.dataset.lon = U.param('lon');
+    if (U.param('tz')) cityEl.dataset.tz = U.param('tz');
+  }
   if (qDob && dateEl) dateEl.value = qDob;
   if (qBt && timeEl) timeEl.value = qBt;
   if (qCity && cityEl) cityEl.value = qCity;

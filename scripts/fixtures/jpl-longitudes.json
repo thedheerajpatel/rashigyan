@@ -1,0 +1,124 @@
+{
+  "source": "NASA/JPL Horizons",
+  "retrieved": "2026-12-23",
+  "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+  "query": {
+    "EPHEM_TYPE": "OBSERVER",
+    "CENTER": "500@399",
+    "QUANTITIES": "31",
+    "APPARENT": "AIRLESS",
+    "TIME_TYPE": "UT",
+    "TLIST": "2451545,2460409.25,2461397",
+    "CSV_FORMAT": "YES",
+    "ANG_FORMAT": "DEG",
+    "EXTRA_PREC": "YES"
+  },
+  "frame": "Geocentric apparent IAU76/80 ecliptic-of-date longitude, degrees; UT/UTC; no refraction. Model/frame differences allowed by fixed 0.01-degree regression tolerance, not an accuracy guarantee.",
+  "samples": [
+    {
+      "body": "sun",
+      "jd": 2451545,
+      "longitude": 280.3689092
+    },
+    {
+      "body": "sun",
+      "jd": 2460409.25,
+      "longitude": 19.3861885
+    },
+    {
+      "body": "sun",
+      "jd": 2461397,
+      "longitude": 270.6431653
+    },
+    {
+      "body": "moon",
+      "jd": 2451545,
+      "longitude": 223.323786
+    },
+    {
+      "body": "moon",
+      "jd": 2460409.25,
+      "longitude": 19.1832147
+    },
+    {
+      "body": "moon",
+      "jd": 2461397,
+      "longitude": 68.4531274
+    },
+    {
+      "body": "mercury",
+      "jd": 2451545,
+      "longitude": 271.8892699
+    },
+    {
+      "body": "mercury",
+      "jd": 2460409.25,
+      "longitude": 24.8070865
+    },
+    {
+      "body": "mercury",
+      "jd": 2461397,
+      "longitude": 264.8771527
+    },
+    {
+      "body": "venus",
+      "jd": 2451545,
+      "longitude": 241.5657794
+    },
+    {
+      "body": "venus",
+      "jd": 2460409.25,
+      "longitude": 4.427195
+    },
+    {
+      "body": "venus",
+      "jd": 2461397,
+      "longitude": 224.373419
+    },
+    {
+      "body": "mars",
+      "jd": 2451545,
+      "longitude": 327.9632921
+    },
+    {
+      "body": "mars",
+      "jd": 2460409.25,
+      "longitude": 343.0401557
+    },
+    {
+      "body": "mars",
+      "jd": 2461397,
+      "longitude": 158.3127495
+    },
+    {
+      "body": "jupiter",
+      "jd": 2451545,
+      "longitude": 25.2530685
+    },
+    {
+      "body": "jupiter",
+      "jd": 2460409.25,
+      "longitude": 49.042528
+    },
+    {
+      "body": "jupiter",
+      "jd": 2461397,
+      "longitude": 146.8781274
+    },
+    {
+      "body": "saturn",
+      "jd": 2451545,
+      "longitude": 40.3956366
+    },
+    {
+      "body": "saturn",
+      "jd": 2460409.25,
+      "longitude": 344.4536677
+    },
+    {
+      "body": "saturn",
+      "jd": 2461397,
+      "longitude": 8.0522757
+    }
+  ]
+}

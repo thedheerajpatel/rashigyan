@@ -6,7 +6,7 @@
   var T = window.TOOLS_I18N || {};
   var I = T[lang] || T.hi || {};
   var K = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.hi)) || {};
-  var PREFIX = { hi: '', en: '/en', hg: '/hinglish' }[lang] || '';
+  var PREFIX = { hi: '', en: '/en', hg: '/hinglish', or: '/or', mr: '/mr', gu: '/gu', bn: '/bn' }[lang] || '';
   var loc = typeof location !== 'undefined' ? location : { pathname: '/', search: '', origin: 'https://dheerajastroguru.pages.dev' };
   var path = loc.pathname || '/';
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';
@@ -58,13 +58,27 @@
   }
 
   function resolvePlace(inputEl, dateStr, timeStr, cb) {
+    function showPlaceError() {
+        var messages = {
+          hi: 'शहर सूची से चुनें और तारीख/समय जाँचें। टाइमज़ोन या दोहराए/छूटे स्थानीय समय की पुष्टि नहीं हुई।',
+          en: 'Select a city from the suggestions and check date/time. Timezone or repeated/skipped local time could not be verified.',
+          hg: 'City suggestions se chunein aur date/time check karein. Timezone ya repeated/skipped local time verify nahi hua.',
+          or: 'ତାଲିକାରୁ ସହର ବାଛନ୍ତୁ ଏବଂ ତାରିଖ ଓ ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ। ସମୟ ମଣ୍ଡଳ ନିଶ୍ଚିତ ହୋଇନାହିଁ।',
+          mr: 'यादीतून शहर निवडा आणि तारीख व वेळ तपासा. वेळ क्षेत्र किंवा स्थानिक वेळ निश्चित करता आली नाही.',
+          gu: 'યાદીમાંથી શહેર પસંદ કરો અને તારીખ તથા સમય તપાસો. સમય ક્ષેત્ર અથવા સ્થાનિક સમયની ખાતરી થઈ નથી.',
+          bn: 'তালিকা থেকে শহর বাছুন এবং তারিখ ও সময় যাচাই করুন। সময় অঞ্চল বা স্থানীয় সময় নিশ্চিত করা যায়নি।'
+        };
+        if (typeof alert === 'function') alert(messages[lang] || messages.en);
+    }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
-      window.PlacePicker.resolveCb(inputEl, dateStr, timeStr, cb);
+      window.PlacePicker.resolveCb(inputEl, dateStr, timeStr, function (place, error) {
+        if (error === 'stale') return;
+        if (!place) { showPlaceError(); return; }
+        cb(place);
+      });
       return;
     }
-    var val = inputEl ? String(inputEl.value || '').trim() : '';
-    var c = cityCoords(val);
-    cb({ label: val, lat: c[0], lon: c[1], tz: 'Asia/Kolkata', tzOffset: 5.5 });
+    showPlaceError();
   }
 
   function fmt(str, vars) {
@@ -89,13 +103,12 @@
     return { y: y, m: mo, d: d };
   }
 
-  // घंटा-मिनट "HH:MM" / "H:MM" → [h, m]
   function parseTime(v) {
-    var m = /^(\d{1,2}):(\d{2})/.exec(String(v || '').trim());
+    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(v || '').trim());
     if (!m) return null;
-    var h = +m[1], mi = +m[2];
-    if (h > 23 || mi > 59) return null;
-    return [h, mi];
+    var h = +m[1], mi = +m[2], second = +(m[3] || 0);
+    if (h > 23 || mi > 59 || second > 59) return null;
+    return [h, mi, second];
   }
 
   // किसी क्षण (Date/JD-से-बना Date) की IST तिथि "18 दिसम्बर 2026"

@@ -33,7 +33,7 @@
     if (!d || !t) { cb(null); return; }
     var cityEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById(prefix + '-city') : null;
     U.resolvePlace(cityEl || { value: val(prefix + '-city') }, dateStr, timeStr, function (place) {
-      var input = { year: d.y, month: d.m, day: d.d, hour: t[0], minute: t[1], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+      var input = { year: d.y, month: d.m, day: d.d, hour: t[0], minute: t[1], second: t[2], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
       var chart = A.compute(input);
       var all = A.computeAll(input);
       var num = J.numerology ? J.numerology({ name: val(prefix + '-name'), year: d.y, month: d.m, day: d.d }) : null;

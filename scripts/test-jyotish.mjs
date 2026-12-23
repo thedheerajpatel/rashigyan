@@ -22,8 +22,8 @@ const DELHI = { lat: 28.6139, lon: 77.209 };
 console.log('पंचांग इंजन:');
 {
   const p = J.panchang({ year: 2026, month: 12, day: 18, tzOffset: 5.5, ...DELHI });
-  check('2026-12-18 दिल्ली सूर्योदय 07:14', p.sunrise === '07:14', p.sunrise);
-  check('2026-12-18 दिल्ली सूर्यास्त 17:48', p.sunset === '17:48', p.sunset);
+  check('2026-12-18 दिल्ली सूर्योदय 07:08', p.sunrise === '07:08', p.sunrise);
+  check('2026-12-18 दिल्ली सूर्यास्त 17:28', p.sunset === '17:28', p.sunset);
   check('शुक्रवार (weekday 5)', p.weekday === 5, String(p.weekday));
   check('शुक्ल नवमी तिथि', p.tithi.index === 8 && p.tithi.paksha === 0 && p.tithi.nameIdx === 8 && p.tithi.number === 9, JSON.stringify(p.tithi));
   check('नवमी समाप्ति 23:15 (VSOP87+ELP)', p.tithi.endLabel === '23:15' && p.tithi.endNext === false, JSON.stringify(p.tithi));
@@ -32,9 +32,9 @@ console.log('पंचांग इंजन:');
   check('व्यतीपात योग (16)', p.yoga.index === 16 && p.yoga.key === 'Vyatipata', JSON.stringify(p.yoga));
   check('बालव करण', p.karana.nameIdx === 2 && p.karana.key === 'Balava', JSON.stringify(p.karana));
   check('चन्द्र राशि मीन (11), सूर्य राशि धनु (8)', p.moonRashi === 11 && p.sunRashi === 8, `${p.moonRashi}/${p.sunRashi}`);
-  check('राहु काल 4थे भाग में (शुक्रवार ~11:12–12:31)', /^1[01]:\d\d$/.test(p.rahu.startLabel) && /^12:\d\d$/.test(p.rahu.endLabel), `${p.rahu.startLabel}–${p.rahu.endLabel}`);
+  check('राहु काल 4थे भाग में (शुक्रवार ~11:00–12:18)', /^1[01]:\d\d$/.test(p.rahu.startLabel) && /^12:\d\d$/.test(p.rahu.endLabel), `${p.rahu.startLabel}–${p.rahu.endLabel}`);
   check('अभिजित मुहूर्त लेबल', /^\d\d:\d\d$/.test(p.abhijit.startLabel) && /^\d\d:\d\d$/.test(p.abhijit.endLabel), JSON.stringify(p.abhijit));
-  check('चौघड़िया 8 खंड, पहला 07:14 से, आख़िरी 17:48 तक', p.choghadiya.length === 8 && p.choghadiya[0].start === '07:14' && p.choghadiya[7].end === '17:48', `${p.choghadiya[0].start}–${p.choghadiya[7].end}`);
+  check('चौघड़िया 8 खंड, पहला 07:08 से, आख़िरी 17:28 तक', p.choghadiya.length === 8 && p.choghadiya[0].start === '07:08' && p.choghadiya[7].end === '17:28', `${p.choghadiya[0].start}–${p.choghadiya[7].end}`);
   const goodKeys = new Set(['Labh', 'Amrit', 'Shubh']);
   check('चौघड़िया good फ़्लैग सही', p.choghadiya.every(c => c.good === goodKeys.has(c.key)), p.choghadiya.map(c => c.key + ':' + c.good).join(','));
   check('चौघड़िया क्रम शुक्रवार: चल से शुरू', p.choghadiya[0].key === 'Chal' && p.choghadiya[1].key === 'Labh', p.choghadiya.map(c => c.key).join(' '));
@@ -113,7 +113,7 @@ console.log('\nKP ज्योतिष इंजन:');
 {
   const jd0 = A.toJulian(new Date(Date.UTC(2000, 0, 1, 0, 0, 0)));
   const kp0 = J.kpAyanamsa(jd0), lah0 = A.ayanamsa(jd0);
-  check('KP अयनांश = लाहिड़ी − 5°48′40″ (J2000 ≈ 23.756°)', Math.abs((lah0 - kp0) - 5.8111 / 60) < 1e-9 && Math.abs(kp0 - 23.7561) < 0.002, kp0.toFixed(5));
+  check('KP-Newcomb public convention (J2000 epoch and annual precession)', Math.abs(kp0 - (23.760544965978113 - 0.5 / 365.25 * 50.29474398021602 / 3600)) < 1e-12, kp0.toFixed(9));
   check('KP अयनांश Swiss Ephemeris KP से 0.005° के भीतर (J2000)', Math.abs(kp0 - 23.760221) < 0.005, (kp0 - 23.760221).toFixed(5));
 
   const L0 = J.kpLords(0), Lb = J.kpLords(13.333333), L5 = J.kpLords(40);
@@ -214,7 +214,7 @@ function runClient({ lang, pathname, search = '', pageScript, els, redirect = ''
   const loc = { pathname, search, origin: 'https://dheerajastroguru.pages.dev' };
   const hist = { replaceState: (s, t, u) => historyUrls.push(u) };
   const nav = { clipboard: { writeText: () => Promise.resolve() } };
-  const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.common, pageScript].join('\n;\n');
+  const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.places, SRC.common, pageScript].join('\n;\n');
   new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', 'module', 'exports', code)(
     win, win, doc, loc, m => alerts.push(String(m)), hist, nav, setTimeout, undefined, undefined
   );
@@ -244,12 +244,12 @@ for (const { lang, prefix } of LANGS) {
       check('कोई alert नहीं', alerts.length === 0, alerts.join(' | '));
       check('परिणाम दिखा व तारीख़ URL से', isHidden(els['panchang-result']) && els['pc-date'].value === '2026-12-18', els['pc-date'].value);
       const stats = els['pc-stats'].innerHTML, core = els['pc-core'].innerHTML, kaal = els['pc-kaal'].innerHTML, chog = els['pc-choghadiya'].innerHTML;
-      check('सार में 5 stat, 07:14 व 17:48', (stats.match(/class="stat"/g) || []).length === 5 && stats.includes('07:14') && stats.includes('17:48'));
+      check('सार में 5 stat, 07:08 व 17:28', (stats.match(/class="stat"/g) || []).length === 5 && stats.includes('07:08') && stats.includes('17:28'));
       check('सार में चुनी भाषा के लेबल', stats.includes(P.sunrise) && stats.includes(P.sunRashi) && stats.includes(K.rashis[11]) && stats.includes(K.rashis[8]), stats.slice(0, 120));
       check('मुख्य तालिका 4 पंक्तियाँ (तिथि/नक्षत्र/योग/करण)', (core.match(/<tr>/g) || []).length === 4, String((core.match(/<tr>/g) || []).length));
       check('तिथि नवमी व नक्षत्र उत्तरा भाद्रपद स्थानीय नाम में', core.includes(K.nakshatras[25]) && core.includes('23:15') && core.includes('16:10'), core.slice(0, 160));
       check('राहु/यम/गुलिक/अभिजित 4 पंक्तियाँ, अभिजित gold', (kaal.match(/class="time-row[ "]/g) || []).length === 4 && (kaal.match(/time-row--gold/g) || []).length === 1, String((kaal.match(/class="time-row[ "]/g) || []).length));
-      check('काल खंड HH:MM में (दशमलव घंटे नहीं), राहु 11:12–12:31', (kaal.match(/\d{2}:\d{2} – \d{2}:\d{2}/g) || []).length === 4 && kaal.includes('11:12 – 12:31') && !/\d\.\d{6}/.test(kaal));
+      check('काल खंड HH:MM में (दशमलव घंटे नहीं), राहु 11:00–12:18', (kaal.match(/\d{2}:\d{2} – \d{2}:\d{2}/g) || []).length === 4 && kaal.includes('11:00 – 12:18') && !/\d\.\d{6}/.test(kaal));
       check('चौघड़िया 8 कार्ड, 3 शुभ 5 अशुभ', (chog.match(/class="chog /g) || []).length === 8 && (chog.match(/chog--good/g) || []).length === 3 && (chog.match(/chog--bad/g) || []).length === 5, `${(chog.match(/chog--good/g) || []).length}/${(chog.match(/chog--bad/g) || []).length}`);
       check('चौघड़िया नाम स्थानीय भाषा में', chog.includes(TI[lang].chog.Amrit) && chog.includes(TI[lang].chog.Kaal));
       check('कोई undefined/NaN नहीं', noUndef(stats + core + kaal + chog));
@@ -421,6 +421,50 @@ for (const { lang, prefix } of LANGS) {
   }
 }
 
+{
+  const els = Object.fromEntries(['kp-form', 'kp-name', 'kp-date', 'kp-time', 'kp-city', 'kp-result', 'kp-summary',
+    'kp-planets', 'kp-cusps', 'kp-cusp-note', 'kp-rp-chips', 'kp-rp-roles', 'kp-house', 'kp-sig', 'kp-dasha', 'kp-report', 'kp-ask-ai', 'kp-ayanamsa', 'kp-node-mode']
+    .map(id => [id, mkEl(id)]));
+  const { win, historyUrls, alerts } = runClient({ lang: 'en', pathname: '/en/kp/', pageScript: SRC.kp, els });
+  els['kp-date'].value = '2000-02-03';
+  els['kp-time'].value = '09:12:47';
+  els['kp-city'].value = 'Delhi';
+  let chartInput, dashaEpoch;
+  const kpChart = win.Jyotish.kpChart, kpDasha = win.Jyotish.kpDasha;
+  win.Jyotish.kpChart = (input, opts) => { chartInput = input; return kpChart(input, opts); };
+  win.Jyotish.kpDasha = (moon, epoch, now) => { dashaEpoch = epoch; return kpDasha(moon, epoch, now); };
+  els['kp-form']._handlers.submit({ preventDefault() {} });
+  check('KP seconds reach chart, dasha epoch and URL', alerts.length === 0 && chartInput.second === 47 &&
+    dashaEpoch === Date.parse('2000-02-03T03:42:47.000Z') && new URL(historyUrls.at(-1)).searchParams.get('bt') === '09:12:47');
+  els['kp-ayanamsa'].value = 'old';
+  els['kp-node-mode'].value = 'true';
+  win.ToolsUI.resolvePlace = (element, date, time, callback) => callback({ lat: 0, lon: 0, tz: 'UTC', tzOffset: 0 });
+  els['kp-form']._handlers.submit({ preventDefault() {} });
+  const reportUrl = new URL(els['kp-report'].href, 'https://dheerajastroguru.pages.dev');
+  const aiUrl = new URL(els['kp-ask-ai'].href, 'https://dheerajastroguru.pages.dev');
+  check('KP report handoff preserves seconds, settings and zero coordinates', reportUrl.pathname === '/en/kp-chat/' && reportUrl.searchParams.get('report') === '1' && reportUrl.searchParams.get('bt') === '09:12:47' && reportUrl.searchParams.get('ayanamsa') === 'old' && reportUrl.searchParams.get('nodeMode') === 'true' && reportUrl.searchParams.get('lat') === '0' && reportUrl.searchParams.get('lon') === '0' && reportUrl.searchParams.get('tz') === 'UTC' && !aiUrl.searchParams.has('report'));
+}
+{
+  const ids = ['milan-form', 'milan-result', 'ml-score', 'ml-kootas', 'ml-mangal', 'ml-notes'];
+  for (const prefix of ['b', 'g']) for (const field of ['date', 'time', 'city', 'name']) ids.push('ml-' + prefix + '-' + field);
+  const els = Object.fromEntries(ids.map(id => [id, mkEl(id)]));
+  for (const prefix of ['b', 'g']) {
+    els['ml-' + prefix + '-date'].value = '2000-02-03';
+    els['ml-' + prefix + '-time'].value = prefix === 'b' ? '09:12:47' : '09:12:13';
+    els['ml-' + prefix + '-city'].value = 'Delhi';
+  }
+  const { historyUrls, alerts } = runClient({ lang: 'en', pathname: '/en/milan/', pageScript: SRC.milan, els });
+  const compute = A.compute, computeAll = A.computeAll, seconds = [];
+  try {
+    A.compute = input => { seconds.push(input.second); return compute(input); };
+    A.computeAll = input => { seconds.push(input.second); return computeAll(input); };
+    els['milan-form']._handlers.submit({ preventDefault() {} });
+  } finally { A.compute = compute; A.computeAll = computeAll; }
+  const params = new URL(historyUrls.at(-1)).searchParams;
+  check('Matching seconds reach both calculation APIs and share URL', alerts.length === 0 &&
+    JSON.stringify(seconds) === '[47,47,13,13]' && params.get('bt') === '09:12:47' && params.get('gt') === '09:12:13');
+}
+
 /* ---- क्वेरी-आधारित ऑटो-रन व डिफ़ॉल्ट (आज) ---- */
 console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:');
 {
@@ -571,7 +615,7 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
       createTextNode: t => ({ textContent: String(t) }),
       execCommand: () => false
     };
-    const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
+    const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.places, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
     new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', 'module', 'exports', code)(
       win, win, doc, { pathname: '/hinglish/kp-chat/', search: '?mode=horary&h=108&city=Delhi', origin: 'https://dheerajastroguru.pages.dev' },
       m => chatAlerts.push(String(m)), { replaceState: (s, t, u) => chatHist.push(u) }, { clipboard: { writeText: () => Promise.resolve() } }, setTimeout, undefined, undefined
@@ -593,7 +637,7 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   const aNew = J.kpAyanamsa(jd0, 'newcomb');
   const aOld = J.kpAyanamsa(jd0, 'old');
   const aStr = J.kpAyanamsa(jd0, 'straight');
-  check('KP Ayanamsa modes (newcomb / old / straight) भिन्न व सटीक', Math.abs(aNew - aOld - 0.0155) < 1e-6 && aStr > 23 && aStr < 24.5 && aStr !== aNew, `${aNew.toFixed(4)}/${aOld.toFixed(4)}/${aStr.toFixed(4)}`);
+  check('KP Ayanamsa modes: Newcomb independent; old/straight preserved', Math.abs(aOld - (A.ayanamsa(jd0) - 5.8111 / 60 - 0.0155)) < 1e-12 && aNew !== aOld && aStr > 23 && aStr < 24.5 && aStr !== aNew, `${aNew.toFixed(4)}/${aOld.toFixed(4)}/${aStr.toFixed(4)}`);
 
   const pIn = { year: 1988, month: 11, day: 14, hour: 16, minute: 22, tzOffset: 5.5, lat: 21.74, lon: 84.08 };
   const cMean = J.kpChart(pIn, { ayanamsaMode: 'newcomb', nodeMode: 'mean' });
@@ -703,7 +747,7 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
   };
   const bWin = { Astro: A, Jyotish: J, MultiSystem: MS, localStorage: { getItem: () => null, setItem() {} } };
   const bDoc = { body: { getAttribute: k => (k === 'data-lang' ? 'hg' : null) }, getElementById: id => bEls[id] || null, querySelectorAll: () => [], createElement: t => ({ tagName: t, children: [], appendChild(c) { this.children.push(c); } }), createTextNode: t => ({ textContent: String(t) }) };
-  const bCode = [SRC.kundliI18n, SRC.toolsI18n, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
+  const bCode = [SRC.kundliI18n, SRC.toolsI18n, SRC.places, SRC.common, SRC.kpChatI18n, SRC.kpChat].join('\n;\n');
   new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', bCode)(
     bWin, bWin, bDoc, { pathname: '/hinglish/kp-chat/', search: '?mode=birth&dob=1988-11-14&bt=16:22&city=Delhi', origin: 'https://dheerajastroguru.pages.dev' },
     m => bAlerts.push(String(m)), { replaceState() {} }, { clipboard: { writeText: async () => {} } }, setTimeout
@@ -834,6 +878,55 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
   new Function('module', 'exports', fs.readFileSync(path.join(ROOT, 'assets/js/vastu.js'), 'utf8'))(vastuMod, vastuMod.exports);
   const vRes = vastuMod.exports.evaluate({ entrance: 'E', kitchen: 'SE', bedroom: 'SW', pooja: 'NE', locker: 'N', desk: 'E', toilet: 'NW' });
   check('VastuEngine evaluate: ideal layout => 100/100', vRes && vRes.score === 100 && vRes.tier === 'best');
+}
+
+{
+  const settings = J.kpSettings({ ayanamsaMode: 'invalid', nodeMode: 'invalid' });
+  check('KP settings allowlist defaults', settings.ayanamsaMode === 'newcomb' && settings.nodeMode === 'mean' && !!settings.calculationRevision);
+  const input = { year: 2000, month: 1, day: 1, hour: 12, minute: 0, second: 31, tzOffset: 0, lat: 20, lon: 10 };
+  const jd = A.toJulian(new Date(Date.UTC(2000, 0, 1, 12, 0, 31)));
+  for (const ayanamsaMode of ['newcomb', 'old', 'straight']) {
+    const options = { ayanamsaMode, nodeMode: 'true' };
+    const ruling = J.kpRuling(input, options);
+    const ayanamsa = J.kpAyanamsa(jd, ayanamsaMode);
+    const norm = angle => (angle % 360 + 360) % 360;
+    const moon = J.kpLords(norm(A.moonTropical(jd) - ayanamsa));
+    const asc = J.kpLords(norm(A.ascendantTropical(jd, input.lat, input.lon) - ayanamsa));
+    const sameLords = (actual, expected) => ['rashi', 'nakshatra', 'pada', 'starLord', 'subLord', 'subSubLord'].every(key => actual[key] === expected[key]) && Math.abs(actual.degInSign - expected.degInSign) < 1e-10;
+    check('Ruling Planets use selected ayanamsa: ' + ayanamsaMode, sameLords(ruling.moon, moon) && sameLords(ruling.asc, asc));
+    const horary = J.kpHoraryChart(108, input, options);
+    const natal = J.kpChart(input, options);
+    check('Horary preserves ayanamsa/node and ruling: ' + ayanamsaMode, horary.ayanamsaMode === ayanamsaMode && horary.nodeMode === 'true' && Math.abs(horary.ayanamsa - ayanamsa) < 1e-10 && JSON.stringify(horary.ruling) === JSON.stringify(ruling) && horary.planets.every(planet => Math.abs(planet.lon - natal.planets.find(other => other.key === planet.key).lon) < 1e-10));
+  }
+  // Pro KP upgrades: sunTimes year-doy accuracy, dasha 365.25/elapsedPct/subPeriods, basicData, kpPureScore, personality, healthProfile, Rotate SVG, nature topic
+  {
+    const jun = J.sunTimes(2026, 6, 21, 28.6139, 77.209, 5.5);
+    const dec = J.sunTimes(2026, 12, 21, 28.6139, 77.209, 5.5);
+    check('sunTimes uses full-year DOY (summer sunrise earlier than winter by >1.5h)', (dec.sunrise - jun.sunrise) > 1.5, `${J.fmtHM(jun.sunrise)} vs ${J.fmtHM(dec.sunrise)}`);
+    const sampleInp = { year: 1995, month: 5, day: 15, hour: 10, minute: 30, second: 15, tzOffset: 5.5, lat: 28.6139, lon: 77.209 };
+    const sampleChart = J.kpChart(sampleInp, { ayanamsaMode: 'newcomb', nodeMode: 'mean' });
+    const moon = sampleChart.planets.find(p => p.key === 'moon');
+    const bMs = Date.UTC(1995, 4, 15, 10, 30, 15) - 5.5 * 3600000;
+    const nowMs = Date.UTC(2026, 11, 23, 12, 0, 0);
+    const d36524 = J.kpDasha(moon.lon, bMs, nowMs);
+    const d36525 = J.kpDasha(moon.lon, bMs, nowMs, 365.25);
+    check('kpDasha supports 365.2425 default & 365.25 toggle with elapsedPct', d36524.yearLengthDays === 365.2425 && d36525.yearLengthDays === 365.25 && d36525.currentMaha.endMs > d36524.currentMaha.endMs && d36525.elapsedPct.maha >= 0 && d36525.elapsedPct.maha <= 100);
+    const subKids = J.kpSubPeriods(d36525.currentMaha.lord, d36525.currentMaha.fullStartMs, d36525.currentMaha.endMs, bMs, nowMs);
+    check('kpSubPeriods returns up to 9 sub-periods', subKids.length >= 1 && subKids.length <= 9);
+    const bd = J.kpBasicData(sampleChart, sampleInp);
+    check('kpBasicData returns siderealTime, paaya, janmaSymbol & atiMitra', /^\d\d:\d\d:\d\d$/.test(bd.siderealTime) && Boolean(bd.paaya) && Boolean(bd.janmaSymbol) && Boolean(bd.atiMitra));
+    check('kpGemstoneAudit exposes dual kpPureScore & diffReason', sampleChart.gemstoneAudit.rankings.every(r => typeof r.kpPureScore === 'number' && typeof r.kpPureAdvice === 'string'));
+    const MS = require('../assets/js/multi-system.js');
+    const msRes = MS.analyze({ kpChart: sampleChart, birthUtcMs: bMs, nowMs, dasha: d36524, birthDateStr: '1995-05-15', name: 'Test User' });
+    check('MultiSystem personality & healthProfile populated with disclaimer', Boolean(msRes.personality && msRes.personality.summary && msRes.personality.strengths.length) && Boolean(msRes.healthProfile && msRes.healthProfile.primaryDosha && msRes.healthProfile.concerns.length && /doctor/i.test(msRes.healthProfile.disclaimer)));
+    require('../assets/js/kp-extra.js');
+    const E = globalThis.KpExtra;
+    const svgRot1 = E.northChartSvg(sampleChart, 'en', 'kp', 1);
+    const svgRot7 = E.northChartSvg(sampleChart, 'en', 'kp', 7);
+    check('KpExtra northChartSvg supports Rotate Chart (H1 != H7)', svgRot1 !== svgRot7 && svgRot7.includes('<svg'));
+    const apiMod = await import('../functions/api/kp-chat.js');
+    check('detectTopics recognizes nature/personality queries', apiMod.detectTopics('mera nature aur behaviour kaisa hai').includes('nature'));
+  }
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }

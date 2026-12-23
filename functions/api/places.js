@@ -13,24 +13,18 @@ const COUNTRY_TZ = {
   AE: 'Asia/Dubai', SA: 'Asia/Riyadh', QA: 'Asia/Qatar', KW: 'Asia/Kuwait',
   OM: 'Asia/Muscat', BH: 'Asia/Bahrain', IR: 'Asia/Tehran', IQ: 'Asia/Baghdad',
   IL: 'Asia/Jerusalem', JO: 'Asia/Amman', TR: 'Europe/Istanbul', EG: 'Africa/Cairo',
-  SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', TH: 'Asia/Bangkok', VN: 'Asia/Ho_Chi_Minh',
+  SG: 'Asia/Singapore', TH: 'Asia/Bangkok', VN: 'Asia/Ho_Chi_Minh',
   PH: 'Asia/Manila', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', CN: 'Asia/Shanghai',
-  HK: 'Asia/Hong_Kong', TW: 'Asia/Taipei', NZ: 'Pacific/Auckland', FJ: 'Pacific/Fiji',
+  HK: 'Asia/Hong_Kong', TW: 'Asia/Taipei', FJ: 'Pacific/Fiji',
   GB: 'Europe/London', IE: 'Europe/Dublin', FR: 'Europe/Paris', DE: 'Europe/Berlin',
   NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', CH: 'Europe/Zurich', AT: 'Europe/Vienna',
-  IT: 'Europe/Rome', ES: 'Europe/Madrid', PT: 'Europe/Lisbon', SE: 'Europe/Stockholm',
+  IT: 'Europe/Rome', SE: 'Europe/Stockholm',
   NO: 'Europe/Oslo', DK: 'Europe/Copenhagen', FI: 'Europe/Helsinki', PL: 'Europe/Warsaw',
-  CZ: 'Europe/Prague', GR: 'Europe/Athens', UA: 'Europe/Kyiv', RO: 'Europe/Bucharest',
+  CZ: 'Europe/Prague', GR: 'Europe/Athens', RO: 'Europe/Bucharest',
   ZA: 'Africa/Johannesburg', KE: 'Africa/Nairobi', NG: 'Africa/Lagos', GH: 'Africa/Accra',
-  MU: 'Indian/Mauritius', AR: 'America/Argentina/Buenos_Aires', CL: 'America/Santiago',
+  MU: 'Indian/Mauritius',
   CO: 'America/Bogota', PE: 'America/Lima'
 };
-
-function approxTzFromLon(lon) {
-  const h = Math.round(lon / 15);
-  if (h === 0) return 'UTC';
-  return 'Etc/GMT' + (h > 0 ? '-' + h : '+' + Math.abs(h));
-}
 
 async function fetchJson(url, headers = {}) {
   const ctrl = new AbortController();
@@ -55,7 +49,7 @@ async function lookupTimezone(lat, lon, countryCode) {
     const data = await fetchJson(url);
     if (data && typeof data.timezone === 'string' && data.timezone) return data.timezone;
   } catch {}
-  return approxTzFromLon(lon);
+  return '';
 }
 
 function normalizePhoton(data) {
@@ -67,7 +61,7 @@ function normalizePhoton(data) {
     const p = (f && f.properties) || {};
     if (!coords || coords.length < 2) continue;
     const lon = Number(coords[0]), lat = Number(coords[1]);
-    if (!isFinite(lat) || !isFinite(lon)) continue;
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
     const parts = [p.name, p.county || p.district, p.state, p.country].filter(Boolean);
     const uniqParts = parts.filter((x, i) => parts.indexOf(x) === i);
     const label = uniqParts.join(', ') || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
@@ -93,7 +87,7 @@ function normalizeNominatim(list) {
   const seen = new Set();
   for (const item of list) {
     const lat = Number(item.lat), lon = Number(item.lon);
-    if (!isFinite(lat) || !isFinite(lon)) continue;
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
     const a = item.address || {};
     const name = a.city || a.town || a.village || a.suburb || a.county || item.name || '';
     const state = a.state || a.region || '';
@@ -135,10 +129,11 @@ export async function onRequestGet(context) {
     const lat = Number(url.searchParams.get('lat'));
     const lon = Number(url.searchParams.get('lon'));
     const cc = url.searchParams.get('cc') || '';
-    if (!isFinite(lat) || !isFinite(lon)) {
+    if (!url.searchParams.get('lat')?.trim() || !url.searchParams.get('lon')?.trim() || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
       return jsonResp({ ok: false, error: 'Valid lat and lon required.' }, 400);
     }
     const tz = await lookupTimezone(lat, lon, cc);
+    if (!tz) return jsonResp({ ok: false, error: 'Timezone could not be verified. Please retry.' }, 503);
     return jsonResp({ ok: true, tz }, 200, 86400);
   }
 

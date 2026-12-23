@@ -1,8 +1,7 @@
 /*
  * astro.js – सूर्य, चन्द्र तथा लग्न की स्थिति (निरयन / Lahiri ayanamsa)
- * यह एक सरल, ऑफ़लाइन गणना है। सूर्य व लग्न की सटीकता अच्छी है;
- * चन्द्र की स्थिति लगभग 0.3° तक शुद्ध है (नक्षत्र-सीमा के निकट अंतर संभव)।
- * पेशेवर फलादेश हेतु पूर्ण ephemeris से मिलान आवश्यक है।
+ * उपलब्ध होने पर astronomy-engine (VSOP87+ELP), अन्यथा Meeus fallback।
+ * वास्तविक इंजन ephemerisEngine() से जाँचें; सीमा व जन्म-समय की अनिश्चितता लागू है।
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(typeof self !== 'undefined' ? self : globalThis);
@@ -274,7 +273,7 @@ var MOON_LR = [
 
   function compute(input) {
     // input: { year, month, day, hour, minute, tzOffset (hours), lat, lon }
-    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - input.tzOffset * 3600000;
+    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - input.tzOffset * 3600000;
     var date = new Date(utcMs);
     var jd = toJulian(date);
     var pos = position(jd);
@@ -422,7 +421,7 @@ var MOON_LR = [
   ];
 
   function computeAll(input) {
-    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute) - input.tzOffset * 3600000;
+    var utcMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - input.tzOffset * 3600000;
     var date = new Date(utcMs);
     var jd = toJulian(date);
     var ayan = ayanamsa(jd);

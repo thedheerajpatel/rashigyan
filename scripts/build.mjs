@@ -6,9 +6,10 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import {
   SITE, ROOT, page, pathFor, breadcrumbs, breadcrumbLd, adSlot, affiliateCard, ctaBand, shareRow,
-  stars, dateFor, isoDate, LANGS, fmt
+  stars, dateFor, isoDate, LANGS, ALL_LANGS, REGIONAL_PATHS, fmt
 } from './lib/layout.mjs';
-import { COMMON } from './lib/i18n.mjs';
+import { COMMON, REGIONAL } from './lib/i18n.mjs';
+import { regionalChatCopy, regionalHomePage } from './lib/regional.mjs';
 import { RASHI_INFO, NAKSHATRA_INFO } from './lib/data.mjs';
 import { POOLS, LUCKY_COLORS, LUCKY_TIMES, hashCode, pick, rating } from './lib/daily.mjs';
 import { RASHI_EN, RASHI_HG, NAK_EN, NAK_HG } from './lib/data-intl.mjs';
@@ -19,6 +20,8 @@ import {
 import { PAGES_HI } from './lib/pages-hi.mjs';
 import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
 import { KP_CHAT_COPY } from './lib/kp-chat-copy.mjs';
+import CHART_AUDIT_I18N from '../assets/js/chart-audit-i18n.js';
+import KP_REPORT from '../assets/js/kp-report.js';
 import { NAKSHATRAS, MOBILE_TOTALS } from './lib/seo-batch3.mjs';
 import { nakshatraHubPage, nakshatraDetailPage, sadeSatiRashiPage, mobileTotalPage, compatHubPage, compatPairPage, tarotPage, vastuPage } from './lib/seo-pages.mjs';
 
@@ -30,6 +33,7 @@ const DIST = path.join(ROOT, 'dist');
 const TODAY = new Date();
 const DATE_STR = isoDate(TODAY);
 const SLUGS = ['mesh', 'vrishabh', 'mithun', 'kark', 'singh', 'kanya', 'tula', 'vrishchik', 'dhanu', 'makar', 'kumbh', 'meen'];
+for (const code of Object.keys(REGIONAL)) KP_CHAT_COPY[code] = regionalChatCopy(code);
 
 /* ---------------- भाषा-डेटा ---------------- */
 const GEMS_HI = [
@@ -298,7 +302,7 @@ function homePage(L) {
             </div>
             <div class="field">
               <label for="hq-time">${qfLabels.time}</label>
-              <input id="hq-time" type="time" required value="10:30">
+              <input id="hq-time" type="time" step="1" required value="10:30">
             </div>
             <div class="field field--full" style="margin-top:-6px">
               <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--ink-2);margin:0">
@@ -1074,12 +1078,14 @@ const TITHI_HI = ['प्रतिपदा', 'द्वितीया', 'त�
 const PAKSHA_HI = ['शुक्ल पक्ष', 'कृष्ण पक्ष'];
 
 function withToolsScripts(html, pageScript) {
+  const regional = Object.keys(REGIONAL).some(code => html.includes(`data-lang="${code}"`));
   return html.replace('<script src="/assets/js/site.js" defer></script>',
     '<script src="/assets/js/astronomy-engine.js" defer></script>\n' +
     '<script src="/assets/js/astro.js" defer></script>\n' +
     '<script src="/assets/js/jyotish.js" defer></script>\n' +
     '<script src="/assets/js/kundli-i18n.js" defer></script>\n' +
     '<script src="/assets/js/tools-i18n.js" defer></script>\n' +
+    (regional ? '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n<script src="/assets/js/regional-i18n.js" defer></script>\n' : '') +
     '<script src="/assets/js/tools-common.js" defer></script>\n' +
     '<script src="/assets/js/places.js" defer></script>\n' +
     '<script src="/assets/js/kp-extra.js" defer></script>\n' +
@@ -1259,7 +1265,7 @@ function milanPage(L) {
           </div>
           <div class="field">
             <label for="${p}-time">${l.time}</label>
-            <input id="${p}-time" type="time" required>
+            <input id="${p}-time" type="time" step="1" required>
           </div>
           <div class="field field--full">
             <label for="${p}-city">${l.city}</label>
@@ -1573,7 +1579,17 @@ function kpPage(L) {
         </div>
         <div class="field">
           <label for="kp-time">${l.time}</label>
-          <input id="kp-time" name="time" type="time" required value="10:00">
+          <input id="kp-time" name="time" type="time" step="1" required value="10:00">
+        </div>
+        <div class="field">
+          <label for="kp-ayanamsa">${L.lang === 'hi' ? 'KP अयनांश' : 'KP Ayanamsa'}</label>
+          <select id="kp-ayanamsa" name="ayanamsa">
+            <option value="newcomb">KP Newcomb</option><option value="old">KP Old (legacy)</option><option value="straight">KP Straight Line</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="kp-node-mode">${L.lang === 'hi' ? 'राहु / केतु नोड' : 'Rahu / Ketu Node'}</label>
+          <select id="kp-node-mode" name="nodeMode"><option value="mean">Mean Node</option><option value="true">True Node (Osculating)</option></select>
         </div>
         <div class="field field--full">
           <label for="kp-city">${l.city}</label>
@@ -1594,6 +1610,7 @@ function kpPage(L) {
     <div class="tool-bar">
       <button class="btn btn--line btn--sm" type="button" id="kp-share">${r.share}</button>
       <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">${KP_CHAT_COPY[L.lang].chat.title} →</a>
+      <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">${KP_REPORT.copy[L.lang].button}</a>
       <span class="copy-status" id="kp-copied" role="status"></span>
     </div>
     <div class="kp-hero-grid">
@@ -1602,6 +1619,16 @@ function kpPage(L) {
         <div id="kp-summary"></div>
       </div>
       <div class="card kp-chart-card">
+        <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
+          <span class="ts-lbl">⏱ Time Slice:</span>
+          <button type="button" class="ts-btn" data-ts="-300">-5m</button>
+          <button type="button" class="ts-btn" data-ts="-60">-1m</button>
+          <button type="button" class="ts-btn" data-ts="-15">-15s</button>
+          <button type="button" class="ts-btn is-reset" data-ts="0">Reset</button>
+          <button type="button" class="ts-btn" data-ts="15">+15s</button>
+          <button type="button" class="ts-btn" data-ts="60">+1m</button>
+          <button type="button" class="ts-btn" data-ts="300">+5m</button>
+        </div>
         <div id="kp-chart-svg"></div>
       </div>
     </div>
@@ -1716,6 +1743,9 @@ ${ctaBand(L.lang)}
 /* ---- KP AI चैट ---- */
 function kpChatPage(L) {
   const c = KP_CHAT_COPY[L.lang], l = c.labels, ch = c.chat;
+  const audit = CHART_AUDIT_I18N[L.lang];
+  const report = KP_REPORT.copy[L.lang];
+  const regional = REGIONAL[L.lang];
   const items = [['/', L.t.homeLabel], ['/kp-chat/', c.crumb]];
   const cities = L.copy.kundli.cities;
   const suggestionBtns = c.suggestions.map(([label, prompt]) =>
@@ -1728,7 +1758,7 @@ function kpChatPage(L) {
     ${breadcrumbs(items, L.lang)}
     <span class="eyebrow" style="margin-top:14px">${c.eyebrow}</span>
     <h1>${c.h1}</h1>
-    <p class="lead">${c.lead}</p>
+    <p class="lead">${c.lead}</p>${regional ? `\n    <p class="form-note regional-note">${regional.text.notice}</p>` : ''}
   </div>
 </section>
 <div class="wrap">
@@ -1752,7 +1782,7 @@ function kpChatPage(L) {
           </div>
           <div class="field">
             <label for="kpc-time">${l.time}</label>
-            <input id="kpc-time" name="time" type="time" required value="10:00">
+            <input id="kpc-time" name="time" type="time" step="1" required value="10:00">
           </div>
           <div class="field field--full">
             <label for="kpc-city">${l.city}</label>
@@ -1762,7 +1792,7 @@ function kpChatPage(L) {
           <div class="field field--full" style="margin-top:-4px">
             <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--night-2);margin:0">
               <input id="kpc-no-time" type="checkbox" style="width:auto;margin:0">
-              <span>${L.lang === 'hi' ? 'जन्म समय नहीं पता? (BNN + चन्द्र कुंडली + अंक ज्योतिष से देखें)' : (L.lang === 'hg' ? 'Birth time nahi pata? (BNN + Chandra Kundli + Numerology se dekhenge)' : "Don't know birth time? (Use BNN + Moon Sign + Numerology)")}</span>
+              <span>${regional ? regional.text.noTime : (L.lang === 'hi' ? 'जन्म समय नहीं पता? (BNN + चन्द्र कुंडली + अंक ज्योतिष से देखें)' : (L.lang === 'hg' ? 'Birth time nahi pata? (BNN + Chandra Kundli + Numerology se dekhenge)' : "Don't know birth time? (Use BNN + Moon Sign + Numerology)"))}</span>
             </label>
           </div>
         </div>
@@ -1773,7 +1803,7 @@ function kpChatPage(L) {
               <label for="kpc-ayanamsa">${L.lang === 'hi' ? 'KP अयनांश' : 'KP Ayanamsa'}</label>
               <select id="kpc-ayanamsa" name="ayanamsa">
                 <option value="newcomb" selected>KP Newcomb (Standard)</option>
-                <option value="old">KP Old (-56″)</option>
+                <option value="old">KP Old (legacy)</option>
                 <option value="straight">KP Straight Line</option>
               </select>
             </div>
@@ -1829,7 +1859,7 @@ function kpChatPage(L) {
           </div>
           <div class="field">
             <label for="kpc-h-time">${l.hTime}</label>
-            <input id="kpc-h-time" name="htime" type="time">
+            <input id="kpc-h-time" name="htime" type="time" step="1">
           </div>
           <div class="field field--full">
             <label for="kpc-h-city">${l.hCity}</label>
@@ -1850,12 +1880,21 @@ function kpChatPage(L) {
         <h2 id="kpc-chart-status"></h2>
         <div class="tool-bar" style="margin:0">
           <button class="btn btn--line btn--sm" type="button" id="kpc-share">${ch.share}</button>
+          <button class="btn btn--gold btn--sm" type="button" id="kpc-report">${report.button}</button>
           <span class="copy-status" id="kpc-copied" role="status"></span>
         </div>
       </div>
       <div id="kpc-dashboard" class="kpc-dash" hidden></div>
+      <details class="kpc-details kpc-calculation-audit">
+        <summary>${audit.title}</summary>
+        <p class="form-note">${audit.note}</p>
+        <dl class="kpc-audit-grid" id="kpc-calculation-audit"></dl>
+        <button class="btn btn--line btn--sm" type="button" id="kpc-export-chart">${audit.export}</button>
+        <p class="form-note">${audit.privacy}</p>
+        <p id="kpc-export-status" role="status" hidden></p>
+      </details>
       <details class="kpc-mobile-chart" id="kpc-chart-drawer" open>
-        <summary>${L.lang === 'hi' ? 'चार्ट व मुख्य बातें देखें / छिपाएँ' : (L.lang === 'hg' ? 'Chart & Key Details Dekhein / Chhupayein' : 'Show / Hide Chart & Key Details')}</summary>
+        <summary>${regional ? regional.text.chartToggle : (L.lang === 'hi' ? 'चार्ट व मुख्य बातें देखें / छिपाएँ' : (L.lang === 'hg' ? 'Chart & Key Details Dekhein / Chhupayein' : 'Show / Hide Chart & Key Details'))}</summary>
         <div class="chip-row" id="kpc-summary-chips"></div>
         <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
       </details>
@@ -1873,12 +1912,12 @@ function kpChatPage(L) {
         <div class="at-guru">
           <div class="at-avatar" aria-hidden="true">DG<span class="at-online"></span></div>
           <div>
-            <h2>${L.lang === 'hi' ? 'धीरज एस्ट्रो गुरु' : 'Dheeraj Astro Guru'}</h2>
-            <div class="at-status"><span></span>${L.lang === 'hi' ? 'ऑनलाइन · वैदिक · KP · नाड़ी · BNN' : (L.lang === 'hg' ? 'Online · Vedic · KP · Nadi · BNN' : 'Online · Vedic · KP · Nadi · BNN')}</div>
+            <h2>${regional ? regional.text.brand : (L.lang === 'hi' ? 'धीरज एस्ट्रो गुरु' : 'Dheeraj Astro Guru')}</h2>
+            <div class="at-status"><span></span>${regional ? regional.text.online : (L.lang === 'hi' ? 'ऑनलाइन · वैदिक · KP · नाड़ी · BNN' : (L.lang === 'hg' ? 'Online · Vedic · KP · Nadi · BNN' : 'Online · Vedic · KP · Nadi · BNN'))}</div>
           </div>
         </div>
         <div class="at-head-actions">
-          <a class="at-consult-mini" href="${L.lang === 'en' ? '/en/contact/' : (L.lang === 'hg' ? '/hinglish/contact/' : '/contact/')}" id="kpc-consult-top">${L.lang === 'hi' ? 'परामर्श' : (L.lang === 'hg' ? 'Call / Book' : 'Consult')}</a>
+          <a class="at-consult-mini" href="${pathFor(L.lang, '/contact/')}" id="kpc-consult-top">${regional ? regional.text.consult : (L.lang === 'hi' ? 'परामर्श' : (L.lang === 'hg' ? 'Call / Book' : 'Consult'))}</a>
           <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
         </div>
       </div>
@@ -1890,7 +1929,7 @@ function kpChatPage(L) {
       <form class="kpc-composer at-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
         <div class="at-bar">
           <label class="sr-only" for="kpc-input">${ch.inputLabel}</label>
-          <textarea id="kpc-input" name="question" rows="1" placeholder="${L.lang === 'hi' ? 'अपना सवाल लिखें…' : (L.lang === 'hg' ? 'Apna sawal likhein…' : 'Ask anything…')}" enterkeyhint="send" required></textarea>
+          <textarea id="kpc-input" name="question" rows="1" placeholder="${regional ? regional.text.input : (L.lang === 'hi' ? 'अपना सवाल लिखें…' : (L.lang === 'hg' ? 'Apna sawal likhein…' : 'Ask anything…'))}" enterkeyhint="send" required></textarea>
           <button class="at-icon-btn kpc-mic-btn" type="button" id="kpc-mic" aria-label="${ch.micLabel}" aria-pressed="false" title="${ch.micLabel}">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
           </button>
@@ -1900,7 +1939,7 @@ function kpChatPage(L) {
         </div>
       </form>
       <div class="at-foot-meta">
-        <span class="muted">${L.lang === 'hi' ? '100% निजी · सिर्फ मार्गदर्शन हेतु' : (L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · For guidance only')}</span>
+        <span class="muted">${regional ? regional.text.disclaimer : (L.lang === 'hi' ? '100% निजी · सिर्फ मार्गदर्शन हेतु' : (L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · For guidance only'))}</span>
         <details class="kpc-key-box at-key-box" id="kpc-key-details">
           <summary>⚙ API Key</summary>
           <div class="kpc-key-row">
@@ -1930,7 +1969,7 @@ ${ctaBand(L.lang)}
   }), 'kp-chat.js');
 
   return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/kp-chat-i18n.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */
@@ -2067,6 +2106,9 @@ function sitemap() {
     ['/disclaimer/', '0.3', 'yearly']
   ];
   const urls = [];
+  for (const code of Object.keys(REGIONAL)) {
+    for (const route of REGIONAL_PATHS) urls.push({ loc: SITE.url + pathFor(code, route), pri: '0.9', freq: 'monthly' });
+  }
   for (const lang of LANGS) {
     for (const [p, pri, freq] of paths) {
       urls.push({ loc: SITE.url + pathFor(lang, p), pri, freq });
@@ -2136,6 +2178,13 @@ function build() {
     write(`${base}404.html`, notFoundPage(L));
   }
 
+  for (const [code, data] of Object.entries(REGIONAL)) {
+    const base = data.prefix.slice(1) + '/';
+    const context = { ...CTX.en, lang: code, t: COMMON[code], prefix: data.prefix };
+    write(`${base}index.html`, regionalHomePage(code));
+    write(`${base}kp-chat/index.html`, kpChatPage(context));
+  }
+
   // static assets
   fs.cpSync(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
   write('favicon.svg', faviconSvg());
@@ -2149,7 +2198,7 @@ function build() {
     '  X-Content-Type-Options: nosniff',
     '  X-Frame-Options: SAMEORIGIN',
     '  Referrer-Policy: strict-origin-when-cross-origin',
-    '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+    '  Permissions-Policy: camera=(), microphone=(self), geolocation=()',
     '/assets/fonts/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/assets/img/*',
@@ -2212,7 +2261,7 @@ function build() {
       else if (f.name.endsWith('.html')) pages++;
     }
   })(DIST);
-  console.log(`✔ Built ${pages} HTML pages for ${CTX.hi.dateLabel} (hi/en/hg @dheerajastroguru) → dist/`);
+  console.log(`✔ Built ${pages} HTML pages for ${CTX.hi.dateLabel} (${ALL_LANGS.join('/')} @dheerajastroguru) → dist/`);
 }
 
 build();

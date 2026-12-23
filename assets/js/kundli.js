@@ -188,11 +188,11 @@
     }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
       window.PlacePicker.resolveCb(form.city, dateIso, timeStr, function (place) {
+        if (!place) { alert(I.errCalc); return; }
         calcWith(place.lat, place.lon, place.tzOffset);
       });
     } else {
-      var coords = cityCoords(form.city.value.trim());
-      calcWith(coords[0], coords[1], 5.5);
+      alert(I.errCalc);
     }
   });
 })();

@@ -1,7 +1,7 @@
 // पेज का साँचा – हेडर, फुटर, SEO, भाषा-स्विचर और साझा खंड (hi / en / hg)
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMMON } from './i18n.mjs';
+import { COMMON, REGIONAL } from './i18n.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
@@ -34,10 +34,17 @@ export const SITE = {
 };
 
 export const LANGS = ['hi', 'en', 'hg'];
-export const LANG_PREFIX = { hi: '', en: '/en', hg: '/hinglish' };
-export const LANG_LABEL = { hi: 'हिंदी', en: 'English', hg: 'Hinglish' };
+export const ALL_LANGS = [...LANGS, ...Object.keys(REGIONAL)];
+export const LANG_PREFIX = { hi: '', en: '/en', hg: '/hinglish', ...Object.fromEntries(Object.entries(REGIONAL).map(([code, data]) => [code, data.prefix])) };
+export const LANG_LABEL = { hi: 'हिंदी', en: 'English', hg: 'Hinglish', ...Object.fromEntries(Object.entries(REGIONAL).map(([code, data]) => [code, data.name])) };
+export const REGIONAL_PATHS = ['/', '/kp-chat/'];
+
+export function availableLangs(pathKey) {
+  return REGIONAL_PATHS.includes(pathKey) ? ALL_LANGS : LANGS;
+}
 
 export function pathFor(lang, pathKey) {
+  if (REGIONAL[lang] && !REGIONAL_PATHS.includes(pathKey)) return '/en' + pathKey;
   const prefix = LANG_PREFIX[lang] || '';
   if (pathKey === '/' || pathKey === '') return prefix + '/';
   return prefix + pathKey;
@@ -77,10 +84,10 @@ export function logoMark() {
 export function localizeLinks(html, lang) {
   if (lang === 'hi') return html;
   const prefix = LANG_PREFIX[lang];
-  return html.replace(/(href|src)="\/(?!\/)(?!(?:en|hinglish)\/)([^"]*)"/g, (m, attr, rest) => {
+  return html.replace(/(href|src)="\/(?!\/)(?!(?:en|hinglish|or|mr|gu|bn)\/)([^"]*)"/g, (m, attr, rest) => {
     const first = rest.split('/')[0];
     if (['assets', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', '404.html'].includes(first)) return m;
-    return `${attr}="${prefix}/${rest}"`;
+    return `${attr}="${REGIONAL[lang] ? pathFor(lang, '/' + rest) : prefix + '/' + rest}"`;
   });
 }
 
@@ -132,18 +139,19 @@ export function page(opts) {
   const ogFile = ogNames.map(f => path.join(ROOT, 'assets', f)).find(f => fs.existsSync(f)) || '';
   const ogImage = ogFile ? `${base}/assets/${path.basename(ogFile)}` : '';
   const css = getMinifiedCss();
+  const regionalFont = { or: 'Noto+Sans+Oriya', mr: 'Noto+Sans+Devanagari', gu: 'Noto+Sans+Gujarati', bn: 'Noto+Sans+Bengali' }[lang];
 
   const navHtml = t.nav.map(([href, label]) =>
-    `<a href="${prefix}${href}" class="${pathKey.startsWith(href) ? 'is-active' : ''}">${label}</a>`).join('');
+    `<a href="${pathFor(lang, href)}" class="${(href === '/' ? pathKey === '/' : pathKey.startsWith(href)) ? 'is-active' : ''}">${label}</a>`).join('');
 
-  const switcher = LANGS.map(l => {
-    const href = pathFor(l, pathKey);
+  const switcher = ALL_LANGS.map(l => {
+    const href = pathFor(l, availableLangs(pathKey).includes(l) ? pathKey : '/');
     const active = l === lang;
     return `<a href="${href}" data-lang-switch="${l}" lang="${COMMON[l].htmlLang}" hreflang="${COMMON[l].htmlLang}"${active ? ' class="is-active" aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`;
   }).join('');
 
   const footerCols = t.footerCols.map(([heading, links]) =>
-    `<div class="footer-col"><h3>${heading}</h3>${links.map(([href, label]) => `<a href="${prefix}${href}">${label}</a>`).join('')}</div>`).join('');
+    `<div class="footer-col"><h3>${heading}</h3>${links.map(([href, label]) => `<a href="${pathFor(lang, href)}">${label}</a>`).join('')}</div>`).join('');
 
   const ld = [
     {
@@ -164,7 +172,7 @@ export function page(opts) {
     ...jsonLd
   ];
 
-  const hreflangs = LANGS.map(l =>
+  const hreflangs = availableLangs(pathKey).map(l =>
     `<link rel="alternate" hreflang="${COMMON[l].htmlLang}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('hi', pathKey)}">`;
 
   return `<!DOCTYPE html>
@@ -181,6 +189,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${regionalFont ? `<link href="https://fonts.googleapis.com/css2?family=${regionalFont}:wght@400;500;600;700&display=swap" rel="stylesheet">` : ''}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <meta property="og:type" content="${ogType}">
@@ -193,7 +202,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${t.brand} – ${t.tagline}">
-<meta name="twitter:image" content="${ogImage}">\n` : ''}<meta property="og:locale" content="${lang === 'en' ? 'en_IN' : 'hi_IN'}">
+<meta name="twitter:image" content="${ogImage}">\n` : ''}<meta property="og:locale" content="${t.inLanguage.replace('-', '_')}">
 <meta property="og:locale:alternate" content="${lang === 'en' ? 'hi_IN' : 'en_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
@@ -203,7 +212,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm={hi:'${pathFor('hi', pathKey)}',en:'${pathFor('en', pathKey)}',hg:'${pathFor('hg', pathKey)}'};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){}</script>
+<script>try{var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){}</script>
 <style>
 ${css}
 </style>
@@ -251,12 +260,10 @@ ${localizeLinks(content, lang)}
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">अपनी भाषा चुनें · Choose Language</h2>
-    <p class="muted" style="font-size:.9rem;margin-bottom:14px">एक बार चुनें — पूरी वेबसाइट इसी भाषा में चलेगी।</p>
+    <h2 id="dag-lang-title">${REGIONAL[lang] ? REGIONAL[lang].text.choose : 'अपनी भाषा चुनें · Choose Language'}</h2>
+    <p class="muted" style="font-size:.9rem;margin-bottom:14px">${REGIONAL[lang] ? REGIONAL[lang].text.notice : 'Choose your language. Regional home & AI chat available; other tools in Hindi / English / Hinglish.'}</p>
     <div class="lang-modal__btns">
-      <a class="btn btn--gold" href="${pathFor('hi', pathKey)}" data-lang-pick="hi">हिंदी (Devanagari)</a>
-      <a class="btn btn--line" href="${pathFor('en', pathKey)}" data-lang-pick="en">English</a>
-      <a class="btn btn--line" href="${pathFor('hg', pathKey)}" data-lang-pick="hg">Hinglish</a>
+      ${ALL_LANGS.map(code => `<a class="btn ${code === lang ? 'btn--gold' : 'btn--line'}" href="${pathFor(code, availableLangs(pathKey).includes(code) ? pathKey : '/')}" data-lang-pick="${code}" lang="${COMMON[code].htmlLang}">${LANG_LABEL[code]}</a>`).join('\n      ')}
     </div>
   </div>
 </dialog>
@@ -298,7 +305,7 @@ export function ctaBand(lang = 'hi') {
       <h2>${t.ctaH2}</h2>
       <p>${t.ctaP}</p>
     </div>
-    <a class="btn btn--gold" href="${prefix}/kundli/">${t.ctaBtn}</a>
+    <a class="btn btn--gold" href="${pathFor(lang, REGIONAL[lang] ? '/kp-chat/' : '/kundli/')}">${t.ctaBtn}</a>
   </div>
 </section>`;
 }

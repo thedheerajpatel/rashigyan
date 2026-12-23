@@ -1,4 +1,8 @@
 // UI strings + Home / Rashifal / Rashi page copy – hi, en, hg
+import REGIONAL from '../../assets/js/regional-i18n.js';
+
+export { REGIONAL };
+
 export const COMMON = {
   hi: {
     brand: 'धीरज एस्ट्रो गुरु', tagline: 'ज्योतिष, सरल भाषा में', htmlLang: 'hi', inLanguage: 'hi-IN',
@@ -243,3 +247,22 @@ export const COMMON = {
     }
   }
 };
+
+for (const [code, data] of Object.entries(REGIONAL)) {
+  const text = data.text;
+  COMMON[code] = {
+    ...COMMON.en,
+    brand: text.brand, tagline: text.tagline, htmlLang: code, inLanguage: data.locale,
+    skip: text.skip, homeLabel: text.home, navAria: text.menu, langAria: text.choose,
+    dockAria: text.menu, menuLabel: text.menu,
+    nav: [['/', text.home], ['/kp-chat/', text.title], ['/kundli/', 'Kundli (English)'], ['/numerology/', 'Numerology (English)']],
+    footerAbout: text.notice,
+    footerCols: [
+      [text.title, [['/', text.home], ['/kp-chat/', text.title]]],
+      [text.englishTools, [['/kundli/', 'Kundli (English)'], ['/numerology/', 'Numerology (English)'], ['/privacy-policy/', 'Privacy (English)'], ['/terms/', 'Terms (English)'], ['/contact/', text.consult]]]
+    ],
+    copyright: text.copyright, footerNote: text.disclaimer,
+    share: { label: text.share, whatsapp: 'WhatsApp', copy: text.share, copied: text.copied },
+    ctaH2: text.title, ctaP: text.disclaimer, ctaBtn: text.start
+  };
+}
