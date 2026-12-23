@@ -1625,7 +1625,11 @@ html[data-theme="light"] .theme-toggle .ic-sun { display: none; }
 .chip {
   background: var(--obs-chip-bg) !important; border: 1px solid var(--line) !important;
   color: var(--ink) !important; border-radius: 7px !important; font-size: .74rem;
+  white-space: normal !important; max-width: 100%; overflow-wrap: anywhere;
 }
+.kp-tabs { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.kp-tabs::-webkit-scrollbar { display: none; }
+.kp-tab { flex: 0 0 auto; white-space: nowrap; }
 .chip--gold { border-color: var(--line-strong) !important; color: var(--gold-2) !important; }
 .badge { background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); }
 .badge--green { background: rgba(52, 211, 153, .14) !important; color: #34d399 !important; border-color: rgba(52, 211, 153, .36) !important; }
