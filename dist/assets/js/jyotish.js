@@ -735,6 +735,25 @@
       p.tenanted = tenBy.length > 0;
       p.untenanted = !p.tenanted;
       p.script = { planet: pHouses, starLord: slHouses, subLord: subHouses, net: netHouses };
+      var subObj = byKey[p.subLord];
+      var step4Lord = subObj ? subObj.starLord : null;
+      var step4Houses = step4Lord ? directHousesOf(step4Lord) : [];
+      // 4-Step Theory (Sunil Gondhalekar) tight-orb (<= 3°20') Rahu/Ketu agency hierarchy
+      var fourStepAgency = null;
+      if (p.key === 'rahu' || p.key === 'ketu') {
+        var conj3 = [], asp3 = [];
+        planets.forEach(function (other) {
+          if (other.key === 'rahu' || other.key === 'ketu') return;
+          var dArc = Math.abs(norm360(other.lon - p.lon));
+          if (dArc > 180) dArc = 360 - dArc;
+          if (dArc <= 3.3334) conj3.push(other.key);
+          else {
+            var aspExact = kpAspectBetween(other.lon, p.lon);
+            if (aspExact && aspExact.orb <= 3.3334) asp3.push(other.key);
+          }
+        });
+        fourStepAgency = { conjunct: sortP(conj3), aspect: sortP(asp3), starLord: p.starLord, signLord: p.signLord };
+      }
       return {
         key: p.key,
         house: p.house,
@@ -751,7 +770,16 @@
         planetHouses: pHouses,
         starLordHouses: slHouses,
         subLordHouses: subHouses,
-        netHouses: netHouses
+        netHouses: netHouses,
+        fourStep: {
+          step1: pHouses,
+          step2: slHouses,
+          step3: subHouses,
+          step4Lord: step4Lord,
+          step4: step4Houses,
+          finalNet: sortNum(pHouses.concat(slHouses, subHouses, step4Houses)),
+          nodeAgency: fourStepAgency
+        }
       };
     });
     var nodes = ['rahu', 'ketu'].map(function (k) {

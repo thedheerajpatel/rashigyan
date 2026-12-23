@@ -373,7 +373,13 @@
           level3_subLord: cap(sc.subLord) + (sc.subLordUntenanted ? ' [Untenanted]' : ' [Tenanted]'),
           level3_subLordGivesHouses: sc.subLordHouses,
           subSubLord: cap(sc.subSubLord),
-          combinedNetHouses: sc.netHouses
+          combinedNetHouses: sc.netHouses,
+          fourStep: sc.fourStep ? {
+            step4Lord: cap(sc.fourStep.step4Lord || ''),
+            step4Houses: sc.fourStep.step4,
+            finalNet: sc.fourStep.finalNet,
+            nodeAgency: sc.fourStep.nodeAgency
+          } : undefined
         };
       }),
       significators: res.sig.map(function (s) {

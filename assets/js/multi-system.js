@@ -1094,6 +1094,139 @@
     };
   }
 
+  // 18. Classical Sensitive & Blessed Degrees (BPHS + Jataka Parijata Ch.1 v.57-61)
+  // 22nd Drekkana (Khara), 64th Navamsa (Kharesh), Mrityu Bhaga (±1°), Pushkara Bhaga (±1°)
+  var MRITYU_BHAGA = {
+    sun:     [20, 9, 12, 6, 8, 24, 16, 17, 22, 2, 3, 23],
+    moon:    [8, 25, 22, 22, 21, 1, 4, 23, 18, 20, 20, 10],
+    mars:    [19, 28, 25, 23, 29, 28, 14, 21, 2, 15, 11, 6],
+    mercury: [15, 14, 13, 12, 8, 18, 20, 10, 21, 22, 7, 5],
+    jupiter: [19, 29, 12, 27, 6, 4, 13, 10, 17, 11, 15, 28],
+    venus:   [28, 15, 11, 17, 10, 13, 4, 6, 27, 12, 29, 19],
+    saturn:  [10, 4, 7, 9, 12, 16, 3, 18, 28, 14, 13, 15],
+    rahu:    [14, 13, 12, 11, 24, 23, 22, 21, 10, 20, 18, 8],
+    ketu:    [8, 18, 20, 10, 21, 22, 23, 24, 11, 12, 13, 14],
+    lagna:   [1, 9, 22, 22, 25, 2, 4, 23, 18, 20, 24, 10]
+  };
+  var PUSHKARA_BHAGA = [21, 14, 21, 6, 19, 14, 24, 11, 19, 14, 24, 9];
+  function d3SignOf(lon) {
+    var d = norm360(lon);
+    var s = Math.floor(d / 30);
+    var part = Math.min(2, Math.floor((d % 30) / 10));
+    return (s + part * 4) % 12;
+  }
+  function d9SignOf(lon) {
+    var d = norm360(lon);
+    var s = Math.floor(d / 30);
+    var part = Math.min(8, Math.floor((d % 30) / (30 / 9)));
+    var elem = s % 4;
+    var start = elem === 0 ? 0 : (elem === 1 ? 9 : (elem === 2 ? 6 : 3));
+    return (start + part) % 12;
+  }
+  function computeSensitivePoints(kpChart, strengthExtras) {
+    var ascLon = kpChart.cusps[0].lon;
+    var moonObj = kpChart.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    var moonLon = moonObj ? moonObj.lon : ascLon;
+    // 22nd Drekkana = 8th sign from D3 Lagna/Moon; 64th Navamsa = 4th sign inclusively from D9 Lagna/Moon
+    var d3Asc = d3SignOf(ascLon), d3Moon = d3SignOf(moonLon);
+    var kharaLagnaSign = (d3Asc + 7) % 12;
+    var kharaMoonSign = (d3Moon + 7) % 12;
+    var d9Asc = d9SignOf(ascLon), d9Moon = d9SignOf(moonLon);
+    var khareshLagnaSign = (d9Asc + 3) % 12;
+    var khareshMoonSign = (d9Moon + 3) % 12;
+
+    var mbHits = [];
+    var pbHits = [];
+    var pushkSet = {};
+    if (strengthExtras && Array.isArray(strengthExtras.pushkaraNavamsa)) {
+      strengthExtras.pushkaraNavamsa.forEach(function (lbl) { pushkSet[String(lbl).split(' ')[0].toLowerCase()] = true; });
+    }
+    var checkList = [{ key: 'lagna', lon: ascLon, rashi: kpChart.cusps[0].rashi }].concat(kpChart.planets);
+    checkList.forEach(function (item) {
+      var deg = norm360(item.lon) % 30;
+      var mbTable = MRITYU_BHAGA[item.key];
+      if (mbTable) {
+        var mbDeg = mbTable[item.rashi];
+        if (Math.abs(deg - mbDeg) <= 1.0) {
+          mbHits.push({
+            point: CAP(item.key),
+            sign: SIGN_NAMES[item.rashi],
+            deg: Number(deg.toFixed(2)),
+            mbDeg: mbDeg,
+            mitigated: !!pushkSet[item.key]
+          });
+        }
+      }
+      var pbDeg = PUSHKARA_BHAGA[item.rashi];
+      if (Math.abs(deg - pbDeg) <= 1.0) {
+        pbHits.push({
+          point: CAP(item.key),
+          sign: SIGN_NAMES[item.rashi],
+          deg: Number(deg.toFixed(2)),
+          pbDeg: pbDeg
+        });
+      }
+    });
+
+    return {
+      source: 'BPHS & Jataka Parijata (Ch.1 v.57-61)',
+      drekkana22_lagna: { sign: SIGN_NAMES[kharaLagnaSign], lord: CAP(SIGN_LORD[kharaLagnaSign]) },
+      drekkana22_moon: { sign: SIGN_NAMES[kharaMoonSign], lord: CAP(SIGN_LORD[kharaMoonSign]) },
+      navamsa64_lagna: { sign: SIGN_NAMES[khareshLagnaSign], lord: CAP(SIGN_LORD[khareshLagnaSign]) },
+      navamsa64_moon: { sign: SIGN_NAMES[khareshMoonSign], lord: CAP(SIGN_LORD[khareshMoonSign]) },
+      mrityuBhagaHits: mbHits,
+      pushkaraBhagaHits: pbHits,
+      note: 'MB/Khara/Kharesh mark sensitive stress checkpoints (note: node MB degrees vary slightly across editions); Pushkara Bhaga grants resilience.'
+    };
+  }
+
+  // 19. Prastarashtakavarga Kaksha (3°45' Transit Micro-Timing)
+  var KAKSHA_LORDS = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'moon', 'asc'];
+  function computeKakshaTransit(kpChart, liveTransit) {
+    if (!liveTransit || !Array.isArray(liveTransit.planets) || !liveTransit.planets.length) return [];
+    var byKey = {};
+    kpChart.planets.forEach(function (p) { byKey[p.key] = p; });
+    var ascSign = kpChart.cusps[0].rashi;
+    var out = [];
+    liveTransit.planets.forEach(function (tp) {
+      var rule = BAV_RULES[tp.key];
+      if (!rule) return;
+      var lon = typeof tp.lon === 'number' ? norm360(tp.lon) : null;
+      if (lon == null) return;
+      var tSign = Math.floor(lon / 30);
+      var degInSign = lon % 30;
+      var kIdx = Math.min(7, Math.floor(degInSign / 3.75));
+      var kLord = KAKSHA_LORDS[kIdx];
+      var base = kLord === 'asc' ? ascSign : (byKey[kLord] ? byKey[kLord].rashi : null);
+      var hasBindu = 0;
+      if (base != null && rule[kLord]) {
+        var relH = ((tSign - base + 12) % 12) + 1;
+        hasBindu = rule[kLord].indexOf(relH) !== -1 ? 1 : 0;
+      }
+      var signTot = 0;
+      Object.keys(rule).forEach(function (src) {
+        var b = src === 'asc' ? ascSign : (byKey[src] ? byKey[src].rashi : null);
+        if (b != null) {
+          var rh = ((tSign - b + 12) % 12) + 1;
+          if (rule[src].indexOf(rh) !== -1) signTot += 1;
+        }
+      });
+      var kStart = kIdx * 3.75, kEnd = (kIdx + 1) * 3.75;
+      out.push({
+        planet: CAP(tp.key),
+        sign: SIGN_NAMES[tSign],
+        deg: Number(degInSign.toFixed(2)),
+        kakshaNum: kIdx + 1,
+        kakshaLord: kLord === 'asc' ? 'Lagna' : CAP(kLord),
+        span: kStart.toFixed(2) + '°–' + kEnd.toFixed(2) + '°',
+        bindu: hasBindu,
+        signBindus: signTot,
+        verdict: hasBindu ? 'Favourable (1 Bindu)' : 'Weak / Delay (0 Bindu)'
+      });
+    });
+    return out;
+  }
+
   function analyze(opts) {
     var kpChart = opts.kpChart;
     var birthUtcMs = opts.birthUtcMs || Date.now();
@@ -1122,6 +1255,8 @@
     var varshphal = computeVarshphal(kpChart, birthDateStr, nowMs);
     var lagnaProfile = computeLagnaProfile(ascSign);
     var strengthExtras = computeStrengthExtras(kpChart);
+    var sensitivePoints = computeSensitivePoints(kpChart, strengthExtras);
+    var kakshaTransit = computeKakshaTransit(kpChart, liveTransit);
     var nadi = computeNadiCoordination(kpChart, dasha);
     var hitTheory = computeHitTheory(kpChart);
     var doubleTransit = computeDoubleTransit(kpChart, liveTransit);
@@ -1130,6 +1265,13 @@
     var next24m = computeFutureWindows(kpChart, birthUtcMs, nowMs);
     var personality = computePersonalityProfile(kpChart, dignity, lagnaProfile);
     var healthProfile = computeHealthProfile(kpChart, dignity, lagnaProfile, sav);
+    if (sensitivePoints.mrityuBhagaHits.length) {
+      healthProfile.sensitiveAlerts = sensitivePoints.mrityuBhagaHits.map(function (h) {
+        return h.point + ' in Mrityu Bhaga (' + h.sign + ' ' + h.deg + '°, MB ' + h.mbDeg + '°' + (h.mitigated ? ' — mitigated by Pushkara' : '') + ')';
+      });
+    }
+    healthProfile.kharaLord = sensitivePoints.drekkana22_lagna.lord;
+    healthProfile.khareshLord = sensitivePoints.navamsa64_lagna.lord;
 
     return {
       vedic: {
@@ -1157,7 +1299,17 @@
       remedyTree: remedyTree,
       next24m: next24m,
       personality: personality,
-      healthProfile: healthProfile
+      healthProfile: healthProfile,
+      sensitivePoints: sensitivePoints,
+      kakshaTransit: kakshaTransit,
+      references: [
+        'KP Readers I–VI (K.S. Krishnamurti)',
+        'KP 4-Step Theory (Sunil Gondhalekar)',
+        'Brihat Parashara Hora Shastra (BPHS)',
+        'Jataka Parijata (Ch.1 v.57–61 Mrityu Bhaga)',
+        'Phaladeepika (Prastarashtakavarga Kaksha 3°45′)',
+        'Bhrigu Nandi Nadi (BNN)'
+      ]
     };
   }
 
@@ -1172,6 +1324,8 @@
     computeVarshphal: computeVarshphal,
     computeFutureWindows: computeFutureWindows,
     computePersonalityProfile: computePersonalityProfile,
-    computeHealthProfile: computeHealthProfile
+    computeHealthProfile: computeHealthProfile,
+    computeSensitivePoints: computeSensitivePoints,
+    computeKakshaTransit: computeKakshaTransit
   };
 });

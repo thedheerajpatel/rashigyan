@@ -926,6 +926,11 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
     check('KpExtra northChartSvg supports Rotate Chart (H1 != H7)', svgRot1 !== svgRot7 && svgRot7.includes('<svg'));
     const apiMod = await import('../functions/api/kp-chat.js');
     check('detectTopics recognizes nature/personality queries', apiMod.detectTopics('mera nature aur behaviour kaisa hai').includes('nature'));
+    check('KP 4-Step Theory attaches step4Lord, step4 & Rahu/Ketu tight-orb agency', sampleChart.scripts.every(s => s.fourStep && s.fourStep.step4Lord && Array.isArray(s.fourStep.step4)) && Boolean(sampleChart.scripts.find(s => s.key === 'rahu').fourStep.nodeAgency));
+    check('Classical sensitivePoints computes 22nd Drekkana, 64th Navamsa & MB/PB arrays', Boolean(msRes.sensitivePoints && msRes.sensitivePoints.drekkana22_lagna.lord && msRes.sensitivePoints.navamsa64_lagna.lord && Array.isArray(msRes.sensitivePoints.mrityuBhagaHits) && Array.isArray(msRes.sensitivePoints.pushkaraBhagaHits)));
+    const ltSample = J.kpLiveTransit(sampleChart, nowMs, d36524);
+    const ktSample = MS.computeKakshaTransit(sampleChart, ltSample);
+    check('Prastarashtakavarga Kaksha (3°45′) returns 7 planets w/ 0/1 bindu & /8 signBindus', ktSample.length === 7 && ktSample.every(k => k.kakshaNum >= 1 && k.kakshaNum <= 8 && (k.bindu === 0 || k.bindu === 1) && k.signBindus >= 0 && k.signBindus <= 8));
   }
 }
 

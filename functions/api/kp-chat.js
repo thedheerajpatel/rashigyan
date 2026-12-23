@@ -162,6 +162,7 @@ function buildSystemInstruction(lang, mode, question, timeUnknown = false) {
     '  2. **Planetary Basis:** Concise bullets citing exact supplied houses, sub-lords, dasha, yogas, BNN, or numerology numbers.',
     '  3. **Timing Window:** Active MD/AD/PD + supplied period dates (never fabricate an exact day from broad periods).',
     '  4. **Practical Remedy & Next Step:** 1–2 safe, actionable steps (zero/low-cost mantra/habit first; gemstone logic with Safe Hybrid vs kpPureScore when asked).',
+    '- When using classical/book checkpoints from chart data (KP 4-Step Step-4 arbiter, BPHS 22nd Drekkana / 64th Navamsa, Jataka Parijata Mrityu Bhaga, Pushkara Bhaga, or Prastarashtakavarga 3°45′ Kaksha), cite the framework name concisely. Never fabricate verse numbers or book quotes not present in the data.',
     '- End with exactly three short follow-up suggestions in the same language/script using [[NEXT: Option 1 | Option 2 | Option 3]].'
   ].join('\n');
 }
@@ -310,7 +311,7 @@ function compactChartForAI(chart) {
     dataQuality: chart.dataQuality,
     cusps: (chart.cusps || []).map(c => ({ h: c.house, s: c.sign, sl: c.signLord, st: c.starLord, sub: c.subLord, ss: c.subSubLord })),
     planets: (chart.planets || []).map(p => ({ p: p.planet, h: p.house, wsH: (p.wsHouse && p.wsHouse !== p.house) ? p.wsHouse : undefined, own: p.ownedHouses, s: p.sign, st: p.starLord, sub: p.subLord, ss: p.subSubLord, t: p.tenancy, tb: p.tenantedBy && p.tenantedBy.length ? p.tenantedBy : undefined, r: p.retrograde || undefined })),
-    scripts: (chart.planetScripts || []).map(sc => ({ p: sc.planet, st: sc.status, h: sc.occupiedHouse, own: sc.ownedHouses, l1: sc.level1_planetGivesHouses, star: sc.level2_starLord, l2: sc.level2_starLordGivesHouses, sub: sc.level3_subLord, l3: sc.level3_subLordGivesHouses, ss: sc.subSubLord, net: sc.combinedNetHouses })),
+    scripts: (chart.planetScripts || []).map(sc => ({ p: sc.planet, st: sc.status, h: sc.occupiedHouse, own: sc.ownedHouses, l1: sc.level1_planetGivesHouses, star: sc.level2_starLord, l2: sc.level2_starLordGivesHouses, sub: sc.level3_subLord, l3: sc.level3_subLordGivesHouses, ss: sc.subSubLord, s4L: sc.fourStep?.step4Lord, s4: sc.fourStep?.step4Houses, net: sc.combinedNetHouses })),
     sig: (chart.significators || []).map(s => ({ h: s.house, l: s.houseLord, A: s.levelA_starLordsOfOccupants, B: s.levelB_occupants, C: s.levelC_starLordOfHouseLord, D: s.levelD_houseLord }))
   };
   if (chart.gemstoneAudit) {
@@ -393,6 +394,8 @@ function compactChartForAI(chart) {
       remedyTree: ms.remedyTree,
       personality: ms.personality || undefined,
       healthProfile: ms.healthProfile || undefined,
+      sensitivePoints: ms.sensitivePoints || undefined,
+      kakshaTransit: Array.isArray(ms.kakshaTransit) && ms.kakshaTransit.length ? ms.kakshaTransit.map(k => `${k.planet}:${k.sign}${k.deg}°(K${k.kakshaNum}:${k.kakshaLord}=${k.bindu})`) : undefined,
       next24m: ms.next24m || undefined
     };
   }

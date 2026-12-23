@@ -404,12 +404,52 @@
     var jaim = ms.jaimini;
     var num = ms.numerology;
 
+    // 7) KP 4-Step Theory (Sunil Gondhalekar)
+    var fsRows = (res.scripts || []).map(function (sc) {
+      var fs = sc.fourStep;
+      if (!fs) return '';
+      var ag = fs.nodeAgency ? ('<br><small class="muted">Agency: ' + esc([fs.nodeAgency.conjunct.length ? 'Conj ' + fs.nodeAgency.conjunct.join('/') : '', fs.nodeAgency.aspect.length ? 'Asp ' + fs.nodeAgency.aspect.join('/') : '', 'SL ' + cap(fs.nodeAgency.starLord), 'RL ' + cap(fs.nodeAgency.signLord)].filter(Boolean).join(' > ')) + '</small>') : '';
+      return '<tr><td><strong>' + cap(sc.key) + '</strong>' + ag + '</td>' +
+        '<td class="t-num">' + esc(fs.step1.join(',')) + '</td>' +
+        '<td class="t-num">' + esc(fs.step2.join(',')) + '</td>' +
+        '<td class="t-num">' + esc(fs.step3.join(',')) + '</td>' +
+        '<td class="t-num"><strong>' + esc(cap(fs.step4Lord || '—')) + ':</strong> ' + esc(fs.step4.join(',')) + '</td></tr>';
+    }).join('');
+
+    // 8) Classical Sensitive & Blessed Degrees (BPHS + Jataka Parijata)
+    var sp = ms.sensitivePoints;
+    var spHtml = sp ? (
+      '<div class="chip-row" style="margin-bottom:8px">' +
+      chip('22nd Drekkana (Lagna)', sp.drekkana22_lagna.sign + ' (' + sp.drekkana22_lagna.lord + ')') +
+      chip('22nd Drekkana (Moon)', sp.drekkana22_moon.sign + ' (' + sp.drekkana22_moon.lord + ')') +
+      chip('64th Navamsa (Lagna)', sp.navamsa64_lagna.sign + ' (' + sp.navamsa64_lagna.lord + ')') +
+      chip('64th Navamsa (Moon)', sp.navamsa64_moon.sign + ' (' + sp.navamsa64_moon.lord + ')') +
+      '</div>' +
+      '<p style="margin:0 0 6px"><strong>Mrityu Bhaga Hits (±1°):</strong> ' + (sp.mrityuBhagaHits.length ? sp.mrityuBhagaHits.map(function (h) { return '<span class="badge ' + (h.mitigated ? 'badge--green' : 'badge--red') + '">' + esc(h.point + ' ' + h.sign + ' ' + h.deg + '° (MB ' + h.mbDeg + '°' + (h.mitigated ? ', Pushkara' : '') + ')') + '</span>'; }).join(' ') : '<span class="badge badge--green">None active</span>') + '</p>' +
+      '<p style="margin:0 0 6px"><strong>Pushkara Bhaga Blessings (±1°):</strong> ' + (sp.pushkaraBhagaHits.length ? sp.pushkaraBhagaHits.map(function (h) { return '<span class="badge badge--gold">' + esc(h.point + ' ' + h.sign + ' ' + h.deg + '° (PB ' + h.pbDeg + '°)') + '</span>'; }).join(' ') : '<span class="muted">None exact</span>') + '</p>' +
+      '<p class="form-note" style="margin:4px 0 0">' + esc(sp.source) + ' — ' + esc(sp.note) + '</p>'
+    ) : '';
+
+    // 9) Live Prastarashtakavarga Kaksha (3°45' Micro-Timing)
+    var ktRows = (ms.kakshaTransit || []).map(function (k) {
+      return '<tr><td><strong>' + esc(k.planet) + '</strong></td><td>' + esc(k.sign + ' ' + k.deg + '°') + '</td><td>K' + k.kakshaNum + ' (' + esc(k.span) + ') · <strong>' + esc(k.kakshaLord) + '</strong></td>' +
+        '<td><span class="badge ' + (k.bindu ? 'badge--green' : 'badge--red') + '">' + (k.bindu ? '1 Bindu ✓' : '0 Bindu') + '</span></td><td class="t-num">' + k.signBindus + '/8</td></tr>';
+    }).join('');
+    var ktHtml = ktRows ? (
+      '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Transit</th><th>Deg</th><th>Kaksha (3°45′)</th><th>Bindu</th><th>Sign</th></tr></thead><tbody>' + ktRows + '</tbody></table></div>' +
+      '<p class="form-note" style="margin:6px 0 0">Phaladeepika Prastarashtakavarga: 1 Bindu = Kaksha lord supports transit; 0 Bindu = slow/delayed window.</p>'
+    ) : '<p class="muted">No live transit data.</p>';
+
     msEl.innerHTML =
       '<div class="card ms-sec"><h2>Multi-System Consensus (4/4 Agreement)</h2>' + barsHtml +
       '<div class="chip-row" style="margin-top:12px">' + chips.join('') + '</div>' + alertHtml + '</div>' +
       '<div class="grid grid--2" style="margin-top:14px">' +
       '<div class="card"><h2>Nature & Behaviour Profile</h2>' + perHtml + '</div>' +
       '<div class="card"><h2>Health & Disease Tendencies</h2>' + hpHtml + '</div></div>' +
+      '<div class="card ms-sec" style="margin-top:14px"><h2>Classical Sensitive & Blessed Degrees (BPHS · Jataka Parijata)</h2>' + spHtml + '</div>' +
+      '<div class="grid grid--2" style="margin-top:14px">' +
+      '<div class="card"><h2>KP 4-Step Theory (Final Arbiter)</h2><div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>S1 (Self)</th><th>S2 (Star)</th><th>S3 (Sub)</th><th>S4 (Star of Sub)</th></tr></thead><tbody>' + fsRows + '</tbody></table></div><p class="form-note" style="margin:6px 0 0">Sunil Gondhalekar 4-Step Theory: Step 4 (Star Lord of Sub-Lord) decides final outcome; Rahu/Ketu follow Conj (≤3°20′) &gt; Asp &gt; Star &gt; Sign hierarchy.</p></div>' +
+      '<div class="card"><h2>Live Ashtakavarga Kaksha (3°45′)</h2>' + ktHtml + '</div></div>' +
       '<div class="card ms-sec"><h2>Ashtakavarga SAV (' + sav.total + ' Bindus)</h2>' + savGrid +
       '<p class="form-note">Strong (≥30): ' + (sav.strongHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + ' · Weak (≤24): ' + (sav.weakHouses.map(function (h) { return 'H' + h; }).join(', ') || '—') + '</p></div>' +
       '<div class="card ms-sec"><h2>Nakshatra Nadi Coordination (50% Promise + 50% Dasha)</h2>' +
