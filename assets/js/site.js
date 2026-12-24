@@ -258,6 +258,102 @@
       location.href = hqPrefix + '/kp-chat/?' + params.toString();
     });
   }
+  // Quick Command Palette (Ctrl/Cmd+K or Search button) — jumps to modules, rashis, themes & saved clients
+  var cmdModal = document.getElementById('dag-cmd-modal');
+  var cmdInput = document.getElementById('dag-cmd-input');
+  var cmdResults = document.getElementById('dag-cmd-results');
+  function buildCmdIndex() {
+    var px = hqPrefix || '';
+    var items = [
+      { t: 'AI Guru Chat (7 Reply Languages)', s: 'Marriage, Career, Health, Remedies', href: px + '/kp-chat/' },
+      { t: 'KP Pro Studio (Vargas · Shadbala · Varshaphal)', s: 'D1–D60, North/South/East charts, 12M calendar', href: px + '/kp/' },
+      { t: 'Vedic Birth Kundli', s: 'North Indian Lagna & Dasha', href: px + '/kundli/' },
+      { t: 'Kundli Milan (36 Guna)', s: 'Ashtakoot marriage matching', href: px + '/milan/' },
+      { t: 'Numerology Pro Hub', s: 'Mobile, Name, Lo Shu, Wristwatch', href: px + '/numerology/' },
+      { t: 'Daily Panchang', s: 'Tithi, Nakshatra, Rahu Kaal, Choghadiya', href: px + '/panchang/' },
+      { t: 'Shani Sade Sati', s: 'Dhaiya & Saturn ingress plan', href: px + '/sadesati/' },
+      { t: 'Tarot (3-Card Reading)', s: '22 Major Arcana YES/NO', href: px + '/tarot/' },
+      { t: 'Vastu Compass', s: '8-direction non-demolition fixes', href: px + '/vastu/' },
+      { t: '12 Rashifal Hub', s: 'Daily horoscopes', href: px + '/rashifal/' },
+      { t: '27 Nakshatra Library', s: 'Birth star guide', href: px + '/nakshatra/' },
+      { t: 'Theme: Astral Sapphire', s: 'Switch studio theme', theme: 'sapphire' },
+      { t: 'Theme: Midnight Gold', s: 'Switch studio theme', theme: 'obsidian' },
+      { t: 'Theme: Ivory Daylight', s: 'Switch studio theme', theme: 'ivory' }
+    ];
+    try {
+      var saved = JSON.parse(localStorage.getItem('dag_saved_charts_v1') || '[]');
+      if (Array.isArray(saved)) {
+        saved.slice(0, 12).forEach(function (c) {
+          var qp = new URLSearchParams({ dob: c.dob || '', bt: c.bt || '', city: c.city || 'Delhi', name: c.name || '' });
+          if (c.lat != null && c.lon != null) { qp.set('lat', c.lat); qp.set('lon', c.lon); }
+          if (c.tz) qp.set('tz', c.tz);
+          items.unshift({ t: 'Client: ' + (c.name || 'Saved'), s: (c.dob || '') + ' · ' + (c.city || '') + (c.tag ? ' · #' + c.tag : ''), href: px + '/kp/?' + qp.toString() });
+        });
+      }
+    } catch (e) {}
+    return items;
+  }
+  function renderCmd(q) {
+    if (!cmdResults) return;
+    var ql = String(q || '').toLowerCase().trim();
+    var list = buildCmdIndex().filter(function (it) {
+      return !ql || (it.t + ' ' + it.s).toLowerCase().indexOf(ql) >= 0;
+    }).slice(0, 12);
+    cmdResults.innerHTML = list.length ? list.map(function (it) {
+      return it.theme
+        ? '<button type="button" class="cmd-item" data-cmd-theme="' + it.theme + '"><strong>' + it.t + '</strong><small>' + it.s + '</small></button>'
+        : '<a class="cmd-item" href="' + it.href.replace(/"/g, '&quot;') + '"><strong>' + it.t.replace(/</g, '&lt;') + '</strong><small>' + it.s.replace(/</g, '&lt;') + '</small></a>';
+    }).join('') : '<p class="muted" style="padding:14px;margin:0">No matches found.</p>';
+    var tBtns = cmdResults.querySelectorAll('[data-cmd-theme]');
+    for (var ti = 0; ti < tBtns.length; ti++) {
+      tBtns[ti].addEventListener('click', function () {
+        applyTheme(this.getAttribute('data-cmd-theme'));
+        closeCmd();
+      });
+    }
+  }
+  function openCmd() {
+    if (!cmdModal) return;
+    renderCmd('');
+    if (typeof cmdModal.showModal === 'function') { if (!cmdModal.open) cmdModal.showModal(); }
+    else cmdModal.setAttribute('open', '');
+    if (cmdInput) { cmdInput.value = ''; cmdInput.focus(); }
+  }
+  function closeCmd() {
+    if (!cmdModal) return;
+    if (typeof cmdModal.close === 'function' && cmdModal.open) cmdModal.close();
+    else cmdModal.removeAttribute('open');
+  }
+  var cmdOpeners = document.querySelectorAll ? document.querySelectorAll('[data-cmd-open]') : [];
+  for (var co = 0; co < cmdOpeners.length; co++) cmdOpeners[co].addEventListener('click', openCmd);
+  var cmdClosers = document.querySelectorAll ? document.querySelectorAll('[data-cmd-close]') : [];
+  for (var cc = 0; cc < cmdClosers.length; cc++) cmdClosers[cc].addEventListener('click', closeCmd);
+  if (cmdInput) cmdInput.addEventListener('input', function () { renderCmd(this.value); });
+  if (cmdModal) cmdModal.addEventListener('click', function (e) { if (e.target === cmdModal) closeCmd(); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+    else if (e.key === 'Escape' && cmdModal && cmdModal.open) closeCmd();
+  });
+
+  // PWA Install Prompt (Play Store / Standalone App ready)
+  var pwaBtn = document.getElementById('dag-pwa-install');
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (pwaBtn) pwaBtn.hidden = false;
+  });
+  if (pwaBtn) {
+    pwaBtn.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function () {
+        deferredPrompt = null;
+        pwaBtn.hidden = true;
+      });
+    });
+  }
+
   // PWA Service Worker registration (Play Store / TWA app-ready)
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('/sw.js').catch(function () {});

@@ -106,6 +106,52 @@
         return '<h3>' + entry[0] + '</h3>' + table(['Lord', 'Start IST (inclusive)', 'End IST (exclusive)'], (dasha[entry[1]] || []).map(function (period) { return periodRow(period); }));
       }).join(''));
     }
+    if (!unknown && root.ProEngine) {
+      var PE = root.ProEngine;
+      var vargas = PE.computeVargas ? PE.computeVargas(result) : null;
+      if (vargas && vargas.charts) {
+        var vRows = ['D2', 'D3', 'D4', 'D7', 'D9', 'D10', 'D12', 'D24', 'D30', 'D60'].map(function (id) {
+          var vc = vargas.charts[id];
+          if (!vc) return null;
+          return [id + ' (' + vc.title.replace(/^D\d+\s+/, '') + ')', vc.ascSignName, vc.planets.map(function (p) { return cap(p.key).slice(0, 2) + ':' + p.signName.slice(0, 2); }).join(' ')];
+        }).filter(Boolean);
+        var vimRows = Object.keys(vargas.vimshopaka || {}).map(function (k) { return [cap(k), String(vargas.vimshopaka[k]) + ' / 20']; });
+        body += section('11. Shodashvarga (D2–D60) & Shadvarga Vimshopaka', '<p>Vargottama (same sign in D1 & D9): <strong>' + esc((vargas.vargottama || []).join(', ') || 'None') + '</strong>.</p>' + table(['Varga', 'Asc', 'Planet signs'], vRows) + table(['Planet', 'Shadvarga Vimshopaka'], vimRows));
+      }
+      var sbInput = { year: Number((chart.meta.date || '2000-01-01').slice(0, 4)), month: Number((chart.meta.date || '2000-01-01').slice(5, 7)), day: Number((chart.meta.date || '2000-01-01').slice(8, 10)), hour: Number((chart.meta.time || '12:00').slice(0, 2)), minute: Number((chart.meta.time || '12:00').slice(3, 5)) };
+      var sb = PE.computeShadbala ? PE.computeShadbala(result, sbInput) : null;
+      if (sb && sb.rows) {
+        body += section('12. Classical Shadbala (BPHS approximation)', '<p>Strongest: <strong>' + esc(cap(sb.strongest)) + '</strong> · Weakest: <strong>' + esc(cap(sb.weakest)) + '</strong>. ' + esc(sb.note) + '</p>' + table(['Planet', 'Sthana', 'Dig', 'Kala', 'Chesta', 'Naisargika', 'Drik', 'Rupas / Req', '% (Rank)'], sb.rows.map(function (r) {
+          return [cap(r.planet), r.sthana, r.dig, r.kala, r.chesta, r.naisargika, r.drik, r.rupas + ' / ' + r.requiredRupas, r.pctOfRequired + '% (#' + r.rank + ')'];
+        })));
+      }
+      var am = PE.computeAspectMatrix ? PE.computeAspectMatrix(result) : null;
+      if (am && am.tightHits && am.tightHits.length) {
+        body += section('13. KP major aspects (tight hits)', table(['Point A', 'Point B', 'Aspect', 'Angle', 'Orb °'], am.tightHits.map(function (h) {
+          return [h.a, h.b, h.name, h.angle + '°', h.orb];
+        })));
+      }
+      if (chart.mode === 'birth' && root.Jyotish && PE.computeTajikaVarshaphal) {
+        var vInput = { year: sbInput.year, month: sbInput.month, day: sbInput.day, hour: sbInput.hour, minute: sbInput.minute, second: Number((chart.meta.time || '00:00:00').slice(6, 8)) || 0, tzOffset: quality.tzOffset, lat: quality.lat, lon: quality.lon };
+        var rBirthMs = Date.parse(quality.utc);
+        var rRefMs = Date.parse(model.referenceUtc);
+        var vr = (isFinite(rBirthMs) && isFinite(rRefMs)) ? PE.computeTajikaVarshaphal(result, rBirthMs, rRefMs, vInput, settings, root.Jyotish) : null;
+        if (vr) {
+          body += section('14. Tajika Varshaphal (Exact Solar Return)', table(['Metric', 'Value'], [
+            ['Running Year / Age', 'Year ' + vr.runningYear + ' (Age ' + vr.age + ')'],
+            ['Solar Return Local', vr.solarReturnLocal + ' (UTC ' + vr.solarReturnUtc + ')'],
+            ['Varsha Ascendant', vr.varshaAsc],
+            ['Muntha', vr.munthaSign + ' (H' + vr.munthaHouse + ')'],
+            ['Varshesha (Year Lord)', cap(vr.varshesha)],
+            ['Panchadhikari', 'Muntha ' + cap(vr.panchadhikari.munthaLord) + ', Varsha ' + cap(vr.panchadhikari.varshaLord) + ', Janma ' + cap(vr.panchadhikari.janmaLord) + ', Tri-Rashi ' + cap(vr.panchadhikari.triRashiPati) + ', Dina/Ratri ' + cap(vr.panchadhikari.dinaRatriPati)]
+          ]) + '<h3>Key Tajika Sahams</h3>' + table(['Saham', 'Sign', 'DMS', 'Varsha House'], vr.sahams.map(function (s) {
+            return [s.name, s.sign, s.dms, 'H' + s.house];
+          })) + '<h3>Mudda Dasha</h3>' + table(['Lord', 'Days', 'Start', 'End'], vr.muddaDasha.map(function (m) {
+            return [cap(m.lord) + (m.active ? ' (Active)' : ''), m.days, m.start, m.end];
+          })));
+        }
+      }
+    }
     body += section('10. How to compare with another PDF', '<ol><li>Match birth date, time including seconds, latitude/longitude and UTC first. A city name alone is not sufficient.</li><li>Match ephemeris/frame, ayanamsa, mean/true nodes and actual house system. Compare matching chart types.</li><li>Compare each planet and all 12 cusps: sign, DMS, star lord, sub lord and sub-sub lord. Near boundaries, compare the raw longitude and birth-time sensitivity, not just a rounded label.</li><li>Match dasha-year convention and display timezone. This site uses 365.2425-day years. The previously inspected Vaani public UI stated 365.25 days; verify the convention used in your actual report. A date difference is not automatically a calculation bug.</li><li>Compare fixed timeline boundaries before comparing the currently active dasha; active periods depend on the report reference date.</li><li>Matching calculations does not validate future predictions. Unknown birth time and fallback warnings must remain attached to any comparison.</li></ol><p class="report-caption">Text and vector charts are generated from this chart snapshot. No uploaded reference PDF or third-party report template is embedded. No automated match percentage is claimed.</p>');
     return '<article class="kp-report" lang="en">' + header + body + '</article>';
   }

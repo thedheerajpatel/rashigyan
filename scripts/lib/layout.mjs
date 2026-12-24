@@ -229,6 +229,10 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     <nav class="nav" id="site-nav" aria-label="${t.navAria}">
       ${navHtml}
     </nav>
+    <button type="button" class="cmd-trigger" data-cmd-open aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Search</span><kbd>⌘K</kbd>
+    </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
       <button type="button" class="tsw tsw--sapphire" data-set-theme="sapphire" aria-label="Astral Sapphire theme" title="Astral Sapphire"></button>
       <button type="button" class="tsw tsw--obsidian" data-set-theme="obsidian" aria-label="Midnight Gold theme" title="Midnight Gold"></button>
@@ -269,6 +273,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
   <div class="dag-sb__foot">
     <span class="dag-sb__dot"></span>
     <div><strong>VSOP87+ELP</strong><small>KP-Newcomb · Offline Math</small></div>
+    <button type="button" class="dag-pwa-btn" id="dag-pwa-install" hidden>Install</button>
   </div>
 </aside>
 <div class="dag-shell__body">
@@ -293,6 +298,16 @@ ${localizeLinks(content, lang)}
 </footer>
 </div>
 </div>
+<dialog class="cmd-modal" id="dag-cmd-modal" aria-label="Quick Command Search">
+  <div class="cmd-box">
+    <div class="cmd-head">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="dag-cmd-input" type="search" placeholder="Jump to KP Studio, Shadbala, Clients, Rashis, Theme…" autocomplete="off" aria-label="Search modules and saved clients">
+      <button type="button" class="cmd-close" data-cmd-close aria-label="Close">Esc</button>
+    </div>
+    <div class="cmd-results" id="dag-cmd-results" role="listbox"></div>
+  </div>
+</dialog>
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
@@ -302,6 +317,13 @@ ${localizeLinks(content, lang)}
     </div>
   </div>
 </dialog>
+${pathKey.startsWith('/kp-chat') ? '' : `<nav class="dag-app-bar" aria-label="Quick mobile navigation">
+  <a href="${pathFor(lang, '/')}" class="${pathKey === '/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></a>
+  <a href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
+  <a href="${pathFor(lang, '/kp/')}" class="${pathKey === '/kp/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>KP Pro</span></a>
+  <a href="${pathFor(lang, '/kundli/')}" class="${pathKey.startsWith('/kundli') ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>Kundli</span></a>
+  <button type="button" data-cmd-open><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+</nav>`}
 ${(pathKey.startsWith('/kp-chat') || isHome) ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}" title="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
 <script src="/assets/js/site.js" defer></script>
 </body>

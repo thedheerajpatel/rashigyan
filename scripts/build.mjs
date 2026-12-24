@@ -1628,88 +1628,119 @@ function kpPage(L) {
       <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">${KP_REPORT.copy[L.lang].button}</a>
       <span class="copy-status" id="kp-copied" role="status"></span>
     </div>
-    <div class="kp-hero-grid">
-      <div class="card">
-        <h2>${r.summaryTitle}</h2>
-        <div id="kp-summary"></div>
-        <div class="kp-notes-box" id="kp-notes-wrap" style="margin-top:14px">
-          <label for="kp-notes">${L.lang === 'hi' ? 'निजी क्लाइंट नोट्स (सिर्फ आपके ब्राउज़र में)' : (L.lang === 'hg' ? 'Client Notes (private · local)' : 'Private Client Notes (local)')}</label>
-          <textarea id="kp-notes" rows="2" placeholder="${L.lang === 'hi' ? 'इस कुंडली के महत्वपूर्ण बिंदु यहाँ लिखें…' : 'Write observations, past events, or remedies given…'}"></textarea>
-          <small id="kp-notes-status" class="muted"></small>
-        </div>
-      </div>
-      <div class="card kp-chart-card">
-        <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
-          <span class="ts-lbl">⏱ Time Slice:</span>
-          <button type="button" class="ts-btn" data-ts="-300">-5m</button>
-          <button type="button" class="ts-btn" data-ts="-60">-1m</button>
-          <button type="button" class="ts-btn" data-ts="-15">-15s</button>
-          <button type="button" class="ts-btn is-reset" data-ts="0">Reset</button>
-          <button type="button" class="ts-btn" data-ts="15">+15s</button>
-          <button type="button" class="ts-btn" data-ts="60">+1m</button>
-          <button type="button" class="ts-btn" data-ts="300">+5m</button>
-        </div>
-        <div id="kp-chart-svg"></div>
-      </div>
-    </div>
-
-    <div class="kp-tabs" role="tablist" aria-label="${c.crumb}">
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="chart" aria-selected="true">${L.lang === 'hi' ? 'ग्रह व भाव कस्प' : 'Planets & Cusps'}</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">${L.lang === 'hi' ? 'RP व भाव-सूचक' : 'RP & Significators'}</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">${L.lang === 'hi' ? 'दशा (DBA)' : 'Dasha (DBA)'}</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">${L.lang === 'hi' ? 'लाइव गोचर' : 'Live Transit'}</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="ms" aria-selected="false">${L.lang === 'hi' ? 'मल्टी-सिस्टम (SAV · नाड़ी)' : 'Multi-System (SAV · Nadi)'}</button>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="chart">
-      <div class="card" style="margin-top:14px">
-        <h2>${r.planetsTitle}</h2>
-        <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
-        <p class="form-note">${r.planetsNote}</p>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <h2>${r.cuspsTitle}</h2>
-        <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
-        <p class="form-note" id="kp-cusp-note"></p>
-      </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="sig" hidden>
-      <div class="grid grid--2" style="margin-top:14px">
-        <div class="card">
-          <h2>${r.rpTitle}</h2>
-          <div class="chip-row" id="kp-rp-chips"></div>
-          <div class="kp-roles" id="kp-rp-roles"></div>
-          <p class="form-note">${r.rpNote}</p>
-        </div>
-        <div class="card">
-          <h2>${r.sigTitle}</h2>
-          <div class="field" style="max-width:180px">
-            <label for="kp-house">${r.houseLabel}</label>
-            <select id="kp-house">${houseOpts}</select>
+    <div class="kp-workspace">
+      <div class="kp-hero-grid">
+        <div class="card kp-chart-card">
+          <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
+            <span class="ts-lbl">⏱ Time Slice:</span>
+            <button type="button" class="ts-btn" data-ts="-300">-5m</button>
+            <button type="button" class="ts-btn" data-ts="-60">-1m</button>
+            <button type="button" class="ts-btn" data-ts="-15">-15s</button>
+            <button type="button" class="ts-btn is-reset" data-ts="0">Reset</button>
+            <button type="button" class="ts-btn" data-ts="15">+15s</button>
+            <button type="button" class="ts-btn" data-ts="60">+1m</button>
+            <button type="button" class="ts-btn" data-ts="300">+5m</button>
           </div>
-          <div id="kp-sig" style="margin-top:12px"></div>
-          <p class="form-note">${r.sigNote}</p>
+          <div id="kp-chart-svg"></div>
+        </div>
+        <div class="card kp-summary-card">
+          <h2>${r.summaryTitle}</h2>
+          <div id="kp-summary"></div>
+          <div class="kp-notes-box" id="kp-notes-wrap" style="margin-top:14px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label for="kp-notes" style="margin:0">${L.lang === 'hg' ? 'Client Notes (private · local)' : 'Private Client Notes (local)'}</label>
+              <input id="kp-client-tag" type="text" maxlength="24" class="kp-tag-input" placeholder="Tag (e.g. Marriage, VIP)">
+            </div>
+            <textarea id="kp-notes" rows="2" placeholder="Write observations, past events, or remedies given…"></textarea>
+            <small id="kp-notes-status" class="muted"></small>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div role="tabpanel" data-kp-panel="dasha" hidden>
-      <div class="card" style="margin-top:14px">
-        <h2>${L.lang === 'hi' ? 'KP विंशोत्तरी दशा · भुक्ति · अंतरा (DBA)' : 'KP Vimshottari Dasha · Bhukti · Antara'}</h2>
-        <div id="kp-dasha"></div>
+      <div class="kp-right-pane">
+        <div class="kp-tabs" role="tablist" aria-label="${c.crumb}">
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="chart" aria-selected="true">Planets &amp; Cusps</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">RP &amp; Significators</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">Dasha (DBA)</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="vargas" aria-selected="false">Vargas &amp; Shadbala</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">Transit &amp; Aspects</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="varsha" aria-selected="false">Varshaphal &amp; 12M</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="ms" aria-selected="false">Multi-System</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="compare" aria-selected="false">Compare</button>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="chart">
+          <div class="card" style="margin-top:14px">
+            <h2>${r.planetsTitle}</h2>
+            <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
+            <p class="form-note">${r.planetsNote}</p>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h2>${r.cuspsTitle}</h2>
+            <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
+            <p class="form-note" id="kp-cusp-note"></p>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="sig" hidden>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="card">
+              <h2>${r.rpTitle}</h2>
+              <div class="chip-row" id="kp-rp-chips"></div>
+              <div class="kp-roles" id="kp-rp-roles"></div>
+              <p class="form-note">${r.rpNote}</p>
+            </div>
+            <div class="card">
+              <h2>${r.sigTitle}</h2>
+              <div class="field" style="max-width:180px">
+                <label for="kp-house">${r.houseLabel}</label>
+                <select id="kp-house">${houseOpts}</select>
+              </div>
+              <div id="kp-sig" style="margin-top:12px"></div>
+              <p class="form-note">${r.sigNote}</p>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="dasha" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>KP Vimshottari Dasha · Bhukti · Antara · Sookshma · Prana</h2>
+            <div id="kp-dasha"></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="vargas" hidden>
+          <div id="kp-vargas" style="margin-top:14px"></div>
+          <div id="kp-shadbala" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="transit" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>Live Transit (Gochar) vs Natal Placidus Houses</h2>
+            <div id="kp-transit"></div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h2>KP Aspect Matrix (0° / 60° / 90° / 120° / 180°)</h2>
+            <div id="kp-aspects"></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="varsha" hidden>
+          <div id="kp-varshaphal" style="margin-top:14px"></div>
+          <div id="kp-calendar" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="ms" hidden>
+          <div id="kp-multi-system" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="compare" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>Side-by-Side Dual Chart Compare (Synastry)</h2>
+            <div id="kp-compare"></div>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="transit" hidden>
-      <div class="card" style="margin-top:14px">
-        <h2>${L.lang === 'hi' ? 'वर्तमान गोचर (Transit) बनाम जन्म प्लैसिडस भाव' : 'Live Transit (Gochar) vs Natal Placidus Houses'}</h2>
-        <div id="kp-transit"></div>
-      </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="ms" hidden>
-      <div id="kp-multi-system" style="margin-top:14px"></div>
     </div>
 
     <div class="note-box" style="margin-top:18px">${r.resultNote}</div>
@@ -1757,7 +1788,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
   }), 'kp.js').replace('<script src="/assets/js/kp.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
 }
 
 /* ---- KP AI चैट ---- */
@@ -2002,7 +2033,7 @@ ${ctaBand(L.lang)}
   }), 'kp-chat.js');
 
   return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */
@@ -2090,7 +2121,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v2';
+const CACHE = 'dag-v3';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

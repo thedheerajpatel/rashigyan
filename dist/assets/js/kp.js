@@ -27,7 +27,15 @@
   var chartSvgEl = document.getElementById('kp-chart-svg');
   var dashaEl = document.getElementById('kp-dasha');
   var transitEl = document.getElementById('kp-transit');
+  var aspectsEl = document.getElementById('kp-aspects');
+  var vargasEl = document.getElementById('kp-vargas');
+  var shadbalaEl = document.getElementById('kp-shadbala');
+  var varshaEl = document.getElementById('kp-varshaphal');
+  var calendarEl = document.getElementById('kp-calendar');
+  var compareEl = document.getElementById('kp-compare');
+  var tagEl = document.getElementById('kp-client-tag');
   var msEl = document.getElementById('kp-multi-system');
+  var activeVargaId = 'D9';
   var savedEl = document.getElementById('kp-saved');
   var liveSkyEl = document.getElementById('kp-live-sky');
   var hForm = document.getElementById('kph-form');
@@ -279,6 +287,186 @@
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
+  function renderVargasAndShadbala(res, input) {
+    var PE = window.ProEngine;
+    if (!PE) return;
+    var esc = U.esc;
+    if (vargasEl && PE.computeVargas) {
+      var vData = PE.computeVargas(res);
+      var paintVarga = function () {
+        var cur = vData.charts[activeVargaId] || vData.charts.D9;
+        var pills = vData.meta.map(function (m) {
+          return '<button type="button" class="ts-btn' + (m.id === cur.id ? ' is-active' : '') + '" data-varga="' + m.id + '">' + m.id + '</button>';
+        }).join('');
+        var st = (E && E.getChartStyle) ? E.getChartStyle() : 'north';
+        var svg = (E && E.vargaChartSvg) ? E.vargaChartSvg(cur, U.lang, st) : '';
+        var pRows = cur.planets.map(function (p) {
+          var vim = vData.vimshopaka[p.key];
+          var extraCol = cur.div === 60 && p.shastiamsa
+            ? '<td>' + esc(p.shastiamsa.name) + ' <span class="badge ' + (p.shastiamsa.nature === 'Benefic' ? 'badge--green' : 'badge--red') + '">' + esc(p.shastiamsa.nature) + '</span></td>'
+            : '<td class="t-num">' + (vim != null ? vim + '/20' : '—') + '</td>';
+          return '<tr><td><strong>' + lordName(p.key) + (p.retro ? ' <span class="badge badge--red">R</span>' : '') + '</strong></td>' +
+            '<td>' + esc(p.signName) + '</td><td>' + lordName(p.signLord) + '</td><td class="t-num">H' + p.house + '</td>' + extraCol + '</tr>';
+        }).join('');
+        vargasEl.innerHTML = '<div class="card"><h2>Shodashvarga Divisional Charts (D1–D60)</h2>' +
+          '<div class="ts-bar" style="flex-wrap:wrap;margin-bottom:10px">' + pills + '</div>' +
+          '<p class="muted" style="margin:0 0 10px;font-size:.84rem"><strong>' + esc(cur.title) + ':</strong> ' + esc(cur.focus) + ' · Asc <strong>' + esc(cur.ascSignName) + '</strong> · Vargottama (D1=D9): <strong>' + esc(vData.vargottama.join(', ') || 'None') + '</strong></p>' +
+          '<div class="varga-split"><div class="varga-svg">' + svg + '</div>' +
+          '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>Sign</th><th>Lord</th><th>House</th><th>' + (cur.div === 60 ? 'D60 Deity' : 'Vimshopaka') + '</th></tr></thead><tbody>' + pRows + '</tbody></table></div></div></div>';
+        if (vargasEl.querySelectorAll) {
+          var vBtns = vargasEl.querySelectorAll('[data-varga]');
+          for (var i = 0; i < vBtns.length; i++) {
+            vBtns[i].addEventListener('click', function () {
+              activeVargaId = this.getAttribute('data-varga') || 'D9';
+              paintVarga();
+            });
+          }
+        }
+      };
+      paintVarga();
+    }
+    if (shadbalaEl && PE.computeShadbala) {
+      var sb = PE.computeShadbala(res, input);
+      var sbRows = sb.rows.map(function (r) {
+        var barW = Math.max(8, Math.min(100, Math.round(r.pctOfRequired * 0.72)));
+        return '<tr><td><strong>' + lordName(r.planet) + '</strong> <small class="muted">#' + r.rank + '</small></td>' +
+          '<td class="t-num">' + r.sthana + '</td><td class="t-num">' + r.dig + '</td><td class="t-num">' + r.kala + '</td>' +
+          '<td class="t-num">' + r.chesta + '</td><td class="t-num">' + r.naisargika + '</td><td class="t-num">' + r.drik + '</td>' +
+          '<td class="t-num"><strong>' + r.rupas + '</strong> / ' + r.requiredRupas + '</td>' +
+          '<td><div class="sb-bar"><i class="' + (r.strong ? 'is-hi' : 'is-lo') + '" style="width:' + barW + '%"></i></div><small class="t-num">' + r.pctOfRequired + '%</small></td></tr>';
+      }).join('');
+      shadbalaEl.innerHTML = '<div class="card"><h2>Classical Shadbala (6-Fold Strength)</h2>' +
+        '<div class="chip-row" style="margin-bottom:10px">' + chip('Strongest', lordName(sb.strongest), true) + chip('Weakest', lordName(sb.weakest)) + '</div>' +
+        '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>Sthana</th><th>Dig</th><th>Kala</th><th>Chesta</th><th>Nais.</th><th>Drik</th><th>Rupas/Req</th><th>Strength</th></tr></thead><tbody>' + sbRows + '</tbody></table></div>' +
+        '<p class="form-note" style="margin:6px 0 0">' + esc(sb.note) + '</p></div>';
+    }
+  }
+
+  function renderAspects(res) {
+    var PE = window.ProEngine;
+    if (!aspectsEl || !PE || !PE.computeAspectMatrix) return;
+    var am = PE.computeAspectMatrix(res);
+    var esc = U.esc;
+    var hdr = '<tr><th></th>' + am.points.map(function (p) { return '<th>' + esc(p.label.slice(0, 2)) + '</th>'; }).join('') + '</tr>';
+    var rows = am.points.map(function (r) {
+      return '<tr><th>' + esc(r.label.slice(0, 2)) + '</th>' + am.points.map(function (c) {
+        if (r.key === c.key) return '<td class="asp-self">—</td>';
+        var a = am.matrix[r.key][c.key];
+        if (!a) return '<td class="asp-none">·</td>';
+        return '<td class="asp-' + a.tone + '" title="' + esc(r.label + ' ' + a.name + ' ' + c.label + ' (' + a.orb + '°)') + '">' + a.angle + '°</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var hitsHtml = am.tightHits.map(function (h) {
+      return '<span class="chip' + (h.tone === 'good' ? ' chip--gold' : '') + '">' + esc(h.a + ' ' + h.name + ' ' + h.b) + ' <small>(' + h.orb + '°)</small></span>';
+    }).join('');
+    aspectsEl.innerHTML = '<div class="chip-row" style="margin-bottom:10px">' + (hitsHtml || '<span class="muted">No tight major aspects</span>') + '</div>' +
+      '<div class="table-scroll"><table class="asp-grid"><thead>' + hdr + '</thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderVarshaphalAndCalendar(res, input, opts) {
+    var PE = window.ProEngine;
+    if (!PE) return;
+    var esc = U.esc;
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - tz * 3600000;
+    if (varshaEl && PE.computeTajikaVarshaphal) {
+      var vr = PE.computeTajikaVarshaphal(res, birthMs, Date.now(), input, opts, J);
+      if (vr) {
+        var st = (E && E.getChartStyle) ? E.getChartStyle() : 'north';
+        var svg = (E && E.renderChartAnyStyle) ? E.renderChartAnyStyle(vr.varshaChart, U.lang, 'lagna', 1, st) : '';
+        var pRows = Object.keys(vr.panchadhikari).map(function (k) {
+          return '<div><dt>' + esc(k.replace(/([A-Z])/g, ' $1')) + '</dt><dd>' + lordName(vr.panchadhikari[k]) + '</dd></div>';
+        }).join('');
+        var sRows = vr.sahams.map(function (s) {
+          return '<tr><td><strong>' + esc(s.name) + '</strong></td><td>' + esc(s.sign) + '</td><td class="t-num">' + esc(s.dms) + '</td><td class="t-num">H' + s.house + '</td></tr>';
+        }).join('');
+        var mRows = vr.muddaDasha.map(function (m) {
+          return '<tr' + (m.active ? ' class="is-active-row"' : '') + '><td><strong>' + lordName(m.lord) + '</strong>' + (m.active ? ' <span class="badge badge--green">Active</span>' : '') + '</td><td class="t-num">' + m.days + 'd</td><td class="t-num">' + m.start + ' → ' + m.end + '</td></tr>';
+        }).join('');
+        varshaEl.innerHTML = '<div class="card"><h2>Tajika Varshaphal — Year ' + vr.runningYear + ' (Exact Solar Return)</h2>' +
+          '<div class="chip-row" style="margin-bottom:10px">' + chip('Solar Return', vr.solarReturnLocal, true) + chip('Varsha Lagna', vr.varshaAsc) + chip('Muntha', vr.munthaSign + ' (H' + vr.munthaHouse + ')') + chip('Varshesha', lordName(vr.varshesha), true) + '</div>' +
+          '<div class="varga-split"><div class="varga-svg">' + svg + '</div><div><h3 style="margin-top:0">Panchadhikari (5 Office Bearers)</h3><dl class="def-list">' + pRows + '</dl>' +
+          '<h3>6 Key Tajika Sahams</h3><div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Saham</th><th>Sign</th><th>DMS</th><th>House</th></tr></thead><tbody>' + sRows + '</tbody></table></div></div></div>' +
+          '<h3 style="margin-top:14px">Mudda Dasha (Annual Vimshottari)</h3><div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Lord</th><th>Days</th><th>Period</th></tr></thead><tbody>' + mRows + '</tbody></table></div></div>';
+      }
+    }
+    if (calendarEl && PE.computeEventCalendar) {
+      var cal = PE.computeEventCalendar(res, birthMs, Date.now(), input, opts, J);
+      var cRows = cal.map(function (m) {
+        return '<tr><td><strong>' + esc(m.label) + '</strong><br><small class="muted">' + esc(m.md + '/' + m.ad + '/' + m.pd) + '</small></td>' +
+          '<td class="t-num">Ju H' + m.jupiterH + ' · Sa H' + m.saturnH + '</td>' +
+          '<td class="t-num">' + m.scores.career + '%</td><td class="t-num">' + m.scores.wealth + '%</td><td class="t-num">' + m.scores.marriage + '%</td>' +
+          '<td><span class="badge badge--green">' + esc(m.topArea + ' ' + m.topScore + '%') + '</span>' + (m.caution ? ' <span class="badge badge--red">' + esc(m.caution) + '</span>' : '') + '</td></tr>';
+      }).join('');
+      calendarEl.innerHTML = '<div class="card"><h2>12-Month Transit &amp; Dasha Event Calendar</h2>' +
+        '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Month · DBA</th><th>Slow Transit</th><th>Career</th><th>Wealth</th><th>Marriage</th><th>Top Focus</th></tr></thead><tbody>' + cRows + '</tbody></table></div>' +
+        '<p class="form-note" style="margin:6px 0 0">Scans active MD/AD/PD significators + monthly Jupiter/Saturn transits across your natal Placidus houses.</p></div>';
+    }
+  }
+
+  function renderComparePanel(res, input, opts) {
+    var PE = window.ProEngine;
+    if (!compareEl || !PE || !PE.compareCharts) return;
+    var esc = U.esc;
+    var saved = (E && E.SavedCharts) ? E.SavedCharts.list() : [];
+    var vaultOpts = saved.map(function (c, i) {
+      return '<option value="' + i + '">' + esc(c.name + ' · ' + c.dob + ' ' + c.bt + ' · ' + c.city.split(',')[0]) + '</option>';
+    }).join('');
+    compareEl.innerHTML =
+      '<div class="cmp-controls">' +
+        (saved.length ? '<div class="field"><label for="cmp-saved">Pick from Client Vault</label><select id="cmp-saved"><option value="">— Select saved client —</option>' + vaultOpts + '</select></div>' : '') +
+        '<div class="form-grid form-grid--3" style="margin-top:8px">' +
+          '<div class="field"><label for="cmp-name">Partner / Client B Name</label><input id="cmp-name" type="text" placeholder="e.g. Priya"></div>' +
+          '<div class="field"><label for="cmp-dob">DOB</label><input id="cmp-dob" type="date" value="1997-08-21"></div>' +
+          '<div class="field"><label for="cmp-time">Time</label><input id="cmp-time" type="time" step="1" value="14:15:00"></div>' +
+          '<div class="field"><label for="cmp-city">City</label><input id="cmp-city" type="text" value="Delhi"></div>' +
+          '<div class="field" style="justify-content:flex-end"><button type="button" class="btn btn--gold btn--sm" id="cmp-run">Compare Charts</button></div>' +
+        '</div>' +
+      '</div><div id="cmp-out" style="margin-top:14px"></div>';
+    var cmpSaved = compareEl.querySelector('#cmp-saved');
+    var cmpName = compareEl.querySelector('#cmp-name');
+    var cmpDob = compareEl.querySelector('#cmp-dob');
+    var cmpTime = compareEl.querySelector('#cmp-time');
+    var cmpCity = compareEl.querySelector('#cmp-city');
+    var cmpRun = compareEl.querySelector('#cmp-run');
+    var cmpOut = compareEl.querySelector('#cmp-out');
+    function runCmp() {
+      var dt = U.parseIso(cmpDob && cmpDob.value);
+      var tm = U.parseTime(cmpTime && cmpTime.value);
+      if (!dt || !tm) return;
+      U.resolvePlace(cmpCity, cmpDob.value, cmpTime.value, function (place) {
+        var bRes = J.kpChart({ year: dt.y, month: dt.m, day: dt.d, hour: tm[0], minute: tm[1], second: tm[2], tzOffset: place.tzOffset, lat: place.lat, lon: place.lon }, opts);
+        var resCmp = PE.compareCharts(res, (nameEl && nameEl.value.trim()) || 'Chart A', bRes, (cmpName && cmpName.value.trim()) || 'Chart B');
+        if (!resCmp || !cmpOut) return;
+        var hits = resCmp.hits.map(function (h) {
+          return '<span class="chip' + (h.tone === 'good' ? ' chip--gold' : '') + '">' + esc(h.a + ' ↔ ' + h.b + ': ' + h.aspect) + '</span>';
+        }).join('');
+        var ov = resCmp.overlay.map(function (o) {
+          return '<tr><td><strong>' + esc(o.planet) + '</strong></td><td class="t-num">H' + o.inA + '</td><td class="t-num">H' + o.inB + '</td></tr>';
+        }).join('');
+        cmpOut.innerHTML = '<div class="kpc-bar"><div class="kpc-bar__top"><span>Harmony Score (Synastry)</span><strong>' + resCmp.score + '%</strong></div><div class="kpc-bar__track"><i class="' + (resCmp.score >= 70 ? 'is-hi' : (resCmp.score >= 50 ? 'is-good' : 'is-lo')) + '" style="width:' + resCmp.score + '%"></i></div></div>' +
+          '<p style="margin:10px 0 6px"><strong>Lagna:</strong> ' + esc(resCmp.nameA + ' ' + resCmp.lagnaA + ' vs ' + resCmp.nameB + ' ' + resCmp.lagnaB) + ' · <strong>Moon:</strong> ' + esc(resCmp.moonA + ' vs ' + resCmp.moonB) + '</p>' +
+          '<p style="margin:0 0 10px"><strong>Moon Relation:</strong> ' + esc(resCmp.moonRelation) + '</p>' +
+          '<div class="chip-row" style="margin-bottom:10px">' + (hits || '<span class="muted">No tight inter-chart aspects</span>') + '</div>' +
+          '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>' + esc(resCmp.nameB) + ' in ' + esc(resCmp.nameA) + ' House</th><th>' + esc(resCmp.nameA) + ' in ' + esc(resCmp.nameB) + ' House</th></tr></thead><tbody>' + ov + '</tbody></table></div>';
+      });
+    }
+    if (cmpSaved) {
+      cmpSaved.addEventListener('change', function () {
+        var idx = parseInt(this.value, 10);
+        if (saved[idx]) {
+          if (cmpName) cmpName.value = saved[idx].name || '';
+          if (cmpDob) cmpDob.value = saved[idx].dob || '';
+          if (cmpTime) cmpTime.value = saved[idx].bt || '12:00:00';
+          if (cmpCity) cmpCity.value = saved[idx].city || 'Delhi';
+          runCmp();
+        }
+      });
+    }
+    if (cmpRun) cmpRun.addEventListener('click', runCmp);
+    if (window.PlacePicker && cmpCity) window.PlacePicker.attach(cmpCity);
+  }
+
   function renderMultiSystem(res, input) {
     if (!msEl || !window.MultiSystem || !window.MultiSystem.analyze) return;
     var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
@@ -497,6 +685,10 @@
     renderSig(houseSel ? (+houseSel.value || 1) : 1);
     renderDasha(res, effInput);
     renderTransit(res, effInput);
+    renderVargasAndShadbala(res, effInput);
+    renderAspects(res);
+    renderVarshaphalAndCalendar(res, effInput, opts);
+    renderComparePanel(res, effInput, opts);
     renderMultiSystem(res, effInput);
     if (doSave) {
       var tsBar = document.getElementById('kp-timeslice');
@@ -671,13 +863,37 @@
   }
   var notesEl = document.getElementById('kp-notes');
   var notesStatusEl = document.getElementById('kp-notes-status');
-  function notesKey() {
+    function notesKey() {
     return 'dag_notes_' + [dateEl && dateEl.value || '', timeEl && timeEl.value || '', (cityEl && cityEl.value || '').trim().toLowerCase()].join('|');
+  }
+  function currentVaultId(dob, bt, city, place) {
+    if (!E || !E.SavedCharts) return null;
+    var list = E.SavedCharts.list();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].dob === dob && list[i].bt === bt && String(list[i].city || '').toLowerCase().trim() === String(city || '').toLowerCase().trim()) return list[i].id;
+    }
+    return null;
   }
   function loadNotes() {
     if (!notesEl) return;
     try { notesEl.value = (window.localStorage && window.localStorage.getItem(notesKey())) || ''; } catch (e) {}
+    if (tagEl && E && E.SavedCharts) {
+      var id = currentVaultId(dateEl && dateEl.value, timeEl && timeEl.value, cityEl && cityEl.value);
+      var hit = id ? E.SavedCharts.list().filter(function (x) { return x.id === id; })[0] : null;
+      tagEl.value = (hit && hit.tag) || '';
+    }
     if (notesStatusEl) notesStatusEl.textContent = '';
+  }
+  if (tagEl) {
+    tagEl.addEventListener('change', function () {
+      if (!E || !E.SavedCharts || !E.SavedCharts.setTag) return;
+      var id = currentVaultId(dateEl && dateEl.value, timeEl && timeEl.value, cityEl && cityEl.value);
+      if (id) {
+        E.SavedCharts.setTag(id, tagEl.value);
+        E.SavedCharts.render(savedEl, loadSaved, U.lang);
+        if (notesStatusEl) notesStatusEl.textContent = '✓ Tag updated';
+      }
+    });
   }
   if (notesEl) {
     var notesTimer = null;

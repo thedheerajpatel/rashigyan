@@ -38,7 +38,7 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light')_t='ivory';else if(_t==='dark')_t='obsidian';if(_t!=='sapphire'&&_t!=='obsidian'&&_t!=='ivory')_t='sapphire';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='hg'){var _dm={"en":"/kp/","hg":"/hinglish/kp/"};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','sapphire');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=3b08e7a8">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=58c538b1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev/hinglish/","inLanguage":"hi-Latn"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dheerajastroguru.pages.dev/hinglish/"},{"@type":"ListItem","position":2,"name":"KP Jyotish","item":"https://dheerajastroguru.pages.dev/hinglish/kp/"}]}</script>
@@ -61,6 +61,10 @@
     <nav class="nav" id="site-nav" aria-label="Main menu">
       <a href="/hinglish/kp-chat/" class="">AI Guru Chat</a><a href="/hinglish/kp/" class="is-active">Full Report</a><a href="/hinglish/numerology/" class="">Numerology</a><a href="/hinglish/milan/" class="">Milan</a><a href="/hinglish/kundli/" class="">Kundli</a><a href="/hinglish/panchang/" class="">Panchang</a>
     </nav>
+    <button type="button" class="cmd-trigger" data-cmd-open aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Search</span><kbd>⌘K</kbd>
+    </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
       <button type="button" class="tsw tsw--sapphire" data-set-theme="sapphire" aria-label="Astral Sapphire theme" title="Astral Sapphire"></button>
       <button type="button" class="tsw tsw--obsidian" data-set-theme="obsidian" aria-label="Midnight Gold theme" title="Midnight Gold"></button>
@@ -101,6 +105,7 @@
   <div class="dag-sb__foot">
     <span class="dag-sb__dot"></span>
     <div><strong>VSOP87+ELP</strong><small>KP-Newcomb · Offline Math</small></div>
+    <button type="button" class="dag-pwa-btn" id="dag-pwa-install" hidden>Install</button>
   </div>
 </aside>
 <div class="dag-shell__body">
@@ -164,88 +169,119 @@
       <a class="btn btn--line btn--sm" id="kp-report" href="/hinglish/kp-chat/">Kundli report / PDF</a>
       <span class="copy-status" id="kp-copied" role="status"></span>
     </div>
-    <div class="kp-hero-grid">
-      <div class="card">
-        <h2>KP kundli ka summary</h2>
-        <div id="kp-summary"></div>
-        <div class="kp-notes-box" id="kp-notes-wrap" style="margin-top:14px">
-          <label for="kp-notes">Client Notes (private · local)</label>
-          <textarea id="kp-notes" rows="2" placeholder="Write observations, past events, or remedies given…"></textarea>
-          <small id="kp-notes-status" class="muted"></small>
-        </div>
-      </div>
-      <div class="card kp-chart-card">
-        <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
-          <span class="ts-lbl">⏱ Time Slice:</span>
-          <button type="button" class="ts-btn" data-ts="-300">-5m</button>
-          <button type="button" class="ts-btn" data-ts="-60">-1m</button>
-          <button type="button" class="ts-btn" data-ts="-15">-15s</button>
-          <button type="button" class="ts-btn is-reset" data-ts="0">Reset</button>
-          <button type="button" class="ts-btn" data-ts="15">+15s</button>
-          <button type="button" class="ts-btn" data-ts="60">+1m</button>
-          <button type="button" class="ts-btn" data-ts="300">+5m</button>
-        </div>
-        <div id="kp-chart-svg"></div>
-      </div>
-    </div>
-
-    <div class="kp-tabs" role="tablist" aria-label="KP Jyotish">
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="chart" aria-selected="true">Planets & Cusps</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">RP & Significators</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">Dasha (DBA)</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">Live Transit</button>
-      <button class="kp-tab" type="button" role="tab" data-kp-tab="ms" aria-selected="false">Multi-System (SAV · Nadi)</button>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="chart">
-      <div class="card" style="margin-top:14px">
-        <h2>Grahon ki KP position</h2>
-        <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
-        <p class="form-note">Houses Placidus cusps se tay hote hain, rashi se nahi. Rahu-Ketu mean nodes hain; negative speed par retrograde dikhaye jaate hain.</p>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <h2>House cusps – Placidus</h2>
-        <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
-        <p class="form-note" id="kp-cusp-note"></p>
-      </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="sig" hidden>
-      <div class="grid grid--2" style="margin-top:14px">
-        <div class="card">
-          <h2>Ruling planets</h2>
-          <div class="chip-row" id="kp-rp-chips"></div>
-          <div class="kp-roles" id="kp-rp-roles"></div>
-          <p class="form-note">Lagna aur Moon ke sign-star-sub lords, plus day lord – jo grah jitni baar aaye, wo utna strong maana jata hai.</p>
-        </div>
-        <div class="card">
-          <h2>House significators</h2>
-          <div class="field" style="max-width:180px">
-            <label for="kp-house">House chuno</label>
-            <select id="kp-house"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+    <div class="kp-workspace">
+      <div class="kp-hero-grid">
+        <div class="card kp-chart-card">
+          <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
+            <span class="ts-lbl">⏱ Time Slice:</span>
+            <button type="button" class="ts-btn" data-ts="-300">-5m</button>
+            <button type="button" class="ts-btn" data-ts="-60">-1m</button>
+            <button type="button" class="ts-btn" data-ts="-15">-15s</button>
+            <button type="button" class="ts-btn is-reset" data-ts="0">Reset</button>
+            <button type="button" class="ts-btn" data-ts="15">+15s</button>
+            <button type="button" class="ts-btn" data-ts="60">+1m</button>
+            <button type="button" class="ts-btn" data-ts="300">+5m</button>
           </div>
-          <div id="kp-sig" style="margin-top:12px"></div>
-          <p class="form-note">A: occupants ke star lords · B: occupants · C: house lord ke star lord · D: house lord. Rahu-Ketu apne sign, star aur sub lord ke agent ki tarah kaam karte hain.</p>
+          <div id="kp-chart-svg"></div>
+        </div>
+        <div class="card kp-summary-card">
+          <h2>KP kundli ka summary</h2>
+          <div id="kp-summary"></div>
+          <div class="kp-notes-box" id="kp-notes-wrap" style="margin-top:14px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label for="kp-notes" style="margin:0">Client Notes (private · local)</label>
+              <input id="kp-client-tag" type="text" maxlength="24" class="kp-tag-input" placeholder="Tag (e.g. Marriage, VIP)">
+            </div>
+            <textarea id="kp-notes" rows="2" placeholder="Write observations, past events, or remedies given…"></textarea>
+            <small id="kp-notes-status" class="muted"></small>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div role="tabpanel" data-kp-panel="dasha" hidden>
-      <div class="card" style="margin-top:14px">
-        <h2>KP Vimshottari Dasha · Bhukti · Antara</h2>
-        <div id="kp-dasha"></div>
+      <div class="kp-right-pane">
+        <div class="kp-tabs" role="tablist" aria-label="KP Jyotish">
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="chart" aria-selected="true">Planets &amp; Cusps</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="sig" aria-selected="false">RP &amp; Significators</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="dasha" aria-selected="false">Dasha (DBA)</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="vargas" aria-selected="false">Vargas &amp; Shadbala</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="transit" aria-selected="false">Transit &amp; Aspects</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="varsha" aria-selected="false">Varshaphal &amp; 12M</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="ms" aria-selected="false">Multi-System</button>
+          <button class="kp-tab" type="button" role="tab" data-kp-tab="compare" aria-selected="false">Compare</button>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="chart">
+          <div class="card" style="margin-top:14px">
+            <h2>Grahon ki KP position</h2>
+            <div class="table-scroll"><table class="planet-table" id="kp-planets"></table></div>
+            <p class="form-note">Houses Placidus cusps se tay hote hain, rashi se nahi. Rahu-Ketu mean nodes hain; negative speed par retrograde dikhaye jaate hain.</p>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h2>House cusps – Placidus</h2>
+            <div class="table-scroll"><table class="planet-table" id="kp-cusps"></table></div>
+            <p class="form-note" id="kp-cusp-note"></p>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="sig" hidden>
+          <div class="grid grid--2" style="margin-top:14px">
+            <div class="card">
+              <h2>Ruling planets</h2>
+              <div class="chip-row" id="kp-rp-chips"></div>
+              <div class="kp-roles" id="kp-rp-roles"></div>
+              <p class="form-note">Lagna aur Moon ke sign-star-sub lords, plus day lord – jo grah jitni baar aaye, wo utna strong maana jata hai.</p>
+            </div>
+            <div class="card">
+              <h2>House significators</h2>
+              <div class="field" style="max-width:180px">
+                <label for="kp-house">House chuno</label>
+                <select id="kp-house"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+              </div>
+              <div id="kp-sig" style="margin-top:12px"></div>
+              <p class="form-note">A: occupants ke star lords · B: occupants · C: house lord ke star lord · D: house lord. Rahu-Ketu apne sign, star aur sub lord ke agent ki tarah kaam karte hain.</p>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="dasha" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>KP Vimshottari Dasha · Bhukti · Antara · Sookshma · Prana</h2>
+            <div id="kp-dasha"></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="vargas" hidden>
+          <div id="kp-vargas" style="margin-top:14px"></div>
+          <div id="kp-shadbala" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="transit" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>Live Transit (Gochar) vs Natal Placidus Houses</h2>
+            <div id="kp-transit"></div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h2>KP Aspect Matrix (0° / 60° / 90° / 120° / 180°)</h2>
+            <div id="kp-aspects"></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="varsha" hidden>
+          <div id="kp-varshaphal" style="margin-top:14px"></div>
+          <div id="kp-calendar" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="ms" hidden>
+          <div id="kp-multi-system" style="margin-top:14px"></div>
+        </div>
+
+        <div role="tabpanel" data-kp-panel="compare" hidden>
+          <div class="card" style="margin-top:14px">
+            <h2>Side-by-Side Dual Chart Compare (Synastry)</h2>
+            <div id="kp-compare"></div>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="transit" hidden>
-      <div class="card" style="margin-top:14px">
-        <h2>Live Transit (Gochar) vs Natal Placidus Houses</h2>
-        <div id="kp-transit"></div>
-      </div>
-    </div>
-
-    <div role="tabpanel" data-kp-panel="ms" hidden>
-      <div id="kp-multi-system" style="margin-top:14px"></div>
     </div>
 
     <div class="note-box" style="margin-top:18px">Yahan KP ayanamsa Lahiri minus 5°48′40″ se nikala jata hai, jo Swiss Ephemeris Krishnamurti value ke bahut kareeb hai. Grah positions approximate hain – koi bhi decision se pehle poori kundli qualified KP astrologer se check karayein. Ye tool sirf jaankari ke liye hai, prediction ya guarantee nahi.</div>
@@ -327,6 +363,16 @@
 </footer>
 </div>
 </div>
+<dialog class="cmd-modal" id="dag-cmd-modal" aria-label="Quick Command Search">
+  <div class="cmd-box">
+    <div class="cmd-head">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="dag-cmd-input" type="search" placeholder="Jump to KP Studio, Shadbala, Clients, Rashis, Theme…" autocomplete="off" aria-label="Search modules and saved clients">
+      <button type="button" class="cmd-close" data-cmd-close aria-label="Close">Esc</button>
+    </div>
+    <div class="cmd-results" id="dag-cmd-results" role="listbox"></div>
+  </div>
+</dialog>
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
@@ -337,6 +383,13 @@
     </div>
   </div>
 </dialog>
+<nav class="dag-app-bar" aria-label="Quick mobile navigation">
+  <a href="/hinglish/" class=""><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></a>
+  <a href="/hinglish/kp-chat/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
+  <a href="/hinglish/kp/" class="is-active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>KP Pro</span></a>
+  <a href="/hinglish/kundli/" class=""><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>Kundli</span></a>
+  <button type="button" data-cmd-open><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+</nav>
 <a class="dag-fab" href="/hinglish/kp-chat/" aria-label="Guru Ji Se Puchein" title="Guru Ji Se Puchein"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>
 <script src="/assets/js/astronomy-engine.js?v=f41139a8" defer></script>
 <script src="/assets/js/astro.js?v=f26f1b3c" defer></script>
@@ -345,9 +398,10 @@
 <script src="/assets/js/tools-i18n.js?v=7045cf15" defer></script>
 <script src="/assets/js/tools-common.js?v=53a63afa" defer></script>
 <script src="/assets/js/places.js?v=4580bc96" defer></script>
-<script src="/assets/js/kp-extra.js?v=775b679e" defer></script>
+<script src="/assets/js/kp-extra.js?v=eacfe958" defer></script>
 <script src="/assets/js/multi-system.js?v=05b5ecee" defer></script>
-<script src="/assets/js/kp.js?v=cc6da75b" defer></script>
-<script src="/assets/js/site.js?v=3e8048e4" defer></script>
+<script src="/assets/js/pro-engine.js?v=fcf0a402" defer></script>
+<script src="/assets/js/kp.js?v=655b6baa" defer></script>
+<script src="/assets/js/site.js?v=8d5e073f" defer></script>
 </body>
 </html>
