@@ -10,9 +10,11 @@ import { detectTopics, computeMobileMathFromText, onRequestPost } from '../funct
 const dist = new URL('../dist/', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, dist), 'utf8');
 const origin = (process.env.SITE_URL || 'https://dheerajastroguru.pages.dev').replace(/\/+$/, '');
-const base = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const sitemap = read('sitemap.xml');
-for (const [code, prefix] of Object.entries({ hi: '', en: 'en/', hg: 'hinglish/', or: 'or/', mr: 'mr/', gu: 'gu/', bn: 'bn/' })) {
+const redirectsTxt = read('_redirects');
+
+// 2 complete site UI languages only: English (/) + Hinglish (/hinglish/)
+for (const [code, prefix] of Object.entries({ en: '', hg: 'hinglish/' })) {
   const html = read(prefix + 'kp-chat/index.html');
   assert.ok(html.includes(AUDIT[code].title));
   assert.ok(html.includes(AUDIT[code].privacy));
@@ -23,22 +25,38 @@ for (const [code, prefix] of Object.entries({ hi: '', en: 'en/', hg: 'hinglish/'
   assert.ok(html.includes(REPORT.copy[code].button));
   assert.ok(html.includes('kp-report.js'));
   assert.ok(html.indexOf('kp-report.js') < html.indexOf('kp-chat.js'));
-}
-for (const prefix of ['', 'en/', 'hinglish/']) assert.ok(read(prefix + 'kp/index.html').includes('id="kp-report"'));
-for (const prefix of ['', 'en/', 'hinglish/', 'or/', 'mr/', 'gu/', 'bn/']) {
-  for (const route of (['', 'en/', 'hinglish/'].includes(prefix)
-    ? ['index.html', 'kp-chat/index.html', 'kp/index.html', 'milan/index.html'] : ['kp-chat/index.html'])) {
+  assert.ok(html.includes('id="kpc-reply-lang"'));
+  for (const rl of ['en', 'hg', 'hi', 'or', 'mr', 'gu', 'bn']) {
+    assert.ok(html.includes(`<option value="${rl}"`), `${prefix}kp-chat missing replyLang ${rl}`);
+  }
+  assert.ok(read(prefix + 'kp/index.html').includes('id="kp-report"'));
+  for (const route of ['index.html', 'kp-chat/index.html', 'kp/index.html', 'milan/index.html']) {
     const fields = read(prefix + route).match(/<input\b[^>]*type="time"[^>]*>/g) || [];
     assert.ok(fields.length > 0);
     for (const field of fields) assert.ok(field.includes('step="1"'), prefix + route + ': ' + field);
   }
 }
+
+// Legacy /en/* and partial regional trees removed & 301-redirected
+for (const removed of ['en', 'or', 'mr', 'gu', 'bn']) {
+  assert.ok(!fs.existsSync(new URL(removed, dist)), `dist/${removed} should not exist`);
+  assert.ok(!sitemap.includes(`${origin}/${removed}/`), `sitemap must not list /${removed}/`);
+}
+for (const rule of ['/en / 301', '/en/* /:splat 301', '/or /kp-chat/?replyLang=or 301', '/or/* /kp-chat/?replyLang=or 301', '/mr /kp-chat/?replyLang=mr 301', '/gu /kp-chat/?replyLang=gu 301', '/bn /kp-chat/?replyLang=bn 301']) {
+  assert.ok(redirectsTxt.includes(rule), `_redirects missing: ${rule}`);
+}
+assert.deepEqual(availableLangs('/'), ['en', 'hg']);
+assert.equal(pathFor('en', '/kundli/'), '/kundli/');
+assert.equal(pathFor('hg', '/kundli/'), '/hinglish/kundli/');
+
+// Native city lookup still works for regional script inputs
 const picker = { window: {} };
 vm.runInNewContext(fs.readFileSync(new URL('../assets/js/places.js', import.meta.url), 'utf8'), picker);
 for (const [city, label] of [['ଭୁବନେଶ୍ୱର', 'Bhubaneswar'], ['କଟକ', 'Cuttack'], ['पुणे', 'Pune'], ['नागपूर', 'Nagpur'], ['અમદાવાદ', 'Ahmedabad'], ['સુરત', 'Surat'], ['কলকাতা', 'Kolkata']]) {
   assert.ok(picker.window.PlacePicker.findOffline(city)?.label.startsWith(label), city);
 }
 
+// All 4 regional AI reply languages stay 100% live inside /api/kp-chat
 const scriptRanges = { or: /[\u0b00-\u0b7f]/, mr: /[\u0900-\u097f]/, gu: /[\u0a80-\u0aff]/, bn: /[\u0980-\u09ff]/ };
 const nativeNumbers = ['୯୮୭୬୫୪୩୨୧୦', '९८७६५४३२१०', '૯૮૭૬૫૪૩૨૧૦', '৯৮৭৬৫৪৩২১০'];
 const realFetch = globalThis.fetch;
@@ -51,38 +69,6 @@ try {
     assert.ok(detectTopics(data.questions[2]).includes('wealth'), code + ' wealth');
     assert.ok(detectTopics(data.questions[3]).includes('past_verify'), code + ' past');
     assert.equal(computeMobileMathFromText(nativeNumbers[index], {}).compound, 45);
-    for (const route of ['/', '/kp-chat/']) {
-      const html = read(code + (route === '/' ? '/index.html' : route + 'index.html'));
-      assert.ok(html.includes(`<html lang="${code}">`));
-      assert.ok(html.includes(`data-lang="${code}"`));
-      assert.ok(html.includes(`rel="canonical" href="${origin}${data.prefix}${route}"`));
-      assert.ok(html.includes(`property="og:locale" content="${data.locale.replace('-', '_')}"`));
-      assert.ok(html.includes(data.text.h1));
-      assert.ok(html.includes(data.text.notice));
-      assert.ok(html.includes(data.text.disclaimer));
-      assert.ok(!html.includes('undefined'));
-      assert.ok(sitemap.includes(`<loc>${origin}${data.prefix}${route}</loc>`));
-      assert.ok(html.includes(`href="${base}/en/kundli/"`));
-      for (const [other, definition] of Object.entries(REGIONAL)) {
-        assert.ok(html.includes(`hreflang="${other}" href="${origin}${definition.prefix}${route}"`));
-        assert.ok(html.includes(`data-lang-switch="${other}"`));
-        assert.ok(html.includes(`data-lang-pick="${other}"`));
-      }
-      const redirect = html.match(/var _dm=(\{[^;]+\});/);
-      assert.equal(JSON.parse(redirect[1])[code], data.prefix + route);
-      if (route === '/kp-chat/') {
-        const scriptNames = [...html.matchAll(/<script src="[^\"]*\/assets\/js\/([^"?]+)(?:\?[^\"]*)?" defer>/g)].map(match => match[1]);
-        assert.equal(scriptNames.filter(name => name === 'kp-chat-i18n.js').length, 1);
-        assert.ok(scriptNames.indexOf('kp-chat-i18n.js') < scriptNames.indexOf('regional-i18n.js'));
-        assert.ok(scriptNames.indexOf('regional-i18n.js') < scriptNames.indexOf('tools-common.js'));
-        assert.ok(scriptNames.indexOf('tools-common.js') < scriptNames.indexOf('kp-chat.js'));
-        assert.ok(html.includes(data.text.noTime));
-        assert.ok(html.includes(`placeholder="${data.text.input}"`));
-      }
-    }
-    assert.equal(pathFor(code, '/kundli/'), '/en/kundli/');
-    assert.ok(!availableLangs('/kundli/').includes(code));
-    assert.ok(!sitemap.includes(`${origin}${data.prefix}/kundli/`));
     let geminiInstruction = '';
     globalThis.fetch = async (url, options) => {
       geminiInstruction = JSON.parse(options.body).system_instruction;
@@ -110,15 +96,10 @@ try {
       assert.equal(worker.status, 200);
       assert.equal(workerInstruction, geminiInstruction);
     }
-    console.log(`✓ ${data.english}: native text, SEO, routes, picker, digits, Gemini/Workers AI language (birth & no-time)`);
+    console.log(`✓ ${data.english} AI reply language: native script, picker, digits, Gemini/Workers AI (birth & no-time)`);
   }
 } finally {
   globalThis.fetch = realFetch;
 }
-const englishTool = read('en/kundli/index.html');
-assert.ok(!englishTool.includes(`rel="alternate" hreflang="or"`));
-assert.ok(englishTool.includes(`href="${base}/or/" data-lang-switch="or"`));
-const redirects = JSON.parse(englishTool.match(/var _dm=(\{[^;]+\});/)[1]);
-assert.ok(!redirects.or);
 assert.ok(read('_headers').includes('microphone=(self)'));
-console.log('✓ Unsupported regional tools explicitly use English; no fake hreflang or preference redirect loop');
+console.log('✓ 2-language site UI (en/hg), _redirects 301 rules & 7-language AI chat dropdown verified');

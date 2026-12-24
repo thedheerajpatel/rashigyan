@@ -94,7 +94,7 @@
     var shareBtn = document.getElementById('vastu-share-btn');
     if (!form || !out) return;
     var lang = (root.ToolsUI && root.ToolsUI.lang) || document.body.getAttribute('data-lang') || 'hi';
-    var chatPrefix = lang === 'en' ? '/en/kp-chat/' : (lang === 'hg' ? '/hinglish/kp-chat/' : '/kp-chat/');
+    var chatPrefix = lang === 'hg' ? '/hinglish/kp-chat/' : '/kp-chat/';
     var last = null;
 
     var ROOM_LABELS = {

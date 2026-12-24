@@ -6,7 +6,7 @@
   var T = window.TOOLS_I18N || {};
   var I = T[lang] || T.hi || {};
   var K = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.hi)) || {};
-  var PREFIX = { hi: '', en: '/en', hg: '/hinglish', or: '/or', mr: '/mr', gu: '/gu', bn: '/bn' }[lang] || '';
+  var PREFIX = lang === 'hg' ? '/hinglish' : '';
   var loc = typeof location !== 'undefined' ? location : { pathname: '/', search: '', origin: 'https://dheerajastroguru.pages.dev' };
   var path = loc.pathname || '/';
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';

@@ -1917,6 +1917,11 @@ html[data-theme="ivory"] .btn--gold { color: #fff !important; }
 .wheel__cell--link small { font-size: .78rem; font-weight: 700; color: var(--ink); }
 
 /* Tight mobile header */
+.at-reply-lang { display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 600; color: var(--ink-2); }
+.at-reply-lang select {
+  padding: 3px 8px; border-radius: 7px; border: 1px solid var(--line-strong);
+  background: var(--card); color: var(--ink); font-size: .72rem; font-weight: 600;
+}
 @media (max-width: 600px) {
   .theme-swatches { gap: 4px; padding: 2px 4px; }
   .tsw { width: 15px; height: 15px; }

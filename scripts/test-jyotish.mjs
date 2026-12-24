@@ -186,8 +186,7 @@ new Function('window', SRC.toolsI18n + '\n' + SRC.kundliI18n)(i18nBox.window);
 const TI = i18nBox.window.TOOLS_I18N, KI = i18nBox.window.KUNDLI_I18N, ND = i18nBox.window.NUM_DATA;
 
 const LANGS = [
-  { lang: 'hi', prefix: '' },
-  { lang: 'en', prefix: '/en' },
+  { lang: 'en', prefix: '' },
   { lang: 'hg', prefix: '/hinglish' }
 ];
 const BASES = ['', '/rashigyan'];
@@ -442,7 +441,7 @@ for (const { lang, prefix } of LANGS) {
   els['kp-form']._handlers.submit({ preventDefault() {} });
   const reportUrl = new URL(els['kp-report'].href, 'https://dheerajastroguru.pages.dev');
   const aiUrl = new URL(els['kp-ask-ai'].href, 'https://dheerajastroguru.pages.dev');
-  check('KP report handoff preserves seconds, settings and zero coordinates', reportUrl.pathname === '/en/kp-chat/' && reportUrl.searchParams.get('report') === '1' && reportUrl.searchParams.get('bt') === '09:12:47' && reportUrl.searchParams.get('ayanamsa') === 'old' && reportUrl.searchParams.get('nodeMode') === 'true' && reportUrl.searchParams.get('lat') === '0' && reportUrl.searchParams.get('lon') === '0' && reportUrl.searchParams.get('tz') === 'UTC' && !aiUrl.searchParams.has('report'));
+  check('KP report handoff preserves seconds, settings and zero coordinates', reportUrl.pathname === '/kp-chat/' && reportUrl.searchParams.get('report') === '1' && reportUrl.searchParams.get('bt') === '09:12:47' && reportUrl.searchParams.get('ayanamsa') === 'old' && reportUrl.searchParams.get('nodeMode') === 'true' && reportUrl.searchParams.get('lat') === '0' && reportUrl.searchParams.get('lon') === '0' && reportUrl.searchParams.get('tz') === 'UTC' && !aiUrl.searchParams.has('report'));
 }
 {
   const ids = ['milan-form', 'milan-result', 'ml-score', 'ml-kootas', 'ml-mangal', 'ml-notes'];
@@ -470,8 +469,8 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
 {
   // पंचांग: बिना query → आज की तारीख़ से अपने-आप गणना
   const els = { 'panchang-form': mkEl('panchang-form'), 'pc-date': mkEl('pc-date'), 'pc-city': mkEl('pc-city', { value: 'Delhi' }), 'panchang-result': mkEl('panchang-result', { hidden: true }), 'pc-stats': mkEl('pc-stats'), 'pc-core': mkEl('pc-core'), 'pc-kaal': mkEl('pc-kaal'), 'pc-choghadiya': mkEl('pc-choghadiya'), 'pc-share': mkEl('pc-share'), 'pc-copied': mkEl('pc-copied') };
-  const r = runClient({ lang: 'en', pathname: '/en/panchang/', pageScript: SRC.panchang, els });
-  check('बिना query आज की तिथि से auto-run', r.alerts.length === 0 && els['panchang-result'].hidden === false && /^\d{4}-\d{2}-\d{2}$/.test(els['pc-date'].value) && r.historyUrls[0].startsWith('https://dheerajastroguru.pages.dev/en/panchang/?date='), r.historyUrls[0]);
+  const r = runClient({ lang: 'en', pathname: '/panchang/', pageScript: SRC.panchang, els });
+  check('बिना query आज की तिथि से auto-run', r.alerts.length === 0 && els['panchang-result'].hidden === false && /^\d{4}-\d{2}-\d{2}$/.test(els['pc-date'].value) && r.historyUrls[0].startsWith('https://dheerajastroguru.pages.dev/panchang/?date='), r.historyUrls[0]);
 }
 {
   // मिलान: URL params से पूर्व-भरण + auto-run
@@ -483,8 +482,8 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
 {
   // साढ़े साती: ?rashi=meen → auto-run
   const els = { 'ss-form': mkEl('ss-form'), 'ss-rashi': mkEl('ss-rashi', { value: '' }), 'ss-result': mkEl('ss-result', { hidden: true }), 'ss-status': mkEl('ss-status'), 'ss-ss-list': mkEl('ss-ss-list'), 'ss-dhaiya-list': mkEl('ss-dhaiya-list'), 'ss-share': mkEl('ss-share'), 'ss-copied': mkEl('ss-copied') };
-  const r = runClient({ lang: 'en', pathname: '/rashigyan/en/sadesati/', search: '?rashi=meen', pageScript: SRC.sadesati, els });
-  check('?rashi=meen → auto-run, मीन लेबल, URL प्रीफ़िक्स', r.alerts.length === 0 && els['ss-result'].hidden === false && els['ss-rashi'].value === 'meen' && els['ss-status'].innerHTML.includes('Pisces') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/en/sadesati/?rashi=meen', r.historyUrls[0]);
+  const r = runClient({ lang: 'en', pathname: '/rashigyan/sadesati/', search: '?rashi=meen', pageScript: SRC.sadesati, els });
+  check('?rashi=meen → auto-run, मीन लेबल, URL प्रीफ़िक्स', r.alerts.length === 0 && els['ss-result'].hidden === false && els['ss-rashi'].value === 'meen' && els['ss-status'].innerHTML.includes('Pisces') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/sadesati/?rashi=meen', r.historyUrls[0]);
 }
 {
   // अंक ज्योतिष: ?dob=&name= → auto-run
@@ -495,8 +494,8 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
 {
   // KP: ?dob&bt&city&h → auto-run KP + होररी, /rashigyan प्रीफ़िक्स
   const els = { 'kp-form': mkEl('kp-form'), 'kp-name': mkEl('kp-name', { value: '' }), 'kp-date': mkEl('kp-date', { value: '' }), 'kp-time': mkEl('kp-time', { value: '10:00' }), 'kp-city': mkEl('kp-city', { value: 'दिल्ली' }), 'kp-result': mkEl('kp-result', { hidden: true }), 'kp-summary': mkEl('kp-summary'), 'kp-planets': mkEl('kp-planets'), 'kp-cusps': mkEl('kp-cusps'), 'kp-cusp-note': mkEl('kp-cusp-note'), 'kp-rp-chips': mkEl('kp-rp-chips'), 'kp-rp-roles': mkEl('kp-rp-roles'), 'kp-house': mkEl('kp-house', { value: '1' }), 'kp-sig': mkEl('kp-sig'), 'kp-share': mkEl('kp-share'), 'kp-copied': mkEl('kp-copied'), 'kph-form': mkEl('kph-form'), 'kph-num': mkEl('kph-num', { value: '' }), 'kph-result': mkEl('kph-result', { hidden: true }) };
-  const r = runClient({ lang: 'en', pathname: '/rashigyan/en/kp/', search: '?dob=1994-06-12&bt=06:30&city=Delhi&h=100', pageScript: SRC.kp, els });
-  check('?dob&bt&city&h → auto-run KP + होररी, प्रीफ़िक्स', r.alerts.length === 0 && els['kp-result'].hidden === false && els['kph-result'].hidden === false && els['kp-city'].value === 'Delhi' && els['kph-result'].innerHTML.includes('#100') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/en/kp/?dob=1994-06-12&bt=06%3A30&city=Delhi&h=100', r.historyUrls[0]);
+  const r = runClient({ lang: 'en', pathname: '/rashigyan/kp/', search: '?dob=1994-06-12&bt=06:30&city=Delhi&h=100', pageScript: SRC.kp, els });
+  check('?dob&bt&city&h → auto-run KP + होररी, प्रीफ़िक्स', r.alerts.length === 0 && els['kp-result'].hidden === false && els['kph-result'].hidden === false && els['kp-city'].value === 'Delhi' && els['kph-result'].innerHTML.includes('#100') && r.historyUrls[0] === 'https://dheerajastroguru.pages.dev/rashigyan/kp/?dob=1994-06-12&bt=06%3A30&city=Delhi&h=100', r.historyUrls[0]);
 }
 
 /* ================= 3. KP AI Chat API फ़ंक्शन जाँच ================= */
@@ -935,4 +934,4 @@ console.log('\nPlacePicker व /api/places जियोकोडिंग:');
 }
 
 if (failed) { console.log(`\n✗ ${failed} ज्योतिष-टूल जाँच विफल`); process.exit(1); }
-console.log('\n✓ ज्योतिष इंजन व पाँचों टूल पेज (hi/en/hg) सही');
+console.log('\n✓ ज्योतिष इंजन व पाँचों टूल पेज (en/hg) सही');

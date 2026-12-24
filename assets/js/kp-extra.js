@@ -221,7 +221,7 @@
   // Live Sky Widget (Second-by-second KP Sky Instrument)
   function startLiveSky(el, lang) {
     if (!el || !root.Jyotish) return;
-    var prefix = { hi: '', en: '/en', hg: '/hinglish' }[lang] || '';
+    var prefix = lang === 'hg' ? '/hinglish' : '';
     var copy = {
       hi: {
         eyebrow: 'लाइव आकाश · KP न्यूकॉम्ब', title: 'इस क्षण का लाइव KP चार्ट',

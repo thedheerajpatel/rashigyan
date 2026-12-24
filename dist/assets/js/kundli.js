@@ -7,7 +7,7 @@
 
   var lang = document.body.getAttribute('data-lang') || 'hi';
   var I = (window.KUNDLI_I18N && window.KUNDLI_I18N[lang]) || window.KUNDLI_I18N.hi;
-  var PREFIX = { hi: '', en: '/en', hg: '/hinglish' }[lang] || '';
+  var PREFIX = lang === 'hg' ? '/hinglish' : '';
   // GitHub Pages preview subpath support
   var path = location.pathname;
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';

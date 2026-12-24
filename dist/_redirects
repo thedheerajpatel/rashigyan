@@ -1,0 +1,10 @@
+/en / 301
+/en/* /:splat 301
+/or /kp-chat/?replyLang=or 301
+/or/* /kp-chat/?replyLang=or 301
+/mr /kp-chat/?replyLang=mr 301
+/mr/* /kp-chat/?replyLang=mr 301
+/gu /kp-chat/?replyLang=gu 301
+/gu/* /kp-chat/?replyLang=gu 301
+/bn /kp-chat/?replyLang=bn 301
+/bn/* /kp-chat/?replyLang=bn 301

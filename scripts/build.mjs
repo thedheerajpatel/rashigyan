@@ -104,12 +104,12 @@ function makeCtx(lang) {
   const d = DATA[lang];
   return {
     lang, t: COMMON[lang], ...d, copy: d.pages,
-    prefix: { hi: '', en: '/en', hg: '/hinglish' }[lang],
+    prefix: lang === 'hg' ? '/hinglish' : '',
     dateLabel: dateFor(lang, TODAY),
     rashiNames: d.rashis.map(r => lang === 'en' ? r.en : r.name)
   };
 }
-const CTX = { hi: makeCtx('hi'), en: makeCtx('en'), hg: makeCtx('hg') };
+const CTX = { en: makeCtx('en'), hg: makeCtx('hg') };
 
 function dispName(L, r) {
   return L.lang === 'en' ? r.en : r.name;
@@ -409,9 +409,9 @@ function homePage(L) {
       </div>
       <div class="mod-stats">
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>${L.lang === 'hi' ? 'शास्त्रीय प्रणालियाँ' : (L.lang === 'hg' ? 'Classical Systems' : 'Classical Systems')}</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>488+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>320+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>${L.lang === 'hi' ? 'निजी · बिना लॉगिन' : (L.lang === 'hg' ? 'Private · No Login' : 'Private · No Login')}</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>7</strong><small>${L.lang === 'hi' ? 'भाषाएँ (HI/EN/OR…)' : (L.lang === 'hg' ? 'Languages (HI/EN/OR…)' : 'Languages (7 Scripts)')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>2 · 7</strong><small>${L.lang === 'hi' ? '2 UI · 7 AI भाषाएँ' : (L.lang === 'hg' ? '2 Site UI · 7 AI Chat' : '2 Site UI · 7 AI Chat')}</small></div>
       </div>
     </div>
   </div>
@@ -1960,7 +1960,19 @@ function kpChatPage(L) {
         </div>
       </form>
       <div class="at-foot-meta">
-        <span class="muted">${regional ? regional.text.disclaimer : (L.lang === 'hi' ? '100% निजी · सिर्फ मार्गदर्शन हेतु' : (L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · For guidance only'))}</span>
+        <label class="at-reply-lang" for="kpc-reply-lang">
+          <span>${L.lang === 'hg' ? 'AI Reply:' : 'AI Reply:'}</span>
+          <select id="kpc-reply-lang" aria-label="AI reply language">
+            <option value="en"${L.lang === 'en' ? ' selected' : ''}>English</option>
+            <option value="hg"${L.lang === 'hg' ? ' selected' : ''}>Hinglish</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+          </select>
+        </label>
+        <span class="muted">${L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · Guidance only'}</span>
         <details class="kpc-key-box at-key-box" id="kpc-key-details">
           <summary>⚙ API Key</summary>
           <div class="kpc-key-row">
@@ -2070,7 +2082,7 @@ function manifest() {
     orientation: 'portrait-primary',
     background_color: '#fcfbf7',
     theme_color: '#12203a',
-    lang: 'hi',
+    lang: 'en',
     categories: ['lifestyle'],
     icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
   }, null, 2);
@@ -2078,7 +2090,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v1';
+const CACHE = 'dag-v2';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -2127,9 +2139,6 @@ function sitemap() {
     ['/disclaimer/', '0.3', 'yearly']
   ];
   const urls = [];
-  for (const code of Object.keys(REGIONAL)) {
-    for (const route of REGIONAL_PATHS) urls.push({ loc: SITE.url + pathFor(code, route), pri: '0.9', freq: 'monthly' });
-  }
   for (const lang of LANGS) {
     for (const [p, pri, freq] of paths) {
       urls.push({ loc: SITE.url + pathFor(lang, p), pri, freq });
@@ -2199,12 +2208,21 @@ function build() {
     write(`${base}404.html`, notFoundPage(L));
   }
 
-  for (const [code, data] of Object.entries(REGIONAL)) {
-    const base = data.prefix.slice(1) + '/';
-    const context = { ...CTX.en, lang: code, t: COMMON[code], prefix: data.prefix };
-    write(`${base}index.html`, regionalHomePage(code));
-    write(`${base}kp-chat/index.html`, kpChatPage(context));
-  }
+  // 2 clean complete UI languages only: English (/) + Hinglish (/hinglish/)
+  // Legacy /en/* and regional /or|/mr|/gu|/bn/* redirect cleanly via _redirects (chat Reply Language supports all 7!)
+  write('_redirects', [
+    '/en / 301',
+    '/en/* /:splat 301',
+    '/or /kp-chat/?replyLang=or 301',
+    '/or/* /kp-chat/?replyLang=or 301',
+    '/mr /kp-chat/?replyLang=mr 301',
+    '/mr/* /kp-chat/?replyLang=mr 301',
+    '/gu /kp-chat/?replyLang=gu 301',
+    '/gu/* /kp-chat/?replyLang=gu 301',
+    '/bn /kp-chat/?replyLang=bn 301',
+    '/bn/* /kp-chat/?replyLang=bn 301',
+    ''
+  ].join('\n'));
 
   // static assets
   fs.cpSync(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
@@ -2282,7 +2300,7 @@ function build() {
       else if (f.name.endsWith('.html')) pages++;
     }
   })(DIST);
-  console.log(`✔ Built ${pages} HTML pages for ${CTX.hi.dateLabel} (${ALL_LANGS.join('/')} @dheerajastroguru) → dist/`);
+  console.log(`✔ Built ${pages} HTML pages for ${CTX.en.dateLabel} (${LANGS.join('/')} @dheerajastroguru) → dist/`);
 }
 
 build();

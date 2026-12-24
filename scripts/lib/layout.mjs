@@ -39,19 +39,18 @@ export const SITE = {
   }
 };
 
-export const LANGS = ['hi', 'en', 'hg'];
-export const ALL_LANGS = [...LANGS, ...Object.keys(REGIONAL)];
-export const LANG_PREFIX = { hi: '', en: '/en', hg: '/hinglish', ...Object.fromEntries(Object.entries(REGIONAL).map(([code, data]) => [code, data.prefix])) };
-export const LANG_LABEL = { hi: 'हिंदी', en: 'English', hg: 'Hinglish', ...Object.fromEntries(Object.entries(REGIONAL).map(([code, data]) => [code, data.name])) };
-export const REGIONAL_PATHS = ['/', '/kp-chat/'];
+export const LANGS = ['en', 'hg'];
+export const ALL_LANGS = ['en', 'hg'];
+export const LANG_PREFIX = { en: '', hg: '/hinglish' };
+export const LANG_LABEL = { en: 'English', hg: 'Hinglish' };
+export const REGIONAL_PATHS = [];
 
-export function availableLangs(pathKey) {
-  return REGIONAL_PATHS.includes(pathKey) ? ALL_LANGS : LANGS;
+export function availableLangs() {
+  return LANGS;
 }
 
 export function pathFor(lang, pathKey) {
-  if (REGIONAL[lang] && !REGIONAL_PATHS.includes(pathKey)) return '/en' + pathKey;
-  const prefix = LANG_PREFIX[lang] || '';
+  const prefix = lang === 'hg' ? '/hinglish' : '';
   if (pathKey === '/' || pathKey === '') return prefix + '/';
   return prefix + pathKey;
 }
@@ -86,14 +85,13 @@ export function logoMark() {
   </svg>`;
 }
 
-// lang !== hi के लिए root-absolute internal links (§ prefix जोड़ें
+// lang === 'hg' के लिए /hinglish प्रीफ़िक्स जोड़ें (English root / पर रहता है)
 export function localizeLinks(html, lang) {
-  if (lang === 'hi') return html;
-  const prefix = LANG_PREFIX[lang];
-  return html.replace(/(href|src)="\/(?!\/)(?!(?:en|hinglish|or|mr|gu|bn)\/)([^"]*)"/g, (m, attr, rest) => {
+  if (lang !== 'hg') return html;
+  return html.replace(/(href|src)="\/(?!\/)(?!hinglish\/)([^"]*)"/g, (m, attr, rest) => {
     const first = rest.split('/')[0];
-    if (['assets', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', '404.html'].includes(first)) return m;
-    return `${attr}="${REGIONAL[lang] ? pathFor(lang, '/' + rest) : prefix + '/' + rest}"`;
+    if (['assets', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', '404.html'].includes(first)) return m;
+    return `${attr}="/hinglish/${rest}"`;
   });
 }
 
@@ -145,7 +143,6 @@ export function page(opts) {
   const ogFile = ogNames.map(f => path.join(ROOT, 'assets', f)).find(f => fs.existsSync(f)) || '';
   const ogImage = ogFile ? `${base}/assets/${path.basename(ogFile)}` : '';
   const cssBundle = getCssBundle();
-  const regionalFont = { or: 'Noto+Sans+Oriya', mr: 'Noto+Sans+Devanagari', gu: 'Noto+Sans+Gujarati', bn: 'Noto+Sans+Bengali' }[lang];
 
   const navHtml = t.nav.map(([href, label]) =>
     `<a href="${pathFor(lang, href)}" class="${(href === '/' ? pathKey === '/' : pathKey.startsWith(href)) ? 'is-active' : ''}">${label}</a>`).join('');
@@ -179,7 +176,7 @@ export function page(opts) {
   ];
 
   const hreflangs = availableLangs(pathKey).map(l =>
-    `<link rel="alternate" hreflang="${COMMON[l].htmlLang}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('hi', pathKey)}">`;
+    `<link rel="alternate" hreflang="${COMMON[l].htmlLang}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('en', pathKey)}">`;
 
   return `<!DOCTYPE html>
 <html lang="${t.htmlLang}">
@@ -195,7 +192,6 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-${regionalFont ? `<link href="https://fonts.googleapis.com/css2?family=${regionalFont}:wght@400;500;600;700&display=swap" rel="stylesheet">` : ''}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <meta property="og:type" content="${ogType}">
@@ -216,7 +212,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="manifest" href="/manifest.json">
-<link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light')_t='ivory';else if(_t==='dark')_t='obsidian';if(_t!=='sapphire'&&_t!=='obsidian'&&_t!=='ivory')_t='sapphire';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','sapphire');}</script>
 <link rel="stylesheet" href="${cssBundle.href}">
@@ -300,7 +296,7 @@ ${localizeLinks(content, lang)}
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">${REGIONAL[lang] ? REGIONAL[lang].text.choose : 'Select Language'}</h2>
+    <h2 id="dag-lang-title">Select Language</h2>
     <div class="lang-modal__btns">
       ${ALL_LANGS.map(code => `<a class="btn ${code === lang ? 'btn--gold' : 'btn--line'}" href="${pathFor(code, availableLangs(pathKey).includes(code) ? pathKey : '/')}" data-lang-pick="${code}" lang="${COMMON[code].htmlLang}">${LANG_LABEL[code]}</a>`).join('\n      ')}
     </div>
@@ -344,7 +340,7 @@ export function ctaBand(lang = 'hi') {
       <h2>${t.ctaH2}</h2>
       <p>${t.ctaP}</p>
     </div>
-    <a class="btn btn--gold" href="${pathFor(lang, REGIONAL[lang] ? '/kp-chat/' : '/kundli/')}">${t.ctaBtn}</a>
+    <a class="btn btn--gold" href="${pathFor(lang, '/kundli/')}">${t.ctaBtn}</a>
   </div>
 </section>`;
 }

@@ -1018,7 +1018,7 @@
         return 'general';
       }
       function saveFb(vote) {
-        var payload = { vote: vote, mode: state.mode, lang: lang, model: modelName || state.lastModel || 'unknown', topic: detectClientTopic(state.lastQuestion) };
+        var payload = { vote: vote, mode: state.mode, lang: getReplyLang(), model: modelName || state.lastModel || 'unknown', topic: detectClientTopic(state.lastQuestion) };
         try {
           var key = 'dag_kp_feedback_v1';
           var arr = JSON.parse((window.localStorage && window.localStorage.getItem(key)) || '[]');
@@ -1170,7 +1170,7 @@
         headers: headers,
         body: JSON.stringify({
           question: q,
-          lang: lang,
+          lang: getReplyLang(),
           mode: state.chartPayload.mode,
           chart: state.chartPayload,
           previousInteractionId: state.interactionId,
@@ -1310,7 +1310,7 @@
     if (!spoken) return;
     try {
       var u = new window.SpeechSynthesisUtterance(spoken);
-      var wantLang = regional ? regional.locale : (lang === 'en' ? 'en-IN' : 'hi-IN');
+      var wantLang = REPLY_LOCALES[getReplyLang()] || 'en-IN';
       u.lang = wantLang;
       u.rate = lang === 'en' ? 0.98 : 0.95;
       u.pitch = 1;
@@ -1358,7 +1358,7 @@
         stopSpeaking();
         try {
           var rec = new SpeechRec();
-          rec.lang = regional ? regional.locale : (lang === 'en' ? 'en-IN' : 'hi-IN');
+          rec.lang = REPLY_LOCALES[getReplyLang()] || 'en-IN';
           rec.interimResults = true;
           rec.continuous = false;
           rec.maxAlternatives = 1;
@@ -1515,6 +1515,25 @@
       }
       loadBirthChart(true);
     });
+  }
+
+  var replyLangEl = document.getElementById('kpc-reply-lang');
+  var REPLY_LOCALES = { en: 'en-IN', hg: 'hi-IN', hi: 'hi-IN', or: 'or-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN' };
+  function getReplyLang() {
+    var v = (replyLangEl && replyLangEl.value) || '';
+    if (REPLY_LOCALES[v]) return v;
+    return REPLY_LOCALES[lang] ? lang : 'en';
+  }
+  if (replyLangEl) {
+    try {
+      var qRL = U.param('replyLang');
+      var savedRL = localStorage.getItem('dag_reply_lang');
+      var initRL = REPLY_LOCALES[qRL] ? qRL : (REPLY_LOCALES[savedRL] ? savedRL : (REPLY_LOCALES[lang] ? lang : 'en'));
+      replyLangEl.value = initRL;
+      replyLangEl.addEventListener('change', function () {
+        try { localStorage.setItem('dag_reply_lang', replyLangEl.value); } catch (e) {}
+      });
+    } catch (e) {}
   }
 
   var qText = U.param('q');

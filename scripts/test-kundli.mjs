@@ -19,10 +19,9 @@ function check(name, ok, extra = '') {
 }
 
 const cases = [
-  { lang: 'hi', pathname: '/kundli/', expectLang: 'hi', kpChatLink: '/kp-chat/' },
-  { lang: 'en', pathname: '/en/kundli/', expectLang: 'en', kpChatLink: '/en/kp-chat/' },
+  { lang: 'en', pathname: '/kundli/', expectLang: 'en', kpChatLink: '/kp-chat/' },
   { lang: 'hg', pathname: '/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/hinglish/kp-chat/' },
-  { lang: 'en', pathname: '/rashigyan/en/kundli/', expectLang: 'en', kpChatLink: '/rashigyan/en/kp-chat/' },
+  { lang: 'en', pathname: '/rashigyan/kundli/', expectLang: 'en', kpChatLink: '/rashigyan/kp-chat/' },
   { lang: 'hg', pathname: '/rashigyan/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/rashigyan/hinglish/kp-chat/' }
 ];
 
@@ -85,11 +84,11 @@ console.log('\n[edge] खाली तिथि');
 {
   const els = { 'kundli-form': { name: '', day: { value: '' }, month: { value: '1' }, year: { value: '' }, hour: { value: '10' }, minute: { value: '0' }, city: { value: '' }, addEventListener(t, fn) { if (t === 'submit') this._fn = fn; } }, 'kundli-result': { hidden: true }, 'k-name': { value: '' } };
   const alerts = [];
-  const sandbox = { window: { Astro: astro }, document: { body: { getAttribute: () => 'en' }, getElementById: id => els[id] || { innerHTML: '', hidden: true, scrollIntoView() {} } }, location: { pathname: '/en/kundli/' }, alert: m => alerts.push(m), console };
+  const sandbox = { window: { Astro: astro }, document: { body: { getAttribute: () => 'en' }, getElementById: id => els[id] || { innerHTML: '', hidden: true, scrollIntoView() {} } }, location: { pathname: '/kundli/' }, alert: m => alerts.push(m), console };
   new Function('window', 'document', 'location', 'alert', 'Astro', i18nSrc + '\n' + kundliSrc)(sandbox.window, sandbox.document, sandbox.location, sandbox.alert, astro);
   els['kundli-form']._fn({ preventDefault() {} });
   check('localized alert (English)', alerts.length === 1 && /date|birth/i.test(alerts[0]), alerts[0]);
 }
 
 if (failed) { console.log(`\n✗ ${failed} कुंडली-फ़्लो जाँच विफल`); process.exit(1); }
-console.log('\n✓ कुंडली फ़्लो (hi/en/hg) सही');
+console.log('\n✓ कुंडली फ़्लो (en/hg) सही');

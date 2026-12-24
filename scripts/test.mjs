@@ -47,9 +47,11 @@ check('2000-01-01 चन्द्र स्वाती नक्षत्र', 
 console.log('बिल्ड आउटपुट:');
 const htmlFiles = [];
 (function walk(dir) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) htmlFiles.push(p); } })(DIST);
-check('54+ HTML पेज बने (3 भाषाएँ)', htmlFiles.length >= 54, String(htmlFiles.length));
-for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'panchang/index.html', 'milan/index.html', 'numerology/index.html', 'sadesati/index.html', 'kp/index.html', 'kp-chat/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt',
-  'en/index.html', 'en/rashifal/mesh/index.html', 'en/kundli/index.html', 'en/panchang/index.html', 'en/milan/index.html', 'en/kp/index.html', 'en/kp-chat/index.html', 'en/about/index.html',
+check('320 HTML पेज बने (2 भाषाएँ: en + hg)', htmlFiles.length === 320, String(htmlFiles.length));
+for (const removed of ['en', 'or', 'mr', 'gu', 'bn']) {
+  check(`हटाया गया फ़ोल्डर मौजूद नहीं: ${removed}/`, !fs.existsSync(path.join(DIST, removed)));
+}
+for (const needed of ['index.html', 'rashifal/index.html', 'rashifal/mesh/index.html', 'rashifal/meen/index.html', 'kundli/index.html', 'panchang/index.html', 'milan/index.html', 'numerology/index.html', 'sadesati/index.html', 'kp/index.html', 'kp-chat/index.html', 'privacy-policy/index.html', 'about/index.html', 'terms/index.html', 'disclaimer/index.html', '404.html', 'sitemap.xml', 'robots.txt', '_redirects',
   'hinglish/index.html', 'hinglish/rashifal/meen/index.html', 'hinglish/kundli/index.html', 'hinglish/panchang/index.html', 'hinglish/milan/index.html', 'hinglish/kp/index.html', 'hinglish/kp-chat/index.html', 'hinglish/disclaimer/index.html']) {
   check('फ़ाइल मौजूद: ' + needed, fs.existsSync(path.join(DIST, needed)));
 }
@@ -66,7 +68,7 @@ const rash = fs.readFileSync(path.join(DIST, 'rashifal', 'mesh', 'index.html'), 
 check('मेष राशिफल में __RASHIFAL__ डेटा', rash.includes('window.__RASHIFAL__'));
 check('मेष राशिफल में आज की तिथि', /\d{4}-\d{2}-\d{2}/.test(rash));
 const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
-check('sitemap में 36+ राशिफल URL (3 भाषाएँ)', (sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length >= 36, String((sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length));
+check('sitemap में 24+ राशिफल URL (2 भाषाएँ)', (sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length >= 24, String((sitemap.match(/\/rashifal\/[a-z]+\//g) || []).length));
 // कोई टूटा इंटरनल लिंक न हो
 const missing = new Set();
 for (const f of htmlFiles) {
@@ -82,44 +84,40 @@ for (const f of htmlFiles) {
 }
 check('कोई टूटा इंटरनल लिंक नहीं', missing.size === 0, [...missing].slice(0, 8).join(', '));
 
-// बहुभाषी जाँच
-const enHome = readHTML('en/index.html');
+// द्विभाषी जाँच (English root / + Hinglish /hinglish/)
+const enHome = home;
 const hgHome = readHTML('hinglish/index.html');
 check('en होम lang="en"', enHome.includes('<html lang="en">'));
 check('hinglish होम lang="hi-Latn"', hgHome.includes('<html lang="hi-Latn">'));
 check('en होम पर अंग्रेज़ी हेडिंग', enHome.includes('Accurate Astrology'));
 check('hinglish होम पर Hinglish हेडिंग', hgHome.includes('Sahi Margdarshan'));
-check('भाषा स्विचर लिंक होम पर', home.includes('href="/en/" data-lang-switch="en"') && home.includes('href="/hinglish/" data-lang-switch="hg"'));
-check('en होम पर हिन्दी भाषा स्विचर', enHome.includes('href="/" data-lang-switch="hi"'));
-check('en canonical /en/', enHome.includes(`rel="canonical" href="${ORIGIN}/en/"`), ORIGIN);
-check('hreflang alternates तीनों भाषाएँ (hi-Latn)', enHome.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/"`) && enHome.includes(`hreflang="x-default" href="${ORIGIN}/"`), ORIGIN);
-const enRash = readHTML('en/rashifal/mesh/index.html');
+check('भाषा स्विचर लिंक होम पर (en ↔ hg)', enHome.includes('href="/" data-lang-switch="en"') && enHome.includes('href="/hinglish/" data-lang-switch="hg"'));
+check('hg होम पर English भाषा स्विचर', hgHome.includes('href="/" data-lang-switch="en"'));
+check('en canonical /', enHome.includes(`rel="canonical" href="${ORIGIN}/"`), ORIGIN);
+check('hreflang alternates दोनों भाषाएँ (en + hi-Latn)', enHome.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/"`) && enHome.includes(`hreflang="en" href="${ORIGIN}/"`) && enHome.includes(`hreflang="x-default" href="${ORIGIN}/"`), ORIGIN);
+const enRash = readHTML('rashifal/mesh/index.html');
 check('en मेष राशिफल हेडिंग', enRash.includes('Aries Rashifal'));
 check('en राशिफल में __RASHIFAL__ + English pool', enRash.includes('window.__RASHIFAL__') && enRash.includes('new beginnings'));
 check('en राशिफल में pooled English overall', enRash.includes('"overall":["Today is favourable for new beginnings'));
 const hgRash = readHTML('hinglish/rashifal/kark/index.html');
 check('hinglish कर्क पेज', hgRash.includes('Kark Rashifal') && hgRash.includes('Kark rashi walon'));
 check('hinglish राशिफल पूल', hgRash.includes('Aaj ka din nayi shuruaat'));
-const enKundli = readHTML('en/kundli/index.html');
+const enKundli = readHTML('kundli/index.html');
 check('en कुंडली पेज्स स्क्रिप्ट्स', enKundli.includes('astro.js') && enKundli.includes('kundli-i18n.js') && enKundli.includes('places.js') && enKundli.includes('kundli.js'));
 check('en कुंडली फ़ॉर्म अंग्रेज़ी में', enKundli.includes('Birth day') && enKundli.includes('Calculate kundli'));
 check('होम पर नकली विज्ञापन व Coming Soon कार्ड नहीं', !home.includes('<div class="ad-slot') && !home.includes('class="product-card--soon') && !readHTML('rashifal/mesh/index.html').includes('class="product-card--soon'));
 
 // मुख्य टूल पेज: पंचांग / मिलान / KP / KP AI Chat
-const hiPanchang = readHTML('panchang/index.html');
-const enPanchang = readHTML('en/panchang/index.html');
+const enPanchang = readHTML('panchang/index.html');
 const hgPanchang = readHTML('hinglish/panchang/index.html');
-const hiMilan = readHTML('milan/index.html');
-const enMilan = readHTML('en/milan/index.html');
+const enMilan = readHTML('milan/index.html');
 const hgMilan = readHTML('hinglish/milan/index.html');
-const hiKp = readHTML('kp/index.html');
-const enKp = readHTML('en/kp/index.html');
+const enKp = readHTML('kp/index.html');
 const hgKp = readHTML('hinglish/kp/index.html');
-const hiKpChat = readHTML('kp-chat/index.html');
-const enKpChat = readHTML('en/kp-chat/index.html');
+const enKpChat = readHTML('kp-chat/index.html');
 const hgKpChat = readHTML('hinglish/kp-chat/index.html');
 const toolScripts = [['astro.js', 'jyotish.js', 'kundli-i18n.js', 'tools-i18n.js', 'tools-common.js', 'places.js', 'kp-extra.js']];
-for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['hi milan', hiMilan, 'milan.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['hi kp', hiKp, 'kp.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js'], ['hi kp-chat', hiKpChat, 'kp-chat.js'], ['en kp-chat', enKpChat, 'kp-chat.js'], ['hg kp-chat', hgKpChat, 'kp-chat.js']]) {
+for (const [name, html, own] of [['en panchang', enPanchang, 'panchang.js'], ['hg panchang', hgPanchang, 'panchang.js'], ['en milan', enMilan, 'milan.js'], ['hg milan', hgMilan, 'milan.js'], ['en kp', enKp, 'kp.js'], ['hg kp', hgKp, 'kp.js'], ['en kp-chat', enKpChat, 'kp-chat.js'], ['hg kp-chat', hgKpChat, 'kp-chat.js']]) {
   const all = [...toolScripts[0], own];
   const hasScript = (h, s) => new RegExp(`<script src="/assets/js/${s.replace('.', '\\.')}(?:\\?v=[a-f0-9]{8})?" defer></script>`).test(h);
   const idxScript = (h, s) => { const m = h.match(new RegExp(`<script src="/assets/js/${s.replace('.', '\\.')}(?:\\?v=[a-f0-9]{8})?" defer></script>`)); return m ? m.index : -1; };
@@ -127,62 +125,58 @@ for (const [name, html, own] of [['hi panchang', hiPanchang, 'panchang.js'], ['e
   check(`${name}: ज़रूरी स्क्रिप्ट्स`, missingJs.length === 0, missingJs.join(','));
   check(`${name}: site.js सबसे आख़िर में`, idxScript(html, 'site.js') > idxScript(html, own) && html.includes('application/ld+json') && html.includes('rel="canonical"'));
 }
-check('पंचांग फ़ॉर्म व स्टैटिक आज का पंचांग (hi)', hiPanchang.includes('id="panchang-form"') && hiPanchang.includes('id="pc-date"') && hiPanchang.includes('id="pc-city"') && hiPanchang.includes('आज का पंचांग –') && hiPanchang.includes('सूर्योदय') && hiPanchang.includes('राहु काल') && hiPanchang.includes('चौघड़िया') && !/\d\.\d{6}/.test(hiPanchang));
-check('स्टैटिक पंचांग पट्टी में आज का राहु काल HH:MM में', /<strong>राहु काल:<\/strong> \d{2}:\d{2} – \d{2}:\d{2}/.test(hiPanchang));
-check('en पंचांग कॉपी', enPanchang.includes("Today's Panchang – Tithi, Nakshatra, Rahu Kaal") && enPanchang.includes('id="panchang-form"') && enPanchang.includes('View Panchang'));
+check('en पंचांग फ़ॉर्म व स्टैटिक आज का पंचांग', enPanchang.includes("Today's Panchang – Tithi, Nakshatra, Rahu Kaal") && enPanchang.includes('id="panchang-form"') && enPanchang.includes('id="pc-date"') && enPanchang.includes('id="pc-city"') && enPanchang.includes('View Panchang') && enPanchang.includes('Rahu Kaal') && !/\d\.\d{6}/.test(enPanchang));
+check('स्टैटिक पंचांग पट्टी में आज का राहु काल HH:MM में', /<strong>Rahu Kaal:<\/strong> \d{2}:\d{2} – \d{2}:\d{2}/.test(enPanchang));
 check('hg पंचांग कॉपी', hgPanchang.includes('Aaj ka Panchang – Tithi, Nakshatra, Rahu Kaal aur Choghadiya') && hgPanchang.includes('Panchang dekhein'));
-check('मिलान फ़ॉर्म (hi) — वर/वधू फ़ील्ड्स व 36 गुण', hiMilan.includes('id="milan-form"') && hiMilan.includes('id="ml-b-date"') && hiMilan.includes('id="ml-g-time"') && hiMilan.includes('वर (Boy) का विवरण') && hiMilan.includes('36 गुण'));
-check('en मिलान कॉपी', enMilan.includes('Kundli Milan – 36 Guna Ashtakoot Match for Marriage') && enMilan.includes("Bride's (Girl's) details") && enMilan.includes('Check Guna Milan'));
+check('en मिलान कॉपी', enMilan.includes('id="milan-form"') && enMilan.includes('id="ml-b-date"') && enMilan.includes('id="ml-g-time"') && enMilan.includes('Kundli Milan – 36 Guna Ashtakoot Match for Marriage') && enMilan.includes("Bride's (Girl's) details") && enMilan.includes('Check Guna Milan'));
 check('hinglish मिलान कॉपी', hgMilan.includes('Kundli Milan – 36 Guna Ashtakoot se Shaadi Match') && hgMilan.includes('Guna Milan karein'));
-check('KP फ़ॉर्म (hi) — कुंडली + होररी 249', hiKp.includes('id="kp-form"') && hiKp.includes('id="kp-date"') && hiKp.includes('id="kp-time"') && hiKp.includes('id="kp-city"') && hiKp.includes('id="kph-form"') && hiKp.includes('id="kph-num"') && hiKp.includes('KP ज्योतिष कैलकुलेटर – कृष्णमूर्ति पद्धति से कुंडली') && hiKp.includes('KP होररी 249') && hiKp.includes('प्लैसिडस'));
-check('KP AI Chat फ़ॉर्म व कॉपी (hi/en/hg)', hiKpChat.includes('id="kpc-birth-form"') && hiKpChat.includes('id="kpc-horary-form"') && hiKpChat.includes('id="kpc-chat-form"') && hiKpChat.includes('id="kpc-no-time"') && hiKpChat.includes('id="kpc-mic"') && hiKpChat.includes('data-api="/api/kp-chat"') && hiKpChat.includes('kp-chat-i18n.js') && enKpChat.includes('Ask Your Personal Astrologer') && enKpChat.includes('Personal AI Astrologer Chat') && hgKpChat.includes('at-head') && hgKpChat.includes('Online · Vedic · KP · Nadi · BNN') && hiKp.includes('href="/kp-chat/"') && enKp.includes('href="/en/kp-chat/"') && hgKp.includes('href="/hinglish/kp-chat/"'));
-check('नए टूल पेज FAQPage + WebApplication JSON-LD', hiPanchang.includes('"FAQPage"') && hiPanchang.includes('"WebApplication"') && hiMilan.includes('"FAQPage"') && hiKp.includes('"FAQPage"') && hiKp.includes('"WebApplication"') && enKp.includes('"FAQPage"'));
-check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/panchang/"`) && enPanchang.includes(`rel="canonical" href="${ORIGIN}/en/panchang/"`) && enPanchang.includes(`hreflang="x-default" href="${ORIGIN}/panchang/"`) && enKp.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/kp/"`) && enKp.includes(`rel="canonical" href="${ORIGIN}/en/kp/"`) && enKp.includes(`hreflang="x-default" href="${ORIGIN}/kp/"`), ORIGIN);
-check('होम नेव में मुख्य टूल लिंक (hi)', ['/kp-chat/', '/kp/', '/kundli/', '/milan/', '/panchang/', '/rashifal/'].every(p => home.includes(`href="${p}"`)));
-check('होम पर लाइव KP आकाश कार्ड + KP AI बटन + KP चार्ट/दशा/गोचर/मल्टी-सिस्टम', home.includes('id="live-kp-sky"') && home.includes('href="/kp-chat/"') && home.includes('id="hq-no-time"') && home.includes('kp-extra.js') && hiKp.includes('id="kp-chart-svg"') && hiKp.includes('id="kp-dasha"') && hiKp.includes('id="kp-transit"') && hiKp.includes('id="kp-multi-system"') && hiKp.includes('multi-system.js') && fs.existsSync(path.join(DIST, 'sw.js')));
-check('en होम नेव/फुटर में /en/ लिंक', ['/en/kp-chat/', '/en/kp/', '/en/kundli/', '/en/milan/', '/en/panchang/', '/en/rashifal/'].every(p => enHome.includes(`href="${p}"`)));
+check('en KP फ़ॉर्म — कुंडली + होररी 249', enKp.includes('id="kp-form"') && enKp.includes('id="kp-date"') && enKp.includes('id="kp-time"') && enKp.includes('id="kp-city"') && enKp.includes('id="kph-form"') && enKp.includes('id="kph-num"') && enKp.includes('Placidus'));
+check('KP AI Chat फ़ॉर्म व 7-भाषा Reply ड्रॉपडाउन (en/hg)', enKpChat.includes('id="kpc-birth-form"') && enKpChat.includes('id="kpc-horary-form"') && enKpChat.includes('id="kpc-chat-form"') && enKpChat.includes('id="kpc-no-time"') && enKpChat.includes('id="kpc-mic"') && enKpChat.includes('id="kpc-reply-lang"') && ['en', 'hg', 'hi', 'or', 'mr', 'gu', 'bn'].every(c => enKpChat.includes(`value="${c}"`)) && enKpChat.includes('data-api="/api/kp-chat"') && enKpChat.includes('kp-chat-i18n.js') && enKpChat.includes('Ask Your Personal Astrologer') && enKpChat.includes('Personal AI Astrologer Chat') && hgKpChat.includes('at-head') && hgKpChat.includes('Online · Vedic · KP · Nadi · BNN') && enKp.includes('href="/kp-chat/"') && hgKp.includes('href="/hinglish/kp-chat/"'));
+check('नए टूल पेज FAQPage + WebApplication JSON-LD', enPanchang.includes('"FAQPage"') && enPanchang.includes('"WebApplication"') && enMilan.includes('"FAQPage"') && enKp.includes('"FAQPage"') && enKp.includes('"WebApplication"') && hgKp.includes('"FAQPage"'));
+check('नए टूल पेज hreflang (en पंचांग व KP)', enPanchang.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/panchang/"`) && enPanchang.includes(`rel="canonical" href="${ORIGIN}/panchang/"`) && enPanchang.includes(`hreflang="x-default" href="${ORIGIN}/panchang/"`) && enKp.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/kp/"`) && enKp.includes(`rel="canonical" href="${ORIGIN}/kp/"`) && enKp.includes(`hreflang="x-default" href="${ORIGIN}/kp/"`), ORIGIN);
+check('होम पर लाइव KP आकाश कार्ड + KP AI बटन + KP चार्ट/दशा/गोचर/मल्टी-सिस्टम', enHome.includes('id="live-kp-sky"') && enHome.includes('href="/kp-chat/"') && enHome.includes('id="hq-no-time"') && enHome.includes('kp-extra.js') && enKp.includes('id="kp-chart-svg"') && enKp.includes('id="kp-dasha"') && enKp.includes('id="kp-transit"') && enKp.includes('id="kp-multi-system"') && enKp.includes('multi-system.js') && fs.existsSync(path.join(DIST, 'sw.js')));
+check('en होम नेव/फुटर में रूट लिंक', ['/kp-chat/', '/kp/', '/kundli/', '/milan/', '/panchang/', '/rashifal/'].every(p => enHome.includes(`href="${p}"`)));
 check('hinglish होम में /hinglish/ लिंक', ['/hinglish/kp-chat/', '/hinglish/kp/', '/hinglish/kundli/', '/hinglish/milan/', '/hinglish/panchang/', '/hinglish/rashifal/'].every(p => hgHome.includes(`href="${p}"`)));
-check('होम टूल्स ग्रिड में मुख्य टूल कार्ड', ['AI गुरु चैट', 'अंक ज्योतिष', 'शनि साढ़े साती', 'वैदिक जन्म कुंडली', 'लव, विवाह', 'दैनिक पंचांग', 'द्वादश राशिफल'].every(t => home.includes(t)));
-// होम अपग्रेड: इंटरैक्टिव राशि-चक्र, आज का पंचांग कार्ड, स्कोर/सार वाले राशि कार्ड, 6 टूल + 4 गाइड, मोबाइल डॉक, शेयर, OG इमेज
-check('होम राशि-चक्र: 12 राशि लिंक (aria-label सहित)', (home.match(/class="wheel__cell wheel__cell--link"/g) || []).length === 12 && home.includes('<nav class="wheel" aria-label="आज का राशिफल">') && home.includes('href="/rashifal/mesh/" aria-label="मेष राशिफल"') && home.includes('href="/rashifal/meen/" aria-label="मीन राशिफल"'));
-check('en/hg राशि-चक्र लिंक प्रीफ़िक्स + स्थानीय नाम', enHome.includes('href="/en/rashifal/mesh/" aria-label="Aries Rashifal"') && enHome.includes('href="/en/rashifal/meen/" aria-label="Pisces Rashifal"') && hgHome.includes('href="/hinglish/rashifal/mesh/" aria-label="Mesh Rashifal"') && hgHome.includes('href="/hinglish/rashifal/meen/" aria-label="Meen Rashifal"'));
-check('होम पंचांग कार्ड: तिथि/नक्षत्र/चन्द्र राशि/सूर्योदय/सूर्यास्त/राहु काल', home.includes('today-card__grid') && ['तिथि', 'नक्षत्र', 'चन्द्र राशि', 'सूर्योदय', 'सूर्यास्त', 'राहु काल'].every(x => home.includes(`<span>${x}</span>`)) && /<span>सूर्योदय<\/span><strong>\d\d:\d\d<\/strong>/.test(home) && /<span>राहु काल<\/span><strong>\d\d:\d\d – \d\d:\d\d<\/strong>/.test(home) && home.includes('href="/panchang/">पूरा पंचांग →</a>') && home.includes('today-card__note') && home.includes('नई दिल्ली के अनुसार'));
-check('en/hg पंचांग कार्ड कॉपी', enHome.includes('<span>Sunrise</span>') && enHome.includes('<span>Rahu Kaal</span>') && enHome.includes('href="/en/panchang/">Full panchang →</a>') && hgHome.includes('<span>Rahu Kaal</span>') && hgHome.includes('href="/hinglish/panchang/">Poora Panchang →</a>'));
-check('होम राशि कार्ड: 12 स्कोर बैज + आज का सार', (home.match(/class="badge rashi-card__score"/g) || []).length === 12 && (home.match(/class="rashi-card__line"/g) || []).length === 12 && /class="badge rashi-card__score">\d+%/.test(home));
+check('होम टूल्स ग्रिड में मुख्य टूल कार्ड', ['AI Guru Chat', 'Numerology', 'Sade Sati', 'Vedic Kundli', 'Love', 'Panchang', 'Rashifal'].every(t => enHome.includes(t)));
+// होम अपग्रेड: इंटरैक्टिव राशि-चक्र, आज का पंचांग कार्ड, स्कोर/सार वाले राशि कार्ड, 9 टूल कार्ड, शेयर, OG इमेज
+check('होम राशि-चक्र: 12 राशि लिंक (aria-label सहित)', (enHome.match(/class="wheel__cell wheel__cell--link"/g) || []).length === 12 && enHome.includes('href="/rashifal/mesh/" aria-label="Aries Rashifal"') && enHome.includes('href="/rashifal/meen/" aria-label="Pisces Rashifal"'));
+check('hg राशि-चक्र लिंक प्रीफ़िक्स + स्थानीय नाम', hgHome.includes('href="/hinglish/rashifal/mesh/" aria-label="Mesh Rashifal"') && hgHome.includes('href="/hinglish/rashifal/meen/" aria-label="Meen Rashifal"'));
+check('en/hg पंचांग कार्ड कॉपी', enHome.includes('today-card__grid') && enHome.includes('<span>Sunrise</span>') && enHome.includes('<span>Rahu Kaal</span>') && /<span>Sunrise<\/span><strong>\d\d:\d\d<\/strong>/.test(enHome) && /<span>Rahu Kaal<\/span><strong>\d\d:\d\d – \d\d:\d\d<\/strong>/.test(enHome) && enHome.includes('href="/panchang/">Full panchang →</a>') && hgHome.includes('<span>Rahu Kaal</span>') && hgHome.includes('href="/hinglish/panchang/">Poora Panchang →</a>'));
+check('होम राशि कार्ड: 12 स्कोर बैज + आज का सार', (enHome.match(/class="badge rashi-card__score"/g) || []).length === 12 && (enHome.match(/class="rashi-card__line"/g) || []).length === 12 && /class="badge rashi-card__score">\d+%/.test(enHome));
 check('en होम राशि कार्ड में Aries (Mesh (Aries) नहीं) + Hinglish नाम', enHome.includes('class="rashi-card__name">Aries<') && !enHome.includes('class="rashi-card__name">Mesh (Aries)<') && hgHome.includes('class="rashi-card__name">Mesh<'));
-const toolCardCount = (home.match(/class="card card-link tool-card"/g) || []).length;
-check('होम पर 9 सममित टूल कार्ड (कोई फालतू गाइड/शॉप क्लटर नहीं)', toolCardCount === 9 && !home.includes('class="grid grid--guides"') && ['/kp-chat/', '/kp/', '/kundli/', '/milan/', '/numerology/', '/sadesati/', '/panchang/', '/rashifal/'].every(p => home.includes(`class="card card-link tool-card" href="${p}"`)));
-check('मोबाइल डॉक हटाया गया व एक-बार भाषा चयन मोडल मौजूद', !home.includes('<nav class="dock"') && !enHome.includes('<nav class="dock"') && home.includes('id="dag-lang-modal"') && home.includes('dag_lang'));
-const rashiHi = readHTML('rashifal/mesh/index.html');
-check('राशिफल पेज पर WhatsApp शेयर + कॉपी लिंक', rashiHi.includes('https://wa.me/?text=') && rashiHi.includes(`data-copy-link="${ORIGIN}/rashifal/mesh/"`) && rashiHi.includes('data-copy-status') && rashiHi.includes('लिंक कॉपी करें'));
-check('en/hg शेयर लिंक प्रीफ़िक्स सहित + हब शेयर बार', readHTML('en/rashifal/mesh/index.html').includes(`data-copy-link="${ORIGIN}/en/rashifal/mesh/"`) && readHTML('hinglish/rashifal/mesh/index.html').includes(`data-copy-link="${ORIGIN}/hinglish/rashifal/mesh/"`) && readHTML('rashifal/index.html').includes(`data-copy-link="${ORIGIN}/rashifal/"`));
+const toolCardCount = (enHome.match(/class="card card-link tool-card"/g) || []).length;
+check('होम पर 9 सममित टूल कार्ड (कोई फालतू गाइड/शॉप क्लटर नहीं)', toolCardCount === 9 && !enHome.includes('class="grid grid--guides"') && ['/kp-chat/', '/kp/', '/kundli/', '/milan/', '/numerology/', '/sadesati/', '/panchang/', '/rashifal/'].every(p => enHome.includes(`class="card card-link tool-card" href="${p}"`)));
+check('मोबाइल डॉक हटाया गया व एक-बार भाषा चयन मोडल मौजूद', !enHome.includes('<nav class="dock"') && enHome.includes('id="dag-lang-modal"') && enHome.includes('dag_lang'));
+check('राशिफल पेज पर WhatsApp शेयर + कॉपी लिंक', enRash.includes('https://wa.me/?text=') && enRash.includes(`data-copy-link="${ORIGIN}/rashifal/mesh/"`) && enRash.includes('data-copy-status'));
+check('hg शेयर लिंक प्रीफ़िक्स सहित + हब शेयर बार', readHTML('hinglish/rashifal/mesh/index.html').includes(`data-copy-link="${ORIGIN}/hinglish/rashifal/mesh/"`) && readHTML('rashifal/index.html').includes(`data-copy-link="${ORIGIN}/rashifal/"`));
 const ogOk = rel => {
   const p = path.join(DIST, 'assets', rel);
   if (!fs.existsSync(p)) return false;
   const b = fs.readFileSync(p);
   return b.slice(1, 4).toString() === 'PNG' && b.readUInt32BE(16) === 1200 && b.readUInt32BE(20) === 630 && b.length > 50000;
 };
-check('OG/Twitter इमेज PNG 1200×630 (तीनों भाषाएँ) + मेटा टैग', ogOk('og-image.png') && ogOk('og-image-en.png') && ogOk('og-image-hinglish.png') && home.includes(`property="og:image" content="${ORIGIN}/assets/og-image.png"`) && home.includes('property="og:image:width" content="1200"') && home.includes('property="og:image:height" content="630"') && home.includes('property="og:image:alt"') && enHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-en.png"`) && enHome.includes(`name="twitter:image" content="${ORIGIN}/assets/og-image-en.png"`) && hgHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-hinglish.png"`) && readHTML('en/rashifal/mesh/index.html').includes(`property="og:image" content="${ORIGIN}/assets/og-image-en.png"`));
-check('नेव टॉगल का स्थानीयकृत aria-label', home.includes('aria-label="मेन्यू खोलें या बंद करें"') && enHome.includes('aria-label="Open or close menu"') && hgHome.includes('aria-label="Menu kholein ya band karein"'));
-check('sitemap में मुख्य टूल URL (तीनों भाषाएँ)', ['/panchang/', '/en/panchang/', '/hinglish/panchang/', '/milan/', '/en/milan/', '/hinglish/milan/', '/numerology/', '/en/numerology/', '/hinglish/numerology/', '/sadesati/', '/en/sadesati/', '/hinglish/sadesati/', '/kp/', '/en/kp/', '/hinglish/kp/', '/kp-chat/', '/en/kp-chat/', '/hinglish/kp-chat/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)), ORIGIN);
-check('sitemap में 75+ URL (404 को छोड़कर 25×3)', (sitemap.match(/<loc>/g) || []).length >= 75, String((sitemap.match(/<loc>/g) || []).length));
+check('OG/Twitter इमेज PNG 1200×630 (en/hg) + मेटा टैग', ogOk('og-image-en.png') && ogOk('og-image-hinglish.png') && enHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-en.png"`) && enHome.includes('property="og:image:width" content="1200"') && enHome.includes('property="og:image:height" content="630"') && enHome.includes('property="og:image:alt"') && enHome.includes(`name="twitter:image" content="${ORIGIN}/assets/og-image-en.png"`) && hgHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-hinglish.png"`));
+check('नेव टॉगल का स्थानीयकृत aria-label', enHome.includes('aria-label="Open or close menu"') && hgHome.includes('aria-label="Menu kholein ya band karein"'));
+check('sitemap में मुख्य टूल URL (दोनों भाषाएँ, कोई /en/ नहीं)', ['/panchang/', '/hinglish/panchang/', '/milan/', '/hinglish/milan/', '/numerology/', '/hinglish/numerology/', '/sadesati/', '/hinglish/sadesati/', '/kp/', '/hinglish/kp/', '/kp-chat/', '/hinglish/kp-chat/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)) && !sitemap.includes(`${ORIGIN}/en/`), ORIGIN);
+check('sitemap में 318 URL (404 को छोड़कर 159×2)', (sitemap.match(/<loc>/g) || []).length === 318, String((sitemap.match(/<loc>/g) || []).length));
+const redirectsFile = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8');
+check('_redirects: legacy /en व क्षेत्रीय 301 रीडायरेक्ट नियम', ['/en / 301', '/en/* /:splat 301', '/or /kp-chat/?replyLang=or 301', '/mr /kp-chat/?replyLang=mr 301', '/gu /kp-chat/?replyLang=gu 301', '/bn /kp-chat/?replyLang=bn 301'].every(r => redirectsFile.includes(r)), redirectsFile);
 const hdrFile = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
 check('_headers: security हेडर + hashed fonts immutable + JS/CSS SWR cache', hdrFile.includes('X-Content-Type-Options: nosniff') && hdrFile.includes('Permissions-Policy') && hdrFile.includes('/assets/fonts/*') && hdrFile.includes('max-age=31536000, immutable') && hdrFile.includes('/assets/js/*') && hdrFile.includes('stale-while-revalidate=86400'), hdrFile);
 const robotsFile = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 check('robots.txt: assets खुले, Sitemap सही ओरिजिन', robotsFile.includes('Allow: /') && !robotsFile.includes('Disallow:') && robotsFile.includes(`Sitemap: ${ORIGIN}/sitemap.xml`), robotsFile);
-// en पेजों के इंटरनल लिंक /en/ प्रीफ़िक्स सहित हों
-const enBad = [];
-for (const f of htmlFiles.filter(x => x.includes('/dist/en/') || x.includes('/dist/hinglish/'))) {
+// hinglish पेजों के इंटरनल लिंक /hinglish/ प्रीफ़िक्स सहित हों
+const hgBad = [];
+for (const f of htmlFiles.filter(x => x.includes('/dist/hinglish/'))) {
   const html = norm(fs.readFileSync(f, 'utf8')).replace(/<details class="lang-switch"[\s\S]*?<\/details>/, '').replace(/<dialog class="lang-modal"[\s\S]*?<\/dialog>/, '');
   const refs = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1]);
   for (const r of refs) {
-    if (r.startsWith('/en/') || r.startsWith('/hinglish/')) continue;
-    if (r === '/en' || r === '/hinglish') continue;
+    if (r.startsWith('/hinglish/') || r === '/hinglish') continue;
     if (/\.(?:js|css|svg|json|woff2)$/.test(r) || r.startsWith('/assets/') || r === '/favicon.svg' || r === '/manifest.json') continue;
-    enBad.push(path.relative(DIST, f) + ' → ' + r);
+    hgBad.push(path.relative(DIST, f) + ' → ' + r);
   }
 }
-check('en/hinglish पेजों में लिंक प्रीफ़िक्स सही', enBad.length === 0, enBad.slice(0, 6).join(' | '));
+check('hinglish पेजों में लिंक प्रीफ़िक्स सही', hgBad.length === 0, hgBad.slice(0, 6).join(' | '));
 
 
 if (failed) { console.log(`\n✗ ${failed} टेस्ट विफल`); process.exit(1); }
