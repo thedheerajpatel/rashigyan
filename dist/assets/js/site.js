@@ -124,22 +124,33 @@
       });
     })(langLinks[li]);
   }
-  // Theme toggle (Midnight Obsidian & Antique Gold default, Warm Ivory light option)
-  var themeBtn = document.getElementById('dag-theme-toggle');
+  // 3-Theme Studio Switcher (Astral Sapphire default · Midnight Gold · Ivory Daylight)
+  var THEME_META = { sapphire: '#070d1a', obsidian: '#0b0e16', ivory: '#f6f2e8' };
+  function normTheme(t) {
+    if (t === 'light') return 'ivory';
+    if (t === 'dark') return 'obsidian';
+    return (t === 'sapphire' || t === 'obsidian' || t === 'ivory') ? t : 'sapphire';
+  }
   function applyTheme(t) {
-    var mode = t === 'light' ? 'light' : 'dark';
+    var mode = normTheme(t);
     document.documentElement.setAttribute('data-theme', mode);
     try { localStorage.setItem('dag_theme', mode); } catch (e) {}
     var meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', mode === 'light' ? '#faf7f2' : '#0b0e16');
+    if (meta) meta.setAttribute('content', THEME_META[mode]);
+    var sws = document.querySelectorAll ? document.querySelectorAll('[data-set-theme]') : [];
+    for (var si = 0; si < sws.length; si++) {
+      var active = sws[si].getAttribute('data-set-theme') === mode;
+      sws[si].classList.toggle('is-active', active);
+      sws[si].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
   }
-  if (!document.documentElement.getAttribute('data-theme')) {
-    try { applyTheme(localStorage.getItem('dag_theme') === 'light' ? 'light' : 'dark'); } catch (e) { applyTheme('dark'); }
-  }
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'light' ? 'dark' : 'light');
+  var initTheme = 'sapphire';
+  try { initTheme = normTheme(document.documentElement.getAttribute('data-theme') || localStorage.getItem('dag_theme')); } catch (e) {}
+  applyTheme(initTheme);
+  var swBtns = document.querySelectorAll ? document.querySelectorAll('[data-set-theme]') : [];
+  for (var sb = 0; sb < swBtns.length; sb++) {
+    swBtns[sb].addEventListener('click', function () {
+      applyTheme(this.getAttribute('data-set-theme'));
     });
   }
 

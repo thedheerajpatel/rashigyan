@@ -191,7 +191,7 @@ export function page(opts) {
 <link rel="canonical" href="${canonical}">
 ${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#0b0e16">
+<meta name="theme-color" content="#070d1a">
 <meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,7 +218,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/${lang === 'hi' ? '55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9vTuMPXm4I3X_o.woff2' : 'iJWKBXyXfDDVXbnBrXyw023e.woff2'}" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _t=localStorage.getItem('dag_theme');document.documentElement.setAttribute('data-theme',_t==='light'?'light':'dark');var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light')_t='ivory';else if(_t==='dark')_t='obsidian';if(_t!=='sapphire'&&_t!=='obsidian'&&_t!=='ivory')_t='sapphire';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','sapphire');}</script>
 <link rel="stylesheet" href="${cssBundle.href}">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>
@@ -233,10 +233,11 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     <nav class="nav" id="site-nav" aria-label="${t.navAria}">
       ${navHtml}
     </nav>
-    <button class="theme-toggle" id="dag-theme-toggle" type="button" aria-label="Toggle Light/Dark theme" title="Light / Dark theme">
-      <svg class="ic-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <svg class="ic-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
+    <div class="theme-swatches" role="group" aria-label="Studio theme">
+      <button type="button" class="tsw tsw--sapphire" data-set-theme="sapphire" aria-label="Astral Sapphire theme" title="Astral Sapphire"></button>
+      <button type="button" class="tsw tsw--obsidian" data-set-theme="obsidian" aria-label="Midnight Gold theme" title="Midnight Gold"></button>
+      <button type="button" class="tsw tsw--ivory" data-set-theme="ivory" aria-label="Ivory Daylight theme" title="Ivory Daylight"></button>
+    </div>
     <details class="lang-switch" aria-label="${t.langAria}">
       <summary class="lang-switch__btn">${LANG_LABEL[lang]}</summary>
       <div class="lang-switch__menu" role="group" aria-label="${t.langAria}">${switcher}</div>
@@ -246,6 +247,35 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     </button>
   </div>
 </header>
+<div class="dag-shell">
+<aside class="dag-sidebar" aria-label="Astrology Studio modules">
+  <div class="dag-sb__group">
+    <span class="dag-sb__hdr">Workspace</span>
+    <a class="dag-sb__item${pathKey === '/' ? ' is-active' : ''}" href="${pathFor(lang, '/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Live Cockpit</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/kp-chat') ? ' is-active' : ''}" href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Guru Chat</span><em class="dag-sb__pill">AI</em></a>
+    <a class="dag-sb__item${pathKey === '/kp/' ? ' is-active' : ''}" href="${pathFor(lang, '/kp/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>KP Studio</span><em class="dag-sb__pill">PRO</em></a>
+  </div>
+  <div class="dag-sb__group">
+    <span class="dag-sb__hdr">Charts &amp; Systems</span>
+    <a class="dag-sb__item${pathKey.startsWith('/kundli') ? ' is-active' : ''}" href="${pathFor(lang, '/kundli/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>Vedic Kundli</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/milan') ? ' is-active' : ''}" href="${pathFor(lang, '/milan/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg><span>Milan (36)</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/panchang') ? ' is-active' : ''}" href="${pathFor(lang, '/panchang/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Panchang</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/sadesati') ? ' is-active' : ''}" href="${pathFor(lang, '/sadesati/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M2 15c3-2 7-3 10-3s7 1 10 3"/></svg><span>Sade Sati</span></a>
+  </div>
+  <div class="dag-sb__group">
+    <span class="dag-sb__hdr">Guidance Tools</span>
+    <a class="dag-sb__item${pathKey.startsWith('/numerology') ? ' is-active' : ''}" href="${pathFor(lang, '/numerology/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>Numerology</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/tarot') ? ' is-active' : ''}" href="${pathFor(lang, '/tarot/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8l1.5 3 3 .5-2.2 2 .6 3-2.9-1.6-2.9 1.6.6-3-2.2-2 3-.5z"/></svg><span>Tarot (3-Card)</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/vastu') ? ' is-active' : ''}" href="${pathFor(lang, '/vastu/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg><span>Vastu Compass</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/rashifal') ? ' is-active' : ''}" href="${pathFor(lang, '/rashifal/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M4.9 19.1L7 17m10-10l2.1-2.1"/></svg><span>Rashifal</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/nakshatra') ? ' is-active' : ''}" href="${pathFor(lang, '/nakshatra/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg><span>27 Nakshatra</span></a>
+  </div>
+  <div class="dag-sb__foot">
+    <span class="dag-sb__dot"></span>
+    <div><strong>VSOP87+ELP</strong><small>KP-Newcomb · Offline Math</small></div>
+  </div>
+</aside>
+<div class="dag-shell__body">
 <main id="main">
 ${localizeLinks(content, lang)}
 </main>
@@ -265,6 +295,8 @@ ${localizeLinks(content, lang)}
     <p class="footer-note">${t.footerNote}</p>
   </div>
 </footer>
+</div>
+</div>
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>

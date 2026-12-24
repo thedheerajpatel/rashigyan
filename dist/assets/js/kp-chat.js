@@ -1501,6 +1501,22 @@
     }
   }
 
+  var demoBtn = document.getElementById('kpc-demo');
+  if (demoBtn) {
+    demoBtn.addEventListener('click', function () {
+      setMode('birth');
+      if (bNoTimeEl) { bNoTimeEl.checked = false; if (bTimeEl) { bTimeEl.disabled = false; bTimeEl.style.opacity = '1'; } }
+      bDobSet('1995-05-15', '10:30:15', 'Delhi', 'Demo Chart');
+      if (bCityEl && bCityEl.dataset) {
+        bCityEl.dataset.placeLabel = 'Delhi, India';
+        bCityEl.dataset.lat = '28.6139';
+        bCityEl.dataset.lon = '77.2090';
+        bCityEl.dataset.tz = 'Asia/Kolkata';
+      }
+      loadBirthChart(true);
+    });
+  }
+
   var qText = U.param('q');
   if (qText && inputEl) {
     inputEl.value = qText;

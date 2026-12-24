@@ -650,6 +650,50 @@
   if (E && E.SavedCharts && savedEl) E.SavedCharts.render(savedEl, loadSaved, U.lang);
   if (E && E.startLiveSky && liveSkyEl) E.startLiveSky(liveSkyEl, U.lang);
 
+  // 1-Tap Demo Chart & Private Client Notes (localStorage)
+  var demoBtn = document.getElementById('kp-demo');
+  if (demoBtn) {
+    demoBtn.addEventListener('click', function () {
+      if (nameEl) nameEl.value = 'Demo Chart (Sample)';
+      if (dateEl) dateEl.value = '1995-05-15';
+      if (timeEl) timeEl.value = '10:30:15';
+      if (cityEl) {
+        cityEl.value = 'Delhi';
+        if (cityEl.dataset) {
+          cityEl.dataset.placeLabel = 'Delhi, India';
+          cityEl.dataset.lat = '28.6139';
+          cityEl.dataset.lon = '77.2090';
+          cityEl.dataset.tz = 'Asia/Kolkata';
+        }
+      }
+      run(true);
+    });
+  }
+  var notesEl = document.getElementById('kp-notes');
+  var notesStatusEl = document.getElementById('kp-notes-status');
+  function notesKey() {
+    return 'dag_notes_' + [dateEl && dateEl.value || '', timeEl && timeEl.value || '', (cityEl && cityEl.value || '').trim().toLowerCase()].join('|');
+  }
+  function loadNotes() {
+    if (!notesEl) return;
+    try { notesEl.value = (window.localStorage && window.localStorage.getItem(notesKey())) || ''; } catch (e) {}
+    if (notesStatusEl) notesStatusEl.textContent = '';
+  }
+  if (notesEl) {
+    var notesTimer = null;
+    notesEl.addEventListener('input', function () {
+      if (notesTimer) clearTimeout(notesTimer);
+      notesTimer = setTimeout(function () {
+        try {
+          if (window.localStorage) window.localStorage.setItem(notesKey(), notesEl.value);
+          if (notesStatusEl) notesStatusEl.textContent = '✓ Saved locally (private)';
+        } catch (e) {}
+      }, 260);
+    });
+    form.addEventListener('submit', function () { setTimeout(loadNotes, 80); });
+  }
+  loadNotes();
+
   if (window.PlacePicker && cityEl) window.PlacePicker.attach(cityEl);
 
   // URL से पूर्व-भरण: कुंडली (dob, bt, city, name) और होररी (h)

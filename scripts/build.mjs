@@ -355,6 +355,12 @@ function homePage(L) {
   </div>
 </section>
 
+<section class="section section--tight" aria-label="Live KP Sky" style="padding-top:16px">
+  <div class="wrap">
+    <div class="card live-sky-card" id="live-kp-sky"></div>
+  </div>
+</section>
+
 <section class="section section--tight mod-flow-sec" aria-label="How it works">
   <div class="wrap">
     <div class="mod-shell">
@@ -402,10 +408,10 @@ function homePage(L) {
         <span class="mod-trust-pill">✦ ${L.lang === 'hi' ? '6+ प्रणालियाँ · 100% मुफ़्त' : '6+ Systems · 100% Free'}</span>
       </div>
       <div class="mod-stats">
-        <div class="mod-stat"><span aria-hidden="true">🪐</span><strong>6+</strong><small>${L.lang === 'hi' ? 'शास्त्रीय प्रणालियाँ' : (L.lang === 'hg' ? 'Classical Systems' : 'Classical Systems')}</small></div>
-        <div class="mod-stat"><span aria-hidden="true">📚</span><strong>474+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
-        <div class="mod-stat"><span aria-hidden="true">🔒</span><strong>100%</strong><small>${L.lang === 'hi' ? 'निजी · बिना लॉगिन' : (L.lang === 'hg' ? 'Private · No Login' : 'Private · No Login')}</small></div>
-        <div class="mod-stat"><span aria-hidden="true">🌐</span><strong>3</strong><small>${L.lang === 'hi' ? 'भाषाएँ (HI/EN/HG)' : (L.lang === 'hg' ? 'Languages (HI/EN/HG)' : 'Languages (HI/EN/HG)')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>${L.lang === 'hi' ? 'शास्त्रीय प्रणालियाँ' : (L.lang === 'hg' ? 'Classical Systems' : 'Classical Systems')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>488+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>${L.lang === 'hi' ? 'निजी · बिना लॉगिन' : (L.lang === 'hg' ? 'Private · No Login' : 'Private · No Login')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>7</strong><small>${L.lang === 'hi' ? 'भाषाएँ (HI/EN/OR…)' : (L.lang === 'hg' ? 'Languages (HI/EN/OR…)' : 'Languages (7 Scripts)')}</small></div>
       </div>
     </div>
   </div>
@@ -461,12 +467,6 @@ function homePage(L) {
     </div>
     <div style="margin-bottom:18px">${wheel}</div>
     <div class="grid grid--4">${rashiCards}</div>
-  </div>
-</section>
-
-<section class="section section--tight" aria-label="Live KP Sky">
-  <div class="wrap">
-    <div class="card live-sky-card" id="live-kp-sky"></div>
   </div>
 </section>
 
@@ -781,9 +781,10 @@ function kundliPage(L) {
           <small>${l.cityFallback}</small>
         </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">${l.submit}</button>
-        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${L.lang === 'hi' ? 'डेमो कुंडली खोलें' : (L.lang === 'hg' ? 'Demo Chart Dekhein' : 'Load Sample Chart')}</button>
+        <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
       </div>
     </form>
     <p class="form-note">${l.privacy}</p>
@@ -1203,9 +1204,10 @@ function panchangPage(L) {
         </div>
       </div>
       ${cityDatalist(L)}
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">${l.submit}</button>
-        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${L.lang === 'hi' ? 'डेमो कुंडली खोलें' : (L.lang === 'hg' ? 'Demo Chart Dekhein' : 'Load Sample Chart')}</button>
+        <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
       </div>
     </form>
   </div>
@@ -1389,9 +1391,10 @@ function sadesatiPage(L) {
           <small>${l.note}</small>
         </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">${l.submit}</button>
-        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${L.lang === 'hi' ? 'डेमो कुंडली खोलें' : (L.lang === 'hg' ? 'Demo Chart Dekhein' : 'Load Sample Chart')}</button>
+        <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
       </div>
     </form>
   </div>
@@ -1609,9 +1612,10 @@ function kpPage(L) {
           <small>${l.cityFallback}</small>
         </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">${l.submit}</button>
-        <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${L.lang === 'hi' ? 'डेमो कुंडली खोलें' : (L.lang === 'hg' ? 'Demo Chart Dekhein' : 'Load Sample Chart')}</button>
+        <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
       </div>
       <p class="form-note">${l.privacy}</p>
     </form>
@@ -1628,6 +1632,11 @@ function kpPage(L) {
       <div class="card">
         <h2>${r.summaryTitle}</h2>
         <div id="kp-summary"></div>
+        <div class="kp-notes-box" id="kp-notes-wrap" style="margin-top:14px">
+          <label for="kp-notes">${L.lang === 'hi' ? 'निजी क्लाइंट नोट्स (सिर्फ आपके ब्राउज़र में)' : (L.lang === 'hg' ? 'Client Notes (private · local)' : 'Private Client Notes (local)')}</label>
+          <textarea id="kp-notes" rows="2" placeholder="${L.lang === 'hi' ? 'इस कुंडली के महत्वपूर्ण बिंदु यहाँ लिखें…' : 'Write observations, past events, or remedies given…'}"></textarea>
+          <small id="kp-notes-status" class="muted"></small>
+        </div>
       </div>
       <div class="card kp-chart-card">
         <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
@@ -1850,9 +1859,10 @@ function kpChatPage(L) {
             </div>
           </div>
         </details>
-        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <button class="btn btn--gold" type="submit">${l.loadBirth}</button>
-          <span class="muted" style="font-size:.85rem">${l.tzNote}</span>
+          <button class="btn btn--line btn--sm" type="button" id="kpc-demo">${L.lang === 'hi' ? 'डेमो चार्ट' : (L.lang === 'hg' ? 'Try Demo Chart' : 'Try Demo Chart')}</button>
+          <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
         </div>
       </form>
     </div>
