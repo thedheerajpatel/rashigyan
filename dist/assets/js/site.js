@@ -306,20 +306,23 @@
       var ist = new Date(now.getTime() + 5.5 * 3600000);
       var p = window.Jyotish.panchang({ year: ist.getUTCFullYear(), month: ist.getUTCMonth() + 1, day: ist.getUTCDate(), tzOffset: 5.5, lat: 28.6139, lon: 77.2090 });
       var minsNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+      var toMin = function (hm) { var a = String(hm || '').split(':'); return a.length === 2 ? (Number(a[0]) * 60 + Number(a[1])) : -1; };
       var curSlot = null;
-      if (p.choghadiya && p.choghadiya.day) {
-        var all = p.choghadiya.day.concat(p.choghadiya.night || []);
-        for (var i = 0; i < all.length; i++) {
-          var s = all[i];
-          var st = s.startMin != null ? s.startMin : null, en = s.endMin != null ? s.endMin : null;
-          if (st != null && en != null && minsNow >= st && minsNow < en) { curSlot = { name: s.name, left: Math.round(en - minsNow) }; break; }
+      if (Array.isArray(p.choghadiya)) {
+        for (var i = 0; i < p.choghadiya.length; i++) {
+          var s = p.choghadiya[i];
+          var st = toMin(s.start), en = toMin(s.end);
+          if (st >= 0 && en >= 0 && minsNow >= st && minsNow < en) {
+            curSlot = { name: s.key, good: !!s.good, left: Math.max(1, en - minsNow), range: s.start + '–' + s.end };
+            break;
+          }
         }
       }
       var lck = RASHI_LUCKY[p.moonRashi] || ['Saffron', 3];
       var mNames = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
       var cName = curSlot ? curSlot.name : 'Shubh';
-      var isGood = CHOG_GOOD[cName] === 1;
-      var cSub = curSlot ? (curSlot.left + 'm left') : 'IST live';
+      var isGood = curSlot ? curSlot.good : (CHOG_GOOD[cName] === 1);
+      var cSub = curSlot ? (curSlot.left + 'm left · ' + curSlot.range) : 'Night / IST';
       var cells = muhEl.querySelectorAll('.v6-muh-cell');
       if (cells[0]) { cells[0].className = 'v6-muh-cell ' + (isGood ? 'is-good' : 'is-warn'); cells[0].querySelector('strong').textContent = cName + ' Muhurat'; cells[0].querySelector('small').textContent = cSub; }
       if (cells[1]) { cells[1].querySelector('strong').textContent = mNames[p.moonRashi] || 'Moon'; }
