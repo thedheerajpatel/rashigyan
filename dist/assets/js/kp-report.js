@@ -118,8 +118,8 @@
         var vimRows = Object.keys(vargas.vimshopaka || {}).map(function (k) { return [cap(k), String(vargas.vimshopaka[k]) + ' / 20']; });
         body += section('11. Shodashvarga (D2–D60) & Shadvarga Vimshopaka', '<p>Vargottama (same sign in D1 & D9): <strong>' + esc((vargas.vargottama || []).join(', ') || 'None') + '</strong>.</p>' + table(['Varga', 'Asc', 'Planet signs'], vRows) + table(['Planet', 'Shadvarga Vimshopaka'], vimRows));
       }
-      var sbInput = { year: Number((chart.meta.date || '2000-01-01').slice(0, 4)), month: Number((chart.meta.date || '2000-01-01').slice(5, 7)), day: Number((chart.meta.date || '2000-01-01').slice(8, 10)), hour: Number((chart.meta.time || '12:00').slice(0, 2)), minute: Number((chart.meta.time || '12:00').slice(3, 5)) };
-      var sb = PE.computeShadbala ? PE.computeShadbala(result, sbInput) : null;
+      var sbInput = { year: Number((chart.meta.date || '2000-01-01').slice(0, 4)), month: Number((chart.meta.date || '2000-01-01').slice(5, 7)), day: Number((chart.meta.date || '2000-01-01').slice(8, 10)), hour: Number((chart.meta.time || '12:00').slice(0, 2)), minute: Number((chart.meta.time || '12:00').slice(3, 5)), second: Number((chart.meta.time || '00:00:00').slice(6, 8)) || 0, lat: quality.lat, lon: quality.lon, tzOffset: quality.tzOffset };
+      var sb = PE.computeShadbala ? PE.computeShadbala(result, sbInput, root.Jyotish) : null;
       if (sb && sb.rows) {
         body += section('12. Classical Shadbala (BPHS approximation)', '<p>Strongest: <strong>' + esc(cap(sb.strongest)) + '</strong> · Weakest: <strong>' + esc(cap(sb.weakest)) + '</strong>. ' + esc(sb.note) + '</p>' + table(['Planet', 'Sthana', 'Dig', 'Kala', 'Chesta', 'Naisargika', 'Drik', 'Rupas / Req', '% (Rank)'], sb.rows.map(function (r) {
           return [cap(r.planet), r.sthana, r.dig, r.kala, r.chesta, r.naisargika, r.drik, r.rupas + ' / ' + r.requiredRupas, r.pctOfRequired + '% (#' + r.rank + ')'];

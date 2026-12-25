@@ -783,6 +783,24 @@
 
         state.chartPayload = serializeChart('birth', { name: name, date: dateVal, time: noTime ? 'Unknown (12:00 ref)' : timeStr, city: city + ' (' + place.tz + ')' }, res, rp, dasha, noTime ? null : btrWindows, liveTransit, noTime ? null : btrEventWindows, multiSystem);
         state.chartPayload.dataQuality = { source: 'client-computed, not independently server-verified', timezone: place.tz, tzOffset: place.tzOffset, utc: new Date(birthMs).toISOString(), lat: place.lat, lon: place.lon, timeAccuracy: noTime ? 'unknown; noon reference only; Moon, signs and dasha may change' : 'user supplied; not rectified', houseFallback: !!res.fallback };
+        if (!noTime && window.ProEngine) {
+          try {
+            var PE = window.ProEngine;
+            var vg = PE.computeVargas ? PE.computeVargas(res) : null;
+            var sb = PE.computeShadbala ? PE.computeShadbala(res, input, J) : null;
+            var am = PE.computeAspectMatrix ? PE.computeAspectMatrix(res) : null;
+            var vr = PE.computeTajikaVarshaphal ? PE.computeTajikaVarshaphal(res, birthMs, referenceUtcMs, input, opts, J) : null;
+            var cal = PE.computeEventCalendar ? PE.computeEventCalendar(res, birthMs, referenceUtcMs, input, opts, J) : null;
+            var actMudda = vr && vr.muddaDasha ? vr.muddaDasha.filter(function (m) { return m.active; })[0] : null;
+            state.chartPayload.pro = {
+              shadbala: sb ? { strongest: cap(sb.strongest), weakest: cap(sb.weakest), ranks: sb.rows.map(function (r) { return cap(r.planet).slice(0, 2) + ':' + r.rupas + 'R(' + r.pctOfRequired + '%#' + r.rank + ')'; }) } : null,
+              vargas: vg ? { vargottama: vg.vargottama, vimshopaka: vg.vimshopaka } : null,
+              aspects: am && am.tightHits ? am.tightHits.slice(0, 6).map(function (h) { return h.a + '-' + h.b + ' ' + h.angle + '°(' + h.orb + '°)'; }) : [],
+              varshaphal: vr ? { year: vr.runningYear, solarReturn: vr.solarReturnLocal, asc: vr.varshaAsc, muntha: vr.munthaSign + ' H' + vr.munthaHouse, varshesha: cap(vr.varshesha), activeMudda: actMudda ? (cap(actMudda.lord) + ' till ' + actMudda.end) : null, sahams: vr.sahams.slice(0, 4).map(function (s) { return s.name.split(' ')[0] + ':' + s.sign + '(H' + s.house + ')'; }) } : null,
+              calendar6m: Array.isArray(cal) ? cal.slice(0, 6).map(function (m) { return m.label + ':' + m.topArea + ' ' + m.topScore + '%' + (m.caution ? '!' : ''); }) : []
+            };
+          } catch (proErr) {}
+        }
         if (!noTime && J.kpTimeSensitivity && birthMs + 15 * 60000 <= Date.now()) {
           try { state.chartPayload.timeSensitivity = J.kpTimeSensitivity(input, opts, Date.now()); }
           catch (error) { state.chartPayload.timeSensitivity = { status: 'unavailable' }; }
@@ -1163,7 +1181,10 @@
       if (savedKey) headers['X-User-Gemini-Key'] = savedKey;
 
       var savedCtx = null;
-      try { savedCtx = JSON.parse(localStorage.getItem('dag_client_ctx_v1') || 'null'); } catch (e) {}
+      try {
+        var ctxKeyChat = 'dag_client_ctx_v2_' + [dateEl && dateEl.value || '', timeEl && timeEl.value || '', (cityEl && cityEl.value || '').trim().toLowerCase()].join('|');
+        savedCtx = JSON.parse(localStorage.getItem(ctxKeyChat) || 'null');
+      } catch (e) {}
       var detailMode = 'simple';
       try { detailMode = localStorage.getItem('dag_chat_detail') === 'pro' ? 'pro' : 'simple'; } catch (e) {}
 

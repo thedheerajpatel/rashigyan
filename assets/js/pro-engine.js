@@ -219,7 +219,7 @@
   var VARA_LORDS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
   var MALE_SIGNS = new Set([0, 2, 4, 6, 8, 10]);
 
-  function computeShadbala(kpChart, input) {
+  function computeShadbala(kpChart, input, J) {
     if (!kpChart || !kpChart.cusps || !kpChart.planets) return null;
     var byKey = {};
     kpChart.planets.forEach(function (p) { byKey[p.key] = p; });
@@ -227,15 +227,32 @@
     var ascSign = Math.floor(norm360(ascLon) / 30);
     var sunLon = byKey.sun.lon, moonLon = byKey.moon.lon;
 
-    // Approximate local hour & weekday for Nathonnatha/Vara/Hora
-    var hr = input ? (input.hour + (input.minute || 0) / 60) : 12;
-    var isDay = hr >= 6 && hr < 18;
+    // Astronomical local sunrise/sunset & Jyotish sunrise-to-sunrise weekday (fallback 6/18 if no J/coords)
+    var hr = input ? (input.hour + (input.minute || 0) / 60 + (input.second || 0) / 3600) : 12;
+    var srHr = 6, ssHr = 18;
+    if (input && J && J.sunTimes && input.lat != null && input.lon != null) {
+      var st = J.sunTimes(input.year, input.month, input.day, input.lat, input.lon, input.tzOffset == null ? 5.5 : input.tzOffset);
+      if (st && isFinite(st.sunrise) && isFinite(st.sunset) && st.sunset > st.sunrise) {
+        srHr = st.sunrise; ssHr = st.sunset;
+      }
+    }
+    var isDay = hr >= srHr && hr < ssHr;
     var dow = input ? new Date(Date.UTC(input.year, input.month - 1, input.day)).getUTCDay() : 0;
+    if (hr < srHr) dow = (dow + 6) % 7; // Jyotish day begins at sunrise, NOT midnight!
     var varaLord = VARA_LORDS[dow];
     var horaSeq = ['sun', 'venus', 'mercury', 'moon', 'saturn', 'jupiter', 'mars'];
     var startIdx = horaSeq.indexOf(varaLord);
-    var hrFromRise = Math.floor(((hr - 6) + 24) % 24);
+    var hrFromRise = Math.floor(((hr - srHr) + 24) % 24);
     var horaLord = horaSeq[(startIdx + hrFromRise) % 7];
+    var dayLen = Math.max(4, ssHr - srHr);
+    var ngtLen = 24 - dayLen;
+    var dayThird = isDay ? Math.min(2, Math.floor((hr - srHr) / (dayLen / 3))) : -1;
+    var ngtElapsed = !isDay ? ((hr >= ssHr ? hr - ssHr : hr + 24 - ssHr)) : 0;
+    var ngtThird = !isDay ? Math.min(2, Math.floor(ngtElapsed / (ngtLen / 3))) : -1;
+    var solarNoon = (srHr + ssHr) / 2;
+    var ayanDeg = typeof kpChart.ayanamsa === 'number' ? kpChart.ayanamsa : 24;
+    var sunTropRad = norm360(sunLon + ayanDeg) * Math.PI / 180;
+    var sunDecl = Math.asin(Math.sin(sunTropRad) * Math.sin(23.4393 * Math.PI / 180)) * 180 / Math.PI;
 
     // Moon elongation for Paksha Bala
     var elong = norm360(moonLon - sunLon);
@@ -273,21 +290,22 @@
       var distFromBest = angDiff(p.lon, bestCuspLon);
       var dig = Math.max(0, 60 - distFromBest / 3);
 
-      // C) KALA BALA = Nathonnatha + Paksha + Tribhaga + Vara + Hora
-      var noonDist = Math.abs(hr - 12); // 0 at noon, 12 at midnight
-      var nathBase = Math.max(0, 60 - noonDist * 5); // 60 at noon, 0 at midnight
+      // C) KALA BALA = Nathonnatha (from real solar noon) + Paksha + Tribhaga (real sunrise/sunset thirds) + Vara (sunrise-based) + Hora
+      var noonDist = Math.abs(hr - solarNoon);
+      if (noonDist > 12) noonDist = 24 - noonDist;
+      var nathBase = Math.max(0, 60 - noonDist * 5);
       var nath = (k === 'mercury') ? 60 : ((k === 'sun' || k === 'jupiter' || k === 'venus') ? nathBase : (60 - nathBase));
       var paksha = (k === 'jupiter' || k === 'venus' || k === 'mercury') ? (shuklaDist / 3)
         : (k === 'moon' ? ((shuklaDist / 3) * 2) : (60 - shuklaDist / 3));
       var tribhaga = (k === 'jupiter') ? 60
-        : (isDay && hr < 10 && k === 'mercury') || (isDay && hr >= 10 && hr < 14 && k === 'sun') || (isDay && hr >= 14 && k === 'saturn')
-        || (!isDay && (hr >= 18 && hr < 22) && k === 'moon') || (!isDay && (hr >= 22 || hr < 2) && k === 'venus') || (!isDay && hr >= 2 && hr < 6 && k === 'mars') ? 60 : 0;
+        : (dayThird === 0 && k === 'mercury') || (dayThird === 1 && k === 'sun') || (dayThird === 2 && k === 'saturn')
+        || (ngtThird === 0 && k === 'moon') || (ngtThird === 1 && k === 'venus') || (ngtThird === 2 && k === 'mars') ? 60 : 0;
       var kala = nath + Math.max(0, Math.min(60, paksha)) + tribhaga + (k === varaLord ? 45 : 0) + (k === horaLord ? 60 : 0);
 
-      // D) CHESTA BALA (classical retro / solar-elongation proxy)
+      // D) CHESTA / AYANA BALA (true BPHS tropical declination for Sun, Paksha for Moon, retro/elongation for Mars–Saturn)
       var chesta = 30;
       if (k === 'sun') {
-        chesta = 30 + 30 * Math.cos(((norm360(p.lon) - 90) * Math.PI) / 180) * 0.5;
+        chesta = Math.max(0, Math.min(60, ((23.44 + sunDecl) / 46.88) * 60));
       } else if (k === 'moon') {
         chesta = shuklaDist / 3;
       } else {
@@ -341,7 +359,7 @@
       rows: rows,
       strongest: sorted[0].planet,
       weakest: sorted[sorted.length - 1].planet,
-      note: 'BPHS Shadbala approximation (exact Sthana/Dig/Naisargika/Drik + local solar-hour Kala/Chesta). Values ≥100% meet minimum classical strength.'
+      note: 'BPHS Shadbala (exact Sthana, Dig, Naisargika, Drik, true Sun Ayana declination & astronomical sunrise/sunset Kala; retro/elongation Chesta for Tara planets).'
     };
   }
 
@@ -481,7 +499,14 @@
     var janmaLord = SIGN_LORD[nAscSign];
     var varshaLord = SIGN_LORD[vAscSign];
 
-    var isDay = srInput.hour >= 6 && srInput.hour < 18;
+    var srHrDec = srInput.hour + srInput.minute / 60 + srInput.second / 3600;
+    var isDay = srHrDec >= 6 && srHrDec < 18;
+    if (J.sunTimes && input.lat != null && input.lon != null) {
+      var srSt = J.sunTimes(srInput.year, srInput.month, srInput.day, input.lat, input.lon, tz);
+      if (srSt && isFinite(srSt.sunrise) && isFinite(srSt.sunset) && srSt.sunset > srSt.sunrise) {
+        isDay = srHrDec >= srSt.sunrise && srHrDec < srSt.sunset;
+      }
+    }
     var dinaRatriPati = isDay ? 'sun' : 'moon';
     // Classical Tri-Rashi Pati (day vs night by Varsha Lagna sign)
     var TRI_DAY = ['sun', 'venus', 'saturn', 'venus', 'jupiter', 'moon', 'mercury', 'mars', 'saturn', 'mars', 'jupiter', 'moon'];

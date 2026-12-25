@@ -249,30 +249,34 @@
     var isHg = lang === 'hg';
     var pMap = planetHouseMap(kpChart);
     var out = [];
-    // Sample 3 past intervals: -1.5y, -4y, -7y (skipping before birth)
-    var offsets = [1.5, 4, 7];
+    // Walk exact completed Bhukti boundaries backward from current Bhukti start (no arbitrary year jumps!)
+    var cursorMs = (dasha.currentBhukti && typeof dasha.currentBhukti.startMs === 'number')
+      ? dasha.currentBhukti.startMs - 86400000
+      : (nowMs - 365.2425 * 86400000);
     var seen = {};
-    offsets.forEach(function (yrs) {
-      var targetMs = nowMs - yrs * 365.2425 * 86400000;
-      if (targetMs <= birthUtcMs + 365 * 86400000) return;
-      var d = J.kpDasha(moon.lon, birthUtcMs, targetMs);
-      if (!d || !d.currentBhukti || !d.currentMaha) return;
-      var key = d.currentMaha.lord + '-' + d.currentBhukti.lord;
-      if (seen[key]) return;
-      seen[key] = true;
-      var hs = pMap[d.currentBhukti.lord] || [];
-      var cat = hs.some(function (h) { return h === 8 || h === 12; }) ? 'shift_stress'
-        : (hs.some(function (h) { return h === 7 || h === 4; }) ? 'love_home'
-          : (hs.some(function (h) { return h === 9 || h === 3; }) ? 'travel_learn' : 'career_up'));
-      out.push({
-        id: key,
-        period: d.currentBhukti.start.slice(0, 4) + '–' + d.currentBhukti.end.slice(0, 4),
-        dashaLabel: CAP(d.currentMaha.lord) + ' – ' + CAP(d.currentBhukti.lord),
-        houses: hs.slice(0, 4),
-        prompt: isHg ? PERIOD_PROMPT[cat].hg : PERIOD_PROMPT[cat].en,
-        category: cat
-      });
-    });
+    for (var step = 0; step < 3; step++) {
+      if (cursorMs <= birthUtcMs + 180 * 86400000) break;
+      var d = J.kpDasha(moon.lon, birthUtcMs, cursorMs);
+      if (!d || !d.currentBhukti || !d.currentMaha) break;
+      var key = d.currentMaha.lord + '-' + d.currentBhukti.lord + '-' + d.currentBhukti.start.slice(0, 4);
+      if (!seen[key]) {
+        seen[key] = true;
+        var hs = pMap[d.currentBhukti.lord] || [];
+        var cat = hs.some(function (h) { return h === 8 || h === 12; }) ? 'shift_stress'
+          : (hs.some(function (h) { return h === 7 || h === 4; }) ? 'love_home'
+            : (hs.some(function (h) { return h === 9 || h === 3; }) ? 'travel_learn' : 'career_up'));
+        out.push({
+          id: key,
+          period: d.currentBhukti.start + ' → ' + d.currentBhukti.end,
+          dashaLabel: CAP(d.currentMaha.lord) + ' – ' + CAP(d.currentBhukti.lord),
+          houses: hs.slice(0, 4),
+          prompt: isHg ? PERIOD_PROMPT[cat].hg : PERIOD_PROMPT[cat].en,
+          category: cat
+        });
+      }
+      if (typeof d.currentBhukti.startMs !== 'number') break;
+      cursorMs = d.currentBhukti.startMs - 86400000;
+    }
     return out;
   }
 

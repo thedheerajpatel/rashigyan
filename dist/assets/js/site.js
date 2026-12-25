@@ -304,7 +304,12 @@
     try {
       var now = new Date();
       var ist = new Date(now.getTime() + 5.5 * 3600000);
-      var p = window.Jyotish.panchang({ year: ist.getUTCFullYear(), month: ist.getUTCMonth() + 1, day: ist.getUTCDate(), tzOffset: 5.5, lat: 28.6139, lon: 77.2090 });
+      var vList = getVaultList();
+      var mLat = 28.6139, mLon = 77.2090, mTz = 5.5;
+      if (vList.length && isFinite(vList[0].lat) && isFinite(vList[0].lon) && (!vList[0].tz || vList[0].tz === 'Asia/Kolkata')) {
+        mLat = Number(vList[0].lat); mLon = Number(vList[0].lon);
+      }
+      var p = window.Jyotish.panchang({ year: ist.getUTCFullYear(), month: ist.getUTCMonth() + 1, day: ist.getUTCDate(), tzOffset: mTz, lat: mLat, lon: mLon });
       var minsNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
       var toMin = function (hm) { var a = String(hm || '').split(':'); return a.length === 2 ? (Number(a[0]) * 60 + Number(a[1])) : -1; };
       var curSlot = null;

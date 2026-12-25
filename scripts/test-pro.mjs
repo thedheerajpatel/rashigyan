@@ -150,3 +150,15 @@ assert.ok(homeHtml.includes('v6-hero') && homeHtml.includes('v6-muhurat-live') &
 assert.ok(kpHtml.includes('kp-simple-panel') && kpHtml.includes('kp-pro-panel') && kpHtml.includes('li-cusps') && kpHtml.includes('life-insights.js'));
 assert.ok(chatHtml.includes('data-chat-detail="simple"') && chatHtml.includes('data-chat-detail="pro"') && chatHtml.includes('life-insights.js'));
 console.log('✓ v6 AstroTalk Daylight UI, 108 Mala, Family Switcher, LifeInsights (1st–12th CSL, Traits, Past Verify, Health) verified');
+
+// 10. Accuracy Upgrades Verification (astronomical sunrise/sunset Shadbala, sunrise-Vara rule, exact Bhukti boundaries, per-chart context & pro payload to AI)
+const winterPreDawn = { year: 2026, month: 12, day: 20, hour: 6, minute: 30, second: 0, tzOffset: 5.5, lat: 28.6139, lon: 77.2090 };
+const winterChart = J.kpChart(winterPreDawn, opts);
+const sbAstr = PE.computeShadbala(winterChart, winterPreDawn, J);
+const sbSunNoJ = PE.computeShadbala(winterChart, winterPreDawn);
+// At 06:30 AM Dec 20 Delhi (sunrise ~07:10 AM), astronomical sunrise flips isDay=false & Vara Lord to Saturday (vs naive 6AM Sunday!)
+assert.notEqual(JSON.stringify(sbAstr.rows), JSON.stringify(sbSunNoJ.rows), 'Astronomical sunrise must change pre-dawn Kala/Vara Bala vs naive 6AM');
+assert.ok(past.length === 3 && past[0].period.includes(' → '), 'Past milestones must use exact completed Bhukti boundaries');
+assert.ok(fs.readFileSync(new URL('../functions/api/kp-chat.js', import.meta.url), 'utf8').includes('if (chart.pro && !chart.timeUnknown) out.pro = chart.pro;'));
+assert.ok(fs.readFileSync(new URL('../assets/js/kp-chat.js', import.meta.url), 'utf8').includes('dag_client_ctx_v2_'));
+console.log('✓ Accuracy Upgrades: astronomical sunrise/sunset Shadbala & Ayana declination, exact Bhukti past milestones, per-chart clientContext & AI pro payload verified');

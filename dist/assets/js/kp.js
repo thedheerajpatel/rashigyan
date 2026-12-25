@@ -326,7 +326,7 @@
       paintVarga();
     }
     if (shadbalaEl && PE.computeShadbala) {
-      var sb = PE.computeShadbala(res, input);
+      var sb = PE.computeShadbala(res, input, J);
       var sbRows = sb.rows.map(function (r) {
         var barW = Math.max(8, Math.min(100, Math.round(r.pctOfRequired * 0.72)));
         return '<tr><td><strong>' + lordName(r.planet) + '</strong> <small class="muted">#' + r.rank + '</small></td>' +
@@ -696,7 +696,7 @@
       }).join('');
     }
 
-    var ctxKey = 'dag_client_ctx_v1';
+    var ctxKey = 'dag_client_ctx_v2_' + [dateEl && dateEl.value || '', timeEl && timeEl.value || '', (cityEl && cityEl.value || '').trim().toLowerCase()].join('|');
     var ctxData = {};
     try { ctxData = JSON.parse(localStorage.getItem(ctxKey) || '{}') || {}; } catch (e) {}
     var saveCtx = function (k, v) { ctxData[k] = v; try { localStorage.setItem(ctxKey, JSON.stringify(ctxData)); } catch (e) {} };
