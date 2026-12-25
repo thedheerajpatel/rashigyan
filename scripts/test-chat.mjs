@@ -138,7 +138,7 @@ for (const time of ['24:00:00', '12:60:00', '12:00:60', '12:00:1', '12:00:01.5',
   exact.submit('Explain my career');
   exact.requests.at(-1).resolve(answer('Seconds-aware answer'));
   await flush();
-  assert.equal(createChat(search, exact.storage).elements['kpc-messages'].children.length, 2);
+  assert.equal(createChat(search, exact.storage).elements['kpc-messages'].children.length, 0);
   const legacyStorage = new Map(exact.storage);
   for (const [key, value] of exact.storage) {
     if (!key.startsWith('dag_chat_v2_')) continue;
@@ -247,7 +247,7 @@ for (const [code, data] of Object.entries(REGIONAL)) {
   native.requests[0].resolve(answer(data.text.greeting));
   await flush();
   const sameLanguage = createChat(undefined, native.storage, code);
-  assert.equal(sameLanguage.elements['kpc-messages'].children.length, 2);
+  assert.equal(sameLanguage.elements['kpc-messages'].children.length, 0, code + ' must always open a fresh empty chat');
 }
 
 {

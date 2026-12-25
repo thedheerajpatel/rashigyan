@@ -28,6 +28,9 @@ html[data-theme="daylight"] {
   --obs-header: rgba(255, 255, 255, 0.94);
   --obs-input-bg: #f6f0e8;
   --obs-chip-bg: rgba(249, 115, 22, 0.09);
+  --obs-chat-canvas: #f6f0e6;
+  --obs-ai-bubble: #ffffff;
+  --saffron-grad: linear-gradient(135deg, #fb923c, #ea580c);
   --shadow: 0 4px 14px rgba(30, 22, 51, 0.05), 0 12px 28px rgba(30, 22, 51, 0.06);
   --shadow-lg: 0 14px 36px rgba(30, 22, 51, 0.12);
   --radius: 18px;
@@ -61,6 +64,9 @@ html[data-theme="evening"] {
   --obs-header: rgba(21, 17, 42, 0.94);
   --obs-input-bg: #241e42;
   --obs-chip-bg: rgba(249, 115, 22, 0.14);
+  --obs-chat-canvas: #120f24;
+  --obs-ai-bubble: #1e1938;
+  --saffron-grad: linear-gradient(135deg, #fb923c, #ea580c);
   --shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.42);
   --radius: 18px;
@@ -313,4 +319,93 @@ html[data-theme="evening"] .svg-bg-b { stop-color: #17122e !important; }
   .v6-tile { padding: 10px 4px 8px; border-radius: 14px; font-size: .68rem; }
   .v6-tile__ico { width: 35px; height: 35px; }
   .v6-sec-title h2 { font-size: 1rem !important; }
+}
+
+/* ---------- 4. High-Contrast Chat UI & Clean Mobile Header (Fixes dark-on-dark!) ---------- */
+.at-chat { background: var(--card) !important; border: 1px solid var(--line-strong) !important; }
+.at-head {
+  background: linear-gradient(135deg, #2d1463 0%, #4b1d85 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+html[data-theme="obsidian"] .at-head { background: #101522 !important; }
+.at-head h2, html[data-theme="daylight"] .at-head h2, html[data-theme="evening"] .at-head h2, html[data-theme="obsidian"] .at-head h2 {
+  color: #ffffff !important; font-size: .96rem !important; font-weight: 800 !important;
+}
+.at-status { color: rgba(255, 255, 255, 0.9) !important; }
+.at-avatar { background: var(--saffron-grad) !important; color: #ffffff !important; }
+.at-consult-mini { background: var(--saffron-grad) !important; color: #ffffff !important; border-radius: 99px !important; }
+.at-head-actions .btn--line {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+  border-radius: 99px !important;
+}
+.at-prompts { background: var(--paper-2) !important; border-bottom: 1px solid var(--line) !important; }
+.at-prompts .kpc-prompt-btn {
+  background: var(--card) !important; border: 1px solid var(--line-strong) !important; color: var(--ink) !important;
+}
+.at-messages { background: var(--obs-chat-canvas) !important; }
+.at-messages .kpc-msg--ai {
+  background: var(--obs-ai-bubble) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-left: 3.5px solid var(--saffron) !important;
+  box-shadow: var(--shadow) !important;
+}
+.at-messages .kpc-msg--ai .kpc-msg__body,
+.at-messages .kpc-msg--ai .kpc-msg__body p,
+.at-messages .kpc-msg--ai .kpc-msg__body li { color: var(--ink) !important; }
+.at-messages .kpc-msg--ai .kpc-msg__body strong { color: var(--ink) !important; font-weight: 800 !important; }
+.at-messages .kpc-msg--ai .kpc-msg__body h4 { color: var(--night) !important; }
+html[data-theme="evening"] .at-messages .kpc-msg--ai .kpc-msg__body h4,
+html[data-theme="obsidian"] .at-messages .kpc-msg--ai .kpc-msg__body h4 { color: #fcd34d !important; }
+.at-messages .kpc-msg--ai .kpc-msg__role { color: var(--gold-ink) !important; opacity: 1 !important; }
+.at-messages .kpc-msg--user {
+  background: linear-gradient(135deg, #4b1d85, #2d1463) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+}
+html[data-theme="obsidian"] .at-messages .kpc-msg--user { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; color: #0e1118 !important; }
+.at-messages .kpc-msg--user .kpc-msg__body,
+.at-messages .kpc-msg--user .kpc-msg__body p,
+.at-messages .kpc-msg--user strong { color: inherit !important; }
+.at-messages .kpc-msg--user .kpc-msg__role { color: rgba(255, 255, 255, 0.8) !important; }
+.at-composer { background: var(--card) !important; border-top: 1px solid var(--line) !important; }
+.at-bar { background: var(--obs-input-bg) !important; border: 1px solid var(--line-strong) !important; }
+.at-bar textarea { color: var(--ink) !important; background: transparent !important; }
+.at-bar textarea::placeholder { color: var(--muted) !important; }
+.at-act { background: var(--paper-2) !important; border: 1px solid var(--line-strong) !important; color: var(--ink) !important; }
+.at-send-btn { background: var(--saffron-grad) !important; color: #ffffff !important; }
+.at-foot-meta { background: var(--paper-2) !important; border-top: 1px solid var(--line) !important; color: var(--ink-2) !important; }
+.kpc-empty { color: var(--ink-2) !important; }
+
+/* Clean Daylight Footer & CTA contrast */
+html[data-theme="daylight"] .cta-band {
+  background: linear-gradient(135deg, #2d1463 0%, #4b1d85 100%) !important;
+  border: 0 !important; color: #ffffff !important;
+}
+html[data-theme="daylight"] .cta-band h2,
+html[data-theme="daylight"] .cta-band p { color: #ffffff !important; }
+html[data-theme="daylight"] .site-footer {
+  background: #1d1433 !important; color: rgba(255, 255, 255, 0.82) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="daylight"] .site-footer h3,
+html[data-theme="daylight"] .site-footer strong { color: #ffffff !important; }
+html[data-theme="daylight"] .site-footer a { color: rgba(255, 255, 255, 0.84) !important; }
+html[data-theme="daylight"] .site-footer .brand__text small { color: #fcd34d !important; }
+
+/* Clean un-truncated mobile header */
+@media (max-width: 520px) {
+  .site-header .wrap { padding: 0 10px !important; }
+  .site-header__inner { gap: 6px !important; }
+  .brand { gap: 6px !important; flex: 1 1 auto !important; min-width: 0 !important; }
+  .brand__text strong { font-size: .88rem !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .brand__text small { display: none !important; }
+  .logo-mark { width: 24px !important; height: 24px !important; }
+  .theme-swatches { gap: 3px !important; padding: 2px 3px !important; }
+  .tsw { width: 13px !important; height: 13px !important; }
+  .lang-switch__btn { padding: 4px 6px !important; font-size: .6rem !important; }
+  .nav-toggle { padding: 4px !important; }
 }

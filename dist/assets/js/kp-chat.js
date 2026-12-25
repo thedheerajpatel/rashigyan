@@ -797,7 +797,6 @@
         renderCalculationAudit();
         renderSummary('birth', res, rp, dasha, liveTransit, multiSystem);
         resetConversation(true);
-        restoreChatHistory();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
         if (E && E.SavedCharts) {
@@ -852,7 +851,6 @@
         renderCalculationAudit();
         renderSummary('horary', res, res.ruling, res.dasha, hTransit, hMs);
         resetConversation(true);
-        restoreChatHistory();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
       } catch (e) {
