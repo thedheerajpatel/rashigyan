@@ -15,7 +15,7 @@
     }
     if (root.KUNDLI_I18N) {
       root.KUNDLI_I18N[code] = Object.assign({}, root.KUNDLI_I18N.en, {
-        rashis: data.rashis, planets: data.planets, lagna: text.lagna
+        rashis: data.rashis, planets: data.planets, lagna: text.lagna, lagnaWord: text.lagna
       });
     }
     if (root.TOOLS_I18N) {

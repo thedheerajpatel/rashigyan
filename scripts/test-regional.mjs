@@ -13,8 +13,8 @@ const origin = (process.env.SITE_URL || 'https://dheerajastroguru.pages.dev').re
 const sitemap = read('sitemap.xml');
 const redirectsTxt = read('_redirects');
 
-// 2 complete site UI languages only: English (/) + Hinglish (/hinglish/)
-for (const [code, prefix] of Object.entries({ en: '', hg: 'hinglish/' })) {
+// 4 complete site UI languages: English (/), Hinglish (/hinglish/), Hindi (/hi/), Odia (/or/)
+for (const [code, prefix] of Object.entries({ en: '', hg: 'hinglish/', hi: 'hi/', or: 'or/' })) {
   const html = read(prefix + 'kp-chat/index.html');
   assert.ok(html.includes(AUDIT[code].title));
   assert.ok(html.includes(AUDIT[code].privacy));
@@ -37,17 +37,20 @@ for (const [code, prefix] of Object.entries({ en: '', hg: 'hinglish/' })) {
   }
 }
 
-// Legacy /en/* and partial regional trees removed & 301-redirected
-for (const removed of ['en', 'or', 'mr', 'gu', 'bn']) {
+// Legacy /en/* and partial regional trees (mr/gu/bn) removed & 301-redirected; /or is now a full UI language
+for (const removed of ['en', 'mr', 'gu', 'bn']) {
   assert.ok(!fs.existsSync(new URL(removed, dist)), `dist/${removed} should not exist`);
   assert.ok(!sitemap.includes(`${origin}/${removed}/`), `sitemap must not list /${removed}/`);
 }
-for (const rule of ['/en / 301', '/en/* /:splat 301', '/or /kp-chat/?replyLang=or 301', '/or/* /kp-chat/?replyLang=or 301', '/mr /kp-chat/?replyLang=mr 301', '/gu /kp-chat/?replyLang=gu 301', '/bn /kp-chat/?replyLang=bn 301']) {
+for (const rule of ['/en / 301', '/en/* /:splat 301', '/mr /kp-chat/?replyLang=mr 301', '/gu /kp-chat/?replyLang=gu 301', '/bn /kp-chat/?replyLang=bn 301']) {
   assert.ok(redirectsTxt.includes(rule), `_redirects missing: ${rule}`);
 }
-assert.deepEqual(availableLangs('/'), ['en', 'hg']);
+assert.ok(!redirectsTxt.includes('/or /kp-chat/'), '_redirects must not redirect /or now that it is live');
+assert.deepEqual(availableLangs('/'), ['en', 'hg', 'hi', 'or']);
 assert.equal(pathFor('en', '/kundli/'), '/kundli/');
 assert.equal(pathFor('hg', '/kundli/'), '/hinglish/kundli/');
+assert.equal(pathFor('hi', '/kundli/'), '/hi/kundli/');
+assert.equal(pathFor('or', '/kundli/'), '/or/kundli/');
 
 // Native city lookup still works for regional script inputs
 const picker = { window: {} };
@@ -104,4 +107,4 @@ try {
   globalThis.fetch = realFetch;
 }
 assert.ok(read('_headers').includes('microphone=(self)'));
-console.log('✓ 2-language site UI (en/hg), _redirects 301 rules & 7-language AI chat dropdown verified');
+console.log('✓ 4-language site UI (en/hg/hi/or), _redirects 301 rules & 7-language AI chat dropdown verified');

@@ -41,18 +41,25 @@ export const SITE = {
   }
 };
 
-export const LANGS = ['en', 'hg'];
-export const ALL_LANGS = ['en', 'hg'];
-export const LANG_PREFIX = { en: '', hg: '/hinglish' };
-export const LANG_LABEL = { en: 'English', hg: 'Hinglish' };
+export const LANGS = ['en', 'hg', 'hi', 'or'];
+export const ALL_LANGS = ['en', 'hg', 'hi', 'or'];
+export const LANG_PREFIX = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' };
+export const LANG_LABEL = { en: 'English', hg: 'Hinglish', hi: 'हिन्दी', or: 'ଓଡ଼ିଆ' };
 export const REGIONAL_PATHS = [];
+
+const SHELL_I18N = {
+  en: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Switch Profile (Family / Client)', addChart: '+ Add Birth Chart', noTime: 'No Birth Time? Ask BNN', chatShort: 'Ask AI', kpShort: 'KP Pro' },
+  hg: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Profile Badlein (Family / Client)', addChart: '+ Birth Chart Jodein', noTime: 'Time Nahi? BNN Puchein', chatShort: 'Ask AI', kpShort: 'KP Pro' },
+  hi: { ws: 'कार्यक्षेत्र', home: 'होम', chat: 'AI गुरु चैट', kp: 'KP रिपोर्ट', charts: 'कुंडली व प्रणालियाँ', kundli: 'कुंडली', milan: 'मिलान (36)', panchang: 'पंचांग', sadesati: 'साढ़े साती', tools: 'अन्य टूल', num: 'अंक ज्योतिष', tarot: 'टैरो (3-कार्ड)', vastu: 'वास्तु', rashi: 'राशिफल', nak: '27 नक्षत्र', search: 'खोजें', famTitle: 'प्रोफाइल बदलें (परिवार / क्लाइंट)', addChart: '+ जन्म कुंडली जोड़ें', noTime: 'समय नहीं? BNN पूछें', chatShort: 'AI पूछें', kpShort: 'KP प्रो' },
+  or: { ws: 'କାର୍ଯ୍ୟକ୍ଷେତ୍ର', home: 'ହୋମ୍', chat: 'AI ଗୁରୁ ଚାଟ୍', kp: 'KP ରିପୋର୍ଟ', charts: 'କୁଣ୍ଡଳୀ ଓ ପ୍ରଣାଳୀ', kundli: 'କୁଣ୍ଡଳୀ', milan: 'ମିଳନ (36)', panchang: 'ପଞ୍ଚାଙ୍ଗ', sadesati: 'ସାଢ଼େ ସାତୀ', tools: 'ଅନ୍ୟ ଟୁଲ୍', num: 'ଅଙ୍କ ଜ୍ୟୋତିଷ', tarot: 'ଟ୍ୟାରୋ', vastu: 'ବାସ୍ତୁ', rashi: 'ରାଶିଫଳ', nak: '27 ନକ୍ଷତ୍ର', search: 'ଖୋଜନ୍ତୁ', famTitle: 'ପ୍ରୋଫାଇଲ୍ ବଦଳାନ୍ତୁ', addChart: '+ ଜନ୍ମ କୁଣ୍ଡଳୀ ଯୋଡ଼ନ୍ତୁ', noTime: 'ସମୟ ନାହିଁ? BNN ପଚାରନ୍ତୁ', chatShort: 'AI ପଚାରନ୍ତୁ', kpShort: 'KP ପ୍ରୋ' }
+};
 
 export function availableLangs() {
   return LANGS;
 }
 
 export function pathFor(lang, pathKey) {
-  const prefix = lang === 'hg' ? '/hinglish' : '';
+  const prefix = LANG_PREFIX[lang] || '';
   if (pathKey === '/' || pathKey === '') return prefix + '/';
   return prefix + pathKey;
 }
@@ -87,13 +94,14 @@ export function logoMark() {
   </svg>`;
 }
 
-// lang === 'hg' के लिए /hinglish प्रीफ़िक्स जोड़ें (English root / पर रहता है)
+// lang के अनुसार /hinglish, /hi या /or प्रीफ़िक्स जोड़ें (English root / पर रहता है)
 export function localizeLinks(html, lang) {
-  if (lang !== 'hg') return html;
-  return html.replace(/(href|src)="\/(?!\/)(?!hinglish\/)([^"]*)"/g, (m, attr, rest) => {
+  const prefix = LANG_PREFIX[lang] || '';
+  if (!prefix) return html;
+  return html.replace(/(href|src)="\/(?!\/)(?!hinglish\/|hi\/|or\/)([^"]*)"/g, (m, attr, rest) => {
     const first = rest.split('/')[0];
     if (['assets', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', '404.html'].includes(first)) return m;
-    return `${attr}="/hinglish/${rest}"`;
+    return `${attr}="${prefix}/${rest}"`;
   });
 }
 
@@ -180,6 +188,9 @@ export function page(opts) {
   const hreflangs = availableLangs(pathKey).map(l =>
     `<link rel="alternate" hreflang="${COMMON[l].htmlLang}" href="${base}${pathFor(l, pathKey)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${base}${pathFor('en', pathKey)}">`;
 
+  const ui = SHELL_I18N[lang] || SHELL_I18N.en;
+  const altLocales = ['en_IN', 'hi_IN', 'or_IN'].filter(loc => loc !== t.inLanguage.replace('-', '_'));
+  const ogAltTags = altLocales.map(loc => `<meta property="og:locale:alternate" content="${loc}">`).join('\n');
   return `<!DOCTYPE html>
 <html lang="${t.htmlLang}">
 <head>
@@ -207,7 +218,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${t.brand} – ${t.tagline}">
 <meta name="twitter:image" content="${ogImage}">\n` : ''}<meta property="og:locale" content="${t.inLanguage.replace('-', '_')}">
-<meta property="og:locale:alternate" content="${lang === 'en' ? 'hi_IN' : 'en_IN'}">
+${ogAltTags}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
 <meta name="twitter:description" content="${description}">
@@ -216,7 +227,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian')_t='daylight';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
+<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
 <link rel="stylesheet" href="${cssBundle.href}">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>
@@ -252,25 +263,25 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
 <div class="dag-shell">
 <aside class="dag-sidebar" aria-label="Astrology Studio modules">
   <div class="dag-sb__group">
-    <span class="dag-sb__hdr">Workspace</span>
-    <a class="dag-sb__item${pathKey === '/' ? ' is-active' : ''}" href="${pathFor(lang, '/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Live Cockpit</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/kp-chat') ? ' is-active' : ''}" href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Guru Chat</span><em class="dag-sb__pill">AI</em></a>
-    <a class="dag-sb__item${pathKey === '/kp/' ? ' is-active' : ''}" href="${pathFor(lang, '/kp/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>KP Studio</span><em class="dag-sb__pill">PRO</em></a>
+    <span class="dag-sb__hdr">${ui.ws}</span>
+    <a class="dag-sb__item${pathKey === '/' ? ' is-active' : ''}" href="${pathFor(lang, '/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>${ui.home}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/kp-chat') ? ' is-active' : ''}" href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>${ui.chat}</span><em class="dag-sb__pill">AI</em></a>
+    <a class="dag-sb__item${pathKey === '/kp/' ? ' is-active' : ''}" href="${pathFor(lang, '/kp/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>${ui.kp}</span><em class="dag-sb__pill">PRO</em></a>
   </div>
   <div class="dag-sb__group">
-    <span class="dag-sb__hdr">Charts &amp; Systems</span>
-    <a class="dag-sb__item${pathKey.startsWith('/kundli') ? ' is-active' : ''}" href="${pathFor(lang, '/kundli/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>Vedic Kundli</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/milan') ? ' is-active' : ''}" href="${pathFor(lang, '/milan/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg><span>Milan (36)</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/panchang') ? ' is-active' : ''}" href="${pathFor(lang, '/panchang/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Panchang</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/sadesati') ? ' is-active' : ''}" href="${pathFor(lang, '/sadesati/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M2 15c3-2 7-3 10-3s7 1 10 3"/></svg><span>Sade Sati</span></a>
+    <span class="dag-sb__hdr">${ui.charts}</span>
+    <a class="dag-sb__item${pathKey.startsWith('/kundli') ? ' is-active' : ''}" href="${pathFor(lang, '/kundli/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>${ui.kundli}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/milan') ? ' is-active' : ''}" href="${pathFor(lang, '/milan/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg><span>${ui.milan}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/panchang') ? ' is-active' : ''}" href="${pathFor(lang, '/panchang/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>${ui.panchang}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/sadesati') ? ' is-active' : ''}" href="${pathFor(lang, '/sadesati/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M2 15c3-2 7-3 10-3s7 1 10 3"/></svg><span>${ui.sadesati}</span></a>
   </div>
   <div class="dag-sb__group">
-    <span class="dag-sb__hdr">Guidance Tools</span>
-    <a class="dag-sb__item${pathKey.startsWith('/numerology') ? ' is-active' : ''}" href="${pathFor(lang, '/numerology/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>Numerology</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/tarot') ? ' is-active' : ''}" href="${pathFor(lang, '/tarot/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8l1.5 3 3 .5-2.2 2 .6 3-2.9-1.6-2.9 1.6.6-3-2.2-2 3-.5z"/></svg><span>Tarot (3-Card)</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/vastu') ? ' is-active' : ''}" href="${pathFor(lang, '/vastu/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg><span>Vastu Compass</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/rashifal') ? ' is-active' : ''}" href="${pathFor(lang, '/rashifal/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M4.9 19.1L7 17m10-10l2.1-2.1"/></svg><span>Rashifal</span></a>
-    <a class="dag-sb__item${pathKey.startsWith('/nakshatra') ? ' is-active' : ''}" href="${pathFor(lang, '/nakshatra/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg><span>27 Nakshatra</span></a>
+    <span class="dag-sb__hdr">${ui.tools}</span>
+    <a class="dag-sb__item${pathKey.startsWith('/numerology') ? ' is-active' : ''}" href="${pathFor(lang, '/numerology/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>${ui.num}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/tarot') ? ' is-active' : ''}" href="${pathFor(lang, '/tarot/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8l1.5 3 3 .5-2.2 2 .6 3-2.9-1.6-2.9 1.6.6-3-2.2-2 3-.5z"/></svg><span>${ui.tarot}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/vastu') ? ' is-active' : ''}" href="${pathFor(lang, '/vastu/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg><span>${ui.vastu}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/rashifal') ? ' is-active' : ''}" href="${pathFor(lang, '/rashifal/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M4.9 19.1L7 17m10-10l2.1-2.1"/></svg><span>${ui.rashi}</span></a>
+    <a class="dag-sb__item${pathKey.startsWith('/nakshatra') ? ' is-active' : ''}" href="${pathFor(lang, '/nakshatra/')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg><span>${ui.nak}</span></a>
   </div>
   <div class="dag-sb__foot">
     <span class="dag-sb__dot"></span>
@@ -303,14 +314,14 @@ ${localizeLinks(content, lang)}
 <dialog class="fam-modal" id="dag-family-modal" aria-label="Family & Client Profiles">
   <div class="fam-box">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <h3 style="margin:0">Switch Profile (Family / Client)</h3>
+      <h3 style="margin:0">${ui.famTitle}</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
     <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn btn--gold btn--sm" href="${pathFor(lang, '/kp/')}">+ Add Birth Chart</a>
-      <a class="btn btn--line btn--sm" href="${pathFor(lang, '/kp-chat/?mode=birth&noTime=1')}">No Birth Time? Ask BNN</a>
+      <a class="btn btn--gold btn--sm" href="${pathFor(lang, '/kp/')}">${ui.addChart}</a>
+      <a class="btn btn--line btn--sm" href="${pathFor(lang, '/kp-chat/?mode=birth&noTime=1')}">${ui.noTime}</a>
     </div>
   </div>
 </dialog>
@@ -334,13 +345,14 @@ ${localizeLinks(content, lang)}
   </div>
 </dialog>
 ${pathKey.startsWith('/kp-chat') ? '' : `<nav class="dag-app-bar" aria-label="Quick mobile navigation">
-  <a href="${pathFor(lang, '/')}" class="${pathKey === '/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></a>
-  <a href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
-  <a href="${pathFor(lang, '/kp/')}" class="${pathKey === '/kp/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>KP Pro</span></a>
-  <a href="${pathFor(lang, '/kundli/')}" class="${pathKey.startsWith('/kundli') ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>Kundli</span></a>
-  <button type="button" data-cmd-open><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+  <a href="${pathFor(lang, '/')}" class="${pathKey === '/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>${ui.home}</span></a>
+  <a href="${pathFor(lang, '/kp-chat/')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>${ui.chatShort}</span></a>
+  <a href="${pathFor(lang, '/kp/')}" class="${pathKey === '/kp/' ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><span>${ui.kpShort}</span></a>
+  <a href="${pathFor(lang, '/kundli/')}" class="${pathKey.startsWith('/kundli') ? 'is-active' : ''}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18M21 3L3 21"/></svg><span>${ui.kundli}</span></a>
+  <button type="button" data-cmd-open aria-label="${ui.search}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>${ui.search}</span></button>
 </nav>`}
-${(pathKey.startsWith('/kp-chat') || isHome) ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}" title="${lang === 'hi' ? 'गुरु जी से पूछें' : (lang === 'hg' ? 'Guru Ji Se Puchein' : 'Ask Guru Ji')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
+${(pathKey.startsWith('/kp-chat') || isHome) ? '' : `<a class="dag-fab" href="${prefix}/kp-chat/" aria-label="${ui.chat}" title="${ui.chat}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>`}
+<script src="/assets/js/shared-birth.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 </body>
 </html>`;

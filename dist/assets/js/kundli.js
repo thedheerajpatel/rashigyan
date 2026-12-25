@@ -6,8 +6,8 @@
   if (!A || !form) return;
 
   var lang = document.body.getAttribute('data-lang') || 'hi';
-  var I = (window.KUNDLI_I18N && window.KUNDLI_I18N[lang]) || window.KUNDLI_I18N.hi;
-  var PREFIX = lang === 'hg' ? '/hinglish' : '';
+  var I = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.en)) || window.KUNDLI_I18N.hi;
+  var PREFIX = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[lang] || '';
   // GitHub Pages preview subpath support
   var path = location.pathname;
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';
@@ -27,7 +27,7 @@
     res.planets.forEach(function (p, i) {
       (byHouse[p.house] = byHouse[p.house] || []).push(I.abbr[i]);
     });
-    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + (lang === 'hi' ? 'उत्तर भारतीय शैली की जन्म कुंडली' : 'North Indian birth chart') + '">';
+    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + (lang === 'hi' ? 'उत्तर भारतीय शैली की जन्म कुंडली' : (lang === 'or' ? 'ଉତ୍ତର ଭାରତୀୟ ଜନ୍ମ କୁଣ୍ଡଳୀ' : 'North Indian birth chart')) + '">';
     s += '<rect x="4" y="4" width="392" height="392" fill="#fcfaf5" stroke="#b58b3e" stroke-width="1.5" rx="4"/>';
     s += '<polygon points="200,4 300,104 200,204 100,104" fill="rgba(181,139,62,.09)"/>';
     s += '<g stroke="#b58b3e" stroke-width="1.1" opacity=".75">';
@@ -78,6 +78,12 @@
 
     document.getElementById('k-chart').innerHTML = chartSVG(res);
 
+    var HI_PLANETS = ['सूर्य', 'चन्द्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'];
+    var lordName = function (name) {
+      var idx = HI_PLANETS.indexOf(name);
+      return (idx !== -1 && I.planets && I.planets[idx]) ? I.planets[idx] : name;
+    };
+
     document.getElementById('k-basic').innerHTML =
       '<div class="def-list">' +
       '<div><dt>' + I.labels.asc + '</dt><dd>' + rashiName(res.ascRashi) + ' ' + I.lagnaWord + '</dd></div>' +
@@ -85,7 +91,7 @@
       '<div><dt>' + I.labels.sun + '</dt><dd>' + rashiName(res.sunRashi) + '</dd></div>' +
       '<div><dt>' + I.labels.nak + '</dt><dd>' + nakName(res.moonNakshatra) + ' · ' + I.padaWord + ' ' + res.moonPada + '</dd></div>' +
       '<div><dt>' + I.labels.tithi + '</dt><dd>' + tithiText(res.tithi) + '</dd></div>' +
-      '<div><dt>' + I.labels.dasha + '</dt><dd>' + res.currentDasha.lord + ' <small class="muted">(' + fmtDate(res.currentDasha.start) + ' – ' + fmtDate(res.currentDasha.end) + ')</small></dd></div>' +
+      '<div><dt>' + I.labels.dasha + '</dt><dd>' + lordName(res.currentDasha.lord) + ' <small class="muted">(' + fmtDate(res.currentDasha.start) + ' – ' + fmtDate(res.currentDasha.end) + ')</small></dd></div>' +
       '</div>' + who;
 
     var rows = res.planets.map(function (p, i) {
@@ -97,7 +103,7 @@
     var activeIdx = 0;
     res.dashas.forEach(function (d, i) { if (d.active) activeIdx = i; });
     var dRows = res.dashas.slice(activeIdx, activeIdx + 4).map(function (d) {
-      return '<tr><td>' + d.lord + '</td><td>' + fmtDate(d.start) + '</td><td>' + fmtDate(d.end) + '</td><td>' + (d.active ? '<span class="badge badge--green">' + I.active + '</span>' : '<span class="badge">' + I.upcoming + '</span>') + '</td></tr>';
+      return '<tr><td>' + lordName(d.lord) + '</td><td>' + fmtDate(d.start) + '</td><td>' + fmtDate(d.end) + '</td><td>' + (d.active ? '<span class="badge badge--green">' + I.active + '</span>' : '<span class="badge">' + I.upcoming + '</span>') + '</td></tr>';
     }).join('');
     document.getElementById('k-dasha').innerHTML = '<thead><tr>' + I.dh.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + dRows + '</tbody>';
 

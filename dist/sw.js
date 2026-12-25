@@ -1,5 +1,5 @@
 // Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v10';
+const CACHE = 'dag-v11';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -11,13 +11,15 @@
   var SIGN_EN = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
   var SIGN_HG = ['Mesh', 'Vrishabh', 'Mithun', 'Kark', 'Singh', 'Kanya', 'Tula', 'Vrishchik', 'Dhanu', 'Makar', 'Kumbh', 'Meen'];
   var SIGN_HI = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+  var SIGN_OR = ['ମେଷ', 'ବୃଷ', 'ମିଥୁନ', 'କର୍କଟ', 'ସିଂହ', 'କନ୍ୟା', 'ତୁଳା', 'ବିଛା', 'ଧନୁ', 'ମକର', 'କୁମ୍ଭ', 'ମୀନ'];
   var SIGN_LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
 
   var PLANET_KEYS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
   var PLANET_NAME = {
     en: { sun: 'Sun', moon: 'Moon', mars: 'Mars', mercury: 'Mercury', jupiter: 'Jupiter', venus: 'Venus', saturn: 'Saturn', rahu: 'Rahu', ketu: 'Ketu' },
     hg: { sun: 'Surya', moon: 'Moon', mars: 'Mangal', mercury: 'Budh', jupiter: 'Guru', venus: 'Shukra', saturn: 'Shani', rahu: 'Rahu', ketu: 'Ketu' },
-    hi: { sun: 'सूर्य', moon: 'चन्द्र', mars: 'मंगल', mercury: 'बुध', jupiter: 'गुरु', venus: 'शुक्र', saturn: 'शनि', rahu: 'राहु', ketu: 'केतु' }
+    hi: { sun: 'सूर्य', moon: 'चन्द्र', mars: 'मंगल', mercury: 'बुध', jupiter: 'गुरु', venus: 'शुक्र', saturn: 'शनि', rahu: 'राहु', ketu: 'केतु' },
+    or: { sun: 'ସୂର୍ଯ୍ୟ', moon: 'ଚନ୍ଦ୍ର', mars: 'ମଙ୍ଗଳ', mercury: 'ବୁଧ', jupiter: 'ବୃହସ୍ପତି', venus: 'ଶୁକ୍ର', saturn: 'ଶନି', rahu: 'ରାହୁ', ketu: 'କେତୁ' }
   };
 
   // Classical Gochar benefic houses counted from natal Moon sign (Phaladeepika / Brihat Samhita)
@@ -241,6 +243,38 @@
   }
 
   function dailyForTransit(rashiIndex, dateStr, lang, skyOverride) {
+    if (lang === 'or') {
+      var baseOr = dailyForTransit(rashiIndex, dateStr, 'en', skyOverride);
+      var rIdxOr = ((Number(rashiIndex) || 0) % 12 + 12) % 12;
+      var pOr = PLANET_NAME.or;
+      var hOr = baseOr.houses;
+      var satOr = {
+        rising: 'ସାଢ଼େ ସାତୀ ଉଦୟ', peak: 'ସାଢ଼େ ସାତୀ ଶିଖର', setting: 'ସାଢ଼େ ସାତୀ ଅସ୍ତ', dhaiya: 'ଶନି ଢୈୟା', clear: 'ସାଢ଼େ ସାତୀ ନାହିଁ'
+      }[baseOr.saturnPhase];
+      var lblOr = { Strong: 'ଉତ୍ତମ', Supportive: 'ଅନୁକୂଳ', Balanced: 'ସନ୍ତୁଳିତ', Mindful: 'ସଂଯମିତ' };
+      var lvOr = function (x) { return { key: x.key, stars: x.stars, label: lblOr[x.label] || x.label }; };
+      var trOr = [
+        pOr.moon + ' ' + hOr.moon + 'ମ (' + SIGN_OR[baseOr.transits[1] ? SIGN_EN.indexOf(baseOr.transits[1].sign) : 0] + ')',
+        pOr.sun + ' ' + hOr.sun + 'ମ',
+        pOr.jupiter + ' ' + hOr.jupiter + 'ମ',
+        pOr.saturn + ' ' + hOr.saturn + 'ମ'
+      ].join(' · ');
+      return Object.assign({}, baseOr, {
+        badgeText: baseOr.favCount + '/9 ଗୋଚର',
+        saturnTag: satOr,
+        transitSummary: trOr,
+        overall: 'ଆଜି ' + SIGN_OR[rIdxOr] + ' ରାଶି ପାଇଁ ଚନ୍ଦ୍ର ଆପଣଙ୍କ ' + hOr.moon + 'ମ ଭାବରେ, ବୃହସ୍ପତି ' + hOr.jupiter + 'ମ ଭାବରେ ଓ ଶନି ' + hOr.saturn + 'ମ ଭାବରେ ଗୋଚର କରୁଛନ୍ତି। ମୋଟ ' + baseOr.favCount + '/9 ଗ୍ରହ ଅନୁକୂଳ ଅଛନ୍ତି (' + satOr + ')। ' + baseOr.overall,
+        love: 'ଶୁକ୍ର ' + hOr.venus + 'ମ ଭାବରେ — ' + baseOr.love,
+        career: 'ସୂର୍ଯ୍ୟ ' + hOr.sun + 'ମ ଓ ଶନି ' + hOr.saturn + 'ମ ଭାବରେ — ' + baseOr.career,
+        money: 'ବୃହସ୍ପତି ' + hOr.jupiter + 'ମ ଓ ବୁଧ ' + hOr.mercury + 'ମ ଭାବରେ — ' + baseOr.money,
+        health: 'ମଙ୍ଗଳ ' + hOr.mars + 'ମ ଓ ଚନ୍ଦ୍ର ' + hOr.moon + 'ମ ଭାବରେ — ' + baseOr.health,
+        remedy: 'ଆଜିର ମାଗଣା ଅଭ୍ୟାସ: ' + baseOr.remedy,
+        levels: {
+          overall: lvOr(baseOr.levels.overall), love: lvOr(baseOr.levels.love),
+          career: lvOr(baseOr.levels.career), money: lvOr(baseOr.levels.money), health: lvOr(baseOr.levels.health)
+        }
+      });
+    }
     var L = (lang === 'en' || lang === 'hg' || lang === 'hi') ? lang : 'en';
     var sky = skyOverride || computeSky(dateStr);
     var rIdx = ((Number(rashiIndex) || 0) % 12 + 12) % 12;

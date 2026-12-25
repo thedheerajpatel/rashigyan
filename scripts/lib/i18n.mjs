@@ -250,6 +250,53 @@ export const COMMON = {
 
 for (const [code, data] of Object.entries(REGIONAL)) {
   const text = data.text;
+  if (code === 'or') {
+    COMMON.or = {
+      ...COMMON.en,
+      brand: text.brand, tagline: text.tagline, htmlLang: 'or', inLanguage: data.locale,
+      skip: text.skip, homeLabel: text.home, navAria: text.menu, langAria: text.choose,
+      dockAria: text.menu, menuLabel: text.menu,
+      nav: [['/kp-chat/', 'AI ଗୁରୁ ଚାଟ୍'], ['/kp/', 'KP ରିପୋର୍ଟ'], ['/numerology/', 'ଅଙ୍କ ଜ୍ୟୋତିଷ'], ['/milan/', 'ମିଳନ'], ['/kundli/', 'କୁଣ୍ଡଳୀ'], ['/panchang/', 'ପଞ୍ଚାଙ୍ଗ']],
+      footerAbout: 'ଧୀରଜ ଆଷ୍ଟ୍ରୋ ଗୁରୁ — ସଠିକ KP ଜ୍ୟୋତିଷ, ବୈଦିକ କୁଣ୍ଡଳୀ, ପଞ୍ଚାଙ୍ଗ ଓ ସହଜ AI ମାର୍ଗଦର୍ଶନ ଓଡ଼ିଆରେ।',
+      footerCols: [
+        ['ମୁଖ୍ୟ ସେବା', [['/kp-chat/', 'AI ଗୁରୁ ଚାଟ୍'], ['/kp/', 'KP ରିପୋର୍ଟ'], ['/numerology/', 'ଅଙ୍କ ଜ୍ୟୋତିଷ'], ['/tarot/', 'ଟ୍ୟାରୋ'], ['/vastu/', 'ବାସ୍ତୁ'], ['/sadesati/', 'ସାଢ଼େ ସାତୀ'], ['/kundli/', 'ଜନ୍ମ କୁଣ୍ଡଳୀ'], ['/milan/', 'କୁଣ୍ଡଳୀ ମିଳନ'], ['/panchang/', 'ଆଜିର ପଞ୍ଚାଙ୍ଗ'], ['/rashifal/', 'ଆଜିର ରାଶିଫଳ']]],
+        ['ସୂଚନା ଓ ନିୟମ', [['/nakshatra/', '27 ନକ୍ଷତ୍ର'], ['/about/', 'ଆମ ବିଷୟରେ'], ['/contact/', 'ଯୋଗାଯୋଗ'], ['/privacy-policy/', 'ଗୋପନୀୟତା ନୀତି'], ['/terms/', 'ନିୟମ'], ['/disclaimer/', 'ଅସ୍ୱୀକାର']]]
+      ],
+      copyright: text.copyright, footerNote: text.disclaimer,
+      share: { label: text.share, whatsapp: 'WhatsApp', copy: text.share, copied: text.copied },
+      ctaH2: 'ଆପଣଙ୍କ କୁଣ୍ଡଳୀରୁ ଆରମ୍ଭ କରନ୍ତୁ', ctaP: text.disclaimer, ctaBtn: 'ମାଗଣା କୁଣ୍ଡଳୀ ତିଆରି କରନ୍ତୁ',
+      home: {
+        ...COMMON.en.home,
+        eyebrow: text.brand + ' · ' + text.tagline,
+        h1a: 'ସଠିକ ଜ୍ୟୋତିଷ,', h1b: 'ସହଜ ସମାଧାନ', h1c: '',
+        lead: text.lead,
+        trust: ['ବୈଦିକ + KP + ନାଡ଼ୀ + ଲାଲ୍ କିତାବ୍', 'ଜନ୍ମ ସମୟ ନଥିଲେ BNN', 'ମାଗଣା · ସହମତି ପରେ AI'],
+        panchang: 'ଆଜିର ପଞ୍ଚାଙ୍ଗ · ନୂଆଦିଲ୍ଲୀ',
+        rashiEyebrow: '12 ରାଶି', rashiH2: 'ଆଜିର ଗୋଚର ରାଶିଫଳ',
+        rashiP: 'ବାସ୍ତବ ଗ୍ରହ ଗୋଚର ଉପରେ ଆଧାରିତ ଦୈନିକ ରାଶିଫଳ (କୌଣସି ନକଲି ପ୍ରତିଶତ ନାହିଁ)।',
+        rashiAll: 'ସମସ୍ତ 12 ରାଶି →', rashiMeta: 'ସ୍ୱାମୀ',
+        toolsEyebrow: 'ମୁଖ୍ୟ ଟୁଲ୍', toolsH2: 'ସମସ୍ତ ଜ୍ୟୋତିଷ ସେବା',
+        panchangLink: 'ପୂର୍ଣ୍ଣ ପଞ୍ଚାଙ୍ଗ →',
+        faqH2: 'ସାଧାରଣ ପ୍ରଶ୍ନ',
+        seoDesc: text.brand + ' — AI ଗୁରୁ ଚାଟ୍, କୁଣ୍ଡଳୀ, 36 ଗୁଣ ମିଳନ, ପଞ୍ଚାଙ୍ଗ ଓ ଦୈନିକ ଗୋଚର ରାଶିଫଳ।'
+      },
+      hub: {
+        ...COMMON.en.hub,
+        crumb: 'ଆଜିର ରାଶିଫଳ', eyebrow: 'ଦୈନିକ ଗୋଚର', h1: 'ଆଜିର ରାଶିଫଳ — ସମସ୍ତ 12 ରାଶି',
+        read: 'ପୂର୍ଣ୍ଣ ରାଶିଫଳ →',
+        seoTitle: 'ଆଜିର ରାଶିଫଳ {date} — ସମସ୍ତ 12 ରାଶି'
+      },
+      rashi: {
+        ...COMMON.en.rashi,
+        today: 'ଆଜିର ରାଶିଫଳ', rashi: 'ରାଶି',
+        summary: 'ଆଜିର ସାର', rating: 'ଗୋଚର ସୂଚକ',
+        remedy: 'ଆଜିର ମାଗଣା ଅଭ୍ୟାସ',
+        other: 'ଅନ୍ୟ ରାଶିଗୁଡ଼ିକ',
+        seoTitle: '{name} ରାଶିଫଳ {date}'
+      }
+    };
+    continue;
+  }
   COMMON[code] = {
     ...COMMON.en,
     brand: text.brand, tagline: text.tagline, htmlLang: code, inLanguage: data.locale,

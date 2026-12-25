@@ -54,7 +54,7 @@
     var askBtn = document.getElementById('tarot-ask-btn');
     if (!btn || !grid || !summary) return;
     var lang = (U && U.lang) || document.body.getAttribute('data-lang') || 'hi';
-    var chatPrefix = lang === 'hg' ? '/hinglish/kp-chat/' : '/kp-chat/';
+    var chatPrefix = ({ en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[lang] || '') + '/kp-chat/';
     var lastDraw = null;
 
     var slotLabels = lang === 'hi'

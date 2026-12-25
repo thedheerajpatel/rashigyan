@@ -163,7 +163,7 @@
   var hqHCity = document.getElementById('hq-h-city');
   var hqNoTime = document.getElementById('hq-no-time');
   var hqTime = document.getElementById('hq-time');
-  var hqPrefix = { en: '', hg: '/hinglish' }[bodyLang] || '';
+  var hqPrefix = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[bodyLang] || '';
 
   if (hqNoTime && hqTime) {
     hqNoTime.addEventListener('change', function () {

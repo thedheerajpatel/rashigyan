@@ -8,7 +8,7 @@
   if (!J || !U || !C || !birthForm || !chatForm) return;
 
   var lang = U.lang || 'hi';
-  var L = C[lang] || C.hi;
+  var L = C[lang] || C.en || C.hi;
   var I = U.I || {};
   var K = U.K || {};
   var regional = window.REGIONAL_LANGUAGES && window.REGIONAL_LANGUAGES[lang];
@@ -616,7 +616,8 @@
       var noTimeLimits = {
         en: 'Cannot be judged without birth time: Lagna/Ascendant, house cusps & placements, KP sub-lords, D9/D10 charts, birth-time rectification, and exact dasha/event timing windows.',
         hg: 'Birth time bina ye nahi dekha ja sakta: Lagna, house cusps/placements, KP sub-lords, D9/D10 charts, time rectification aur exact dasha/event timing.',
-        hi: 'जन्म समय के बिना ये नहीं देखा जा सकता: लग्न, भाव कस्प व स्थिति, KP उप स्वामी, D9/D10 चार्ट, समय सुधार और सटीक दशा/घटना समय।'
+        hi: 'जन्म समय के बिना ये नहीं देखा जा सकता: लग्न, भाव कस्प व स्थिति, KP उप स्वामी, D9/D10 चार्ट, समय सुधार और सटीक दशा/घटना समय।',
+        or: 'ଜନ୍ମ ସମୟ ବିନା ଏହା ଦେଖାଯାଇପାରିବ ନାହିଁ: ଲଗ୍ନ, ଭାବ କସ୍ପ ଓ ଅବସ୍ଥାନ, KP ଉପ ସ୍ୱାମୀ, D9/D10 ଚାର୍ଟ, ସମୟ ସଂଶୋଧନ ଏବଂ ସଠିକ୍ ଦଶା/ଘଟଣା ସମୟ।'
       };
       items = [
         ['', qualityText[lang] || qualityText.en],

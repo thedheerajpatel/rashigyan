@@ -4,9 +4,9 @@
   var body = typeof document !== 'undefined' ? document.body : null;
   var lang = (body && body.getAttribute && body.getAttribute('data-lang')) || 'hi';
   var T = window.TOOLS_I18N || {};
-  var I = T[lang] || T.hi || {};
-  var K = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.hi)) || {};
-  var PREFIX = lang === 'hg' ? '/hinglish' : '';
+  var I = T[lang] || T.en || T.hi || {};
+  var K = (window.KUNDLI_I18N && (window.KUNDLI_I18N[lang] || window.KUNDLI_I18N.en || window.KUNDLI_I18N.hi)) || {};
+  var PREFIX = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[lang] || '';
   var loc = typeof location !== 'undefined' ? location : { pathname: '/', search: '', origin: 'https://dheerajastroguru.pages.dev' };
   var path = loc.pathname || '/';
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';

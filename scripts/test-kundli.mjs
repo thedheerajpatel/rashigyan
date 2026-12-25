@@ -11,6 +11,7 @@ const astro = require(path.join(ROOT, 'assets/js/astro.js'));
 const i18nSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kundli-i18n.js'), 'utf8');
 const kundliSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kundli.js'), 'utf8');
 const placesSrc = fs.readFileSync(path.join(ROOT, 'assets/js/places.js'), 'utf8');
+const regionalSrc = fs.readFileSync(path.join(ROOT, 'assets/js/regional-i18n.js'), 'utf8');
 
 let failed = 0;
 function check(name, ok, extra = '') {
@@ -21,6 +22,8 @@ function check(name, ok, extra = '') {
 const cases = [
   { lang: 'en', pathname: '/kundli/', expectLang: 'en', kpChatLink: '/kp-chat/' },
   { lang: 'hg', pathname: '/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/hinglish/kp-chat/' },
+  { lang: 'hi', pathname: '/hi/kundli/', expectLang: 'hi', kpChatLink: '/hi/kp-chat/' },
+  { lang: 'or', pathname: '/or/kundli/', expectLang: 'or', kpChatLink: '/or/kp-chat/' },
   { lang: 'en', pathname: '/rashigyan/kundli/', expectLang: 'en', kpChatLink: '/rashigyan/kp-chat/' },
   { lang: 'hg', pathname: '/rashigyan/hinglish/kundli/', expectLang: 'hg', kpChatLink: '/rashigyan/hinglish/kp-chat/' }
 ];
@@ -52,7 +55,8 @@ for (const tc of cases) {
     alert: msg => alerts.push(msg),
     console
   };
-  const run = new Function('window', 'document', 'location', 'alert', 'Astro', placesSrc + '\n' + i18nSrc + '\n' + kundliSrc);
+  sandbox.window.document = sandbox.document;
+  const run = new Function('window', 'document', 'location', 'alert', 'Astro', placesSrc + '\n' + i18nSrc + '\n' + (tc.lang === 'or' ? regionalSrc + '\n' : '') + kundliSrc);
   run(sandbox.window, sandbox.document, sandbox.location, sandbox.alert, astro);
 
   check('submit हैंडलर मिला', typeof submitHandler === 'function');
@@ -73,10 +77,14 @@ for (const tc of cases) {
   const langWords = {
     hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'गुरु जी'],
     en: ['Lagna', 'Moon sign', 'Mahadasha', 'Ask Guru Ji'],
-    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'Guru Ji']
+    hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'Guru Ji'],
+    or: ['ଲଗ୍ନ', 'Moon sign', 'Mahadasha', 'Ask Guru Ji']
   }[tc.lang];
   const all = els['k-basic'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML;
   check('भाषा-शब्द सही (' + langWords[0] + ')', langWords.every(w => all.includes(w) || els['k-dasha'].innerHTML.includes(w)), langWords.filter(w => !all.includes(w) && !els['k-dasha'].innerHTML.includes(w)).join(','));
+  if (tc.lang === 'or') {
+    check('Odia में कोई Hindi Devanagari फ़ॉलबैक नहीं', !/[\u0900-\u097f]/.test(all + els['k-planets'].innerHTML));
+  }
 }
 
 // खाली तिथि → localized alert, कोई render नहीं

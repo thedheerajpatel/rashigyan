@@ -316,8 +316,9 @@
     var dateEl = document.getElementById('nm-date');
     var nameEl = document.getElementById('nm-name');
     var mainForm = document.getElementById('num-form');
-    var chatPrefix = lang === 'hg' ? '/hinglish/kp-chat/' : '/kp-chat/';
-    var milanLink = lang === 'hg' ? '/hinglish/milan/' : '/milan/';
+    var _pf = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[lang] || '';
+    var chatPrefix = _pf + '/kp-chat/';
+    var milanLink = _pf + '/milan/';
 
     var L = {
       hi: {

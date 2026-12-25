@@ -232,7 +232,7 @@ assert.equal(charts.list().filter(chart => chart.noTime).length, 1);
 for (const [code, data] of Object.entries(REGIONAL)) {
   const native = createChat(undefined, chat.storage, code);
   assert.equal(native.elements['kpc-messages'].children.length, 0, code + ' must not restore English history');
-  assert.equal(native.context.ToolsUI.PREFIX, '');
+  assert.equal(native.context.ToolsUI.PREFIX, code === 'or' ? '/or' : '');
   assert.equal(native.context.ToolsUI.K.rashis[0], data.rashis[0]);
   assert.equal(native.context.ToolsUI.I.vals.lord.Sun, data.planets[0]);
   native.submit('hi');

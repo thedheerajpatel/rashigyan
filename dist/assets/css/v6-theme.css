@@ -377,6 +377,9 @@ html[data-theme="obsidian"] .at-messages .kpc-msg--user { background: linear-gra
 .at-bar textarea::placeholder { color: var(--muted) !important; }
 .at-act { background: var(--paper-2) !important; border: 1px solid var(--line-strong) !important; color: var(--ink) !important; }
 .at-send-btn { background: var(--saffron-grad) !important; color: #ffffff !important; }
+.v6-cta-row--3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.v6-cta-row--3 > a { justify-content: center; text-align: center; padding: 12px 10px; white-space: nowrap; }
+@media (max-width: 420px) { .v6-cta-row--3 { gap: 7px; } .v6-cta-row--3 > a { font-size: .86rem; padding: 11px 6px; } }
 .at-foot-meta { background: var(--paper-2) !important; border-top: 1px solid var(--line) !important; color: var(--ink-2) !important; }
 .kpc-consent-box { background: var(--paper-2) !important; border-top: 1px solid var(--line) !important; color: var(--ink-2) !important; }
 .kpc-consent-label { color: var(--ink-2) !important; }

@@ -19,6 +19,7 @@ import {
 } from './lib/pools-intl.mjs';
 import { PAGES_HI } from './lib/pages-hi.mjs';
 import { PAGES_EN, PAGES_HG } from './lib/pages-intl.mjs';
+import { RASHI_OR, NAK_OR, PAGES_OR } from './lib/odia-copy.mjs';
 import { KP_CHAT_COPY } from './lib/kp-chat-copy.mjs';
 import CHART_AUDIT_I18N from '../assets/js/chart-audit-i18n.js';
 import KP_REPORT from '../assets/js/kp-report.js';
@@ -89,6 +90,12 @@ const DATA = {
     months: MONTHS_EN, gems: GEMS_HG, rudras: RUDRAS_HG, pujas: PUJAS_HG, pages: PAGES_HG,
     rashiWord: 'Rashifal', heroSuffix: 'Rashifal', rashifalWord: 'Rashifal', updatedLabel: PAGES_HG.updatedLabel,
     planetNames: ['Ketu', 'Shukra', 'Surya', 'Chandra', 'Mangal', 'Rahu', 'Guru', 'Shani', 'Budh']
+  },
+  or: {
+    rashis: RASHI_OR, naks: NAK_OR,
+    months: MONTHS_EN, gems: GEMS_EN, rudras: RUDRAS_EN, pujas: PUJAS_EN, pages: PAGES_OR,
+    rashiWord: 'ରାଶିଫଳ', heroSuffix: 'ରାଶିଫଳ', rashifalWord: 'ରାଶିଫଳ', updatedLabel: PAGES_OR.updatedLabel,
+    planetNames: REGIONAL.or.planets
   }
 };
 
@@ -104,12 +111,12 @@ function makeCtx(lang) {
   const d = DATA[lang];
   return {
     lang, t: COMMON[lang], ...d, copy: d.pages,
-    prefix: lang === 'hg' ? '/hinglish' : '',
+    prefix: { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[lang] || '',
     dateLabel: dateFor(lang, TODAY),
     rashiNames: d.rashis.map(r => lang === 'en' ? r.en : r.name)
   };
 }
-const CTX = { en: makeCtx('en'), hg: makeCtx('hg') };
+const CTX = { en: makeCtx('en'), hg: makeCtx('hg'), hi: makeCtx('hi'), or: makeCtx('or') };
 
 function dispName(L, r) {
   return L.lang === 'en' ? r.en : r.name;
@@ -204,7 +211,16 @@ function homePage(L) {
       [ICO.grid, 'Numerology & Name', '/numerology/'],
       [ICO.orb, 'Quick Yes/No (249)', '/kp-chat/?mode=horary']
     ]
-  }[L.lang];
+  }[L.lang] || [
+      [ICO.ring, 'Marriage Timing', '/kp-chat/?q=' + encodeURIComponent('When is marriage promised and what kind of partner is indicated?')],
+      [ICO.heart, 'Love / Relationship', '/kp-chat/?q=' + encodeURIComponent('What is indicated for my relationship? Cite planets, houses and dasha.')],
+      [ICO.brief, 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me?')],
+      [ICO.coin, 'Career & Wealth', '/kp-chat/?q=' + encodeURIComponent('How is my financial and career growth?')],
+      [ICO.phone, 'Mobile No & Watch', '/numerology/#num-pro-hub'],
+      [ICO.gem, 'Simple Free Upay', '/kp-chat/?q=' + encodeURIComponent('Give free or low-cost daily practices first based on my chart.')],
+      [ICO.grid, 'Numerology & Name', '/numerology/'],
+      [ICO.orb, 'Instant Yes/No (249)', '/kp-chat/?mode=horary']
+    ];
   const topicPills = topicsByLang.map(([ico, lbl, href]) =>
     `<a class="hq-topic" href="${href}"><span class="hq-topic__ico" aria-hidden="true">${ico}</span><strong>${lbl}</strong></a>`).join('');
 
@@ -241,6 +257,17 @@ function homePage(L) {
       hNum: 'Koi 1 Number Chunein (1–249)', hSub: 'Urgent Yes/No sawal ke liye mann me 1–249 sochein',
       hBtn: '✦ Turant Jawaab Paayein →', defaultCity: 'Delhi',
       note: 'Free · Browser math · Consent ke baad hi AI server ko bheja jata hai'
+    },
+    or: {
+      tabBirth: 'ଜନ୍ମ ତଥ୍ୟ', tabHorary: 'ତୁରନ୍ତ Yes/No (1–249)',
+      title: 'ଆପଣଙ୍କ ଜ୍ୟୋତିଷ ସମାଧାନ ପାଆନ୍ତୁ',
+      name: 'ନାମ (ଇଚ୍ଛାଧୀନ)', namePh: 'ଉଦା: ରାହୁଲ ଶର୍ମା',
+      date: 'ଜନ୍ମ ତାରିଖ', time: 'ଜନ୍ମ ସମୟ', noTime: 'ଜନ୍ମ ସମୟ ଜଣାନାହିଁ? (BNN + ଚନ୍ଦ୍ର ରାଶି)',
+      city: 'ଜନ୍ମ ସ୍ଥାନ', cityPh: 'ସହର ଖୋଜନ୍ତୁ (ଭୁବନେଶ୍ୱର, କଟକ, ଦିଲ୍ଲୀ…)',
+      submitAi: '✦ AI ଗୁରୁଙ୍କୁ ପଚାରନ୍ତୁ →', submitChart: 'କୁଣ୍ଡଳୀ ଦେଖନ୍ତୁ',
+      hNum: '1–249 ମଧ୍ୟରୁ ଏକ ସଂଖ୍ୟା ବାଛନ୍ତୁ', hSub: 'ତୁରନ୍ତ ପ୍ରଶ୍ନ ପାଇଁ ଉପଯୋଗୀ',
+      hBtn: '✦ ଉତ୍ତର ପାଆନ୍ତୁ →', defaultCity: 'Bhubaneswar',
+      note: 'ମାଗଣା · ବ୍ରାଉଜର ଗଣନା · ସମ୍ମତି ପରେ AI ସର୍ଭରକୁ ପଠାଯାଏ'
     }
   }[L.lang];
 
@@ -268,17 +295,18 @@ function homePage(L) {
 <section class="v6-home-top">
   <div class="wrap">
     <div class="v6-profile-pill" id="v6-active-profile">
-      <span>${L.lang === 'hg' ? 'Active Profile: <b>Apna Chart Set Karein</b>' : 'Active Profile: <b>Set Your Birth Chart</b>'}</span>
-      <button type="button" class="v6-profile-btn" data-fam-open>${L.lang === 'hg' ? 'Switch / Add' : 'Switch'}</button>
+      <span>${{ en: 'Active Profile: <b>Set Your Birth Chart</b>', hg: 'Active Profile: <b>Apna Chart Set Karein</b>', hi: 'सक्रिय प्रोफाइल: <b>अपनी जन्म कुंडली जोड़ें</b>', or: 'ସକ୍ରିୟ ପ୍ରୋଫାଇଲ୍: <b>ଜନ୍ମ କୁଣ୍ଡଳୀ ସେଟ୍ କରନ୍ତୁ</b>' }[L.lang] || 'Active Profile: <b>Set Your Birth Chart</b>'}</span>
+      <button type="button" class="v6-profile-btn" data-fam-open>${{ en: 'Switch', hg: 'Switch / Add', hi: 'बदलें / जोड़ें', or: 'ବଦଳାନ୍ତୁ' }[L.lang] || 'Switch'}</button>
     </div>
     <div class="v6-hero">
       <div>
-        <span class="v6-eyebrow">✦ ${L.lang === 'hg' ? 'Simple Jawab · Real Calculations · Free' : 'Simple Answers · Real Calculations · Free'}</span>
+        <span class="v6-eyebrow">✦ ${{ en: 'Simple Answers · Real Calculations · Free', hg: 'Simple Jawab · Real Calculations · Free', hi: 'सरल उत्तर · वास्तविक गणना · मुफ़्त', or: 'ସରଳ ଉତ୍ତର · ସଠିକ୍ ଗଣନା · ମାଗଣା' }[L.lang] || 'Simple Answers · Real Calculations · Free'}</span>
         <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
         <p class="hero__lead">${h.lead}</p>
-        <div class="v6-cta-row">
-          <a class="btn btn--gold" href="/kp-chat/">${L.lang === 'hg' ? 'Ask Guru Ji Free →' : 'Ask Guru Ji Free →'}</a>
-          <a class="v6-btn-glass" href="/kp/">${L.lang === 'hg' ? 'My Kundli' : 'My Kundli'}</a>
+        <div class="v6-cta-row v6-cta-row--3" aria-label="Primary actions">
+          <a class="btn btn--line v6-btn-glass" href="/kundli/">${{ en: 'Kundli', hg: 'Kundli', hi: 'कुंडली', or: 'କୁଣ୍ଡଳୀ' }[L.lang] || 'Kundli'}</a>
+          <a class="btn btn--gold" href="/kp-chat/">${{ en: 'Ask AI', hg: 'Ask AI', hi: 'AI पूछें', or: 'AI ପଚାରନ୍ତୁ' }[L.lang] || 'Ask AI'} →</a>
+          <a class="btn btn--line v6-btn-glass" href="/milan/">${{ en: 'Milan', hg: 'Milan', hi: 'मिलान', or: 'ମିଳନ' }[L.lang] || 'Milan'}</a>
         </div>
         <div class="v6-trust-row">
           ${h.trust.map(x => `<span>✓ ${x}</span>`).join('\n          ')}
@@ -286,7 +314,7 @@ function homePage(L) {
       </div>
 
     <div class="hq-card" aria-label="${qfLabels.title}">
-      <span class="hq-float-badge">${L.lang === 'hi' ? '✦ 100% मुफ़्त' : (L.lang === 'hg' ? '✦ FREE · NO LOGIN' : '✦ FREE · NO LOGIN')}</span>
+      <span class="hq-float-badge">${{ en: '✦ FREE · NO LOGIN', hg: '✦ FREE · NO LOGIN', hi: '✦ 100% मुफ़्त', or: '✦ ମାଗଣା · ନୋ ଲଗ୍‌ଇନ୍' }[L.lang] || '✦ FREE · NO LOGIN'}</span>
       <div class="hq-tabs" role="tablist">
         <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">${qfLabels.tabBirth}</button>
         <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">${qfLabels.tabHorary}</button>
@@ -349,35 +377,35 @@ function homePage(L) {
 <section class="v6-topics-wrap" aria-label="Quick life topics">
   <div class="wrap">
     <div class="v6-sec-title">
-      <h2>${L.lang === 'hg' ? 'Aaj kya jaanna chahte hain?' : 'What would you like to know today?'}</h2>
-      <a href="/kp-chat/">${L.lang === 'hg' ? 'Chat Karein →' : 'Open Chat →'}</a>
+      <h2>${{ en: 'What would you like to know today?', hg: 'Aaj kya jaanna chahte hain?', hi: 'आज क्या जानना चाहते हैं?', or: 'ଆଜି କ’ଣ ଜାଣିବାକୁ ଚାହୁଁଛନ୍ତି?' }[L.lang] || 'What would you like to know today?'}</h2>
+      <a href="/kp-chat/">${{ en: 'Open Chat →', hg: 'Chat Karein →', hi: 'चैट खोलें →', or: 'ଚାଟ୍ ଖୋଲନ୍ତୁ →' }[L.lang] || 'Open Chat →'}</a>
     </div>
     <div class="v6-topic-grid">${v6Tiles}</div>
 
     <div class="v6-muhurat" id="v6-muhurat-live" aria-live="polite">
-      <div class="v6-muh-cell is-good"><span>${L.lang === 'hg' ? 'Abhi Choghadiya' : 'Current Muhurat'}</span><strong>Loading…</strong><small>IST live</small></div>
-      <div class="v6-muh-cell"><span>${L.lang === 'hg' ? 'Aaj Moon Sign' : 'Moon Sign'}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
-      <div class="v6-muh-cell"><span>${L.lang === 'hg' ? 'Lucky Color / No.' : 'Lucky Color / No.'}</span><strong>Saffron · 3</strong><small>Daily guidance</small></div>
-      <div class="v6-muh-cell is-warn"><span>Rahu Kaal</span><strong>${pan.rahu}</strong><small>${L.lang === 'hg' ? 'Naya kaam taalein' : 'Avoid new starts'}</small></div>
+      <div class="v6-muh-cell is-good"><span>${{ en: 'Current Muhurat', hg: 'Abhi Choghadiya', hi: 'वर्तमान चौघड़िया', or: 'ବର୍ତ୍ତମାନର ମୁହୂର୍ତ୍ତ' }[L.lang] || 'Current Muhurat'}</span><strong>Loading…</strong><small>IST live</small></div>
+      <div class="v6-muh-cell"><span>${{ en: 'Moon Sign', hg: 'Aaj Moon Sign', hi: 'आज चन्द्र राशि', or: 'ଚନ୍ଦ୍ର ରାଶି' }[L.lang] || 'Moon Sign'}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
+      <div class="v6-muh-cell"><span>${{ en: 'Lucky Color / No.', hg: 'Lucky Color / No.', hi: 'शुभ रंग / अंक', or: 'ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ' }[L.lang] || 'Lucky Color / No.'}</span><strong>Saffron · 3</strong><small>Daily guidance</small></div>
+      <div class="v6-muh-cell is-warn"><span>${L.lang === 'hi' ? 'राहु काल' : (L.lang === 'or' ? 'ରାହୁ କାଳ' : 'Rahu Kaal')}</span><strong>${pan.rahu}</strong><small>${{ en: 'Avoid new starts', hg: 'Naya kaam taalein', hi: 'नया कार्य टालें', or: 'ନୂଆ କାମ ଟାଳନ୍ତୁ' }[L.lang] || 'Avoid new starts'}</small></div>
     </div>
 
     <div class="v6-engage-grid">
       <div class="card">
         <div class="v6-mini-tabs" role="tablist">
-          <button type="button" class="is-on" data-qtab="yn">${L.lang === 'hg' ? 'Yes / No (1–249)' : 'Instant Yes / No'}</button>
-          <button type="button" data-qtab="mob">${L.lang === 'hg' ? 'Mobile No. Check' : 'Mobile No. Score'}</button>
+          <button type="button" class="is-on" data-qtab="yn">${{ en: 'Instant Yes / No', hg: 'Yes / No (1–249)', hi: 'तुरंत हाँ / ना (1–249)', or: 'ତୁରନ୍ତ Yes / No' }[L.lang] || 'Instant Yes / No'}</button>
+          <button type="button" data-qtab="mob">${{ en: 'Mobile No. Score', hg: 'Mobile No. Check', hi: 'मोबाइल नंबर स्कोर', or: 'ମୋବାଇଲ୍ ନମ୍ବର ସ୍କୋର' }[L.lang] || 'Mobile No. Score'}</button>
         </div>
         <div data-qpanel="yn">
           <form id="v6-yn-form" class="v6-inline-row" novalidate>
             <input id="v6-yn-num" type="number" min="1" max="249" placeholder="Pick 1–249 (e.g. 108)" inputmode="numeric" required>
-            <button type="submit" class="btn btn--gold btn--sm">${L.lang === 'hg' ? 'Check' : 'Reveal'}</button>
+            <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Reveal', hg: 'Check', hi: 'देखें', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Reveal'}</button>
           </form>
           <div class="v6-quick-out" id="v6-yn-out" hidden></div>
         </div>
         <div data-qpanel="mob" hidden>
           <form id="v6-mob-form" class="v6-inline-row" novalidate>
             <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile number" inputmode="tel" required>
-            <button type="submit" class="btn btn--gold btn--sm">${L.lang === 'hg' ? 'Score' : 'Check'}</button>
+            <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Check', hg: 'Score', hi: 'स्कोर', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Check'}</button>
           </form>
           <div class="v6-quick-out" id="v6-mob-out" hidden></div>
         </div>
@@ -385,7 +413,7 @@ function homePage(L) {
 
       <div class="card mala-card" id="dag-mala-card">
         <div class="mala-top">
-          <h3 style="margin:0">${L.lang === 'hg' ? '108 Jaap Mala & Daily Upay' : '108 Jaap Mala & Daily Habit'}</h3>
+          <h3 style="margin:0">${{ en: '108 Jaap Mala & Daily Habit', hg: '108 Jaap Mala & Daily Upay', hi: '108 जाप माला व दैनिक उपाय', or: '108 ଜପ ମାଳା ଓ ଦୈନିକ ଅଭ୍ୟାସ' }[L.lang] || '108 Jaap Mala & Daily Habit'}</h3>
           <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
             <option value="Om Namah Shivaya">Om Namah Shivaya</option>
             <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
@@ -400,9 +428,9 @@ function homePage(L) {
             <small>/ 108</small>
           </button>
           <div class="mala-checks">
-            <label><input type="checkbox" data-remedy-chk="0"><span>${L.lang === 'hg' ? 'Subah paani + surya darshan' : 'Morning water & sunlight'}</span></label>
-            <label><input type="checkbox" data-remedy-chk="1"><span>${L.lang === 'hg' ? 'Chhota daan / gratitude' : 'Small kindness / donation'}</span></label>
-            <label><input type="checkbox" data-remedy-chk="2"><span>${L.lang === 'hg' ? 'Raat 10:30 screen-off' : 'Calm sleep routine'}</span></label>
+            <label><input type="checkbox" data-remedy-chk="0"><span>${{ en: 'Morning water & sunlight', hg: 'Subah paani + surya darshan', hi: 'सुबह जल व सूर्य दर्शन', or: 'ସକାଳେ ଜଳ ଓ ସୂର୍ଯ୍ୟ ଦର୍ଶନ' }[L.lang] || 'Morning water & sunlight'}</span></label>
+            <label><input type="checkbox" data-remedy-chk="1"><span>${{ en: 'Small kindness / donation', hg: 'Chhota daan / gratitude', hi: 'छोटा दान / आभार', or: 'ଛୋଟ ଦାନ / କୃତଜ୍ଞତା' }[L.lang] || 'Small kindness / donation'}</span></label>
+            <label><input type="checkbox" data-remedy-chk="2"><span>${{ en: 'Calm sleep routine', hg: 'Raat 10:30 screen-off', hi: 'शांत नींद की दिनचर्या', or: 'ଶାନ୍ତ ନିଦ ଅଭ୍ୟାସ' }[L.lang] || 'Calm sleep routine'}</span></label>
             <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
               <small class="muted" id="mala-streak">Rounds today: 0</small>
               <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
@@ -421,7 +449,7 @@ function homePage(L) {
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>Classical Systems</small></div>
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>320+</strong><small>Free Guides & Tools</small></div>
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>Private · No Login</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>2 · 7</strong><small>2 Site UI · 7 AI Chat</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>4 · 7</strong><small>4 Site UI · 7 AI Chat</small></div>
       </div>
     </div>
     <details class="card kpc-details" style="margin-top:14px">
@@ -877,7 +905,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/kundli-i18n.js" defer></script>\n' + (L.lang === 'or' ? '<script src="/assets/js/regional-i18n.js" defer></script>\n' : '') + '<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/kundli.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- नक्षत्र पेज ---------------- */
@@ -1342,7 +1370,12 @@ function milanPage(L) {
     <div class="tool-bar" style="align-items:center">
       <label class="kpc-consent-inline" style="display:flex;gap:8px;align-items:flex-start;font-size:.78rem;line-height:1.35;color:var(--ink-2);max-width:440px;cursor:pointer">
         <input type="checkbox" id="ml-ai-consent" style="width:auto;margin-top:2px">
-        <span>${L.lang === 'hi' ? 'मैं सहमत हूँ कि मिलान डेटा Cloudflare से Google Gemini / Workers AI को केवल उत्तर के लिए भेजा जाएगा।' : (L.lang === 'hg' ? 'Main agree karta/karti hoon ki AI report ke liye dono charts ka data Cloudflare ke through Google Gemini / Workers AI ko bheja jayega.' : 'I agree to send both computed charts to Google Gemini / Workers AI via Cloudflare solely to generate this report.')}</span>
+        <span>${{
+          hi: 'मैं सहमत हूँ कि मिलान डेटा Cloudflare से Google Gemini / Workers AI को केवल उत्तर के लिए भेजा जाएगा।',
+          hg: 'Main agree karta/karti hoon ki AI report ke liye dono charts ka data Cloudflare ke through Google Gemini / Workers AI ko bheja jayega.',
+          or: 'ମୁଁ ସମ୍ମତ ଯେ ଏହି ରିପୋର୍ଟ ପାଇଁ ଉଭୟ ଚାର୍ଟ ତଥ୍ୟ Cloudflare ମାଧ୍ୟମରେ Google Gemini / Workers AI କୁ ପଠାଯିବ।',
+          en: 'I agree to send both computed charts to Google Gemini / Workers AI via Cloudflare solely to generate this report.'
+        }[L.lang] || 'I agree to send both computed charts to Google Gemini / Workers AI via Cloudflare solely to generate this report.'}</span>
       </label>
       <button class="btn btn--gold btn--sm" type="button" id="ml-ai-btn">${L.lang === 'hi' ? '✦ AI कपल व लव रिपोर्ट' : (L.lang === 'hg' ? '✦ AI Couple & Love Report' : '✦ AI Couple & Love Report')}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-card-btn">${L.lang === 'hi' ? '🖼️ मैच कार्ड (PNG)' : '🖼️ Share Match Card'}</button>
@@ -2056,11 +2089,12 @@ function kpChatPage(L) {
       <div class="kpc-consent-box" id="kpc-consent-wrap">
         <label class="kpc-consent-label" for="kpc-consent">
           <input type="checkbox" id="kpc-consent">
-          <span>${L.lang === 'hi'
-            ? '<strong>AI सहमति:</strong> प्रश्न पूछने पर आपका गणना किया गया चार्ट (जन्म तिथि, समय, निर्देशांक/UTC), प्रश्न और वैकल्पिक संदर्भ Cloudflare से Google Gemini / Workers AI को भेजा जाएगा। पासवर्ड या निजी दस्तावेज़ न लिखें। (<a href="/privacy-policy/">गोपनीयता नीति</a>)'
-            : (L.lang === 'hg'
-              ? '<strong>AI Consent:</strong> Sawal bhejne par aapka calculated chart (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini / Workers AI ko bheja jayega. Passwords ya sensitive IDs na likhein. (<a href="/privacy-policy/">Privacy Policy</a>)'
-              : '<strong>AI Consent:</strong> When you ask a question, your calculated chart (birth date, time, coordinates/UTC), question, and optional context are sent to Google Gemini / Workers AI via Cloudflare. Do not enter passwords or sensitive IDs. (<a href="/privacy-policy/">Privacy Policy</a>)')}</span>
+          <span>${{
+            hi: '<strong>AI सहमति:</strong> प्रश्न पूछने पर आपका गणना किया गया चार्ट (जन्म तिथि, समय, निर्देशांक/UTC), प्रश्न और वैकल्पिक संदर्भ Cloudflare से Google Gemini / Workers AI को भेजा जाएगा। पासवर्ड या निजी दस्तावेज़ न लिखें। (<a href="/privacy-policy/">गोपनीयता नीति</a>)',
+            hg: '<strong>AI Consent:</strong> Sawal bhejne par aapka calculated chart (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini / Workers AI ko bheja jayega. Passwords ya sensitive IDs na likhein. (<a href="/privacy-policy/">Privacy Policy</a>)',
+            or: '<strong>AI ସମ୍ମତି:</strong> ପ୍ରଶ୍ନ ପଚାରିଲେ ଆପଣଙ୍କ ଗଣନା କରାଯାଇଥିବା ଚାର୍ଟ (ଜନ୍ମ ତାରିଖ, ସମୟ, ଅକ୍ଷାଂଶ/ଦ୍ରାଘିମା/UTC), ପ୍ରଶ୍ନ ଓ ପ୍ରସଙ୍ଗ Cloudflare ମାଧ୍ୟମରେ Google Gemini / Workers AI କୁ ପଠାଯିବ। ପାସୱାର୍ଡ କିମ୍ବା ଗୋପନୀୟ ID ଲେଖନ୍ତୁ ନାହିଁ। (<a href="/privacy-policy/">ଗୋପନୀୟତା ନୀତି</a>)',
+            en: '<strong>AI Consent:</strong> When you ask a question, your calculated chart (birth date, time, coordinates/UTC), question, and optional context are sent to Google Gemini / Workers AI via Cloudflare. Do not enter passwords or sensitive IDs. (<a href="/privacy-policy/">Privacy Policy</a>)'
+          }[L.lang] || '<strong>AI Consent:</strong> When you ask a question, your calculated chart (birth date, time, coordinates/UTC), question, and optional context are sent to Google Gemini / Workers AI via Cloudflare. Do not enter passwords or sensitive IDs. (<a href="/privacy-policy/">Privacy Policy</a>)'}</span>
         </label>
       </div>
       <form class="kpc-composer at-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
@@ -2081,8 +2115,8 @@ function kpChatPage(L) {
           <select id="kpc-reply-lang" aria-label="AI reply language">
             <option value="en"${L.lang === 'en' ? ' selected' : ''}>English</option>
             <option value="hg"${L.lang === 'hg' ? ' selected' : ''}>Hinglish</option>
-            <option value="hi">हिंदी (Hindi)</option>
-            <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            <option value="hi"${L.lang === 'hi' ? ' selected' : ''}>हिंदी (Hindi)</option>
+            <option value="or"${L.lang === 'or' ? ' selected' : ''}>ଓଡ଼ିଆ (Odia)</option>
             <option value="mr">मराठी (Marathi)</option>
             <option value="gu">ગુજરાતી (Gujarati)</option>
             <option value="bn">বাংলা (Bengali)</option>
@@ -2196,7 +2230,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v10';
+const CACHE = 'dag-v11';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -2314,13 +2348,11 @@ function build() {
     write(`${base}404.html`, notFoundPage(L));
   }
 
-  // 2 clean complete UI languages only: English (/) + Hinglish (/hinglish/)
-  // Legacy /en/* and regional /or|/mr|/gu|/bn/* redirect cleanly via _redirects (chat Reply Language supports all 7!)
+  // 4 complete UI languages: English (/), Hinglish (/hinglish/), Hindi (/hi/), Odia (/or/)
+  // Legacy /en/* and /mr|/gu|/bn/* redirect cleanly via _redirects (chat Reply Language supports all 7!)
   write('_redirects', [
     '/en / 301',
     '/en/* /:splat 301',
-    '/or /kp-chat/?replyLang=or 301',
-    '/or/* /kp-chat/?replyLang=or 301',
     '/mr /kp-chat/?replyLang=mr 301',
     '/mr/* /kp-chat/?replyLang=mr 301',
     '/gu /kp-chat/?replyLang=gu 301',
