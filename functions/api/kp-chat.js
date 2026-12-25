@@ -4,20 +4,20 @@
 import REGIONAL from '../../assets/js/regional-i18n.js';
 import { assessPredictionEvidence } from '../lib/prediction-evidence.js';
 
+import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
+const MAX_BODY_BYTES = 250000;
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-User-Gemini-Key',
-  'Cache-Control': 'no-store'
-};
-
-function jsonResponse(body, status = 200) {
+function jsonResponse(body, status = 200, request = null, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...buildCorsHeaders(request, 'POST, OPTIONS', 'Content-Type'),
+      ...extra
+    }
   });
 }
 
@@ -438,28 +438,46 @@ function buildUserPrompt({ question, chart, history, includeChart, clientContext
   return sections.join('\n\n');
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: buildCorsHeaders(context && context.request, 'POST, OPTIONS', 'Content-Type')
+  });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: 'Invalid JSON request body' }, 400);
+  // Rate limiting (privacy-safe SHA-256 IP bucket): 6/min burst + 20/hr sustained
+  const burst = await checkRateLimit(request, env, 'kp-chat-burst', 6, 60);
+  if (!burst.allowed) return rateLimitResponse(request, burst, 'POST, OPTIONS', 'Content-Type');
+  const hourly = await checkRateLimit(request, env, 'kp-chat-hour', 20, 3600);
+  if (!hourly.allowed) return rateLimitResponse(request, hourly, 'POST, OPTIONS', 'Content-Type');
+  const rlHeaders = {
+    'X-RateLimit-Limit': String(hourly.limit),
+    'X-RateLimit-Remaining': String(hourly.remaining)
+  };
+
+  const parsed = await readJsonLimited(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, request, rlHeaders);
+  const body = parsed.body;
+
+  if (!body || body.aiConsent !== true) {
+    return jsonResponse({
+      ok: false,
+      code: 'CONSENT_REQUIRED',
+      error: 'Please accept the AI data-processing consent before sending your chart to the AI server.'
+    }, 400, request, rlHeaders);
   }
 
   const question = String(body.question || '').trim();
   if (!question || question.length > 1500) {
-    return jsonResponse({ ok: false, error: 'Please provide a question (1–1500 characters).' }, 400);
+    return jsonResponse({ ok: false, error: 'Please provide a question (1–1500 characters).' }, 400, request, rlHeaders);
   }
 
   const chart = body.chart && typeof body.chart === 'object' ? body.chart : null;
   if (!chart || !Array.isArray(chart.cusps) || !Array.isArray(chart.planets)) {
-    return jsonResponse({ ok: false, error: 'Calculated KP chart JSON is required.' }, 400);
+    return jsonResponse({ ok: false, error: 'Calculated KP chart JSON is required.' }, 400, request, rlHeaders);
   }
 
   const lang = ['hi', 'en', 'hg', ...Object.keys(REGIONAL)].includes(body.lang) ? body.lang : 'hi';
@@ -471,8 +489,8 @@ export async function onRequestPost(context) {
     : null;
   const history = Array.isArray(body.history) ? body.history : [];
 
-  const userKey = String(request.headers.get('X-User-Gemini-Key') || '').trim();
-  const apiKey = (env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim()) || userKey;
+  // API key stays strictly server-side; client-supplied keys are never accepted.
+  const apiKey = env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim();
   const systemInstruction = buildSystemInstruction(lang, mode, question, Boolean(chart.timeUnknown), detailMode);
 
   if (apiKey) {
@@ -493,7 +511,7 @@ export async function onRequestPost(context) {
           input: prompt,
           previousInteractionId: prevId
         });
-        return jsonResponse({ ok: true, ...out });
+        return jsonResponse({ ok: true, ...out }, 200, request, rlHeaders);
       } catch (err) {
         lastErr = err;
         // If previous_interaction_id expired/invalid, retry stateless with chart + history
@@ -507,7 +525,7 @@ export async function onRequestPost(context) {
               input: fallbackPrompt,
               previousInteractionId: null
             });
-            return jsonResponse({ ok: true, ...out });
+            return jsonResponse({ ok: true, ...out }, 200, request, rlHeaders);
           } catch (retryErr) {
             lastErr = retryErr;
           }
@@ -520,7 +538,7 @@ export async function onRequestPost(context) {
         ok: false,
         code: 'GEMINI_ERROR',
         error: (lastErr && lastErr.message) || 'Gemini API request failed.'
-      }, 502);
+      }, 502, request, rlHeaders);
     }
   }
 
@@ -538,10 +556,10 @@ export async function onRequestPost(context) {
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
       if (answer.trim()) {
-        return jsonResponse({ ok: true, answer: answer.trim(), interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey) });
+        return jsonResponse({ ok: true, answer: answer.trim(), interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey) }, 200, request, rlHeaders);
       }
     } catch (err) {
-      return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: err.message || 'Workers AI failed' }, 502);
+      return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: err.message || 'Workers AI failed' }, 502, request, rlHeaders);
     }
   }
 
@@ -550,12 +568,12 @@ export async function onRequestPost(context) {
       ok: false,
       code: 'GEMINI_ERROR',
       error: lastErr.message || 'Gemini API and Workers AI fallback failed.'
-    }, 502);
+    }, 502, request, rlHeaders);
   }
 
   return jsonResponse({
     ok: false,
     code: 'MISSING_API_KEY',
-    error: 'GEMINI_API_KEY is not configured on Cloudflare Pages yet.'
-  }, 503);
+    error: 'AI service is not configured on the server yet.'
+  }, 503, request, rlHeaders);
 }

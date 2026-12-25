@@ -59,7 +59,7 @@ assert.equal(assessPredictionEvidence({ ...chart, timeSensitivity: stable }).pre
 let captured;
 const response = await onRequestPost({ request: new Request('https://example.test/api/kp-chat', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ lang: 'en', question: 'When will I marry?', chart, previousInteractionId: 'synthetic-previous' })
+  body: JSON.stringify({ aiConsent: true, lang: 'en', question: 'When will I marry?', chart, previousInteractionId: 'synthetic-previous' })
 }), env: { AI: { async run(model, request) { captured = request.messages; return { response: 'Traditional interpretation, not a guaranteed event date.' }; } } } });
 assert.equal(response.status, 200);
 assert.ok(captured.some(message => message.content.includes('[PREDICTION_EVIDENCE_LIMITS]')));
@@ -75,7 +75,7 @@ try {
   };
   const continuation = await onRequestPost({ request: new Request('https://example.test/api/kp-chat', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lang: 'en', question: 'And my wedding date?', chart, previousInteractionId: 'synthetic-previous' })
+    body: JSON.stringify({ aiConsent: true, lang: 'en', question: 'And my wedding date?', chart, previousInteractionId: 'synthetic-previous' })
   }), env: { GEMINI_API_KEY: 'mock-only' } });
   assert.equal(continuation.status, 200);
   assert.ok(geminiBody.input.includes('[PREDICTION_EVIDENCE_LIMITS]'));

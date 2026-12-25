@@ -38,12 +38,12 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian')_t='daylight';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='en'){var _dm={"en":"/kp-chat/","hg":"/hinglish/kp-chat/"};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=3eae5260">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=8639723f">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev/","inLanguage":"en-IN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dheerajastroguru.pages.dev/"},{"@type":"ListItem","position":2,"name":"AI Guru Chat","item":"https://dheerajastroguru.pages.dev/kp-chat/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Guru Chat","applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://dheerajastroguru.pages.dev/kp-chat/"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en-IN","mainEntity":[{"@type":"Question","name":"How is this different from asking ChatGPT directly?","acceptedAnswer":{"@type":"Answer","text":"Standard LLMs guess planetary positions from memory, causing major errors. Here, our engine computes exact astronomical data first and restricts the AI to those values."}},{"@type":"Question","name":"When should I use Birth Details vs Quick Yes/No (1–249)?","acceptedAnswer":{"@type":"Answer","text":"Use Birth Details whenever you know your date of birth (even without birth time!). Use Quick Yes/No (1–249) for an urgent single question."}},{"@type":"Question","name":"Is my birth data stored on a server?","acceptedAnswer":{"@type":"Answer","text":"Calculations run locally in your browser; only the calculated chart JSON and your question are sent when you submit a chat turn."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en-IN","mainEntity":[{"@type":"Question","name":"How is this different from asking ChatGPT directly?","acceptedAnswer":{"@type":"Answer","text":"Standard LLMs guess planetary positions from memory, causing major errors. Here, our engine computes exact astronomical data first and restricts the AI to those values."}},{"@type":"Question","name":"When should I use Birth Details vs Quick Yes/No (1–249)?","acceptedAnswer":{"@type":"Answer","text":"Use Birth Details whenever you know your date of birth (even without birth time!). Use Quick Yes/No (1–249) for an urgent single question."}},{"@type":"Question","name":"Is my birth data sent to a server?","acceptedAnswer":{"@type":"Answer","text":"Chart calculations run in your browser, and city searches go to geocoding services (Photon/Nominatim/Open-Meteo). Only when you tick the AI consent box and ask a question is the calculated chart sent via Cloudflare to Google Gemini / Workers AI to generate the answer."}}]}</script>
 </head>
 <body class="" data-lang="en">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -154,7 +154,7 @@
             </label>
           </div>
         </div>
-        <details class="kpc-key-box" style="margin-top:12px">
+        <details class="kpc-settings-box" style="margin-top:12px">
           <summary>Pro KP Settings (Ayanamsa, Node, BTR ±10 min)</summary>
           <div class="form-grid form-grid--3" style="margin-top:10px">
             <div class="field">
@@ -200,7 +200,7 @@
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <button class="btn btn--gold" type="submit">Start My Personal Chat →</button>
           <button class="btn btn--line btn--sm" type="button" id="kpc-demo">Try Demo Chart</button>
-          <span class="muted" style="font-size:.82rem">100% Private · Complete Multi-System Astrology</span>
+          <span class="muted" style="font-size:.82rem">Chart computed locally · Sent to AI server only with your consent</span>
         </div>
       </form>
     </div>
@@ -227,7 +227,7 @@
         </div>
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
           <button class="btn btn--gold" type="submit">Get Instant Answer →</button>
-          <span class="muted" style="font-size:.85rem">100% Private · Complete Multi-System Astrology</span>
+          <span class="muted" style="font-size:.85rem">Chart computed locally · Sent to AI server only with your consent</span>
         </div>
       </form>
     </div>
@@ -289,6 +289,12 @@
         <p class="kpc-empty" id="kpc-empty">Load your birth details (or tick "Don't know birth time?") above, then type or speak your question.</p>
       </div>
       <div class="kpc-error" id="kpc-error" role="alert" hidden></div>
+      <div class="kpc-consent-box" id="kpc-consent-wrap">
+        <label class="kpc-consent-label" for="kpc-consent">
+          <input type="checkbox" id="kpc-consent">
+          <span><strong>AI Consent:</strong> When you ask a question, your calculated chart (birth date, time, coordinates/UTC), question, and optional context are sent to Google Gemini / Workers AI via Cloudflare. Do not enter passwords or sensitive IDs. (<a href="/privacy-policy/">Privacy Policy</a>)</span>
+        </label>
+      </div>
       <form class="kpc-composer at-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
         <div class="at-bar">
           <label class="sr-only" for="kpc-input">Type or speak your question</label>
@@ -314,17 +320,7 @@
             <option value="bn">বাংলা (Bengali)</option>
           </select>
         </label>
-        <span class="muted">100% private · Guidance only</span>
-        <details class="kpc-key-box at-key-box" id="kpc-key-details">
-          <summary>⚙ API Key</summary>
-          <div class="kpc-key-row">
-            <label class="sr-only" for="kpc-api-key">Gemini API Key (optional)</label>
-            <input id="kpc-api-key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="AIza...">
-            <button class="btn btn--line btn--sm" type="button" id="kpc-key-save">Save key</button>
-            <span class="copy-status" id="kpc-key-status" role="status"></span>
-          </div>
-          <p class="form-note" style="margin-top:6px">Only needed if the server key is not configured or you are testing on a static mirror.</p>
-        </details>
+        <span class="muted">Chart sent to AI server only when chatting · Guidance only</span>
       </div>
     </section>
   </div>
@@ -337,7 +333,7 @@
     <div class="faq" style="margin-top:26px">
       <details><summary>How is this different from asking ChatGPT directly?</summary><p>Standard LLMs guess planetary positions from memory, causing major errors. Here, our engine computes exact astronomical data first and restricts the AI to those values.</p></details>
       <details><summary>When should I use Birth Details vs Quick Yes/No (1–249)?</summary><p>Use Birth Details whenever you know your date of birth (even without birth time!). Use Quick Yes/No (1–249) for an urgent single question.</p></details>
-      <details><summary>Is my birth data stored on a server?</summary><p>Calculations run locally in your browser; only the calculated chart JSON and your question are sent when you submit a chat turn.</p></details>
+      <details><summary>Is my birth data sent to a server?</summary><p>Chart calculations run in your browser, and city searches go to geocoding services (Photon/Nominatim/Open-Meteo). Only when you tick the AI consent box and ask a question is the calculated chart sent via Cloudflare to Google Gemini / Workers AI to generate the answer.</p></details>
     </div>
   </div>
 </section>
@@ -381,7 +377,7 @@
       <h3 style="margin:0">Switch Profile (Family / Client)</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">1-tap switch between Self, Partner, Child or saved charts — 100% private on this device.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="/kp/">+ Add Birth Chart</a>
@@ -412,21 +408,21 @@
 
 
 <script src="/assets/js/astronomy-engine.js?v=f41139a8" defer></script>
-<script src="/assets/js/astro.js?v=f26f1b3c" defer></script>
+<script src="/assets/js/astro.js?v=7c86d668" defer></script>
 <script src="/assets/js/jyotish.js?v=5da82d9b" defer></script>
 <script src="/assets/js/kundli-i18n.js?v=6db90a3f" defer></script>
 <script src="/assets/js/tools-i18n.js?v=7045cf15" defer></script>
-<script src="/assets/js/tools-common.js?v=53a63afa" defer></script>
+<script src="/assets/js/tools-common.js?v=43c8f09e" defer></script>
 <script src="/assets/js/places.js?v=4580bc96" defer></script>
 <script src="/assets/js/kp-extra.js?v=eacfe958" defer></script>
 <script src="/assets/js/multi-system.js?v=05b5ecee" defer></script>
 <script src="/assets/js/pro-engine.js?v=4a1c028b" defer></script>
 <script src="/assets/js/life-insights.js?v=37df7fcc" defer></script>
 <script src="/assets/js/kp-advanced.js?v=60622d8c" defer></script>
-<script src="/assets/js/kp-chat-i18n.js?v=20147b00" defer></script>
+<script src="/assets/js/kp-chat-i18n.js?v=ca6b9368" defer></script>
 <script src="/assets/js/chart-audit-i18n.js?v=f0ead733" defer></script>
 <script src="/assets/js/kp-report.js?v=5b3bf778" defer></script>
-<script src="/assets/js/kp-chat.js?v=0f02a553" defer></script>
+<script src="/assets/js/kp-chat.js?v=12b2b324" defer></script>
 <script src="/assets/js/site.js?v=05a81928" defer></script>
 </body>
 </html>

@@ -54,7 +54,7 @@
         if (v.indexOf(CITIES[i][0][j]) !== -1) return CITIES[i][1];
       }
     }
-    return [25.3176, 82.9739]; // वाराणसी – मध्य भारत देशांतर fallback
+    return null; // Fail closed: never silently fall back to Varanasi or another city
   }
 
   function resolvePlace(inputEl, dateStr, timeStr, cb) {

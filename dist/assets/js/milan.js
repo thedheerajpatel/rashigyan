@@ -217,6 +217,16 @@
   if (els.aiBtn && els.aiBtn.addEventListener) {
     els.aiBtn.addEventListener('click', function () {
       if (!lastMilan || !els.aiBox || !els.aiBody) return;
+      var cEl = document.getElementById('ml-ai-consent');
+      var okConsent = (cEl && cEl.checked);
+      if (!okConsent) {
+        els.aiBox.hidden = false;
+        els.aiBody.innerHTML = '<p class="kpc-error">' + U.esc(U.lang === 'hi'
+          ? 'कृपया पहले AI डेटा सहमति बॉक्स पर टिक करें।'
+          : (U.lang === 'hg' ? 'Kripya pehle AI consent checkbox tick karein.' : 'Please tick the AI consent box first.')) + '</p>';
+        if (cEl && cEl.focus) cEl.focus();
+        return;
+      }
       var lm = lastMilan;
       els.aiBox.hidden = false;
       els.aiBtn.disabled = true;
@@ -224,6 +234,7 @@
         (U.lang === 'hi' ? 'गुरु जी दोनों कुंडलियों का मिलान कर रहे हैं…' : 'Guru ji is comparing both charts…') + '</p>';
       if (els.aiBox.scrollIntoView) els.aiBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       var payload = {
+        aiConsent: true,
         lang: U.lang || 'hi',
         ashtakoot: {
           total: lm.r.total, max: 36, percent: lm.r.percent, verdict: lm.r.verdict,

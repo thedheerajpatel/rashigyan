@@ -378,6 +378,10 @@ html[data-theme="obsidian"] .at-messages .kpc-msg--user { background: linear-gra
 .at-act { background: var(--paper-2) !important; border: 1px solid var(--line-strong) !important; color: var(--ink) !important; }
 .at-send-btn { background: var(--saffron-grad) !important; color: #ffffff !important; }
 .at-foot-meta { background: var(--paper-2) !important; border-top: 1px solid var(--line) !important; color: var(--ink-2) !important; }
+.kpc-consent-box { background: var(--paper-2) !important; border-top: 1px solid var(--line) !important; color: var(--ink-2) !important; }
+.kpc-consent-label { color: var(--ink-2) !important; }
+[data-theme="evening"] .kpc-consent-box.is-needed, [data-theme="obsidian"] .kpc-consent-box.is-needed { background: #3b1d14 !important; border-top-color: #fb923c !important; }
+[data-theme="evening"] .kpc-consent-box.is-needed .kpc-consent-label, [data-theme="obsidian"] .kpc-consent-box.is-needed .kpc-consent-label { color: #ffedd5 !important; }
 .kpc-empty { color: var(--ink-2) !important; }
 
 /* Clean Daylight Footer & CTA contrast */

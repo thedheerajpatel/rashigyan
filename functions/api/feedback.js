@@ -1,17 +1,15 @@
 // Cloudflare Pages Function: POST / GET /api/feedback
 // Anonymous accuracy analytics backed by Cloudflare D1 (zero PII / no birth data)
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Cache-Control': 'no-store'
-};
+import { buildCorsHeaders, checkRateLimit, constantTimeEqual, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
 
-function json(body, status = 200) {
+function json(body, status = 200, request = null) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...buildCorsHeaders(request, 'GET, POST, OPTIONS', 'Content-Type, Authorization')
+    }
   });
 }
 
@@ -20,40 +18,52 @@ function cleanShort(val, fallback, maxLen = 32) {
   return s ? s.slice(0, maxLen) : fallback;
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: buildCorsHeaders(context && context.request, 'GET, POST, OPTIONS', 'Content-Type, Authorization')
+  });
 }
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ ok: false, error: 'Invalid JSON' }, 400);
-  }
+  const rl = await checkRateLimit(request, env, 'feedback-hour', 30, 3600);
+  if (!rl.allowed) return rateLimitResponse(request, rl, 'GET, POST, OPTIONS', 'Content-Type, Authorization');
+
+  const parsed = await readJsonLimited(request, 8192);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, parsed.status, request);
+  const body = parsed.body;
   const vote = body && body.vote === 'up' ? 'up' : (body && body.vote === 'down' ? 'down' : '');
-  if (!vote) return json({ ok: false, error: 'vote must be "up" or "down"' }, 400);
+  if (!vote) return json({ ok: false, error: 'vote must be "up" or "down"' }, 400, request);
   const mode = body.mode === 'horary' ? 'horary' : 'birth';
   const lang = ['hi', 'en', 'hg'].includes(body.lang) ? body.lang : 'hi';
   const model = cleanShort(body.model, 'unknown', 40);
   const topic = cleanShort(body.topic, 'general', 32);
 
   if (!env || !env.DB) {
-    return json({ ok: true, stored: 'none', note: 'D1 binding DB not configured' }, 200);
+    return json({ ok: true, stored: 'none', note: 'D1 binding DB not configured' }, 200, request);
   }
   try {
     await env.DB.prepare(
       'INSERT INTO feedback (vote, mode, lang, model, topic) VALUES (?, ?, ?, ?, ?)'
     ).bind(vote, mode, lang, model, topic).run();
-    return json({ ok: true, stored: 'd1' }, 201);
-  } catch (err) {
-    return json({ ok: false, error: 'Failed to store feedback' }, 500);
+    return json({ ok: true, stored: 'd1' }, 201, request);
+  } catch {
+    return json({ ok: false, error: 'Failed to store feedback' }, 500, request);
   }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const adminToken = env && env.FEEDBACK_ADMIN_TOKEN ? String(env.FEEDBACK_ADMIN_TOKEN).trim() : '';
+  if (!adminToken) {
+    return json({ ok: false, error: 'Analytics endpoint is disabled (FEEDBACK_ADMIN_TOKEN not configured).' }, 503, request);
+  }
+  const auth = String((request && request.headers && request.headers.get('Authorization')) || '');
+  const expected = `Bearer ${adminToken}`;
+  if (!constantTimeEqual(auth, expected)) {
+    return json({ ok: false, error: 'Unauthorized' }, 401, request);
+  }
   if (!env || !env.DB) {
-    return json({ ok: false, error: 'D1 binding DB not configured' }, 503);
+    return json({ ok: false, error: 'D1 binding DB not configured' }, 503, request);
   }
   try {
     const totals = await env.DB.prepare(
@@ -77,8 +87,8 @@ export async function onRequestGet({ env }) {
       accuracyPct,
       byModel: (byModel && byModel.results) || [],
       byLang: (byLang && byLang.results) || []
-    });
-  } catch (err) {
-    return json({ ok: false, error: 'Failed to load analytics' }, 500);
+    }, 200, request);
+  } catch {
+    return json({ ok: false, error: 'Failed to load analytics' }, 500, request);
   }
 }

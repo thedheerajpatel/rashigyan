@@ -238,7 +238,7 @@ function homePage(L) {
       submitAi: '✦ गुरु जी से पूछें →', submitChart: 'अपनी कुंडली देखें',
       hNum: 'कोई 1 संख्या चुनें (1–249)', hSub: 'जन्म समय न हो या तुरंत हाँ/ना जानना हो तो 1–249 चुनें',
       hBtn: '✦ तुरंत जवाब पाएँ →', defaultCity: 'दिल्ली',
-      note: '100% मुफ़्त · निजी · वैदिक + KP + नाड़ी + लाल किताब'
+      note: 'मुफ़्त · गणना ब्राउज़र में · सहमति के बाद ही AI सर्वर को भेजा जाता है'
     },
     en: {
       tabBirth: 'Birth Details', tabHorary: 'Quick Yes/No (1–249)',
@@ -249,7 +249,7 @@ function homePage(L) {
       submitAi: '✦ Ask Astrologer →', submitChart: 'View My Kundli',
       hNum: 'Pick Any Number (1–249)', hSub: 'Best for instant Yes/No or when birth time is unknown',
       hBtn: '✦ Get Instant Answer →', defaultCity: 'Delhi',
-      note: '100% Free · Private · Vedic + KP + Nadi + Lal Kitab'
+      note: 'Free · Computed locally · Sent to AI only with consent'
     },
     hg: {
       tabBirth: 'Janam Details', tabHorary: 'Quick Yes/No (1–249)',
@@ -260,7 +260,7 @@ function homePage(L) {
       submitAi: '✦ Guru Ji Se Puchein →', submitChart: 'Apni Kundli Dekhein',
       hNum: 'Koi 1 Number Chunein (1–249)', hSub: 'Urgent Yes/No sawal ke liye mann me 1–249 sochein',
       hBtn: '✦ Turant Jawaab Paayein →', defaultCity: 'Delhi',
-      note: '100% Free · Private · Vedic + KP + Nadi + Lal Kitab'
+      note: 'Free · Browser math · Consent ke baad hi AI server ko bheja jata hai'
     }
   }[L.lang];
 
@@ -1348,7 +1348,11 @@ function milanPage(L) {
   </div>
 
   <section class="result-panel" id="milan-result" hidden aria-live="polite">
-    <div class="tool-bar">
+    <div class="tool-bar" style="align-items:center">
+      <label class="kpc-consent-inline" style="display:flex;gap:8px;align-items:flex-start;font-size:.78rem;line-height:1.35;color:var(--ink-2);max-width:440px;cursor:pointer">
+        <input type="checkbox" id="ml-ai-consent" style="width:auto;margin-top:2px">
+        <span>${L.lang === 'hi' ? 'मैं सहमत हूँ कि मिलान डेटा Cloudflare से Google Gemini / Workers AI को केवल उत्तर के लिए भेजा जाएगा।' : (L.lang === 'hg' ? 'Main agree karta/karti hoon ki AI report ke liye dono charts ka data Cloudflare ke through Google Gemini / Workers AI ko bheja jayega.' : 'I agree to send both computed charts to Google Gemini / Workers AI via Cloudflare solely to generate this report.')}</span>
+      </label>
       <button class="btn btn--gold btn--sm" type="button" id="ml-ai-btn">${L.lang === 'hi' ? '✦ AI कपल व लव रिपोर्ट' : (L.lang === 'hg' ? '✦ AI Couple & Love Report' : '✦ AI Couple & Love Report')}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-card-btn">${L.lang === 'hi' ? '🖼️ मैच कार्ड (PNG)' : '🖼️ Share Match Card'}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-share">${r.share}</button>
@@ -1923,7 +1927,7 @@ function kpChatPage(L) {
             </label>
           </div>
         </div>
-        <details class="kpc-key-box" style="margin-top:12px">
+        <details class="kpc-settings-box" style="margin-top:12px">
           <summary>${L.lang === 'hi' ? 'प्रो KP सेटिंग्स (अयनांश, नोड, BTR ±10 मिनट)' : L.lang === 'hg' ? 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)' : 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)'}</summary>
           <div class="form-grid form-grid--3" style="margin-top:10px">
             <div class="field">
@@ -2058,6 +2062,16 @@ function kpChatPage(L) {
         <p class="kpc-empty" id="kpc-empty">${ch.emptyHint}</p>
       </div>
       <div class="kpc-error" id="kpc-error" role="alert" hidden></div>
+      <div class="kpc-consent-box" id="kpc-consent-wrap">
+        <label class="kpc-consent-label" for="kpc-consent">
+          <input type="checkbox" id="kpc-consent">
+          <span>${L.lang === 'hi'
+            ? '<strong>AI सहमति:</strong> प्रश्न पूछने पर आपका गणना किया गया चार्ट (जन्म तिथि, समय, निर्देशांक/UTC), प्रश्न और वैकल्पिक संदर्भ Cloudflare से Google Gemini / Workers AI को भेजा जाएगा। पासवर्ड या निजी दस्तावेज़ न लिखें। (<a href="/privacy-policy/">गोपनीयता नीति</a>)'
+            : (L.lang === 'hg'
+              ? '<strong>AI Consent:</strong> Sawal bhejne par aapka calculated chart (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini / Workers AI ko bheja jayega. Passwords ya sensitive IDs na likhein. (<a href="/privacy-policy/">Privacy Policy</a>)'
+              : '<strong>AI Consent:</strong> When you ask a question, your calculated chart (birth date, time, coordinates/UTC), question, and optional context are sent to Google Gemini / Workers AI via Cloudflare. Do not enter passwords or sensitive IDs. (<a href="/privacy-policy/">Privacy Policy</a>)')}</span>
+        </label>
+      </div>
       <form class="kpc-composer at-composer" id="kpc-chat-form" data-api="/api/kp-chat" novalidate>
         <div class="at-bar">
           <label class="sr-only" for="kpc-input">${ch.inputLabel}</label>
@@ -2083,17 +2097,7 @@ function kpChatPage(L) {
             <option value="bn">বাংলা (Bengali)</option>
           </select>
         </label>
-        <span class="muted">${L.lang === 'hg' ? '100% private · Guidance ke liye' : '100% private · Guidance only'}</span>
-        <details class="kpc-key-box at-key-box" id="kpc-key-details">
-          <summary>⚙ API Key</summary>
-          <div class="kpc-key-row">
-            <label class="sr-only" for="kpc-api-key">${ch.keyLabel}</label>
-            <input id="kpc-api-key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${ch.keyPh}">
-            <button class="btn btn--line btn--sm" type="button" id="kpc-key-save">${ch.keySave}</button>
-            <span class="copy-status" id="kpc-key-status" role="status"></span>
-          </div>
-          <p class="form-note" style="margin-top:6px">${ch.keyNote}</p>
-        </details>
+        <span class="muted">${L.lang === 'hg' ? 'Chart AI server ko sirf chat karne par bheja jata hai · Guidance only' : 'Chart sent to AI server only when chatting · Guidance only'}</span>
       </div>
     </section>
   </div>
@@ -2201,7 +2205,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v7';
+const CACHE = 'dag-v8';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

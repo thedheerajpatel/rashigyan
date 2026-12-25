@@ -306,7 +306,7 @@ ${localizeLinks(content, lang)}
       <h3 style="margin:0">Switch Profile (Family / Client)</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">1-tap switch between Self, Partner, Child or saved charts — 100% private on this device.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="${pathFor(lang, '/kp/')}">+ Add Birth Chart</a>

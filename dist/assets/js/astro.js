@@ -72,7 +72,8 @@
     return x < 0 ? x + 360 : x;
   }
 
-  // Lahiri ayanamsa: 2000-01-01 के लगभग 23°51′25″ से प्रति वर्ष ~50.29″
+  // Lahiri (Chitrapaksha) linear approximation: J2000.0 = 23.853° (23°51′10.8″; close to ~23°51′12″, +50.29″/year).
+  // KP-Newcomb (23.760545° at J2000.0) sits ~0°05′33″ below this (NOT 5°48′40″). Full IAU precession planned for Phase 2.
   function ayanamsa(jd) {
     var years = (jd - 2451545.0) / 365.2425;
     return 23.853 + years * (50.29 / 3600);

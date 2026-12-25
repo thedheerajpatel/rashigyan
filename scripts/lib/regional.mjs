@@ -16,8 +16,7 @@ export function regionalChatCopy(code) {
       title: text.title, newChat: text.newChat, share: text.share, copied: text.copied,
       summaryToggle: text.details, promptH: text.nextPrompt, inputLabel: text.input,
       inputPh: text.input, micLabel: text.micStart, send: text.send, sending: text.sending,
-      emptyHint: text.empty, keyToggle: 'API Key', keyLabel: 'Gemini API Key', keyPh: 'AIza...',
-      keySave: text.keySave, keyNote: text.errMissingKey, disclaimer: text.disclaimer
+      emptyHint: text.empty, disclaimer: text.disclaimer
     },
     suggestions: data.questions.map(question => [question, question]),
     explainEyebrow: text.tagline, explainH2: text.how,

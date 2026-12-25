@@ -74,11 +74,13 @@ try {
       geminiInstruction = JSON.parse(options.body).system_instruction;
       return new Response(JSON.stringify({ id: 'regional-test', outputs: [{ type: 'text', text: data.text.greeting }] }), { headers: { 'Content-Type': 'application/json' } });
     };
+    let reqSeq = 0;
     for (const timeUnknown of [false, true]) {
       const chart = { cusps: [], planets: [], meta: {}, timeUnknown };
       const request = () => new Request(origin + '/api/kp-chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang: code, question: data.questions[0], chart })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': `198.51.100.${10 + index * 10 + (++reqSeq)}` },
+        body: JSON.stringify({ aiConsent: true, lang: code, question: data.questions[0], chart })
       });
       const gemini = await onRequestPost({ request: request(), env: { GEMINI_API_KEY: 'mock-only' } });
       const geminiData = await gemini.json();

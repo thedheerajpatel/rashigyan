@@ -30,11 +30,12 @@ function element() {
   };
 }
 
-function createChat(search = '?mode=birth&dob=1988-11-14&bt=16:22&city=Delhi', storage = new Map(), language = 'en', withSavedCharts = false, reportOpen = null) {
+function createChat(search = '?mode=birth&dob=1988-11-14&bt=16:22&city=Delhi', storage = new Map(), language = 'en', withSavedCharts = false, reportOpen = null, consented = true) {
   const ids = ['birth-form', 'horary-form', 'chat-form', 'date', 'time', 'city', 'name', 'no-time',
     'h-num', 'h-date', 'h-time', 'h-city', 'workspace', 'messages', 'empty', 'error', 'input', 'send', 'new-chat', 'mic', 'saved', 'share', 'copied',
-    'ayanamsa', 'node-mode', 'calculation-audit', 'export-chart', 'export-status', 'report'];
+    'ayanamsa', 'node-mode', 'calculation-audit', 'export-chart', 'export-status', 'report', 'consent', 'consent-wrap'];
   const elements = Object.fromEntries(ids.map(id => ['kpc-' + id, element()]));
+  elements['kpc-consent'].checked = !!consented;
   const requests = [];
   const timers = new Map();
   const alerts = [];
@@ -410,7 +411,7 @@ console.log('✓ Saved charts retain zero coordinates and separate coordinates a
   });
   assert.equal(automatic, 1);
   assert.equal(handoff.requests.length, 0);
-  handoff.elements['kpc-birth-form'].handlers.submit({ preventDefault() {} });
+  assert.equal(handoff.elements['kpc-birth-form'].handlers.submit({ preventDefault() {} }), undefined);
   assert.equal(automatic, 1);
 }
 console.log('✓ PDF report snapshot preserves seconds/settings/reference time, stays local and invalidates with edited birth data');

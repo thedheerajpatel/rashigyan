@@ -1,20 +1,20 @@
 // Cloudflare Pages Function: POST /api/milan-ai
 // AI Kundli Milan (2-Chart Synastry: Ashtakoot 36-Guna + Lagna/Venus/D9 + Dasha + Numerology)
 
+import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
+const MAX_BODY_BYTES = 50000;
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-User-Gemini-Key',
-  'Cache-Control': 'no-store'
-};
-
-function jsonResponse(body, status = 200) {
+function jsonResponse(body, status = 200, request = null, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...buildCorsHeaders(request, 'POST, OPTIONS', 'Content-Type'),
+      ...extra
+    }
   });
 }
 
@@ -65,20 +65,36 @@ function extractInteractionText(data) {
   return '';
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: buildCorsHeaders(context && context.request, 'POST, OPTIONS', 'Content-Type')
+  });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: 'Invalid JSON request body' }, 400);
+
+  const rl = await checkRateLimit(request, env, 'milan-ai-hour', 10, 3600);
+  if (!rl.allowed) return rateLimitResponse(request, rl, 'POST, OPTIONS', 'Content-Type');
+  const rlHeaders = {
+    'X-RateLimit-Limit': String(rl.limit),
+    'X-RateLimit-Remaining': String(rl.remaining)
+  };
+
+  const parsed = await readJsonLimited(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, request, rlHeaders);
+  const body = parsed.body;
+
+  if (!body || body.aiConsent !== true) {
+    return jsonResponse({
+      ok: false,
+      code: 'CONSENT_REQUIRED',
+      error: 'Please accept the AI data-processing consent before generating the AI couple report.'
+    }, 400, request, rlHeaders);
   }
   if (!body.boy || !body.girl || !body.ashtakoot) {
-    return jsonResponse({ ok: false, error: 'Both partner charts and Ashtakoot score are required.' }, 400);
+    return jsonResponse({ ok: false, error: 'Both partner charts and Ashtakoot score are required.' }, 400, request, rlHeaders);
   }
 
   const lang = ['hi', 'en', 'hg'].includes(body.lang) ? body.lang : 'hi';
@@ -89,8 +105,8 @@ export async function onRequestPost(context) {
     partnerB: body.girl
   }) + '\n[/MILAN_DATA]\n\nPlease give a warm, honest, accurate couple compatibility & marriage guidance report.';
 
-  const userKey = String(request.headers.get('X-User-Gemini-Key') || '').trim();
-  const apiKey = (env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim()) || userKey;
+  // API key stays strictly server-side; client-supplied keys are never accepted.
+  const apiKey = env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim();
 
   let lastErr = null;
   if (apiKey) {
@@ -116,7 +132,7 @@ export async function onRequestPost(context) {
         if (!res.ok) throw new Error((data && data.error && data.error.message) || text || `HTTP ${res.status}`);
         const answer = extractInteractionText(data);
         if (!answer) throw new Error('Empty model response');
-        return jsonResponse({ ok: true, answer, model });
+        return jsonResponse({ ok: true, answer, model }, 200, request, rlHeaders);
       } catch (err) {
         lastErr = err;
       }
@@ -134,11 +150,11 @@ export async function onRequestPost(context) {
         max_tokens: 1400
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
-      if (answer.trim()) return jsonResponse({ ok: true, answer: answer.trim(), model: 'workers-ai', fallback: Boolean(apiKey) });
+      if (answer.trim()) return jsonResponse({ ok: true, answer: answer.trim(), model: 'workers-ai', fallback: Boolean(apiKey) }, 200, request, rlHeaders);
     } catch (err) {
-      return jsonResponse({ ok: false, error: err.message || 'Workers AI failed' }, 502);
+      return jsonResponse({ ok: false, error: err.message || 'Workers AI failed' }, 502, request, rlHeaders);
     }
   }
 
-  return jsonResponse({ ok: false, error: (lastErr && lastErr.message) || 'AI service unavailable' }, 502);
+  return jsonResponse({ ok: false, error: (lastErr && lastErr.message) || 'AI service unavailable' }, 502, request, rlHeaders);
 }

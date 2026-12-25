@@ -1,11 +1,7 @@
 // Cloudflare Pages Function: GET /api/places?q=<query>
 // Live worldwide geocoding (Photon OSM + Nominatim fallback) + IANA timezone mapping
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
-};
+import { buildCorsHeaders, checkRateLimit, rateLimitResponse } from '../lib/rate-limit.js';
 
 const COUNTRY_TZ = {
   IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', LK: 'Asia/Colombo', BD: 'Asia/Dhaka',
@@ -110,19 +106,29 @@ function normalizeNominatim(list) {
   return out;
 }
 
-function jsonResp(body, status = 200, cacheSec = 0) {
-  const headers = { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS };
+function jsonResp(body, status = 200, cacheSec = 0, request = null) {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...buildCorsHeaders(request, 'GET, OPTIONS', 'Content-Type')
+  };
   if (cacheSec > 0) headers['Cache-Control'] = `public, max-age=${cacheSec}`;
   else headers['Cache-Control'] = 'no-store';
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: buildCorsHeaders(context && context.request, 'GET, OPTIONS', 'Content-Type')
+  });
 }
 
 export async function onRequestGet(context) {
-  const url = new URL(context.request.url);
+  const { request, env } = context;
+  const rl = await checkRateLimit(request, env, 'places-min', 60, 60);
+  if (!rl.allowed) return rateLimitResponse(request, rl, 'GET, OPTIONS', 'Content-Type');
+
+  const url = new URL(request.url);
 
   // Optional timezone-only lookup for multi-timezone coordinates
   if (url.searchParams.get('tz') === '1') {
@@ -130,16 +136,16 @@ export async function onRequestGet(context) {
     const lon = Number(url.searchParams.get('lon'));
     const cc = url.searchParams.get('cc') || '';
     if (!url.searchParams.get('lat')?.trim() || !url.searchParams.get('lon')?.trim() || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-      return jsonResp({ ok: false, error: 'Valid lat and lon required.' }, 400);
+      return jsonResp({ ok: false, error: 'Valid lat and lon required.' }, 400, 0, request);
     }
     const tz = await lookupTimezone(lat, lon, cc);
-    if (!tz) return jsonResp({ ok: false, error: 'Timezone could not be verified. Please retry.' }, 503);
-    return jsonResp({ ok: true, tz }, 200, 86400);
+    if (!tz) return jsonResp({ ok: false, error: 'Timezone could not be verified. Please retry.' }, 503, 0, request);
+    return jsonResp({ ok: true, tz }, 200, 86400, request);
   }
 
   const q = String(url.searchParams.get('q') || '').trim();
   if (q.length < 2 || q.length > 100) {
-    return jsonResp({ ok: false, error: 'Query must be 2–100 characters.' }, 400);
+    return jsonResp({ ok: false, error: 'Query must be 2–100 characters.' }, 400, 0, request);
   }
 
   let places = [];
@@ -157,10 +163,13 @@ export async function onRequestGet(context) {
     } catch {}
   }
 
-  // Fill IANA timezone for the top result if it's outside single-zone countries
-  if (places.length && !places[0].tz) {
-    places[0].tz = await lookupTimezone(places[0].lat, places[0].lon, places[0].countryCode);
+  // Resolve exact coordinate-based IANA timezone for top 3 results in parallel (handles multi-TZ countries)
+  const missingTz = places.slice(0, 3).filter(p => !p.tz);
+  if (missingTz.length) {
+    await Promise.all(missingTz.map(async p => {
+      p.tz = await lookupTimezone(p.lat, p.lon, p.countryCode);
+    }));
   }
 
-  return jsonResp({ ok: true, places }, 200, places.length ? 86400 : 60);
+  return jsonResp({ ok: true, places }, 200, places.length ? 86400 : 60, request);
 }

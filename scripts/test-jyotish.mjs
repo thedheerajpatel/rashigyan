@@ -502,8 +502,8 @@ console.log('\nडिफ़ॉल्ट / क्वेरी ऑटो-रन:')
 console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
 {
   const fn = await import(path.join(ROOT, 'functions/api/kp-chat.js'));
-  const optRes = await fn.onRequestOptions();
-  check('OPTIONS 204 + CORS हेडर', optRes.status === 204 && optRes.headers.get('Access-Control-Allow-Origin') === '*');
+  const optRes = await fn.onRequestOptions({ request: new Request('https://dheerajastroguru.pages.dev/api/kp-chat', { method: 'OPTIONS', headers: { Origin: 'https://dheerajastroguru.pages.dev' } }) });
+  check('OPTIONS 204 + CORS हेडर', optRes.status === 204 && optRes.headers.get('Access-Control-Allow-Origin') === 'https://dheerajastroguru.pages.dev');
 
   const badReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', { method: 'POST', body: JSON.stringify({ question: '' }) });
   const badRes = await fn.onRequestPost({ request: badReq, env: {} });
@@ -512,7 +512,7 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
   const sampleChart = { cusps: [{ house: 1 }], planets: [{ planet: 'Sun', house: 1 }] };
   const noKeyReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
     method: 'POST',
-    body: JSON.stringify({ question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
+    body: JSON.stringify({ aiConsent: true, question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
   });
   const noKeyRes = await fn.onRequestPost({ request: noKeyReq, env: {} });
   const noKeyJson = await noKeyRes.json();
@@ -530,7 +530,7 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
   try {
     const okReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
       method: 'POST',
-      body: JSON.stringify({ question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
+      body: JSON.stringify({ aiConsent: true, question: 'Job kab milegi?', lang: 'hg', mode: 'birth', chart: sampleChart })
     });
     const okRes = await fn.onRequestPost({ request: okReq, env: { GEMINI_API_KEY: 'test-key' } });
     const okJson = await okRes.json();
@@ -540,7 +540,7 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
     globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Quota exceeded' } }), { status: 429, headers: { 'Content-Type': 'application/json' } });
     const fbReq = new Request('https://dheerajastroguru.pages.dev/api/kp-chat', {
       method: 'POST',
-      body: JSON.stringify({ question: 'Shaadi yog?', lang: 'hg', mode: 'birth', chart: sampleChart })
+      body: JSON.stringify({ aiConsent: true, question: 'Shaadi yog?', lang: 'hg', mode: 'birth', chart: sampleChart })
     });
     const fbRes = await fn.onRequestPost({
       request: fbReq,
@@ -591,6 +591,8 @@ console.log('\nKP AI Chat API (functions/api/kp-chat.js):');
     'kpc-messages': Object.assign(mkEl('kpc-messages'), { children: [], appendChild(c) { this.children.push(c); return c; } }),
     'kpc-empty': mkEl('kpc-empty'),
     'kpc-input': mkEl('kpc-input', { value: '', focus() {} }),
+    'kpc-consent': mkEl('kpc-consent', { checked: true, focus() {} }),
+    'kpc-consent-wrap': mkEl('kpc-consent-wrap', { classList: { add() {}, remove() {} } }),
     'kpc-send': mkEl('kpc-send', { disabled: false }),
     'kpc-error': mkEl('kpc-error', { hidden: true })
   };
@@ -697,9 +699,10 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
     }
   };
   const okFb = await fbFn.onRequestPost({ request: new Request('https://dheerajastroguru.pages.dev/api/feedback', { method: 'POST', body: JSON.stringify({ vote: 'up', mode: 'birth', lang: 'hg', model: 'gemini-3.5-flash-lite' }) }), env: { DB: mockDb } });
-  const statFb = await fbFn.onRequestGet({ env: { DB: mockDb } });
+  const statUnauth = await fbFn.onRequestGet({ request: new Request('https://dheerajastroguru.pages.dev/api/feedback'), env: { DB: mockDb, FEEDBACK_ADMIN_TOKEN: 'secret-test-token' } });
+  const statFb = await fbFn.onRequestGet({ request: new Request('https://dheerajastroguru.pages.dev/api/feedback', { headers: { Authorization: 'Bearer secret-test-token' } }), env: { DB: mockDb, FEEDBACK_ADMIN_TOKEN: 'secret-test-token' } });
   const statJson = await statFb.json();
-  check('/api/feedback D1 POST + GET aggregates सही', okFb.status === 201 && statFb.status === 200 && statJson.total === 1 && statJson.up === 1 && statJson.accuracyPct === 100, JSON.stringify(statJson));
+  check('/api/feedback D1 POST + auth-gated GET aggregates सही', okFb.status === 201 && statUnauth.status === 401 && statFb.status === 200 && statJson.total === 1 && statJson.up === 1 && statJson.accuracyPct === 100, JSON.stringify(statJson));
 
   // Multi-System Consensus Engine (Phase 1 + 2: Vedic SAV/Dignity/Doshas, Jaimini, BNN, Lal Kitab, Numerology, Consensus, Remedy Tree)
   const MS = require(path.join(ROOT, 'assets/js/multi-system.js'));

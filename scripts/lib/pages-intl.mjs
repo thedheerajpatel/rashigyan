@@ -5,17 +5,17 @@ export const PAGES_EN = {
     crumb: 'Kundli Calculator',
     eyebrow: 'Free tool · Calculated in your browser',
     h1: 'Create a free kundli – Janam Kundli Calculator',
-    lead: 'Enter your birth date, time and place to instantly get your lagna, moon sign, birth nakshatra, tithi, navagraha positions, mahadasha and a preliminary Mangal Dosha check. No registration, and your data is never sent anywhere.',
+    lead: 'Enter your birth date, time and place to instantly get your lagna, moon sign, birth nakshatra, tithi, navagraha positions, mahadasha and a preliminary Mangal Dosha check. Calculations run in your browser; place searches go to geocoding services.',
     labels: {
       name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
       day: 'Birth day', dayPh: 'e.g. 15', month: 'Birth month',
       year: 'Birth year', yearPh: 'e.g. 1990',
       hour: 'Birth hour (0–23)', minute: 'Birth minute (0–59)',
       city: 'Place of birth', cityPh: 'e.g. Delhi, Mumbai, Jaipur…',
-      cityFallback: 'If your city is not in the list, the calculation uses Varanasi longitude – lagna may differ by a few minutes.',
+      cityFallback: 'Please select a city from the suggestions. There is no Varanasi fallback; coordinates and historical timezone/DST are checked for every birthplace.',
       submit: 'Calculate kundli',
       tzNote: 'As per Indian Standard Time (IST) · Lahiri ayanamsa',
-      privacy: 'Your details are never sent to a server – the entire calculation runs on your phone or computer.'
+      privacy: 'Calculations run in your browser; place searches go to geocoding services. Birth details are sent to our AI server only if you explicitly consent and open AI chat.'
     },
     defaultCity: 'Delhi',
     cities: ['Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Jaipur', 'Lucknow', 'Patna', 'Ahmedabad', 'Pune', 'Bhopal', 'Varanasi', 'Nagpur', 'Surat', 'Kanpur', 'Jodhpur', 'Chandigarh', 'Guwahati', 'Ranchi', 'Raipur', 'Dehradun', 'Jammu', 'Amritsar', 'Srinagar', 'Kochi'],
@@ -139,7 +139,7 @@ export const PAGES_EN = {
     lead: 'See tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat and the day\'s Choghadiya for any date and city in one place. Calculated in your browser as per Indian Standard Time (IST).',
     labels: {
       date: 'Date', city: 'City', cityPh: 'e.g. Delhi, Mumbai, Jaipur…', submit: 'View Panchang',
-      cityFallback: 'If your city is not in the list, the calculation uses Varanasi latitude and longitude – sunrise may differ by a few minutes.',
+      cityFallback: 'Please select a city from the suggestions. There is no Varanasi fallback; latitude, longitude and timezone must verify before calculating.',
       tzNote: 'Sunrise-sunset for your selected city · IST'
     },
     todayTitle: "Today's Panchang", todayNote: 'As at sunrise · Delhi',
@@ -179,7 +179,7 @@ export const PAGES_EN = {
       name: 'Name (optional)', namePh: 'e.g. Rahul', date: 'Date of birth', time: 'Time of birth',
       city: 'Birth place (city)', cityPh: 'e.g. Delhi', submit: 'Check Guna Milan',
       note: 'The more accurate the birth time, the more accurate the moon sign and nakshatra.',
-      privacy: 'Neither person\'s details are sent anywhere – the entire calculation runs in your browser.'
+      privacy: 'Matching runs in your browser; city searches use geocoding services. Both charts are sent to our AI server only if you consent and click the AI Couple Report button.'
     },
     result: {
       kootasTitle: 'Ashtakoot breakdown', mangalTitle: 'Mangal Dosha (preliminary check)',
@@ -270,7 +270,7 @@ export const PAGES_EN = {
     labels: {
       nameLabel: 'Name (in English letters – for Namank, optional)', namePh: 'e.g. DHEERAJ', dateLabel: 'Date of birth', submit: 'Read my numbers',
       note: 'For Namank, write the name in English letters (A=1, B=2 … I=9, then the pattern repeats).',
-      privacy: 'Your date of birth and name are never sent anywhere – the calculation runs in your browser.'
+      privacy: 'Your date of birth and name are calculated locally in your browser and are not stored on our servers.'
     },
     result: {
       mainTitle: 'Your core numbers', luckyTitle: 'Lucky indicators', gridTitle: 'Digit grid of your birth date',
@@ -303,10 +303,10 @@ export const PAGES_EN = {
     labels: {
       name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
       date: 'Date of birth', time: 'Time of birth', city: 'Place of birth', cityPh: 'e.g. Delhi, Mumbai, Jaipur…',
-      cityFallback: 'If your city is not in the list, the calculation uses Varanasi longitude – lagna and cusps may differ by a few minutes.',
+      cityFallback: 'Please select a city from the suggestions. There is no Varanasi fallback; every place uses its verified latitude, longitude and historical timezone/DST.',
       submit: 'Create KP chart',
-      tzNote: 'Indian Standard Time (IST) · KP ayanamsa (Lahiri − 5°48′40″) · Placidus houses',
-      privacy: 'Your birth details are never sent to a server – the whole calculation runs on your phone or computer.',
+      tzNote: 'Local historical timezone/DST · KP ayanamsa (~Lahiri − 0°05′33″ Newcomb / − 0°06′44″ Old) · Placidus houses',
+      privacy: 'Chart math runs in your browser; city search uses geocoding services. Chart data is sent to our AI server only when you consent and submit an AI chat question.',
       horaryNum: 'Horary number (1–249)', horaryHint: 'Hold your question in mind and pick a number from 1 to 249.',
       horarySubmit: 'Show horary segment', horaryAlert: 'Please enter a number between 1 and 249.'
     },
@@ -322,7 +322,7 @@ export const PAGES_EN = {
       planetsNote: 'Houses are fixed by Placidus cusps, not by signs. Rahu and Ketu are mean nodes; a negative speed is shown as retrograde.',
       sigNote: 'A: star lords of occupants · B: occupants · C: star lord of the house lord · D: house lord. Rahu and Ketu act as agents of their sign, star and sub lords.',
       rpNote: 'Sign, star and sub lords of the lagna and Moon, plus the day lord – a planet that appears more often is considered stronger.',
-      resultNote: 'The KP ayanamsa here is Lahiri minus 5°48′40″, which stays very close to the Swiss Ephemeris Krishnamurti value. Planetary positions are approximate – have a full chart checked by a qualified KP astrologer before deciding anything. This tool is for information only, not a prediction or guarantee.'
+      resultNote: 'KP ayanamsa here is roughly 0°05′33″ (KP Newcomb default) to 0°06′44″ (KP Old) below our Lahiri value — NOT 5°48′40″. Planets use astronomy-engine (VSOP87+ELP). Have critical charts reviewed by a qualified astrologer; this tool is informational only, not a prediction or guarantee.'
     },
     horary: {
       eyebrow: 'KP Horary',
@@ -332,7 +332,7 @@ export const PAGES_EN = {
     },
     explainEyebrow: 'Understanding KP', explainH2: 'What KP astrology is and how to read it',
     cards: [
-      ['KP ayanamsa and Placidus houses', 'KP uses an ayanamsa about 5°48′ less than Lahiri and Placidus house cusps. House boundaries can therefore fall away from sign boundaries, and a planet may sit in a house outside its own sign.'],
+      ['KP ayanamsa and Placidus houses', 'KP uses an ayanamsa about 0°05′33″–0°05′49″ (~6 arcminutes, not 5°48′) less than Lahiri, along with Placidus house cusps. House boundaries can therefore fall away from sign boundaries, and a planet may sit in a house outside its own sign.'],
       ['Nakshatra, sub and sub-sub lords', 'Each nakshatra spans 13°20′ and is divided into nine sub parts in Vimshottari proportion. The sub lord shows the direction a matter takes; the sub-sub lord gives a finer clue.'],
       ['Ruling planets (RP)', 'The sign, star and sub lords of the lagna and Moon, together with the day lord, form the ruling planets. A planet that appears more than once is stronger – KP horary uses this to confirm the answer.'],
       ['House significators', 'Which planets carry a house\'s work is read at four levels: star lords of the occupants (A), the occupants themselves (B), the star lord of the house lord (C) and the house lord (D).'],
@@ -340,7 +340,7 @@ export const PAGES_EN = {
     ],
     faqs: [
       ['What is the main difference between KP and traditional Vedic astrology?', 'KP judges through star-sub lords and Placidus houses, while traditional Parashari astrology leans more on sign houses, yogas and dasha. Both are valid within their own tradition; the reading can point in different directions.'],
-      ['How accurate is the KP ayanamsa used here?', 'We subtract 5°48′40″ from the Lahiri ayanamsa, which stays within about 0.005° of the Swiss Ephemeris Krishnamurti value. Planetary positions come from an approximate ephemeris, so a difference of a few arc-minutes is possible.'],
+      ['How accurate is the KP ayanamsa used here?', 'The classic KP difference is about 0°05′49″ (~6 arcminutes). Our default KP-Newcomb mode evaluates to 23°45′37.96″ at J2000.0 (~0°05′33″ below our linear Lahiri approximation), and KP Old is 0°06′44″ below it. We do not claim verified parity with Swiss Ephemeris because Swiss Ephemeris is not run here.'],
       ['Why do the house cusps not match the signs?', 'KP uses Placidus cusps, which do not fall on 30° sign boundaries. House 1 may begin at the end of Gemini instead of Cancer – that is normal in KP, and significators are built from these cusps.'],
       ['Does horary 249 directly give a yes or no?', 'No. The horary number gives the sign, nakshatra and sub lords; the yes/no judgement combines the question house, significators, ruling planets and dasha. This tool only provides the table and basic details.']
     ],
@@ -398,8 +398,13 @@ export const PAGES_EN = {
     desc: 'Dheeraj Astro Guru respects your privacy. Learn what data we collect and how we use it.',
     body: `
 <p>This privacy policy explains how {brand} ({url}) handles your information. By using the site you agree to this policy.</p>
-<h2>1. Kundli calculator and personal information</h2>
-<p>The birth date, time, place and name entered in the kundli calculator <strong>stay in your browser</strong> and are not sent to our servers. We do not store them.</p>
+<h2>1. Calculators, Geocoding & AI Chat Data Flow</h2>
+<p>Kundli, Panchang, Milan, Sade Sati, Numerology and KP <strong>chart calculations run locally in your browser</strong>. Saved family/client profiles and chat preferences stay in your device's localStorage.</p>
+<ul>
+  <li><strong>Birthplace search (/api/places):</strong> City queries you type are sent via Cloudflare to Photon (Komoot), Nominatim (OpenStreetMap), and Open-Meteo solely to resolve latitude, longitude and IANA timezone.</li>
+  <li><strong>AI Chat & Couple Report (/api/kp-chat, /api/milan-ai):</strong> Only after you tick the consent checkbox and send a message, your computed chart data (birth date, time, coordinates/UTC), question, and optional context are sent via Cloudflare to Google Gemini API (or Cloudflare Workers AI fallback) to generate the reply. Do not enter passwords, government IDs, or sensitive medical/legal records.</li>
+  <li><strong>Anonymous feedback & rate limiting:</strong> Optional 👍/👎 votes are stored in Cloudflare D1 without birth data. To prevent abuse, only a SHA-256 hash of the IP address is stored temporarily in rate-limit window counters (raw IP addresses are not stored).</li>
+</ul>
 <h2>2. Cookies and advertising</h2>
 <p>We may use third-party advertising networks (such as Google AdSense) to display ads. Third-party vendors, including Google, may use cookies to show ads based on your interests. You can turn off personalised ads through Google's <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">Ads Settings</a> or opt out at <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a>.</p>
 <h2>3. Analytics</h2>
@@ -476,17 +481,17 @@ export const PAGES_HG = {
     crumb: 'Kundli Calculator',
     eyebrow: 'Free tool · Browser me calculation',
     h1: 'Free kundli banayein – Janam Kundli Calculator',
-    lead: 'Birth date, time aur place bharo aur turant pao: lagna, moon sign, janm nakshatra, tithi, navagraha ki position, mahadasha aur Mangal Dosha ki preliminary jaankari. Koi registration nahi, aapka data kahin bheja nahi jaata.',
+    lead: 'Birth date, time aur place bharo aur turant pao: lagna, moon sign, janm nakshatra, tithi, navagraha ki position, mahadasha aur Mangal Dosha ki preliminary jaankari. Calculation aapke browser me hoti hai; city search geocoding service ko jaati hai.',
     labels: {
       name: 'Naam (optional)', namePh: 'Jaise: Rahul Sharma',
       day: 'Birth din', dayPh: 'Jaise 15', month: 'Birth mahina',
       year: 'Birth saal', yearPh: 'Jaise 1990',
       hour: 'Birth ghanta (0–23)', minute: 'Birth minute (0–59)',
       city: 'Birth place', cityPh: 'Jaise: Delhi, Mumbai, Jaipur…',
-      cityFallback: 'City list me nahi hai to calculation Varanasi longitude se hoga – lagna me kuch minute ka farak ho sakta hai.',
+      cityFallback: 'Kripya suggestions se sahi city chunein. Koi Varanasi fallback nahi hai; har place ke lat/lon aur historical timezone/DST check hote hain.',
       submit: 'Kundli calculate karo',
       tzNote: 'Indian Standard Time (IST) ke hisaab se · Lahiri ayanamsa',
-      privacy: 'Aapki details kisi server par nahi bheji jaati – poori calculation aapke phone/computer me hoti hai.'
+      privacy: 'Calculation browser me hoti hai; city search geocoding service ko jaati hai. AI chat me consent dene par hi chart data AI server ko bheja jata hai.'
     },
     defaultCity: 'Delhi',
     cities: ['Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Jaipur', 'Lucknow', 'Patna', 'Ahmedabad', 'Pune', 'Bhopal', 'Varanasi', 'Nagpur', 'Surat', 'Kanpur', 'Jodhpur', 'Chandigarh', 'Guwahati', 'Ranchi', 'Raipur', 'Dehradun', 'Jammu', 'Amritsar', 'Srinagar', 'Kochi'],
@@ -610,7 +615,7 @@ export const PAGES_HG = {
     lead: 'Kisi bhi date aur city ke liye tithi, nakshatra, yoga, karana, sunrise-sunset, Rahu Kaal, Abhijit Muhurat aur din ka Choghadiya ek jagah dekho. Calculation aapke browser me, Indian Standard Time (IST) ke hisaab se hoti hai.',
     labels: {
       date: 'Date', city: 'City', cityPh: 'jaise: Delhi, Mumbai, Jaipur…', submit: 'Panchang dekhein',
-      cityFallback: 'List me city na ho to calculation Varanasi ke latitude-longitude se hogi – sunrise me kuch minutes ka farak ho sakta hai.',
+      cityFallback: 'Kripya suggestions se sahi city chunein. Koi Varanasi fallback nahi hai; lat/lon aur timezone verify hone par hi calculation hogi.',
       tzNote: 'Sunrise-sunset aapki chuni city ke hisaab se · IST'
     },
     todayTitle: 'Aaj ka Panchang', todayNote: 'Sunrise ke time ke hisaab se · Delhi',
@@ -650,7 +655,7 @@ export const PAGES_HG = {
       name: 'Naam (optional)', namePh: 'jaise: Rahul', date: 'Janm tithi', time: 'Janm samay',
       city: 'Janm sthan (city)', cityPh: 'jaise: Delhi', submit: 'Guna Milan karein',
       note: 'Birth time jitna accurate hoga, moon sign aur nakshatra utne hi sahi aayenge.',
-      privacy: 'Dono ki details kahin send nahi hoti – poori calculation aapke browser me hi hoti hai.'
+      privacy: 'Matching browser me hoti hai; city search geocoding service ko jaati hai. Dono charts sirf consent ke baad AI Couple Report dabane par AI server ko jaate hain.'
     },
     result: {
       kootasTitle: 'Ashtakoot breakdown', mangalTitle: 'Mangal Dosha (initial check)',
@@ -741,7 +746,7 @@ export const PAGES_HG = {
     labels: {
       nameLabel: 'Naam (English letters me – Namank ke liye, optional)', namePh: 'jaise: DHEERAJ', dateLabel: 'Janm tithi', submit: 'Numerology dekhein',
       note: 'Namank ke liye naam English letters me likhein (A=1, B=2 … I=9, phir yahi pattern repeat hota hai).',
-      privacy: 'Aapki birth date aur naam kahin send nahi hote – calculation aapke browser me hi hoti hai.'
+      privacy: 'Aapki birth date aur naam ki calculation aapke browser me hi hoti hai; hum unhe server par store nahi karte.'
     },
     result: {
       mainTitle: 'Aapke core numbers', luckyTitle: 'Lucky indicators', gridTitle: 'Birth date ke digits ka grid',
@@ -774,10 +779,10 @@ export const PAGES_HG = {
     labels: {
       name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
       date: 'Janm tithi', time: 'Janm samay', city: 'Janm sthan', cityPh: 'jaise: Delhi, Mumbai, Jaipur…',
-      cityFallback: 'Agar city list me nahi hai to calculation Varanasi longitude se hogi – lagna aur cusps me kuch minute ka farak ho sakta hai.',
+      cityFallback: 'Kripya suggestions se sahi city chunein. Koi Varanasi fallback nahi hai; verified lat/lon aur historical timezone/DST se calculation hoti hai.',
       submit: 'KP kundli banayein',
-      tzNote: 'Indian Standard Time (IST) · KP ayanamsa (Lahiri − 5°48′40″) · Placidus houses',
-      privacy: 'Aapki birth details kisi server par nahi bheji jaati – poori calculation aapke phone/computer me hoti hai.',
+      tzNote: 'Local historical timezone/DST · KP ayanamsa (~Lahiri − 0°05′33″ Newcomb / − 0°06′44″ Old) · Placidus houses',
+      privacy: 'Chart calculation browser me hoti hai; city search geocoding service ko jaati hai. Chart data sirf consent dekar AI sawal bhejne par AI server ko jaata hai.',
       horaryNum: 'Horary number (1–249)', horaryHint: 'Man me sawal rakh kar 1 se 249 ke beech koi number chuno.',
       horarySubmit: 'Horary segment dekhein', horaryAlert: 'Kripya 1 se 249 ke beech number bharein.'
     },
@@ -793,7 +798,7 @@ export const PAGES_HG = {
       planetsNote: 'Houses Placidus cusps se tay hote hain, rashi se nahi. Rahu-Ketu mean nodes hain; negative speed par retrograde dikhaye jaate hain.',
       sigNote: 'A: occupants ke star lords · B: occupants · C: house lord ke star lord · D: house lord. Rahu-Ketu apne sign, star aur sub lord ke agent ki tarah kaam karte hain.',
       rpNote: 'Lagna aur Moon ke sign-star-sub lords, plus day lord – jo grah jitni baar aaye, wo utna strong maana jata hai.',
-      resultNote: 'Yahan KP ayanamsa Lahiri minus 5°48′40″ se nikala jata hai, jo Swiss Ephemeris Krishnamurti value ke bahut kareeb hai. Grah positions approximate hain – koi bhi decision se pehle poori kundli qualified KP astrologer se check karayein. Ye tool sirf jaankari ke liye hai, prediction ya guarantee nahi.'
+      resultNote: 'Yahan KP ayanamsa Lahiri se lagbhag 0°05′33″ (KP Newcomb default) ya 0°06′44″ (KP Old) kam hai — 5°48′40″ nahi. Grah astronomy-engine (VSOP87+ELP) se aate hain; bade decision se pehle qualified astrologer se check karayein. Ye tool sirf jaankari ke liye hai, prediction ya guarantee nahi.'
     },
     horary: {
       eyebrow: 'KP Horary',
@@ -803,7 +808,7 @@ export const PAGES_HG = {
     },
     explainEyebrow: 'KP samjho', explainH2: 'KP Jyotish kya hai aur kaise padhein',
     cards: [
-      ['KP ayanamsa aur Placidus houses', 'KP me Lahiri se lagbhag 5°48′ kam ayanamsa aur Placidus house cusps use hote hain. Isliye house boundaries sign boundaries se alag ho sakti hain, aur grah apni rashi ke bahar bhi house me baith sakta hai.'],
+      ['KP ayanamsa aur Placidus houses', 'KP me Lahiri se lagbhag 0°05′33″–0°05′49″ (~6 arc-minutes, 5°48′ nahi) kam ayanamsa aur Placidus house cusps use hote hain. Isliye house boundaries sign boundaries se alag ho sakti hain, aur grah apni rashi ke bahar bhi house me baith sakta hai.'],
       ['Nakshatra, sub aur sub-sub lords', 'Har nakshatra 13°20′ ka hota hai aur Vimshottari proportion me nau sub parts me bantta hai. Sub lord batata hai ki matter kis direction me jayega; sub-sub lord usse bhi finer clue deta hai.'],
       ['Ruling planets (RP)', 'Lagna aur Moon ke sign, star aur sub lords, plus day lord milkar ruling planets banate hain. Jo grah ek se zyada baar aaye wo stronger maana jata hai – KP horary me isi se answer confirm kiya jata hai.'],
       ['House significators', 'Kisi house ka kaam kaun se grahon se juda hai, ye chaar levels par dekha jata hai: occupants ke star lords (A), occupants (B), house lord ke star lord (C) aur house lord (D).'],
@@ -811,7 +816,7 @@ export const PAGES_HG = {
     ],
     faqs: [
       ['KP aur traditional Vedic astrology me main farak kya hai?', 'KP star-sub lords aur Placidus houses se judge karta hai, jabki traditional Parashari astrology sign houses, yogas aur dasha par zyada zor deta hai. Dono apni-apni tradition me valid hain; reading ki direction alag ho sakti hai.'],
-      ['Yahan ka KP ayanamsa kitna accurate hai?', 'Hum Lahiri ayanamsa se 5°48′40″ ghataate hain, jo Swiss Ephemeris Krishnamurti value se lagbhag 0.005° ke andar rehta hai. Grah positions approximate ephemeris se aate hain, isliye kuch arc-minutes ka farak possible hai.'],
+      ['Yahan ka KP ayanamsa kitna accurate hai?', 'Classic KP difference lagbhag 0°05′49″ (~6 arc-minutes) hai. Default KP-Newcomb J2000.0 par 23°45′37.96″ (linear Lahiri se ~0°05′33″ kam) aur KP Old ~0°06′44″ kam hai. Swiss Ephemeris yahan direct run nahi hota, isliye hum uske exact barabar hone ka claim nahi karte.'],
       ['House cusps rashi se match kyun nahi karte?', 'KP Placidus cusps use karta hai, jo 30° sign boundaries par nahi hote. House 1 Cancer ke bajaye Gemini ke end se shuru ho sakta hai – KP me ye normal hai aur significators inhi cusps se bante hain.'],
       ['Kya horary 249 se seedha haan ya nahi pata chalta hai?', 'Nahi. Horary number se sign, nakshatra aur sub lords milte hain; haan/nahi ka judgement question house, significators, ruling planets aur dasha milkar karta hai. Ye tool sirf table aur basic details deta hai.']
     ],
@@ -869,8 +874,13 @@ export const PAGES_HG = {
     desc: 'Dheeraj Astro Guru aapki privacy ki respect karta hai. Jaanein hum kaunsa data lete hain aur kaise use karte hain.',
     body: `
 <p>Ye privacy policy batati hai ki {brand} ({url}) aapki information ko kaise handle karta hai. Site use karke aap is policy se agree karte hain.</p>
-<h2>1. Kundli calculator aur personal information</h2>
-<p>Kundli calculator me bhari gayi birth date, time, place aur naam <strong>aapke browser me hi rehte hain</strong> aur hamare server par nahi bheje jaate. Hum unhe store nahi karte.</p>
+<h2>1. Calculators, Geocoding aur AI Chat Data Flow</h2>
+<p>Kundli, Panchang, Milan, Sade Sati, Numerology aur KP <strong>chart calculation aapke browser me</strong> hoti hai. Saved profiles aur preferences aapke device ke localStorage me rehte hain.</p>
+<ul>
+  <li><strong>Birthplace search (/api/places):</strong> City search queries Cloudflare ke through Photon (Komoot), Nominatim (OpenStreetMap) aur Open-Meteo ko lat/lon aur IANA timezone ke liye jaati hain.</li>
+  <li><strong>AI Chat & Couple Report (/api/kp-chat, /api/milan-ai):</strong> Jab aap consent checkbox tick karke sawal bhejte hain, tab aapka calculated chart data (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini API (ya Workers AI fallback) ko reply banane ke liye bheja jata hai. Passwords, IDs ya sensitive medical/legal records na likhein.</li>
+  <li><strong>Anonymous feedback & rate limiting:</strong> Optional 👍/👎 votes bina birth data ke Cloudflare D1 me save hote hain. Abuse rokne ke liye sirf IP address ka SHA-256 hash temporary rate-limit counter me rakha jata hai (raw IP save nahi hota).</li>
+</ul>
 <h2>2. Cookies aur advertising</h2>
 <p>Hum ads dikhane ke liye third-party advertising networks (jaise Google AdSense) use kar sakte hain. Google samet third-party vendors aapki interest ke hisaab se ads dikhane ke liye cookies use kar sakte hain. Aap Google ki <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">Ads Settings</a> se personalised ads band kar sakte hain ya <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a> par opt-out kar sakte hain.</p>
 <h2>3. Analytics</h2>

@@ -103,7 +103,7 @@ for (const timeUnknown of [false, true]) {
   let captured;
   const chart = { cusps: [], planets: [], timeUnknown, meta: { ephemeris: Astro.ephemerisEngine() }, dataQuality: { timezone: 'Asia/Kolkata', timeAccuracy: timeUnknown ? 'unknown; noon reference only' : 'user supplied' } };
   const response = await onRequestPost({
-    request: new Request('https://example.test/api/kp-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'en', question: 'Verify my past and guarantee marriage timing', chart }) }),
+    request: new Request('https://example.test/api/kp-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aiConsent: true, lang: 'en', question: 'Verify my past and guarantee marriage timing', chart }) }),
     env: { AI: { async run(model, options) { captured = options.messages; return { response: 'Traditional interpretation only.' }; } } }
   });
   assert.equal(response.status, 200);

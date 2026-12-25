@@ -38,7 +38,7 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian')_t='daylight';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='hg'){var _dm={"en":"/privacy-policy/","hg":"/hinglish/privacy-policy/"};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=3eae5260">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=8639723f">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev/hinglish/","inLanguage":"hi-Latn"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dheerajastroguru.pages.dev/hinglish/"},{"@type":"ListItem","position":2,"name":"Privacy Policy","item":"https://dheerajastroguru.pages.dev/hinglish/privacy-policy/"}]}</script>
@@ -120,8 +120,13 @@
 <section class="section--tight">
   <div class="wrap prose">
 <p>Ye privacy policy batati hai ki Dheeraj Astro Guru (https://dheerajastroguru.pages.dev) aapki information ko kaise handle karta hai. Site use karke aap is policy se agree karte hain.</p>
-<h2>1. Kundli calculator aur personal information</h2>
-<p>Kundli calculator me bhari gayi birth date, time, place aur naam <strong>aapke browser me hi rehte hain</strong> aur hamare server par nahi bheje jaate. Hum unhe store nahi karte.</p>
+<h2>1. Calculators, Geocoding aur AI Chat Data Flow</h2>
+<p>Kundli, Panchang, Milan, Sade Sati, Numerology aur KP <strong>chart calculation aapke browser me</strong> hoti hai. Saved profiles aur preferences aapke device ke localStorage me rehte hain.</p>
+<ul>
+  <li><strong>Birthplace search (/api/places):</strong> City search queries Cloudflare ke through Photon (Komoot), Nominatim (OpenStreetMap) aur Open-Meteo ko lat/lon aur IANA timezone ke liye jaati hain.</li>
+  <li><strong>AI Chat & Couple Report (/api/kp-chat, /api/milan-ai):</strong> Jab aap consent checkbox tick karke sawal bhejte hain, tab aapka calculated chart data (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini API (ya Workers AI fallback) ko reply banane ke liye bheja jata hai. Passwords, IDs ya sensitive medical/legal records na likhein.</li>
+  <li><strong>Anonymous feedback & rate limiting:</strong> Optional 👍/👎 votes bina birth data ke Cloudflare D1 me save hote hain. Abuse rokne ke liye sirf IP address ka SHA-256 hash temporary rate-limit counter me rakha jata hai (raw IP save nahi hota).</li>
+</ul>
 <h2>2. Cookies aur advertising</h2>
 <p>Hum ads dikhane ke liye third-party advertising networks (jaise Google AdSense) use kar sakte hain. Google samet third-party vendors aapki interest ke hisaab se ads dikhane ke liye cookies use kar sakte hain. Aap Google ki <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">Ads Settings</a> se personalised ads band kar sakte hain ya <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a> par opt-out kar sakte hain.</p>
 <h2>3. Analytics</h2>
@@ -166,7 +171,7 @@
       <h3 style="margin:0">Switch Profile (Family / Client)</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">1-tap switch between Self, Partner, Child or saved charts — 100% private on this device.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="/hinglish/kp/">+ Add Birth Chart</a>

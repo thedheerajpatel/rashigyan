@@ -97,10 +97,33 @@
   var errEl = document.getElementById('kpc-error');
   var voiceState = { rec: null, listening: false, activeSpeakBtn: null };
 
-  var keyDetails = document.getElementById('kpc-key-details');
-  var keyInput = document.getElementById('kpc-api-key');
-  var keySaveBtn = document.getElementById('kpc-key-save');
-  var keyStatusEl = document.getElementById('kpc-key-status');
+  var consentEl = document.getElementById('kpc-consent');
+  var consentWrap = document.getElementById('kpc-consent-wrap');
+  var CONSENT_KEY = 'dag_ai_consent_v1';
+  function hasAiConsent() {
+    if (consentEl && consentEl.checked) return true;
+    try { return !!(window.localStorage && window.localStorage.getItem(CONSENT_KEY) === '1'); } catch (e) { return false; }
+  }
+  if (consentEl) {
+    try {
+      if (window.localStorage && window.localStorage.getItem(CONSENT_KEY) === '1') {
+        consentEl.checked = true;
+      }
+    } catch (e) {}
+    if (consentEl.addEventListener) {
+      consentEl.addEventListener('change', function () {
+        try {
+          if (consentEl.checked) {
+            window.localStorage && window.localStorage.setItem(CONSENT_KEY, '1');
+            if (consentWrap && consentWrap.classList) consentWrap.classList.remove('is-needed');
+            setError('');
+          } else {
+            window.localStorage && window.localStorage.removeItem(CONSENT_KEY);
+          }
+        } catch (e) {}
+      });
+    }
+  }
 
   var state = {
     mode: 'birth',
@@ -1151,10 +1174,6 @@
     return wrap;
   }
 
-  function getSavedKey() {
-    try { return (window.sessionStorage && window.sessionStorage.getItem('rg_kp_gemini_key')) || ''; } catch (e) { return ''; }
-  }
-
   function apiEndpoint() {
     return (window.KP_CHAT_API) || (chatForm && chatForm.getAttribute('data-api')) || '/api/kp-chat';
   }
@@ -1179,6 +1198,18 @@
       scrollToMessageTop(gEl);
       return;
     }
+    if (!hasAiConsent()) {
+      var cMsg = lang === 'hi'
+        ? 'कृपया आगे बढ़ने से पहले नीचे AI डेटा सहमति बॉक्स पर टिक करें।'
+        : (lang === 'hg'
+          ? 'Kripya chat bhejne se pehle neeche AI Consent checkbox tick karein.'
+          : 'Please tick the AI consent box below before sending your chart to the AI server.');
+      setError(cMsg);
+      if (consentWrap && consentWrap.classList) consentWrap.classList.add('is-needed');
+      if (consentEl && consentEl.focus) consentEl.focus();
+      return;
+    }
+
     state.busy = true;
     var requestId = ++state.requestId;
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1198,8 +1229,6 @@
 
     try {
       var headers = { 'Content-Type': 'application/json' };
-      var savedKey = getSavedKey();
-      if (savedKey) headers['X-User-Gemini-Key'] = savedKey;
 
       var savedCtx = null;
       try {
@@ -1215,6 +1244,7 @@
         headers: headers,
         body: JSON.stringify({
           question: q,
+          aiConsent: true,
           lang: getReplyLang(),
           detailMode: detailMode,
           clientContext: savedCtx || undefined,
@@ -1228,7 +1258,6 @@
 
       var ct = res.headers.get('content-type') || '';
       if (res.status === 404 || ct.indexOf('application/json') === -1) {
-        if (keyDetails) keyDetails.open = true;
         throw new Error(L.errStaticApi);
       }
 
@@ -1236,7 +1265,6 @@
       if (requestId !== state.requestId) return;
       if (!res.ok || !data.ok) {
         if (data && data.code === 'MISSING_API_KEY') {
-          if (keyDetails) keyDetails.open = true;
           throw new Error(L.errMissingKey);
         }
         throw new Error((data && data.error) || ('HTTP ' + res.status));
@@ -1463,20 +1491,6 @@
   }
   if (exportBtn) exportBtn.addEventListener('click', exportChart);
   if (reportBtn) reportBtn.addEventListener('click', openReport);
-
-  if (keySaveBtn && keyInput) {
-    var existing = getSavedKey();
-    if (existing) keyInput.value = existing;
-    keySaveBtn.addEventListener('click', function () {
-      try {
-        var val = keyInput.value.trim();
-        if (val) window.sessionStorage.setItem('rg_kp_gemini_key', val);
-        else window.sessionStorage.removeItem('rg_kp_gemini_key');
-        if (keyStatusEl) keyStatusEl.textContent = L.keySaved;
-        setError('');
-      } catch (e) {}
-    });
-  }
 
   function loadSavedBirth(item) {
     if (!item) return;
