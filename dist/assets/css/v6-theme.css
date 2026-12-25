@@ -416,3 +416,32 @@ html[data-theme="daylight"] .site-footer .brand__text small { color: #fcd34d !im
   .lang-switch__btn { padding: 4px 6px !important; font-size: .6rem !important; }
   .nav-toggle { padding: 4px !important; }
 }
+
+/* Phase 5: Visual Vimshottari Timeline, D9/D10 Focus Bar, Family Bar & Feedback Reason Chips */
+.dtl-wrap { margin: 16px 0 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+.dtl-head, .dtl-sub-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.dtl-head h3 { margin: 0; font-size: .95rem; }
+.dtl-bar { position: relative; display: flex; gap: 2px; min-height: 46px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--card); }
+.dtl-bar--sub { min-height: 38px; margin-top: 6px; }
+.dtl-seg { flex: 1 1 0; min-width: 28px; border: 0; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--seg-col, #475569); color: #fff; font-size: .68rem; line-height: 1.1; cursor: pointer; opacity: .82; transition: opacity .15s, transform .15s; }
+.dtl-seg:hover, .dtl-seg.is-selected { opacity: 1; box-shadow: inset 0 0 0 2px #fff; }
+.dtl-seg.is-now { opacity: 1; outline: 2px solid #fbbf24; outline-offset: -2px; }
+.dtl-seg strong { font-size: .7rem; }
+.dtl-seg small { font-size: .6rem; opacity: .9; }
+.dtl-seg--sub { cursor: default; }
+.dtl-needle { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px #0f172a; pointer-events: none; z-index: 2; }
+.dtl-sub { margin-top: 10px; }
+.varga-focus-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.varga-focus-btn { border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 600; cursor: pointer; min-height: 36px; }
+.varga-focus-btn.is-active { background: var(--saffron-grad); color: #fff; border-color: transparent; }
+.dag-fam-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; padding: 8px 10px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--line); }
+.dag-fam-lbl { font-size: .76rem; font-weight: 700; color: var(--ink-2); margin-right: 2px; }
+.dag-fam-chip { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: .75rem; font-weight: 600; cursor: pointer; min-height: 30px; }
+.dag-fam-chip:hover { border-color: var(--saffron-2); }
+.fam-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fam-row-actions a { font-size: .74rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line-strong); text-decoration: none; color: var(--ink); }
+.fam-del-btn { border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 1rem; line-height: 1; }
+.kpc-fb-reasons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; width: 100%; }
+.kpc-fb-reason-btn { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: .72rem; font-weight: 600; cursor: pointer; min-height: 30px; }
+.kpc-fb-reason-btn:hover { border-color: var(--saffron-2); background: var(--paper-2); }
+@media (max-width: 520px) { .dtl-bar { overflow-x: auto; } .dtl-seg { min-width: 38px; flex-shrink: 0; } }

@@ -257,22 +257,51 @@
   function refreshActivePill() {
     if (!activePill) return;
     var list = getVaultList();
+    var shared = window.SharedBirth && window.SharedBirth.load ? window.SharedBirth.load() : null;
     var span = activePill.querySelector('span');
-    if (list.length && span) {
-      var c = list[0];
-      span.innerHTML = (bodyLang === 'hg' ? 'Active: ' : 'Active: ') + '<b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
+    var c = list.length ? list[0] : (shared && shared.date ? { name: shared.name || 'Saved', dob: shared.date } : null);
+    if (c && span) {
+      span.innerHTML = 'Active: <b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
     }
   }
   refreshActivePill();
   function openFam() {
     if (!famModal || !famList) return;
     var list = getVaultList();
-    famList.innerHTML = list.length ? list.slice(0, 15).map(function (c) {
+    famList.innerHTML = list.length ? list.slice(0, 15).map(function (c, idx) {
       var qp = new URLSearchParams({ dob: c.dob || '', bt: c.bt || '', city: c.city || 'Delhi', name: c.name || '' });
       if (c.lat != null && c.lon != null) { qp.set('lat', c.lat); qp.set('lon', c.lon); }
       if (c.tz) qp.set('tz', c.tz);
-      return '<a class="fam-row" href="' + hqPrefix + '/kp/?' + qp.toString() + '"><div><strong>' + String(c.name || 'Chart').replace(/</g, '&lt;') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '') + '</strong><small>' + String(c.dob || '') + ' · ' + String(c.bt || '') + ' · ' + String(c.city || '').split(',')[0].replace(/</g, '&lt;') + '</small></div><span>Open →</span></a>';
-    }).join('') : '<p class="muted" style="margin:0;font-size:.82rem">No saved charts yet. Add your birth chart below.</p>';
+      if (c.noTime) qp.set('noTime', '1');
+      var qStr = qp.toString();
+      return '<div class="fam-row" data-fam-idx="' + idx + '">' +
+        '<div><strong>' + String(c.name || 'Chart').replace(/</g, '&lt;') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '') + '</strong><small>' + String(c.dob || '') + ' · ' + (c.noTime ? 'No time' : String(c.bt || '')) + ' · ' + String(c.city || '').split(',')[0].replace(/</g, '&lt;') + '</small></div>' +
+        '<div class="fam-row-actions"><a href="' + hqPrefix + '/kp/?' + qStr + '" data-fam-pick="' + idx + '">Report</a><a href="' + hqPrefix + '/kp-chat/?mode=birth&amp;' + qStr + '" data-fam-pick="' + idx + '">AI Chat</a><button type="button" class="fam-del-btn" data-fam-del="' + String(c.id || '').replace(/"/g, '') + '" aria-label="Remove saved profile">×</button></div>' +
+        '</div>';
+    }).join('') : '<p class="muted" style="margin:0;font-size:.82rem">No saved charts yet. Enter details on Kundli, KP Report or AI Chat to save profiles.</p>';
+    var picks = famList.querySelectorAll('[data-fam-pick]');
+    for (var pi = 0; pi < picks.length; pi++) {
+      picks[pi].addEventListener('click', function () {
+        var c = list[parseInt(this.getAttribute('data-fam-pick'), 10)];
+        if (c && window.SharedBirth && window.SharedBirth.save) {
+          window.SharedBirth.save({ name: c.name || '', date: c.dob || '', time: c.bt || '', noTime: !!c.noTime, city: c.city || '', lat: c.lat, lon: c.lon, tz: c.tz || '' });
+        }
+      });
+    }
+    var dels = famList.querySelectorAll('[data-fam-del]');
+    for (var di = 0; di < dels.length; di++) {
+      dels[di].addEventListener('click', function () {
+        var id = this.getAttribute('data-fam-del');
+        if (!id) return;
+        try {
+          var next = getVaultList().filter(function (x) { return x.id !== id; });
+          localStorage.setItem('dag_saved_charts_v1', JSON.stringify(next));
+          refreshActivePill();
+          if (window.SharedBirth && window.SharedBirth.renderFamilyBar) window.SharedBirth.renderFamilyBar(document);
+          openFam();
+        } catch (e) {}
+      });
+    }
     if (typeof famModal.showModal === 'function') { if (!famModal.open) famModal.showModal(); } else famModal.setAttribute('open', '');
   }
   var famOpens = document.querySelectorAll ? document.querySelectorAll('[data-fam-open]') : [];

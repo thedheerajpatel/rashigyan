@@ -5,7 +5,91 @@
   'use strict';
 
   var STORAGE_KEY = 'dag_active_birth_v1';
+  var VAULT_KEY = 'dag_saved_charts_v1';
   var PREFIX_MAP = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' };
+
+  function listFamilyProfiles() {
+    try {
+      var raw = root.localStorage && root.localStorage.getItem(VAULT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function applyProfileToDoc(doc, prof) {
+    if (!doc || !prof) return;
+    var p = save({
+      name: prof.name || '', date: prof.dob || prof.date || '',
+      time: prof.bt || prof.time || '', noTime: !!prof.noTime,
+      city: prof.city || '', lat: prof.lat, lon: prof.lon, tz: prof.tz || ''
+    });
+    if (!p) return;
+    var mapVal = function (id, val) { var el = doc.getElementById(id); if (el && val !== undefined) el.value = val; };
+    mapVal('k-name', p.name);
+    if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+      var dp = p.date.split('-');
+      var kf = doc.getElementById('kundli-form');
+      if (kf) {
+        if (kf.year) kf.year.value = String(+dp[0]);
+        if (kf.month) kf.month.value = String(+dp[1]);
+        if (kf.day) kf.day.value = String(+dp[2]);
+        if (p.time && /^\d{2}:\d{2}/.test(p.time)) {
+          var tp = p.time.split(':');
+          if (kf.hour) kf.hour.value = String(+tp[0]);
+          if (kf.minute) kf.minute.value = String(+tp[1]);
+        }
+        if (kf.city && p.city) setCityMeta(kf.city, p);
+      }
+    }
+    ['kp-', 'kpc-', 'hq-'].forEach(function (pre) {
+      mapVal(pre + 'name', p.name);
+      mapVal(pre + 'date', p.date);
+      mapVal(pre + 'time', p.time);
+      var nt = doc.getElementById(pre + 'no-time');
+      var ti = doc.getElementById(pre + 'time');
+      if (nt) { nt.checked = !!p.noTime; if (ti) ti.disabled = !!p.noTime; }
+      setCityMeta(doc.getElementById(pre + 'city'), p);
+    });
+    mapVal('ml-b-name', p.name);
+    mapVal('ml-b-date', p.date);
+    if (p.time) mapVal('ml-b-time', p.time.slice(0, 5));
+    setCityMeta(doc.getElementById('ml-b-city'), p);
+    mapVal('nm-date', p.date);
+    mapVal('nm-name', p.name);
+    setCityMeta(doc.getElementById('pc-city'), p);
+  }
+
+  function renderFamilyBar(doc) {
+    if (!doc || !doc.createElement || !doc.getElementById) return;
+    var anchorForm = doc.getElementById('kundli-form') || doc.getElementById('kp-form') || doc.getElementById('kpc-birth-form') || doc.getElementById('milan-form');
+    if (!anchorForm || !anchorForm.parentNode || !anchorForm.parentNode.insertBefore) return;
+    var list = listFamilyProfiles();
+    var existing = doc.getElementById('dag-shared-fam-bar');
+    if (existing) existing.remove();
+    if (!list.length) return;
+    var bar = doc.createElement('div');
+    bar.id = 'dag-shared-fam-bar';
+    bar.className = 'dag-fam-bar';
+    bar.setAttribute('aria-label', 'Saved family profiles');
+    var bodyLang = (doc.body && doc.body.getAttribute && doc.body.getAttribute('data-lang')) || 'en';
+    var lblText = { en: 'Family:', hg: 'Saved:', hi: 'परिवार:', or: 'ପରିବାର:' }[bodyLang] || 'Family:';
+    var lbl = doc.createElement('span');
+    lbl.className = 'dag-fam-lbl';
+    lbl.textContent = lblText;
+    bar.appendChild(lbl);
+    list.slice(0, 6).forEach(function (prof) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dag-fam-chip';
+      btn.setAttribute('data-fam-apply', prof.id || '');
+      btn.textContent = (prof.pinned ? '★ ' : '') + String(prof.name || prof.dob || 'Chart').slice(0, 18);
+      if (btn.addEventListener) {
+        btn.addEventListener('click', function () { applyProfileToDoc(doc, prof); });
+      }
+      bar.appendChild(btn);
+    });
+    anchorForm.parentNode.insertBefore(bar, anchorForm);
+  }
 
   function langPrefix(lang) {
     return PREFIX_MAP[lang] || '';
@@ -197,14 +281,21 @@
     if (pcCity && p && p.city && !hasParam(['city'])) {
       setCityMeta(pcCity, p);
     }
+
+    // 7. Unified Saved Family Profiles bar above primary tool forms
+    renderFamilyBar(doc);
   }
 
   var api = {
     STORAGE_KEY: STORAGE_KEY,
+    VAULT_KEY: VAULT_KEY,
     langPrefix: langPrefix,
     load: load,
     save: save,
     clear: clear,
+    listFamilyProfiles: listFamilyProfiles,
+    applyProfileToDoc: applyProfileToDoc,
+    renderFamilyBar: renderFamilyBar,
     bindFormSync: bindFormSync
   };
   root.SharedBirth = api;

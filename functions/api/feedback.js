@@ -25,6 +25,8 @@ export async function onRequestOptions(context) {
   });
 }
 
+const ALLOWED_REASONS = ['', 'inaccurate_timing', 'wrong_chart_data', 'too_technical', 'wrong_language', 'unhelpful_remedy', 'other'];
+
 export async function onRequestPost({ request, env }) {
   const rl = await checkRateLimit(request, env, 'feedback-hour', 30, 3600);
   if (!rl.allowed) return rateLimitResponse(request, rl, 'GET, POST, OPTIONS', 'Content-Type, Authorization');
@@ -38,16 +40,29 @@ export async function onRequestPost({ request, env }) {
   const lang = ['hi', 'en', 'hg', 'or', 'mr', 'gu', 'bn'].includes(body.lang) ? body.lang : 'en';
   const model = cleanShort(body.model, 'unknown', 40);
   const topic = cleanShort(body.topic, 'general', 32);
+  const rawReason = vote === 'down' ? cleanShort(body.reason, '', 32) : '';
+  const reason = ALLOWED_REASONS.includes(rawReason) ? rawReason : (rawReason ? 'other' : '');
 
   if (!env || !env.DB) {
     return json({ ok: true, stored: 'none', note: 'D1 binding DB not configured' }, 200, request);
   }
   try {
     await env.DB.prepare(
-      'INSERT INTO feedback (vote, mode, lang, model, topic) VALUES (?, ?, ?, ?, ?)'
-    ).bind(vote, mode, lang, model, topic).run();
+      'INSERT INTO feedback (vote, mode, lang, model, topic, reason) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(vote, mode, lang, model, topic, reason).run();
     return json({ ok: true, stored: 'd1' }, 201, request);
-  } catch {
+  } catch (err) {
+    // Graceful compatibility if migration 0004_feedback_reason.sql has not been applied yet on remote D1
+    if (/no such column|has no column/i.test(String(err && err.message || err))) {
+      try {
+        await env.DB.prepare(
+          'INSERT INTO feedback (vote, mode, lang, model, topic) VALUES (?, ?, ?, ?, ?)'
+        ).bind(vote, mode, lang, model, topic).run();
+        return json({ ok: true, stored: 'd1' }, 201, request);
+      } catch {
+        return json({ ok: false, error: 'Failed to store feedback' }, 500, request);
+      }
+    }
     return json({ ok: false, error: 'Failed to store feedback' }, 500, request);
   }
 }
@@ -75,6 +90,13 @@ export async function onRequestGet({ request, env }) {
     const byLang = await env.DB.prepare(
       "SELECT lang, COUNT(*) AS total, SUM(CASE WHEN vote = 'up' THEN 1 ELSE 0 END) AS up FROM feedback GROUP BY lang ORDER BY total DESC"
     ).all();
+    let byReason = [];
+    try {
+      const rRows = await env.DB.prepare(
+        "SELECT reason, COUNT(*) AS total FROM feedback WHERE vote = 'down' AND reason != '' GROUP BY reason ORDER BY total DESC LIMIT 10"
+      ).all();
+      byReason = (rRows && rRows.results) || [];
+    } catch {}
     const total = Number((totals && totals.total) || 0);
     const up = Number((totals && totals.up) || 0);
     const down = Number((totals && totals.down) || 0);
@@ -86,7 +108,8 @@ export async function onRequestGet({ request, env }) {
       down,
       accuracyPct,
       byModel: (byModel && byModel.results) || [],
-      byLang: (byLang && byLang.results) || []
+      byLang: (byLang && byLang.results) || [],
+      byReason
     }, 200, request);
   } catch {
     return json({ ok: false, error: 'Failed to load analytics' }, 500, request);

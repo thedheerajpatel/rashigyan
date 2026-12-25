@@ -1086,8 +1086,18 @@
         if (/ratna|gem|stone|upay|remedy|pukhraj|moonga|neelam/.test(s)) return 'remedy';
         return 'general';
       }
-      function saveFb(vote) {
+      var REASON_OPTIONS = {
+        en: [['inaccurate_timing', 'Timing off'], ['wrong_chart_data', 'Chart mismatch'], ['too_technical', 'Too technical'], ['wrong_language', 'Language issue'], ['unhelpful_remedy', 'Remedy unhelpful'], ['', 'Skip']],
+        hg: [['inaccurate_timing', 'Timing galat'], ['wrong_chart_data', 'Chart mismatch'], ['too_technical', 'Bahut technical'], ['wrong_language', 'Bhasha issue'], ['unhelpful_remedy', 'Upay useful nahi'], ['', 'Skip']],
+        hi: [['inaccurate_timing', 'समय सटीक नहीं'], ['wrong_chart_data', 'चार्ट मेल नहीं'], ['too_technical', 'बहुत तकनीकी'], ['wrong_language', 'भाषा समस्या'], ['unhelpful_remedy', 'उपाय उपयोगी नहीं'], ['', 'छोड़ें']],
+        or: [['inaccurate_timing', 'ସମୟ ସଠିକ୍ ନୁହେଁ'], ['wrong_chart_data', 'ଚାର୍ଟ ମେଳ ନୁହେଁ'], ['too_technical', 'ଅଧିକ କଠିନ'], ['wrong_language', 'ଭାଷା ସମସ୍ୟା'], ['unhelpful_remedy', 'ଉପାୟ ଉପଯୋଗୀ ନୁହେଁ'], ['', 'ଛାଡ଼ନ୍ତୁ']],
+        mr: [['inaccurate_timing', 'वेळ अचूक नाही'], ['wrong_chart_data', 'कुंडली जुळत नाही'], ['too_technical', 'अधिक तांत्रिक'], ['wrong_language', 'भाषा समस्या'], ['unhelpful_remedy', 'उपाय उपयुक्त नाही'], ['', 'वगळा']],
+        gu: [['inaccurate_timing', 'સમય સચોટ નથી'], ['wrong_chart_data', 'કુંડળી મેળ નથી'], ['too_technical', 'ઘણું ટેકનિકલ'], ['wrong_language', 'ભાષા સમસ્યા'], ['unhelpful_remedy', 'ઉપાય ઉપયોગી નથી'], ['', 'છોડો']],
+        bn: [['inaccurate_timing', 'সময় সঠিক নয়'], ['wrong_chart_data', 'কুণ্ডলী মিলছে না'], ['too_technical', 'খুবই জটিল'], ['wrong_language', 'ভাষার সমস্যা'], ['unhelpful_remedy', 'প্রতিকার কার্যকর নয়'], ['', 'বাদ দিন']]
+      };
+      function saveFb(vote, reason) {
         var payload = { vote: vote, mode: state.mode, lang: getReplyLang(), model: modelName || state.lastModel || 'unknown', topic: detectClientTopic(state.lastQuestion) };
+        if (vote === 'down' && reason) payload.reason = reason;
         try {
           var key = 'dag_kp_feedback_v1';
           var arr = JSON.parse((window.localStorage && window.localStorage.getItem(key)) || '[]');
@@ -1106,8 +1116,27 @@
         } catch (e) {}
         fb.textContent = L.feedback || (lang === 'hi' ? '✓ फ़ीडबैक सहेजा गया' : '✓ Feedback saved');
       }
-      if (up.addEventListener) up.addEventListener('click', function () { saveFb('up'); });
-      if (dn.addEventListener) dn.addEventListener('click', function () { saveFb('down'); });
+      function openDownReasons() {
+        var existing = fb.querySelector ? fb.querySelector('.kpc-fb-reasons') : null;
+        if (existing) return;
+        var box = document.createElement('div');
+        box.className = 'kpc-fb-reasons';
+        box.setAttribute('role', 'group');
+        var rLang = getReplyLang();
+        var list = REASON_OPTIONS[rLang] || REASON_OPTIONS[lang] || REASON_OPTIONS.en;
+        list.forEach(function (pair) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kpc-fb-reason-btn';
+          btn.setAttribute('data-fb-reason', pair[0]);
+          btn.textContent = pair[1];
+          if (btn.addEventListener) btn.addEventListener('click', function () { saveFb('down', pair[0]); });
+          box.appendChild(btn);
+        });
+        fb.appendChild(box);
+      }
+      if (up.addEventListener) up.addEventListener('click', function () { saveFb('up', ''); });
+      if (dn.addEventListener) dn.addEventListener('click', openDownReasons);
       var waBtn = document.createElement('button');
       waBtn.type = 'button';
       waBtn.className = 'kpc-fb-btn at-act';

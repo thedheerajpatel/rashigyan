@@ -203,10 +203,39 @@
       html += '<p class="form-note" style="margin:10px 0 0"><strong>Active Sookshma / Prana (IST):</strong> ' + lordName(dba.currentSookshma.lord) + ' (' + dba.currentSookshma.start + ' → ' + dba.currentSookshma.end + ') · <strong>Prana:</strong> ' + lordName(dba.currentPrana.lord) + ' (' + dba.currentPrana.start + ' → ' + dba.currentPrana.end + ')</p>';
     }
 
+    // Interactive Visual Vimshottari Timeline Bar (click any Mahadasha to inspect proportional Bhukti bar)
+    var LORD_COLORS = {
+      sun: '#ea580c', moon: '#0284c7', mars: '#dc2626', mercury: '#16a34a',
+      jupiter: '#ca8a04', venus: '#db2777', saturn: '#334155', rahu: '#6366f1', ketu: '#7c3aed'
+    };
+    var totalSpanMs = Math.max(1, dba.mahas[dba.mahas.length - 1].endMs - dba.mahas[0].startMs);
+    var activeMahaIdx = 0;
+    dba.mahas.forEach(function (m, i) { if (m.active) activeMahaIdx = i; });
+    var nowPct = Math.max(0, Math.min(100, ((nowMs - dba.mahas[0].startMs) / totalSpanMs) * 100));
+    var tlTitle = U.lang === 'hi' ? 'विंशोत्तरी दशा टाइमलाइन (क्लिक कर भुक्ति देखें)'
+      : (U.lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା ଟାଇମଲାଇନ୍ (କ୍ଲିକ୍ କରି ଭୁକ୍ତି ଦେଖନ୍ତୁ)'
+        : (U.lang === 'hg' ? 'Visual Vimshottari Timeline (tap karke Bhukti dekhein)' : 'Visual Vimshottari Dasha Timeline (tap a period for Bhuktis)'));
+    html += '<div class="dtl-wrap" id="kp-dasha-timeline">' +
+      '<div class="dtl-head"><h3>' + tlTitle + '</h3><small class="t-num">' + dba.mahas[0].start.slice(0, 4) + ' – ' + dba.mahas[dba.mahas.length - 1].end.slice(0, 4) + '</small></div>' +
+      '<div class="dtl-bar" role="tablist" aria-label="Mahadasha timeline">' +
+      dba.mahas.map(function (m, idx) {
+        var span = Math.max(1, m.endMs - m.startMs);
+        var wPct = Math.max(4, (span / totalSpanMs) * 100);
+        var col = LORD_COLORS[m.lord] || '#64748b';
+        var shortYr = m.end.slice(0, 4);
+        return '<button type="button" role="tab" aria-selected="' + (idx === activeMahaIdx ? 'true' : 'false') + '" class="dtl-seg' + (idx === activeMahaIdx ? ' is-selected' : '') + (m.active ? ' is-now' : '') + '" data-tl-maha="' + idx + '" style="flex-grow:' + wPct.toFixed(2) + ';--seg-col:' + col + '" title="' + lordName(m.lord) + ': ' + m.start + ' → ' + m.end + '">' +
+          '<strong>' + lordName(m.lord).slice(0, 3) + '</strong><small>' + shortYr + '</small></button>';
+      }).join('') +
+      '<span class="dtl-needle" style="left:' + nowPct.toFixed(2) + '%" aria-hidden="true"></span>' +
+      '</div>' +
+      '<div class="dtl-sub" id="kp-dasha-tl-sub"></div>' +
+      '</div>';
+
     // Interactive 5-level expandable D-B-A-S-P tree
     var treeHint = U.lang === 'hi'
       ? 'किसी भी दशा पंक्ति पर क्लिक करें → भुक्ति → अंतरा → सूक्ष्म → प्राण खुलेंगे।'
-      : (U.lang === 'hg' ? 'Kisi bhi row par click karein → Bhukti → Antara → Sookshma → Prana khulenge.' : 'Click any row to expand Bhukti → Antara → Sookshma → Prana (5 levels).');
+      : (U.lang === 'or' ? 'ଯେକୌଣସି ଦଶା ଉପରେ କ୍ଲିକ୍ କରନ୍ତୁ → ଭୁକ୍ତି → ଅନ୍ତରା → ସୂକ୍ଷ୍ମ → ପ୍ରାଣ।'
+        : (U.lang === 'hg' ? 'Kisi bhi row par click karein → Bhukti → Antara → Sookshma → Prana khulenge.' : 'Click any row to expand Bhukti → Antara → Sookshma → Prana (5 levels).'));
     html += '<h3 style="margin:16px 0 6px;font-size:1rem">Interactive 5-Level D-B-A-S-P Tree</h3><p class="form-note" style="margin:0 0 10px">' + treeHint + '</p>';
     html += '<div class="dasha-tree" id="kp-dasha-tree">' +
       dba.mahas.map(function (m, idx) {
@@ -221,7 +250,34 @@
 
     dashaEl.innerHTML = html;
 
+    var paintTlBhukti = function (mIdx) {
+      var subBox = dashaEl.querySelector ? dashaEl.querySelector('#kp-dasha-tl-sub') : null;
+      var m = dba.mahas[mIdx];
+      if (!subBox || !m || !J.kpSubPeriods) return;
+      var bList = J.kpSubPeriods(m.lord, m.fullStartMs, m.endMs, birthMs, nowMs, false) || [];
+      var bSpan = Math.max(1, m.endMs - m.startMs);
+      subBox.innerHTML = '<div class="dtl-sub-head"><strong>' + lordName(m.lord) + ' ' + lblB + '</strong><small class="t-num">' + m.start + ' → ' + m.end + '</small></div>' +
+        '<div class="dtl-bar dtl-bar--sub">' + bList.map(function (b) {
+          var w = Math.max(4, (Math.max(1, b.endMs - b.startMs) / bSpan) * 100);
+          return '<div class="dtl-seg dtl-seg--sub' + (b.active ? ' is-now' : '') + '" style="flex-grow:' + w.toFixed(2) + ';--seg-col:' + (LORD_COLORS[b.lord] || '#64748b') + '" title="' + lordName(m.lord) + '/' + lordName(b.lord) + ': ' + b.start + ' → ' + b.end + '">' +
+            '<strong>' + lordName(b.lord).slice(0, 3) + '</strong><small>' + b.end.slice(0, 4) + '</small></div>';
+        }).join('') + '</div>';
+    };
+    paintTlBhukti(activeMahaIdx);
+
     if (dashaEl.querySelectorAll) {
+      var tlBtns = dashaEl.querySelectorAll('[data-tl-maha]');
+      for (var ti = 0; ti < tlBtns.length; ti++) {
+        tlBtns[ti].addEventListener('click', function () {
+          var idx = parseInt(this.getAttribute('data-tl-maha'), 10) || 0;
+          for (var j = 0; j < tlBtns.length; j++) {
+            var on = tlBtns[j] === this;
+            tlBtns[j].classList.toggle('is-selected', on);
+            tlBtns[j].setAttribute('aria-selected', on ? 'true' : 'false');
+          }
+          paintTlBhukti(idx);
+        });
+      }
       var yrBtns = dashaEl.querySelectorAll('[data-dyr]');
       for (var yi = 0; yi < yrBtns.length; yi++) {
         yrBtns[yi].addEventListener('click', function () {
@@ -308,9 +364,25 @@
           return '<tr><td><strong>' + lordName(p.key) + (p.retro ? ' <span class="badge badge--red">R</span>' : '') + '</strong></td>' +
             '<td>' + esc(p.signName) + '</td><td>' + lordName(p.signLord) + '</td><td class="t-num">H' + p.house + '</td>' + extraCol + '</tr>';
         }).join('');
-        vargasEl.innerHTML = '<div class="card"><h2>Shodashvarga Divisional Charts (D1–D60)</h2>' +
+        var focusIds = [
+          ['D1', U.lang === 'hi' ? 'D1 लग्न' : (U.lang === 'or' ? 'D1 ଲଗ୍ନ' : 'D1 Lagna')],
+          ['D9', U.lang === 'hi' ? 'D9 नवांश (विवाह)' : (U.lang === 'or' ? 'D9 ନବାଂଶ (ବିବାହ)' : 'D9 Navamsa (Marriage)')],
+          ['D10', U.lang === 'hi' ? 'D10 दशांश (करियर)' : (U.lang === 'or' ? 'D10 ଦଶାଂଶ (କ୍ୟାରିଅର୍)' : 'D10 Dashamsa (Career)')],
+          ['D12', U.lang === 'hi' ? 'D12 द्वादशांश' : (U.lang === 'or' ? 'D12 ଦ୍ୱାଦଶାଂଶ' : 'D12 Parents')],
+          ['D24', U.lang === 'hi' ? 'D24 शिक्षा' : (U.lang === 'or' ? 'D24 ଶିକ୍ଷା' : 'D24 Study')],
+          ['D60', 'D60 Shastiamsa']
+        ];
+        var focusBar = '<div class="varga-focus-bar" role="group" aria-label="Primary divisional charts">' +
+          focusIds.map(function (fp) {
+            return '<button type="button" class="varga-focus-btn' + (fp[0] === cur.id ? ' is-active' : '') + '" data-varga="' + fp[0] + '">' + fp[1] + '</button>';
+          }).join('') + '</div>';
+        var vargaHeading = U.lang === 'hi' ? 'षोडशवर्ग कुंडली (D9 नवांश · D10 दशांश · D1–D60)'
+          : (U.lang === 'or' ? 'ଷୋଡ଼ଶବର୍ଗ ଚାର୍ଟ (D9 ନବାଂଶ · D10 ଦଶାଂଶ · D1–D60)'
+            : (U.lang === 'hg' ? 'Divisional Charts: D9 Navamsa, D10 Dashamsa & D1–D60' : 'Shodashvarga Divisional Charts (D9 · D10 · D1–D60)'));
+        vargasEl.innerHTML = '<div class="card"><h2>' + vargaHeading + '</h2>' +
+          focusBar +
           '<div class="ts-bar" style="flex-wrap:wrap;margin-bottom:10px">' + pills + '</div>' +
-          '<p class="muted" style="margin:0 0 10px;font-size:.84rem"><strong>' + esc(cur.title) + ':</strong> ' + esc(cur.focus) + ' · Asc <strong>' + esc(cur.ascSignName) + '</strong> · Vargottama (D1=D9): <strong>' + esc(vData.vargottama.join(', ') || 'None') + '</strong></p>' +
+          '<p class="muted" style="margin:0 0 10px;font-size:.84rem"><strong>' + esc(cur.title) + ':</strong> ' + esc(cur.focus) + ' · Asc <strong>' + esc(cur.ascSignName) + '</strong> · Vargottama (D1=D9): <span class="badge badge--green">' + esc(vData.vargottama.join(', ') || 'None') + '</span></p>' +
           '<div class="varga-split"><div class="varga-svg">' + svg + '</div>' +
           '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>Sign</th><th>Lord</th><th>House</th><th>' + (cur.div === 60 ? 'D60 Deity' : 'Vimshopaka') + '</th></tr></thead><tbody>' + pRows + '</tbody></table></div></div></div>';
         if (vargasEl.querySelectorAll) {
