@@ -97,11 +97,11 @@ check('en canonical /', enHome.includes(`rel="canonical" href="${ORIGIN}/"`), OR
 check('hreflang alternates दोनों भाषाएँ (en + hi-Latn)', enHome.includes(`hreflang="hi-Latn" href="${ORIGIN}/hinglish/"`) && enHome.includes(`hreflang="en" href="${ORIGIN}/"`) && enHome.includes(`hreflang="x-default" href="${ORIGIN}/"`), ORIGIN);
 const enRash = readHTML('rashifal/mesh/index.html');
 check('en मेष राशिफल हेडिंग', enRash.includes('Aries Rashifal'));
-check('en राशिफल में __RASHIFAL__ + English pool', enRash.includes('window.__RASHIFAL__') && enRash.includes('new beginnings'));
-check('en राशिफल में pooled English overall', enRash.includes('"overall":["Today is favourable for new beginnings'));
+check('en राशिफल में __RASHIFAL__ + real Gochar transits', enRash.includes('window.__RASHIFAL__') && enRash.includes('sidereal-gochar-v1') && enRash.includes('rashifal-transit.js'));
+check('en राशिफल में कोई hash pool / pseudo-percentage नहीं', !enRash.includes('"pools":') && !enRash.includes('Today is favourable for new beginnings'));
 const hgRash = readHTML('hinglish/rashifal/kark/index.html');
 check('hinglish कर्क पेज', hgRash.includes('Kark Rashifal') && hgRash.includes('Kark rashi walon'));
-check('hinglish राशिफल पूल', hgRash.includes('Aaj ka din nayi shuruaat'));
+check('hinglish राशिफल real Gochar', hgRash.includes('sidereal-gochar-v1') && hgRash.includes('Gochar me'));
 const enKundli = readHTML('kundli/index.html');
 check('en कुंडली पेज्स स्क्रिप्ट्स', enKundli.includes('astro.js') && enKundli.includes('kundli-i18n.js') && enKundli.includes('places.js') && enKundli.includes('kundli.js'));
 check('en कुंडली फ़ॉर्म अंग्रेज़ी में', enKundli.includes('Birth day') && enKundli.includes('Calculate kundli'));
@@ -142,7 +142,7 @@ check('होम टूल्स ग्रिड में मुख्य ट�
 check('होम राशि-चक्र: 12 राशि लिंक (aria-label सहित)', (enHome.match(/class="wheel__cell wheel__cell--link"/g) || []).length === 12 && enHome.includes('href="/rashifal/mesh/" aria-label="Aries Rashifal"') && enHome.includes('href="/rashifal/meen/" aria-label="Pisces Rashifal"'));
 check('hg राशि-चक्र लिंक प्रीफ़िक्स + स्थानीय नाम', hgHome.includes('href="/hinglish/rashifal/mesh/" aria-label="Mesh Rashifal"') && hgHome.includes('href="/hinglish/rashifal/meen/" aria-label="Meen Rashifal"'));
 check('en/hg पंचांग कार्ड कॉपी', enHome.includes('today-card__grid') && enHome.includes('<span>Sunrise</span>') && enHome.includes('<span>Rahu Kaal</span>') && /<span>Sunrise<\/span><strong>\d\d:\d\d<\/strong>/.test(enHome) && /<span>Rahu Kaal<\/span><strong>\d\d:\d\d – \d\d:\d\d<\/strong>/.test(enHome) && enHome.includes('href="/panchang/">Full panchang →</a>') && hgHome.includes('<span>Rahu Kaal</span>') && hgHome.includes('href="/hinglish/panchang/">Poora Panchang →</a>'));
-check('होम राशि कार्ड: 12 स्कोर बैज + आज का सार', (enHome.match(/class="badge rashi-card__score"/g) || []).length === 12 && (enHome.match(/class="rashi-card__line"/g) || []).length === 12 && /class="badge rashi-card__score">\d+%/.test(enHome));
+check('होम राशि कार्ड: 12 असली Gochar बैज (कोई नकली % नहीं) + आज का सार', (enHome.match(/class="badge rashi-card__score"/g) || []).length === 12 && (enHome.match(/class="rashi-card__line"/g) || []).length === 12 && /class="badge rashi-card__score">\d+\/9 Gochar/.test(enHome) && !/class="badge rashi-card__score">\d+%/.test(enHome));
 check('en होम राशि कार्ड में Aries (Mesh (Aries) नहीं) + Hinglish नाम', enHome.includes('class="rashi-card__name">Aries<') && !enHome.includes('class="rashi-card__name">Mesh (Aries)<') && hgHome.includes('class="rashi-card__name">Mesh<'));
 const toolCardCount = (enHome.match(/class="card card-link tool-card"/g) || []).length;
 check('होम पर 9 सममित टूल कार्ड (कोई फालतू गाइड/शॉप क्लटर नहीं)', toolCardCount === 9 && !enHome.includes('class="grid grid--guides"') && ['/kp-chat/', '/kp/', '/kundli/', '/milan/', '/numerology/', '/sadesati/', '/panchang/', '/rashifal/'].every(p => enHome.includes(`class="card card-link tool-card" href="${p}"`)));

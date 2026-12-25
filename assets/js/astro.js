@@ -72,11 +72,13 @@
     return x < 0 ? x + 360 : x;
   }
 
-  // Lahiri (Chitrapaksha) linear approximation: J2000.0 = 23.853° (23°51′10.8″; close to ~23°51′12″, +50.29″/year).
-  // KP-Newcomb (23.760545° at J2000.0) sits ~0°05′33″ below this (NOT 5°48′40″). Full IAU precession planned for Phase 2.
+  // Lahiri (Chitrapaksha) true ayanamsa: IAU 1976 Lieske precession + dominant nutation in longitude (dPsi)
+  // Cancels nutation present in apparent geocentric tropical longitudes from astronomy-engine (VSOP87+ELP, MIT).
+  // J2000.0 mean baseline 23.8531° (23°51′11.16″). Not Swiss Ephemeris (AGPL/commercial); verified vs JPL Horizons.
   function ayanamsa(jd) {
-    var years = (jd - 2451545.0) / 365.2425;
-    return 23.853 + years * (50.29 / 3600);
+    var t = (jd - 2451545.0) / 36525.0;
+    var meanDeg = 23.8531 + (5029.0966 * t + 1.11161 * t * t) / 3600;
+    return meanDeg + nutation(jd).dPsi;
   }
 
   // Meeus Ch. 22 dominant nutation terms (in degrees) + Espenak-Meeus Delta-T (seconds)

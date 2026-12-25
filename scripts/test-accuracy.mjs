@@ -23,7 +23,7 @@ for (const [jd, expected] of [
 console.log('✓ KP-Newcomb compatibility convention across 1900–2100; old and straight modes unchanged (not an independent astronomy reference)');
 const reference = JSON.parse(fs.readFileSync(new URL('./fixtures/jpl-longitudes.json', import.meta.url), 'utf8'));
 assert.match(Astro.ephemerisEngine(), /astronomy-engine/);
-assert.equal(reference.samples.length, 21);
+assert.equal(reference.samples.length, 56);
 let largestError = 0;
 for (const sample of reference.samples) {
   const longitude = sample.body === 'sun' ? Astro.sunTropical(sample.jd)
@@ -32,7 +32,7 @@ for (const sample of reference.samples) {
   largestError = Math.max(largestError, error);
   assert.ok(error < 0.01, `${sample.body} at JD ${sample.jd}: ${error} degrees`);
 }
-console.log(`✓ 21 independent JPL longitude fixtures; largest difference ${(largestError * 3600).toFixed(2)} arcseconds (sample-only, not a global accuracy claim)`);
+console.log(`✓ 56 independent JPL longitude fixtures (1900–2035); largest difference ${(largestError * 3600).toFixed(2)} arcseconds (sample-only, not a global accuracy claim)`);
 
 const context = vm.createContext({ Intl, Date, fetch: async () => new Response(JSON.stringify({ ok: true, places: [] })) });
 context.window = context;

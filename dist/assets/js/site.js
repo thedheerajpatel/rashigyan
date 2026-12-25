@@ -62,41 +62,30 @@
     })(copyBtns[i]);
   }
 
-  // दैनिक राशिफल: यदि पेज पुरानी तारीख़ का बना है तो ब्राउज़र में आज का फलादेश बदल दें
+  // दैनिक राशिफल: यदि पेज पुरानी तारीख़ का बना है तो वास्तविक गोचर इंजन (RashifalTransit) से अपडेट करें
   var data = window.__RASHIFAL__;
-  if (data && data.pools && typeof data.rashi === 'number') {
+  if (data && typeof data.rashi === 'number' && window.RashifalTransit && window.RashifalTransit.dailyForTransit) {
     var now = new Date();
     var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     if (today !== data.date) {
-      var h = function (str) {
-        var x = 2166136261;
-        for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); }
-        return x >>> 0;
-      };
-      var pick = function (arr, seed) { return arr[seed % arr.length]; };
-      var base = today + '|' + data.rashi + '|rashigyan';
-      var P = data.pools;
-      var set = function (id, key, salt) {
+      var rd = window.RashifalTransit.dailyForTransit(data.rashi, today, data.lang || document.body.getAttribute('data-lang') || 'en');
+      var setTxt = function (id, val) {
         var el = document.getElementById(id);
-        if (el) el.textContent = pick(P[key], h(base + '|' + salt));
+        if (el) el.textContent = val;
       };
-      set('rf-overall', 'overall', 'o');
-      set('rf-love', 'love', 'l');
-      set('rf-career', 'career', 'c');
-      set('rf-money', 'money', 'm');
-      set('rf-health', 'health', 'h');
-      set('rf-remedy', 'remedy', 'r');
+      setTxt('rf-overall', rd.overall);
+      setTxt('rf-love', rd.love);
+      setTxt('rf-career', rd.career);
+      setTxt('rf-money', rd.money);
+      setTxt('rf-health', rd.health);
+      setTxt('rf-remedy', rd.remedy);
+      setTxt('rf-color', rd.color);
+      setTxt('rf-number', rd.luckyNumber);
+      setTxt('rf-time', rd.luckyTime);
+      var trEl = document.getElementById('rf-transit');
+      if (trEl) trEl.textContent = 'Gochar (' + rd.date + ', 06:00 IST): ' + rd.transitSummary;
       var dateEl = document.getElementById('rf-date');
-      if (dateEl) dateEl.textContent = now.getDate() + ' ' + data.months[now.getMonth()] + ' ' + now.getFullYear();
-      var chips = document.querySelector ? document.querySelector('[data-rf-chips]') : null;
-      if (chips) {
-        var color = pick(data.colors, h(base + '|color'));
-        var num = (h(base) % 9) + 1;
-        var time = pick(data.times, h(base + '|time'));
-        var c1 = document.getElementById('rf-color'); if (c1) c1.textContent = color;
-        var c2 = document.getElementById('rf-number'); if (c2) c2.textContent = num;
-        var c3 = document.getElementById('rf-time'); if (c3) c3.textContent = time;
-      }
+      if (dateEl && data.months) dateEl.textContent = now.getDate() + ' ' + data.months[now.getMonth()] + ' ' + now.getFullYear();
     }
   }
 

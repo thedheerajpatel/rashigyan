@@ -8,7 +8,7 @@
     "QUANTITIES": "31",
     "APPARENT": "AIRLESS",
     "TIME_TYPE": "UT",
-    "TLIST": "2451545,2460409.25,2461397",
+    "TLIST": "2415020.5,2433282.5,2447479.5,2451545,2455362.5,2460409.25,2461397,2464593.5",
     "CSV_FORMAT": "YES",
     "ANG_FORMAT": "DEG",
     "EXTRA_PREC": "YES"
@@ -16,79 +16,109 @@
   "frame": "Geocentric apparent IAU76/80 ecliptic-of-date longitude, degrees; UT/UTC; no refraction. Model/frame differences allowed by fixed 0.01-degree regression tolerance, not an accuracy guarantee.",
   "samples": [
     {
-      "body": "sun",
-      "jd": 2451545,
-      "longitude": 280.3689092
-    },
-    {
-      "body": "sun",
-      "jd": 2460409.25,
-      "longitude": 19.3861885
-    },
-    {
-      "body": "sun",
-      "jd": 2461397,
-      "longitude": 270.6431653
-    },
-    {
-      "body": "moon",
-      "jd": 2451545,
-      "longitude": 223.323786
-    },
-    {
-      "body": "moon",
-      "jd": 2460409.25,
-      "longitude": 19.1832147
-    },
-    {
-      "body": "moon",
-      "jd": 2461397,
-      "longitude": 68.4531274
-    },
-    {
-      "body": "mercury",
-      "jd": 2451545,
-      "longitude": 271.8892699
-    },
-    {
-      "body": "mercury",
-      "jd": 2460409.25,
-      "longitude": 24.8070865
-    },
-    {
-      "body": "mercury",
-      "jd": 2461397,
-      "longitude": 264.8771527
-    },
-    {
-      "body": "venus",
-      "jd": 2451545,
-      "longitude": 241.5657794
-    },
-    {
-      "body": "venus",
-      "jd": 2460409.25,
-      "longitude": 4.427195
-    },
-    {
-      "body": "venus",
-      "jd": 2461397,
-      "longitude": 224.373419
+      "body": "jupiter",
+      "jd": 2415020.5,
+      "longitude": 241.135883
     },
     {
       "body": "mars",
-      "jd": 2451545,
-      "longitude": 327.9632921
+      "jd": 2415020.5,
+      "longitude": 283.8676754
+    },
+    {
+      "body": "mercury",
+      "jd": 2415020.5,
+      "longitude": 258.9977026
+    },
+    {
+      "body": "moon",
+      "jd": 2415020.5,
+      "longitude": 272.4162663
+    },
+    {
+      "body": "saturn",
+      "jd": 2415020.5,
+      "longitude": 267.7167387
+    },
+    {
+      "body": "sun",
+      "jd": 2415020.5,
+      "longitude": 280.1532941
+    },
+    {
+      "body": "venus",
+      "jd": 2415020.5,
+      "longitude": 306.3743725
+    },
+    {
+      "body": "jupiter",
+      "jd": 2433282.5,
+      "longitude": 306.5053249
     },
     {
       "body": "mars",
-      "jd": 2460409.25,
-      "longitude": 343.0401557
+      "jd": 2433282.5,
+      "longitude": 182.2111967
+    },
+    {
+      "body": "mercury",
+      "jd": 2433282.5,
+      "longitude": 299.4472523
+    },
+    {
+      "body": "moon",
+      "jd": 2433282.5,
+      "longitude": 61.4154091
+    },
+    {
+      "body": "saturn",
+      "jd": 2433282.5,
+      "longitude": 169.4374218
+    },
+    {
+      "body": "sun",
+      "jd": 2433282.5,
+      "longitude": 280.0048301
+    },
+    {
+      "body": "venus",
+      "jd": 2433282.5,
+      "longitude": 316.9794775
+    },
+    {
+      "body": "jupiter",
+      "jd": 2447479.5,
+      "longitude": 62.2803365
     },
     {
       "body": "mars",
-      "jd": 2461397,
-      "longitude": 158.3127495
+      "jd": 2447479.5,
+      "longitude": 1.6495588
+    },
+    {
+      "body": "mercury",
+      "jd": 2447479.5,
+      "longitude": 221.768
+    },
+    {
+      "body": "moon",
+      "jd": 2447479.5,
+      "longitude": 284.9471797
+    },
+    {
+      "body": "saturn",
+      "jd": 2447479.5,
+      "longitude": 270.1613844
+    },
+    {
+      "body": "sun",
+      "jd": 2447479.5,
+      "longitude": 231.8383954
+    },
+    {
+      "body": "venus",
+      "jd": 2447479.5,
+      "longitude": 198.2528258
     },
     {
       "body": "jupiter",
@@ -96,14 +126,19 @@
       "longitude": 25.2530685
     },
     {
-      "body": "jupiter",
-      "jd": 2460409.25,
-      "longitude": 49.042528
+      "body": "mars",
+      "jd": 2451545,
+      "longitude": 327.9632921
     },
     {
-      "body": "jupiter",
-      "jd": 2461397,
-      "longitude": 146.8781274
+      "body": "mercury",
+      "jd": 2451545,
+      "longitude": 271.8892699
+    },
+    {
+      "body": "moon",
+      "jd": 2451545,
+      "longitude": 223.323786
     },
     {
       "body": "saturn",
@@ -111,14 +146,166 @@
       "longitude": 40.3956366
     },
     {
+      "body": "sun",
+      "jd": 2451545,
+      "longitude": 280.3689092
+    },
+    {
+      "body": "venus",
+      "jd": 2451545,
+      "longitude": 241.5657794
+    },
+    {
+      "body": "jupiter",
+      "jd": 2455362.5,
+      "longitude": 1.0960759
+    },
+    {
+      "body": "mars",
+      "jd": 2455362.5,
+      "longitude": 154.0986946
+    },
+    {
+      "body": "mercury",
+      "jd": 2455362.5,
+      "longitude": 68.4923388
+    },
+    {
+      "body": "moon",
+      "jd": 2455362.5,
+      "longitude": 117.6469671
+    },
+    {
+      "body": "saturn",
+      "jd": 2455362.5,
+      "longitude": 178.0294882
+    },
+    {
+      "body": "sun",
+      "jd": 2455362.5,
+      "longitude": 83.8147473
+    },
+    {
+      "body": "venus",
+      "jd": 2455362.5,
+      "longitude": 120.7393621
+    },
+    {
+      "body": "jupiter",
+      "jd": 2460409.25,
+      "longitude": 49.042528
+    },
+    {
+      "body": "mars",
+      "jd": 2460409.25,
+      "longitude": 343.0401557
+    },
+    {
+      "body": "mercury",
+      "jd": 2460409.25,
+      "longitude": 24.8070865
+    },
+    {
+      "body": "moon",
+      "jd": 2460409.25,
+      "longitude": 19.1832147
+    },
+    {
       "body": "saturn",
       "jd": 2460409.25,
       "longitude": 344.4536677
     },
     {
+      "body": "sun",
+      "jd": 2460409.25,
+      "longitude": 19.3861885
+    },
+    {
+      "body": "venus",
+      "jd": 2460409.25,
+      "longitude": 4.427195
+    },
+    {
+      "body": "jupiter",
+      "jd": 2461397,
+      "longitude": 146.8781274
+    },
+    {
+      "body": "mars",
+      "jd": 2461397,
+      "longitude": 158.3127495
+    },
+    {
+      "body": "mercury",
+      "jd": 2461397,
+      "longitude": 264.8771527
+    },
+    {
+      "body": "moon",
+      "jd": 2461397,
+      "longitude": 68.4531274
+    },
+    {
       "body": "saturn",
       "jd": 2461397,
       "longitude": 8.0522757
+    },
+    {
+      "body": "sun",
+      "jd": 2461397,
+      "longitude": 270.6431653
+    },
+    {
+      "body": "venus",
+      "jd": 2461397,
+      "longitude": 224.373419
+    },
+    {
+      "body": "jupiter",
+      "jd": 2464593.5,
+      "longitude": 50.4186774
+    },
+    {
+      "body": "mars",
+      "jd": 2464593.5,
+      "longitude": 350.8753819
+    },
+    {
+      "body": "mercury",
+      "jd": 2464593.5,
+      "longitude": 186.2729134
+    },
+    {
+      "body": "moon",
+      "jd": 2464593.5,
+      "longitude": 68.5640585
+    },
+    {
+      "body": "saturn",
+      "jd": 2464593.5,
+      "longitude": 135.2987592
+    },
+    {
+      "body": "sun",
+      "jd": 2464593.5,
+      "longitude": 179.8105224
+    },
+    {
+      "body": "venus",
+      "jd": 2464593.5,
+      "longitude": 191.8231531
     }
-  ]
+  ],
+  "updated": "2026-12-25",
+  "epochs_jd": [
+    2415020.5,
+    2433282.5,
+    2447479.5,
+    2451545,
+    2455362.5,
+    2460409.25,
+    2461397,
+    2464593.5
+  ],
+  "note": "56 real NASA/JPL Horizons apparent geocentric longitudes (7 bodies x 8 epochs, 1900-2035). Regression check only — not a Swiss Ephemeris / Jagannatha Hora Lagna/cusp/dasha certification."
 }

@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/test.mjs && node scripts/test-kundli.mjs && node scripts/test-jyotish.mjs && node scripts/test-chat.mjs && node scripts/test-report.mjs && node scripts/test-regional.mjs && node scripts/test-accuracy.mjs && node scripts/test-prediction.mjs && node scripts/test-pro.mjs && node scripts/test-phase1.mjs"
+    "test": "node scripts/test.mjs && node scripts/test-kundli.mjs && node scripts/test-jyotish.mjs && node scripts/test-chat.mjs && node scripts/test-report.mjs && node scripts/test-regional.mjs && node scripts/test-accuracy.mjs && node scripts/test-prediction.mjs && node scripts/test-pro.mjs && node scripts/test-phase1.mjs && node scripts/test-charts-36.mjs"
   },
   "keywords": [],
   "author": "",

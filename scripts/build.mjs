@@ -11,7 +11,7 @@ import {
 import { COMMON, REGIONAL } from './lib/i18n.mjs';
 import { regionalChatCopy, regionalHomePage } from './lib/regional.mjs';
 import { RASHI_INFO, NAKSHATRA_INFO } from './lib/data.mjs';
-import { POOLS, LUCKY_COLORS, LUCKY_TIMES, hashCode, pick, rating } from './lib/daily.mjs';
+import { computeSky, dailyFor as dailyForReal } from './lib/daily.mjs';
 import { RASHI_EN, RASHI_HG, NAK_EN, NAK_HG } from './lib/data-intl.mjs';
 import {
   POOLS_EN, POOLS_HG, COLORS_EN, COLORS_HG, TIMES_EN, TIMES_HG, MONTHS_EN,
@@ -73,19 +73,19 @@ const PUJAS_HI = [
 
 const DATA = {
   hi: {
-    rashis: RASHI_INFO, naks: NAKSHATRA_INFO, pools: POOLS, colors: LUCKY_COLORS, times: LUCKY_TIMES,
+    rashis: RASHI_INFO, naks: NAKSHATRA_INFO,
     months: MONTHS_HI(), gems: GEMS_HI, rudras: RUDRAS_HI, pujas: PUJAS_HI, pages: PAGES_HI,
     rashiWord: 'राशि', heroSuffix: 'राशि', rashifalWord: 'राशिफल', updatedLabel: PAGES_HI.updatedLabel,
     planetNames: ['केतु', 'शुक्र', 'सूर्य', 'चन्द्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध']
   },
   en: {
-    rashis: RASHI_EN, naks: NAK_EN, pools: POOLS_EN, colors: COLORS_EN, times: TIMES_EN,
+    rashis: RASHI_EN, naks: NAK_EN,
     months: MONTHS_EN, gems: GEMS_EN, rudras: RUDRAS_EN, pujas: PUJAS_EN, pages: PAGES_EN,
     rashiWord: 'Rashifal', heroSuffix: 'Rashifal', rashifalWord: 'Rashifal', updatedLabel: PAGES_EN.updatedLabel,
     planetNames: ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury']
   },
   hg: {
-    rashis: RASHI_HG, naks: NAK_HG, pools: POOLS_HG, colors: COLORS_HG, times: TIMES_HG,
+    rashis: RASHI_HG, naks: NAK_HG,
     months: MONTHS_EN, gems: GEMS_HG, rudras: RUDRAS_HG, pujas: PUJAS_HG, pages: PAGES_HG,
     rashiWord: 'Rashifal', heroSuffix: 'Rashifal', rashifalWord: 'Rashifal', updatedLabel: PAGES_HG.updatedLabel,
     planetNames: ['Ketu', 'Shukra', 'Surya', 'Chandra', 'Mangal', 'Rahu', 'Guru', 'Shani', 'Budh']
@@ -142,30 +142,10 @@ function write(rel, content) {
   fs.writeFileSync(file, content);
 }
 
-/* ---------------- दैनिक राशिफल ---------------- */
+/* ---------------- दैनिक राशिफल (वास्तविक गोचर आधारित — कोई hash/रैंडम अंक नहीं) ---------------- */
+const TODAY_SKY = computeSky(DATE_STR);
 function dailyFor(L, idx) {
-  const base = `${DATE_STR}|${idx}|rashigyan`;
-  const h = hashCode(base);
-  const p = L.pools;
-  return {
-    date: DATE_STR,
-    overall: pick(p.overall, hashCode(base + '|o')),
-    love: pick(p.love, hashCode(base + '|l')),
-    career: pick(p.career, hashCode(base + '|c')),
-    money: pick(p.money, hashCode(base + '|m')),
-    health: pick(p.health, hashCode(base + '|h')),
-    remedy: pick(p.remedy, hashCode(base + '|r')),
-    color: pick(L.colors, hashCode(base + '|color')),
-    luckyNumber: (h % 9) + 1,
-    luckyTime: pick(L.times, hashCode(base + '|time')),
-    ratings: {
-      overall: rating(hashCode(base + '|ro')),
-      love: rating(hashCode(base + '|rl')),
-      career: rating(hashCode(base + '|rc')),
-      money: rating(hashCode(base + '|rm')),
-      health: rating(hashCode(base + '|rh'))
-    }
-  };
+  return dailyForReal(idx, DATE_STR, L.lang, TODAY_SKY);
 }
 
 /* ---------------- होम ---------------- */
@@ -267,7 +247,7 @@ function homePage(L) {
   const rashiCards = L.rashis.map((r, i) => {
     const d = dailyFor(L, i), name = dispName(L, r);
     return `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
-      <span class="badge rashi-card__score">${d.ratings.overall}%<span class="sr-only"> ${h.scoreLabel}</span></span>
+      <span class="badge rashi-card__score">${d.badgeText}<span class="sr-only"> Gochar</span></span>
       <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
       <span class="rashi-card__name">${name}</span>
       <span class="rashi-card__meta">${h.rashiMeta} ${r.lord} · ${r.element}</span>
@@ -547,7 +527,7 @@ function rashifalHub(L) {
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span style="font-size:1.6rem;color:var(--maroon)" aria-hidden="true">${r.symbol}</span>
         <div><h3 style="margin:0">${dispName(L, r)}</h3><span class="muted" style="font-size:.8rem">${r.lord} · ${r.element}</span></div>
-        <span class="badge" style="margin-left:auto">${d.ratings.overall}%</span>
+        <span class="badge" style="margin-left:auto">${d.badgeText}</span>
       </div>
       <p class="muted" style="font-size:.92rem">${d.overall.slice(0, 100)}…</p>
       <span class="product-card__cta">${hub.read}</span>
@@ -606,8 +586,11 @@ function rashiPage(L, idx) {
   const url = `/rashifal/${slug}/`;
   const shareTitle = fmt(rs.seoTitle, { name: disp, date: L.dateLabel });
 
-  const rateRow = (key) =>
-    `<div class="rating-row"><span class="rating-row__label">${rs.rLabels[key]}</span><span class="rating-row__val">${stars(d.ratings[key])}<span class="badge">${d.ratings[key]}%</span></span></div>`;
+  const starBar = n => `<span class="stars" aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;
+  const rateRow = (key) => {
+    const lv = d.levels[key];
+    return `<div class="rating-row"><span class="rating-row__label">${rs.rLabels[key]}</span><span class="rating-row__val">${starBar(lv.stars)}<span class="badge">${lv.label}</span></span></div>`;
+  };
 
   const otherRashis = L.rashis.map((x, i) => i === idx ? '' :
     `<a class="chip" href="/rashifal/${SLUGS[i]}/">${x.symbol} ${dispName(L, x)}</a>`).join('');
@@ -652,10 +635,12 @@ ${adSlot('top', L.lang)}
       <div class="card">
         <h2 style="font-size:1.4rem">${rs.summary}</h2>
         <p id="rf-overall">${d.overall}</p>
+        <p class="muted" id="rf-transit" style="font-size:.82rem;margin:.5rem 0 0"><strong>Gochar (${d.date}, 06:00 IST):</strong> ${d.transitSummary}</p>
         <div class="chip-row" data-rf-chips>
           <span class="chip chip--gold">${rs.chips[0]}: <strong id="rf-color">${d.color}</strong></span>
           <span class="chip chip--gold">${rs.chips[1]}: <strong id="rf-number">${d.luckyNumber}</strong></span>
           <span class="chip chip--gold">${rs.chips[2]}: <strong id="rf-time">${d.luckyTime}</strong></span>
+          <span class="chip">${d.saturnTag}</span>
         </div>
       </div>
       <div class="card">
@@ -722,10 +707,15 @@ ${adSlot('mid', L.lang)}
   const rfData = {
     date: DATE_STR,
     rashi: idx,
-    months: L.months,
-    colors: L.colors,
-    times: L.times,
-    pools: L.pools
+    lang: L.lang,
+    source: d.source,
+    engine: d.engine,
+    ayanamsaDeg: d.ayanamsaDeg,
+    moonNakshatra: d.moonNakshatra,
+    saturnPhase: d.saturnPhase,
+    favCount: d.favCount,
+    transits: d.transits,
+    months: L.months
   };
 
   const seoTitle = shareTitle;
@@ -754,7 +744,8 @@ ${adSlot('mid', L.lang)}
     lang: L.lang,
     jsonLd,
     extraHead: `<script>window.__RASHIFAL__ = ${JSON.stringify(rfData).replace(/</g, '\\u003c')};</script>`
-  });
+  }).replace('<script src="/assets/js/site.js" defer></script>',
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/rashifal-transit.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- कुंडली पेज ---------------- */
@@ -2205,7 +2196,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v8';
+const CACHE = 'dag-v9';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
