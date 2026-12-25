@@ -162,3 +162,18 @@ assert.ok(past.length === 3 && past[0].period.includes(' → '), 'Past milestone
 assert.ok(fs.readFileSync(new URL('../functions/api/kp-chat.js', import.meta.url), 'utf8').includes('if (chart.pro && !chart.timeUnknown) out.pro = chart.pro;'));
 assert.ok(fs.readFileSync(new URL('../assets/js/kp-chat.js', import.meta.url), 'utf8').includes('dag_client_ctx_v2_'));
 console.log('✓ Accuracy Upgrades: astronomical sunrise/sunset Shadbala & Ayana declination, exact Bhukti past milestones, per-chart clientContext & AI pro payload verified');
+
+// 11. KpAdvanced (Khullar CIL, Retro/Node Exceptions, 120-Day Transit Triggers & Complete Remedy/Lal Kitab Pack)
+const KA = require('../assets/js/kp-advanced.js');
+const cil = KA.computeCuspalInterlinks(chartA);
+assert.equal(cil.links.length, 12);
+assert.ok(cil.links[6].verdict && cil.links[9].subLord);
+const trgs = KA.computeTransitTriggers(chartA, dasha, nowMs, inputA, opts, J);
+assert.ok(Array.isArray(trgs) && trgs.length >= 1 && trgs[0].start && trgs[0].end);
+const pack = KA.computeCompleteRemedyPack(chartA, { karmicDebts: ['Pitru Rin test'], sleepingPlanets: ['Moon (H4)'] }, 'hg');
+assert.ok(pack.primaryGemstone.stone && pack.primaryGemstone.ratti && pack.primaryGemstone.mantra && pack.primaryGemstone.substitute);
+assert.ok(pack.lalKitabRemedies.length >= 2 && pack.dailyHabits.length === 3);
+assert.ok(kpHtml.includes('li-remedy-pack') && kpHtml.includes('li-triggers') && kpHtml.includes('kp-cil-panel') && kpHtml.includes('kp-advanced.js'));
+assert.ok(chatHtml.includes('kp-advanced.js'));
+assert.ok(fs.readFileSync(new URL('../functions/api/kp-chat.js', import.meta.url), 'utf8').includes('out.kpAdv = chart.kpAdv'));
+console.log(`✓ KpAdvanced: Khullar CIL (12 cusps, ${cil.exceptions.length} exceptions), ${trgs.length} transit triggers & Remedy/Lal Kitab Pack (${pack.primaryGemstone.stone}) verified`);

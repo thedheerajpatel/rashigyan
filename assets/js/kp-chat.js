@@ -801,6 +801,27 @@
             };
           } catch (proErr) {}
         }
+        if (!noTime && window.KpAdvanced) {
+          try {
+            var KA = window.KpAdvanced;
+            var pack = KA.computeCompleteRemedyPack ? KA.computeCompleteRemedyPack(res, multiSystem && multiSystem.lalKitab, lang) : null;
+            var cil = KA.computeCuspalInterlinks ? KA.computeCuspalInterlinks(res) : null;
+            var trgs = KA.computeTransitTriggers ? KA.computeTransitTriggers(res, dasha, referenceUtcMs, input, opts, J) : [];
+            state.chartPayload.kpAdv = {
+              remedy: pack ? {
+                stone: pack.primaryGemstone.stone, planet: pack.primaryGemstone.planet, sub: pack.primaryGemstone.substitute,
+                ratti: pack.primaryGemstone.ratti, metal: pack.primaryGemstone.metal, finger: pack.primaryGemstone.finger,
+                day: pack.primaryGemstone.day, mantra: pack.primaryGemstone.mantra,
+                hybridScore: pack.primaryGemstone.hybridScore, kpPureScore: pack.primaryGemstone.kpPureScore,
+                avoid: pack.avoidGemstones.map(function (a) { return a.stone + '(' + a.planet + ')'; })
+              } : null,
+              lalKitab: pack ? pack.lalKitabRemedies : [],
+              triggers: trgs.slice(0, 5).map(function (t) { return t.start + '–' + t.end + ': ' + t.planet + ' (' + t.area + ')'; }),
+              exceptions: cil ? cil.exceptions.map(function (e) { return e.planet + ':' + e.kind; }) : [],
+              cilKey: cil ? cil.links.filter(function (l) { return [1, 2, 6, 7, 10, 11].indexOf(l.house) >= 0; }).map(function (l) { return 'H' + l.house + ':' + l.verdict; }) : []
+            };
+          } catch (advErr) {}
+        }
         if (!noTime && J.kpTimeSensitivity && birthMs + 15 * 60000 <= Date.now()) {
           try { state.chartPayload.timeSensitivity = J.kpTimeSensitivity(input, opts, Date.now()); }
           catch (error) { state.chartPayload.timeSensitivity = { status: 'unavailable' }; }

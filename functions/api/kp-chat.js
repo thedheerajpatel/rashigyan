@@ -162,6 +162,7 @@ function buildSystemInstruction(lang, mode, question, timeUnknown = false, detai
       ? '- RESPONSE FORMAT (PRO KP ASTROLOGER MODE — deep, structured, technical): Cite exact houses, CSL/Star/Sub/SSL, KP 4-Step Theory Step-4 arbiter, D9/D10/BPHS sensitive degrees, Kaksha bindu, Hybrid vs kpPureScore audit, and exact MD/AD/PD date ranges. Organize cleanly in 4 labeled sections: **Direct Verdict**, **Technical KP/Vedic Proof**, **Timing Window**, **Practical Remedy & Next Step**.'
       : '- RESPONSE FORMAT (SIMPLE ASTROTALK-STYLE CARD — short, crystal-clear, ZERO jargon dump, under ~160 words when possible): Lead with a punchy verdict! Use 3 short sections:\n  1. **Seedha Jawab:** 1–2 crisp lines directly answering the question (no preamble).\n  2. **Simple Reason & Timing:** 2 short plain-language bullets (mention key planet/house or period dates cleanly).\n  3. **Abhi Kya Karein:** 1–2 practical, safe, low/no-cost steps (add gemstone details: carat/metal/finger/day/mantra ONLY when asked).\n  If a detail is missing that would sharpen accuracy (e.g. married/single, job/business, exact event year), ask 1 polite clarifying question.',
     '- When using classical/book checkpoints from chart data (KP 4-Step, BPHS 22nd Drekkana / 64th Navamsa, Mrityu Bhaga, Pushkara Bhaga, or Prastarashtakavarga 3°45′ Kaksha), cite the framework name concisely. Never fabricate verse numbers or book quotes not present in the data.',
+    '- When kpAdv data is supplied (kpAdv.remedy, kpAdv.lalKitab, kpAdv.triggers, kpAdv.cilKey, kpAdv.exceptions), stay 100% consistent with the chart remedy card: give the exact #1 Safe Gemstone (stone, ratti/carat, metal, finger, day, mantra, budget Uparatna, Dual Score & avoid list), 2–3 safe house-based Lal Kitab remedies (free/low-cost, eco-friendly, NO fear/harm), day-level transit trigger windows, and mention any retrograde/node exceptions honestly.',
     '- When pro data is supplied (pro.shadbala, pro.vargas, pro.aspects, pro.varshaphal, pro.calendar6m), integrate real planet strength rankings (Rupas/%), Vargottama/Vimshopaka, exact Tajika Varshaphal (Solar Return, Muntha, Varshesha, active Mudda Dasha, Sahams), tight aspects, and upcoming 6-month calendar highlights into your reasoning concisely.',
     '- When [CLIENT_CONTEXT] is provided (marital status, work, health focus, or past-event verification), tailor the reading directly to that context without inventing extra personal details.',
     '- End with exactly three short follow-up suggestions in the same language/script using [[NEXT: Option 1 | Option 2 | Option 3]].'
@@ -402,6 +403,7 @@ function compactChartForAI(chart) {
   }
   if (Array.isArray(chart.pastDashas) && chart.pastDashas.length) out.pastDashas = chart.pastDashas;
   if (chart.pro && !chart.timeUnknown) out.pro = chart.pro;
+  if (chart.kpAdv && !chart.timeUnknown) out.kpAdv = chart.kpAdv;
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;
   if (chart.dasha) out.dasha = chart.dasha;
   if (chart.horary) out.horary = chart.horary;

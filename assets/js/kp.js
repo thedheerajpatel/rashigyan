@@ -756,6 +756,67 @@
         return '<div class="li-cusp-item"><div class="li-cusp-item__top"><strong>' + esc(c.title) + '</strong><span class="li-tone-' + c.tone + '">' + esc(c.subLord) + '</span></div><p>' + esc(c.reading) + '</p></div>';
       }).join('');
     }
+    var KA = window.KpAdvanced;
+    if (KA) {
+      var rpEl = document.getElementById('li-remedy-pack');
+      if (rpEl && KA.computeCompleteRemedyPack) {
+        var pack = KA.computeCompleteRemedyPack(res, ms && ms.lalKitab, U.lang);
+        if (pack) {
+          var g = pack.primaryGemstone;
+          var avoidHtml = pack.avoidGemstones.length
+            ? '<p style="margin:8px 0 4px"><strong>Avoid / Do Not Wear:</strong> ' + pack.avoidGemstones.map(function (a) { return esc(a.stone) + ' (' + esc(a.planet) + ' — ' + esc(a.reason) + ')'; }).join(' · ') + '</p>'
+            : '';
+          rpEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Best Gemstone, Mantra & Lal Kitab Remedies' : 'Complete Safe Gemstone & Lal Kitab Remedy Pack') + '</h2>' +
+            '<div class="li-trait-box" style="margin-bottom:10px">' +
+              '<strong>#1 Safe Gemstone · ' + esc(g.planet) + ' (Hybrid ' + g.hybridScore + (typeof g.kpPureScore === 'number' ? ' · KP Pure ' + (g.kpPureScore > 0 ? '+' : '') + g.kpPureScore + ' ' + esc(g.kpPureAdvice) : '') + ')</strong>' +
+              '<span><b>' + esc(g.stone) + '</b> · ' + esc(g.ratti) + ' · ' + esc(g.metal) + ' · ' + esc(g.finger) + ' · ' + esc(g.day) + '<br>' +
+              'Budget Substitute (Uparatna): <b>' + esc(g.substitute) + '</b><br>' +
+              'Mantra: <code id="li-gem-mantra">' + esc(g.mantra) + '</code> (' + esc(g.count) + ') <button type="button" class="li-vbtn" id="li-copy-mantra" style="margin-left:6px">Copy</button></span>' +
+            '</div>' +
+            avoidHtml +
+            '<h3 style="margin:10px 0 6px;font-size:.95rem">' + (U.lang === 'hg' ? 'Lal Kitab Safe House Remedies' : 'Safe House-Based Lal Kitab Remedies') + '</h3>' +
+            '<ul style="margin:0 0 8px;padding-left:1.2em;font-size:.86rem">' + pack.lalKitabRemedies.map(function (x) { return '<li style="margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            '<h3 style="margin:10px 0 6px;font-size:.95rem">' + (U.lang === 'hg' ? 'Aaj Se Shuru Karein (Free Upay)' : 'Start Today (Free Daily Practices)') + '</h3>' +
+            '<div class="chip-row">' + pack.dailyHabits.map(function (x) { return '<span class="chip chip--gold">' + esc(x) + '</span>'; }).join('') + '</div>' +
+            '<p class="form-note" style="margin:8px 0 0">' + esc(pack.note) + '</p>';
+          var cpBtn = rpEl.querySelector && rpEl.querySelector('#li-copy-mantra');
+          if (cpBtn) {
+            cpBtn.addEventListener('click', function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(g.mantra).then(function () { cpBtn.textContent = 'Copied ✓'; });
+              }
+            });
+          }
+        }
+      }
+      var trEl = document.getElementById('li-triggers');
+      if (trEl && KA.computeTransitTriggers) {
+        var trs = KA.computeTransitTriggers(res, dba, Date.now(), input, J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value }), J);
+        trEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Next 120 Days — Exact Timing Trigger Windows' : 'Next 120 Days — Exact Transit Degree Triggers') + '</h2>' +
+          (trs.length
+            ? '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Window</th><th>Transit Trigger</th><th>Life Area</th></tr></thead><tbody>' +
+              trs.map(function (t) {
+                return '<tr><td class="t-num"><strong>' + esc(t.start) + ' → ' + esc(t.end) + '</strong></td><td>' + esc(t.planet) + '</td><td>' + esc(t.note) + '</td></tr>';
+              }).join('') + '</tbody></table></div>'
+            : '<p class="muted">No exact major cusp degree crossings in the next 120 days.</p>');
+      }
+      var cilEl = document.getElementById('kp-cil-panel');
+      if (cilEl && KA.computeCuspalInterlinks) {
+        var cil = KA.computeCuspalInterlinks(res);
+        if (cil) {
+          var exHtml = cil.exceptions.length
+            ? '<div class="note-box" style="margin-bottom:10px"><strong>KP Reader IV/V Exceptions (Retro / Node Override):</strong><ul style="margin:6px 0 0;padding-left:1.2em">' +
+              cil.exceptions.map(function (e) { return '<li><strong>' + esc(e.planet + ' — ' + e.kind) + ':</strong> ' + esc(e.note) + '</li>'; }).join('') + '</ul></div>'
+            : '';
+          cilEl.innerHTML = '<h2>Cuspal Interlinks (Khullar CIL) &amp; KP Exceptions</h2>' + exHtml +
+            '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Cusp</th><th>SL → Star(SL) → SSL</th><th>Houses</th><th>Verdict</th></tr></thead><tbody>' +
+            cil.links.map(function (l) {
+              var cls = l.verdict.indexOf('Promised') === 0 || l.verdict === 'Supportive' ? 'badge--green' : (l.verdict.indexOf('Weak') === 0 ? 'badge--red' : '');
+              return '<tr><td><strong>H' + l.house + '</strong> ' + esc(l.area) + '</td><td>' + esc(l.subLord + ' → ' + l.starOfSub + ' → ' + l.ssl) + '</td><td class="t-num">' + esc(l.linkedHouses.join(',')) + '</td><td><span class="badge ' + cls + '">' + esc(l.verdict) + '</span>' + (l.retroNote ? '<br><small class="muted">' + esc(l.retroNote) + '</small>' : '') + '</td></tr>';
+            }).join('') + '</tbody></table></div>';
+        }
+      }
+    }
     var askGuruBtn = document.getElementById('li-ask-guru');
     if (askGuruBtn && askAiEl) askGuruBtn.href = askAiEl.href;
     var consultCta = document.getElementById('li-consult-cta');

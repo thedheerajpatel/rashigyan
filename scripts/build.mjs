@@ -1699,6 +1699,8 @@ function kpPage(L) {
         <h2>${L.lang === 'hg' ? '1st se 12th Cusp Sub-Lord — Poora Reading' : '1st to 12th Cusp Sub-Lord Life Readings'}</h2>
         <div class="li-cusp-grid" id="li-cusps"></div>
       </div>
+      <div class="card" style="margin-bottom:14px" id="li-remedy-pack"></div>
+      <div class="card" style="margin-bottom:14px" id="li-triggers"></div>
     </div>
 
     <div class="kp-workspace" id="kp-pro-panel" hidden>
@@ -1773,6 +1775,7 @@ function kpPage(L) {
               <p class="form-note">${r.sigNote}</p>
             </div>
           </div>
+          <div class="card" style="margin-top:14px" id="kp-cil-panel"></div>
         </div>
 
         <div role="tabpanel" data-kp-panel="dasha" hidden>
@@ -1861,7 +1864,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
   }), 'kp.js').replace('<script src="/assets/js/kp.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n<script src="/assets/js/kp-advanced.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
 }
 
 /* ---- KP AI चैट ---- */
@@ -2110,7 +2113,7 @@ ${ctaBand(L.lang)}
   }), 'kp-chat.js');
 
   return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n<script src="/assets/js/kp-advanced.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */
@@ -2198,7 +2201,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v6';
+const CACHE = 'dag-v7';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
