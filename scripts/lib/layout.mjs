@@ -9,7 +9,9 @@ export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 let _cachedCssMeta = null;
 function getCssBundle() {
   if (_cachedCssMeta) return _cachedCssMeta;
-  const raw = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
+  const raw = fs.readFileSync(path.join(ROOT, 'assets/css/fonts.css'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(ROOT, 'assets/css/v6-theme.css'), 'utf8');
   const min = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
@@ -188,8 +190,8 @@ export function page(opts) {
 <link rel="canonical" href="${canonical}">
 ${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#070d1a">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#faf6f0">
+<meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -214,7 +216,7 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light')_t='ivory';else if(_t==='dark')_t='obsidian';if(_t!=='sapphire'&&_t!=='obsidian'&&_t!=='ivory')_t='sapphire';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','sapphire');}</script>
+<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian')_t='daylight';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='${lang}'){var _dm=${JSON.stringify(Object.fromEntries(availableLangs(pathKey).map(code => [code, pathFor(code, pathKey)])))};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
 <link rel="stylesheet" href="${cssBundle.href}">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>
@@ -234,9 +236,9 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
       <span>Search</span><kbd>⌘K</kbd>
     </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
-      <button type="button" class="tsw tsw--sapphire" data-set-theme="sapphire" aria-label="Astral Sapphire theme" title="Astral Sapphire"></button>
+      <button type="button" class="tsw tsw--daylight" data-set-theme="daylight" aria-label="Warm Daylight theme" title="Warm Daylight"></button>
+      <button type="button" class="tsw tsw--evening" data-set-theme="evening" aria-label="Royal Evening theme" title="Royal Evening"></button>
       <button type="button" class="tsw tsw--obsidian" data-set-theme="obsidian" aria-label="Midnight Gold theme" title="Midnight Gold"></button>
-      <button type="button" class="tsw tsw--ivory" data-set-theme="ivory" aria-label="Ivory Daylight theme" title="Ivory Daylight"></button>
     </div>
     <details class="lang-switch" aria-label="${t.langAria}">
       <summary class="lang-switch__btn">${LANG_LABEL[lang]}</summary>
@@ -298,6 +300,20 @@ ${localizeLinks(content, lang)}
 </footer>
 </div>
 </div>
+<dialog class="fam-modal" id="dag-family-modal" aria-label="Family & Client Profiles">
+  <div class="fam-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 style="margin:0">Switch Profile (Family / Client)</h3>
+      <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
+    </div>
+    <p class="muted" style="margin:0;font-size:.82rem">1-tap switch between Self, Partner, Child or saved charts — 100% private on this device.</p>
+    <div class="fam-list" id="dag-fam-list"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn btn--gold btn--sm" href="${pathFor(lang, '/kp/')}">+ Add Birth Chart</a>
+      <a class="btn btn--line btn--sm" href="${pathFor(lang, '/kp-chat/?mode=birth&noTime=1')}">No Birth Time? Ask BNN</a>
+    </div>
+  </div>
+</dialog>
 <dialog class="cmd-modal" id="dag-cmd-modal" aria-label="Quick Command Search">
   <div class="cmd-box">
     <div class="cmd-head">

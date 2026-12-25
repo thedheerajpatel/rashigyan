@@ -670,6 +670,98 @@
     };
   }
 
+  function renderSimpleInsights(res, input) {
+    var LI = window.LifeInsights;
+    if (!LI) return;
+    var esc = U.esc;
+    var moon = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+    var tz = input.tzOffset == null ? 5.5 : input.tzOffset;
+    var birthMs = Date.UTC(input.year, input.month - 1, input.day, input.hour, input.minute, input.second || 0) - tz * 3600000;
+    var dba = J.kpDasha ? J.kpDasha(moon.lon, birthMs, Date.now(), dashaYearDays) : null;
+    var ms = (window.MultiSystem && window.MultiSystem.analyze) ? window.MultiSystem.analyze({ kpChart: res, birthUtcMs: birthMs, nowMs: Date.now(), dasha: dba, birthDateStr: dateEl ? dateEl.value : '', name: nameEl ? nameEl.value.trim() : '' }) : null;
+
+    var phaseEl = document.getElementById('li-phase-card');
+    if (phaseEl && dba && dba.currentMaha) {
+      var pct = Math.min(100, Math.max(0, dba.currentMaha.elapsedPct || 0));
+      phaseEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' +
+        lordName(dba.currentMaha.lord) + ' Mahadasha · ' + lordName(dba.currentBhukti.lord) + ' Bhukti</h2><span class="li-tone-mixed">' + pct + '% elapsed</span></div>' +
+        '<div class="dasha-prog" style="margin:8px 0 6px"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="muted" style="margin:0;font-size:.86rem">Maha: <strong>' + dba.currentMaha.start + ' – ' + dba.currentMaha.end + '</strong> · Bhukti: <strong>' + dba.currentBhukti.start + ' – ' + dba.currentBhukti.end + '</strong></p>';
+    }
+
+    var traitsEl = document.getElementById('li-traits');
+    if (traitsEl && LI.computeTraitSnapshot) {
+      traitsEl.innerHTML = LI.computeTraitSnapshot(res, U.lang).map(function (b) {
+        return '<div class="li-trait-box"><strong>' + esc(b.label) + '</strong><span>' + esc(b.text) + '</span></div>';
+      }).join('');
+    }
+
+    var ctxKey = 'dag_client_ctx_v1';
+    var ctxData = {};
+    try { ctxData = JSON.parse(localStorage.getItem(ctxKey) || '{}') || {}; } catch (e) {}
+    var saveCtx = function (k, v) { ctxData[k] = v; try { localStorage.setItem(ctxKey, JSON.stringify(ctxData)); } catch (e) {} };
+
+    var msList = LI.computePastMilestones(res, dba, birthMs, Date.now(), J, U.lang);
+    var verEl = document.getElementById('li-verify');
+    if (verEl) {
+      verEl.innerHTML = msList.length ? msList.map(function (m) {
+        var opts = U.lang === 'hg' ? ['Haan, exact!', 'Thoda bahut', 'Nahi'] : ['Yes, exact!', 'Partially', 'No'];
+        return '<div class="li-verify-item"><strong>' + esc(m.period) + ' · ' + esc(m.dashaLabel) + '</strong><p style="margin:4px 0 0;font-size:.82rem">' + esc(m.prompt) + '</p>' +
+          '<div class="li-verify-btns">' + opts.map(function (o) {
+            return '<button type="button" class="li-vbtn' + (ctxData['past_' + m.id] === o ? ' is-on' : '') + '" data-vkey="past_' + esc(m.id) + '" data-vval="' + esc(o) + '">' + esc(o) + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') : '<p class="muted">No completed historical period to check yet.</p>';
+      var vBtns = verEl.querySelectorAll ? verEl.querySelectorAll('[data-vkey]') : [];
+      for (var vi = 0; vi < vBtns.length; vi++) {
+        vBtns[vi].addEventListener('click', function () {
+          var k = this.getAttribute('data-vkey'), v = this.getAttribute('data-vval');
+          saveCtx(k, v); saveCtx('pastCheck', k.replace('past_', '') + ': ' + v);
+          var sibs = this.parentNode.querySelectorAll('[data-vkey]');
+          for (var s = 0; s < sibs.length; s++) sibs[s].classList.toggle('is-on', sibs[s] === this);
+        });
+      }
+    }
+
+    var hlEl = document.getElementById('li-health');
+    if (hlEl && LI.computeHealthTendencies) {
+      var ht = LI.computeHealthTendencies(res, ms && ms.healthProfile, U.lang);
+      hlEl.innerHTML = '<p style="margin:0 0 8px"><strong>Dosha Balance:</strong> ' + esc(ht.dosha) + ' · <span class="badge">' + esc(ht.risk) + '</span></p>' +
+        ht.items.map(function (it) {
+          return '<div class="li-verify-item" style="margin-bottom:6px"><strong>' + esc(it.house + ' (' + it.planet + ') · ' + it.label) + '</strong><p style="margin:3px 0 0;font-size:.82rem">' + esc(it.tendency) + '</p></div>';
+        }).join('') + '<p class="form-note" style="margin:6px 0 0">' + esc(ht.disclaimer) + '</p>';
+    }
+
+    var qEl = document.getElementById('li-questions');
+    if (qEl && LI.buildClarifyingQuestions) {
+      var qs = LI.buildClarifyingQuestions(msList, U.lang);
+      qEl.innerHTML = qs.map(function (q) {
+        return '<div class="li-verify-item"><strong>' + esc(q.label) + '</strong><div class="li-verify-btns">' +
+          q.options.map(function (o) {
+            return '<button type="button" class="li-vbtn' + (ctxData[q.id] === o ? ' is-on' : '') + '" data-qkey="' + esc(q.id) + '" data-qval="' + esc(o) + '">' + esc(o) + '</button>';
+          }).join('') + '</div></div>';
+      }).join('');
+      var qBtns = qEl.querySelectorAll ? qEl.querySelectorAll('[data-qkey]') : [];
+      for (var qi = 0; qi < qBtns.length; qi++) {
+        qBtns[qi].addEventListener('click', function () {
+          saveCtx(this.getAttribute('data-qkey'), this.getAttribute('data-qval'));
+          var sibs = this.parentNode.querySelectorAll('[data-qkey]');
+          for (var s = 0; s < sibs.length; s++) sibs[s].classList.toggle('is-on', sibs[s] === this);
+        });
+      }
+    }
+
+    var cEl = document.getElementById('li-cusps');
+    if (cEl && LI.computeCuspReadings) {
+      cEl.innerHTML = LI.computeCuspReadings(res, U.lang).map(function (c) {
+        return '<div class="li-cusp-item"><div class="li-cusp-item__top"><strong>' + esc(c.title) + '</strong><span class="li-tone-' + c.tone + '">' + esc(c.subLord) + '</span></div><p>' + esc(c.reading) + '</p></div>';
+      }).join('');
+    }
+    var askGuruBtn = document.getElementById('li-ask-guru');
+    if (askGuruBtn && askAiEl) askGuruBtn.href = askAiEl.href;
+    var consultCta = document.getElementById('li-consult-cta');
+    if (consultCta && window.DAG_CONSULT_WA) consultCta.href = 'https://wa.me/' + String(window.DAG_CONSULT_WA).replace(/\D+/g, '');
+  }
+
   function renderAllFromInput(input, opts, doSave) {
     var effInput = applyOffset(input, sliceOffsetSec);
     var res = J.kpChart(effInput, opts);
@@ -690,6 +782,7 @@
     renderVarshaphalAndCalendar(res, effInput, opts);
     renderComparePanel(res, effInput, opts);
     renderMultiSystem(res, effInput);
+    renderSimpleInsights(res, effInput);
     if (doSave) {
       var tsBar = document.getElementById('kp-timeslice');
       if (tsBar && !tsBar.dataset.bound) {
@@ -736,6 +829,8 @@
           bp.mode = 'birth';
           if (isFinite(place.lat) && isFinite(place.lon)) { bp.lat = place.lat; bp.lon = place.lon; if (place.tz) bp.tz = place.tz; }
           if (askAiEl) askAiEl.href = U.url('/kp-chat/', bp);
+          var liAskEl = document.getElementById('li-ask-guru');
+          if (liAskEl && askAiEl) liAskEl.href = askAiEl.href;
           if (reportEl) { bp.report = '1'; reportEl.href = U.url('/kp-chat/', bp); }
         }
         if (scroll && result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -818,6 +913,26 @@
       }
     }
     run(true);
+  }
+
+  // Simple View (default) <-> Pro KP View toggle
+  var simplePanel = document.getElementById('kp-simple-panel');
+  var proPanel = document.getElementById('kp-pro-panel');
+  var viewBtns = document.querySelectorAll ? document.querySelectorAll('[data-kp-view]') : [];
+  function applyKpView(mode) {
+    var isPro = mode === 'pro';
+    if (simplePanel) simplePanel.hidden = isPro;
+    if (proPanel) proPanel.hidden = !isPro;
+    for (var vi = 0; vi < viewBtns.length; vi++) viewBtns[vi].classList.toggle('is-on', viewBtns[vi].getAttribute('data-kp-view') === (isPro ? 'pro' : 'simple'));
+    try { localStorage.setItem('dag_kp_view', isPro ? 'pro' : 'simple'); } catch (e) {}
+  }
+  if (viewBtns.length) {
+    var initView = 'simple';
+    try { initView = localStorage.getItem('dag_kp_view') === 'pro' ? 'pro' : 'simple'; } catch (e) {}
+    applyKpView(initView);
+    for (var vb = 0; vb < viewBtns.length; vb++) {
+      viewBtns[vb].addEventListener('click', function () { applyKpView(this.getAttribute('data-kp-view')); });
+    }
   }
 
   if (typeof document.querySelectorAll === 'function') {

@@ -10,8 +10,8 @@
 <link rel="alternate" hreflang="hi-Latn" href="https://dheerajastroguru.pages.dev/hinglish/kp/">
 <link rel="alternate" hreflang="x-default" href="https://dheerajastroguru.pages.dev/kp/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#070d1a">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#faf6f0">
+<meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -37,8 +37,8 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
-<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light')_t='ivory';else if(_t==='dark')_t='obsidian';if(_t!=='sapphire'&&_t!=='obsidian'&&_t!=='ivory')_t='sapphire';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='en'){var _dm={"en":"/kp/","hg":"/hinglish/kp/"};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','sapphire');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=58c538b1">
+<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian')_t='daylight';document.documentElement.setAttribute('data-theme',_t);var _dl=localStorage.getItem('dag_lang');if(_dl&&_dl!=='en'){var _dm={"en":"/kp/","hg":"/hinglish/kp/"};if(_dm[_dl])location.replace(_dm[_dl]+location.search+location.hash);}}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
+<link rel="stylesheet" href="/assets/css/bundle.css?v=f7636fe5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev/","inLanguage":"en-IN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dheerajastroguru.pages.dev/"},{"@type":"ListItem","position":2,"name":"KP Astrology","item":"https://dheerajastroguru.pages.dev/kp/"}]}</script>
@@ -66,9 +66,9 @@
       <span>Search</span><kbd>⌘K</kbd>
     </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
-      <button type="button" class="tsw tsw--sapphire" data-set-theme="sapphire" aria-label="Astral Sapphire theme" title="Astral Sapphire"></button>
+      <button type="button" class="tsw tsw--daylight" data-set-theme="daylight" aria-label="Warm Daylight theme" title="Warm Daylight"></button>
+      <button type="button" class="tsw tsw--evening" data-set-theme="evening" aria-label="Royal Evening theme" title="Royal Evening"></button>
       <button type="button" class="tsw tsw--obsidian" data-set-theme="obsidian" aria-label="Midnight Gold theme" title="Midnight Gold"></button>
-      <button type="button" class="tsw tsw--ivory" data-set-theme="ivory" aria-label="Ivory Daylight theme" title="Ivory Daylight"></button>
     </div>
     <details class="lang-switch" aria-label="Choose language">
       <summary class="lang-switch__btn">English</summary>
@@ -163,13 +163,52 @@
   </div>
 
   <section class="result-panel" id="kp-result" hidden aria-live="polite">
-    <div class="tool-bar">
-      <button class="btn btn--line btn--sm" type="button" id="kp-share">Copy link</button>
-      <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">AI Guru Chat →</a>
-      <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">Kundli report / PDF</a>
-      <span class="copy-status" id="kp-copied" role="status"></span>
+    <div class="view-mode-bar">
+      <div class="vmb-seg" role="group" aria-label="Reading mode">
+        <button type="button" class="is-on" data-kp-view="simple">Simple View</button>
+        <button type="button" data-kp-view="pro">Pro KP View</button>
+      </div>
+      <div class="tool-bar" style="margin:0">
+        <button class="btn btn--line btn--sm" type="button" id="kp-share">Copy link</button>
+        <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">AI Guru Chat →</a>
+        <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">Kundli report / PDF</a>
+        <span class="copy-status" id="kp-copied" role="status"></span>
+      </div>
     </div>
-    <div class="kp-workspace">
+
+    <div id="kp-simple-panel">
+      <div class="card" id="li-phase-card" style="margin-bottom:14px"></div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Your Characteristics, Nature & Behaviour (1st CSL)</h2>
+        <div class="li-traits" id="li-traits"></div>
+      </div>
+      <div class="grid grid--2" style="margin-bottom:14px">
+        <div class="card">
+          <h2>Past Verification Check</h2>
+          <p class="muted" style="margin:0 0 8px;font-size:.8rem">Confirm your past periods so AI Guru tailors guidance more accurately.</p>
+          <div id="li-verify"></div>
+        </div>
+        <div class="card">
+          <h2>Health & Past Disease Tendencies</h2>
+          <div id="li-health"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Quick Accuracy Questions</h2>
+        <p class="muted" style="margin:0 0 8px;font-size:.8rem">Your answers save locally and tailor AI Guru Chat readings:</p>
+        <div id="li-questions"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn--gold btn--sm" id="li-ask-guru" href="/kp-chat/">Ask Guru Ji With These Answers →</a>
+          <a class="btn btn--line btn--sm" href="/contact/" id="li-consult-cta">Book Consultation</a>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>1st to 12th Cusp Sub-Lord Life Readings</h2>
+        <div class="li-cusp-grid" id="li-cusps"></div>
+      </div>
+    </div>
+
+    <div class="kp-workspace" id="kp-pro-panel" hidden>
       <div class="kp-hero-grid">
         <div class="card kp-chart-card">
           <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
@@ -363,6 +402,20 @@
 </footer>
 </div>
 </div>
+<dialog class="fam-modal" id="dag-family-modal" aria-label="Family & Client Profiles">
+  <div class="fam-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 style="margin:0">Switch Profile (Family / Client)</h3>
+      <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
+    </div>
+    <p class="muted" style="margin:0;font-size:.82rem">1-tap switch between Self, Partner, Child or saved charts — 100% private on this device.</p>
+    <div class="fam-list" id="dag-fam-list"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn btn--gold btn--sm" href="/kp/">+ Add Birth Chart</a>
+      <a class="btn btn--line btn--sm" href="/kp-chat/?mode=birth&noTime=1">No Birth Time? Ask BNN</a>
+    </div>
+  </div>
+</dialog>
 <dialog class="cmd-modal" id="dag-cmd-modal" aria-label="Quick Command Search">
   <div class="cmd-box">
     <div class="cmd-head">
@@ -401,7 +454,8 @@
 <script src="/assets/js/kp-extra.js?v=eacfe958" defer></script>
 <script src="/assets/js/multi-system.js?v=05b5ecee" defer></script>
 <script src="/assets/js/pro-engine.js?v=fcf0a402" defer></script>
-<script src="/assets/js/kp.js?v=655b6baa" defer></script>
-<script src="/assets/js/site.js?v=8d5e073f" defer></script>
+<script src="/assets/js/life-insights.js?v=8425a0ef" defer></script>
+<script src="/assets/js/kp.js?v=c9af6a41" defer></script>
+<script src="/assets/js/site.js?v=a5ac6ec2" defer></script>
 </body>
 </html>

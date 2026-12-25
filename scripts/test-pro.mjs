@@ -131,3 +131,22 @@ assert.ok(kpHtml.includes('class="kp-workspace"') && kpHtml.includes('data-kp-ta
 assert.ok(kpHtml.includes('id="dag-cmd-modal"') && kpHtml.includes('class="dag-app-bar"') && kpHtml.includes('id="dag-pwa-install"'));
 assert.ok(chatHtml.includes('pro-engine.js') && !chatHtml.includes('class="dag-app-bar"'));
 console.log('✓ Upgraded Pro PDF Report (Sections 11–14) & Studio HTML (Split-pane, Cmd Palette, App Bar, PWA) verified');
+
+// 9. v6 Warm Daylight AstroTalk UI + LifeInsights (1st–12th CSL, Traits, Past Check, Health, Clarifying Qs)
+const LI = require('../assets/js/life-insights.js');
+const cusps12 = LI.computeCuspReadings(chartA, 'hg');
+assert.equal(cusps12.length, 12);
+assert.ok(cusps12[0].reading.includes('1st CSL') && cusps12[11].house === 12);
+const traits = LI.computeTraitSnapshot(chartA, 'en');
+assert.equal(traits.length, 4);
+const past = LI.computePastMilestones(chartA, dasha, birthMsA, nowMs, J, 'hg');
+assert.ok(past.length >= 1 && past[0].prompt.length > 10);
+const ht = LI.computeHealthTendencies(chartA, { primaryDosha: 'Pitta', secondaryDosha: 'Vata', riskLevel: 'Moderate' }, 'en');
+assert.ok(ht.items.length === 3 && ht.disclaimer.includes('NOT a medical diagnosis'));
+const qs = LI.buildClarifyingQuestions(past, 'hg');
+assert.ok(qs.length >= 3);
+const homeHtml = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+assert.ok(homeHtml.includes('v6-hero') && homeHtml.includes('v6-muhurat-live') && homeHtml.includes('dag-mala-card') && homeHtml.includes('dag-family-modal') && homeHtml.includes('data-set-theme="daylight"'));
+assert.ok(kpHtml.includes('kp-simple-panel') && kpHtml.includes('kp-pro-panel') && kpHtml.includes('li-cusps') && kpHtml.includes('life-insights.js'));
+assert.ok(chatHtml.includes('data-chat-detail="simple"') && chatHtml.includes('data-chat-detail="pro"') && chatHtml.includes('life-insights.js'));
+console.log('✓ v6 AstroTalk Daylight UI, 108 Mala, Family Switcher, LifeInsights (1st–12th CSL, Traits, Past Verify, Health) verified');

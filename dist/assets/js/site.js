@@ -124,12 +124,12 @@
       });
     })(langLinks[li]);
   }
-  // 3-Theme Studio Switcher (Astral Sapphire default · Midnight Gold · Ivory Daylight)
-  var THEME_META = { sapphire: '#070d1a', obsidian: '#0b0e16', ivory: '#f6f2e8' };
+  // 3-Theme v6 Studio Switcher (Warm Daylight default · Royal Evening · Midnight Gold)
+  var THEME_META = { daylight: '#faf6f0', evening: '#120f24', obsidian: '#0b0e16' };
   function normTheme(t) {
-    if (t === 'light') return 'ivory';
+    if (t === 'light' || t === 'ivory' || t === 'sapphire') return 'daylight';
     if (t === 'dark') return 'obsidian';
-    return (t === 'sapphire' || t === 'obsidian' || t === 'ivory') ? t : 'sapphire';
+    return (t === 'daylight' || t === 'evening' || t === 'obsidian') ? t : 'daylight';
   }
   function applyTheme(t) {
     var mode = normTheme(t);
@@ -144,7 +144,7 @@
       sws[si].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
   }
-  var initTheme = 'sapphire';
+  var initTheme = 'daylight';
   try { initTheme = normTheme(document.documentElement.getAttribute('data-theme') || localStorage.getItem('dag_theme')); } catch (e) {}
   applyTheme(initTheme);
   var swBtns = document.querySelectorAll ? document.querySelectorAll('[data-set-theme]') : [];
@@ -258,6 +258,151 @@
       location.href = hqPrefix + '/kp-chat/?' + params.toString();
     });
   }
+  // v6 Active Family / Client Profile Switcher + Live Choghadiya + Quick Checks + 108 Jaap Mala
+  var famModal = document.getElementById('dag-family-modal');
+  var famList = document.getElementById('dag-fam-list');
+  var activePill = document.getElementById('v6-active-profile');
+  function getVaultList() {
+    try { var a = JSON.parse(localStorage.getItem('dag_saved_charts_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function refreshActivePill() {
+    if (!activePill) return;
+    var list = getVaultList();
+    var span = activePill.querySelector('span');
+    if (list.length && span) {
+      var c = list[0];
+      span.innerHTML = (bodyLang === 'hg' ? 'Active: ' : 'Active: ') + '<b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
+    }
+  }
+  refreshActivePill();
+  function openFam() {
+    if (!famModal || !famList) return;
+    var list = getVaultList();
+    famList.innerHTML = list.length ? list.slice(0, 15).map(function (c) {
+      var qp = new URLSearchParams({ dob: c.dob || '', bt: c.bt || '', city: c.city || 'Delhi', name: c.name || '' });
+      if (c.lat != null && c.lon != null) { qp.set('lat', c.lat); qp.set('lon', c.lon); }
+      if (c.tz) qp.set('tz', c.tz);
+      return '<a class="fam-row" href="' + hqPrefix + '/kp/?' + qp.toString() + '"><div><strong>' + String(c.name || 'Chart').replace(/</g, '&lt;') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '') + '</strong><small>' + String(c.dob || '') + ' · ' + String(c.bt || '') + ' · ' + String(c.city || '').split(',')[0].replace(/</g, '&lt;') + '</small></div><span>Open →</span></a>';
+    }).join('') : '<p class="muted" style="margin:0;font-size:.82rem">No saved charts yet. Add your birth chart below.</p>';
+    if (typeof famModal.showModal === 'function') { if (!famModal.open) famModal.showModal(); } else famModal.setAttribute('open', '');
+  }
+  var famOpens = document.querySelectorAll ? document.querySelectorAll('[data-fam-open]') : [];
+  for (var fo = 0; fo < famOpens.length; fo++) famOpens[fo].addEventListener('click', openFam);
+  var famCloses = document.querySelectorAll ? document.querySelectorAll('[data-fam-close]') : [];
+  for (var fc = 0; fc < famCloses.length; fc++) famCloses[fc].addEventListener('click', function () { if (famModal && famModal.close) famModal.close(); });
+  if (famModal) famModal.addEventListener('click', function (e) { if (e.target === famModal && famModal.close) famModal.close(); });
+
+  // Live Choghadiya & Shubh Muhurat Countdown (100% offline via Jyotish)
+  var muhEl = document.getElementById('v6-muhurat-live');
+  var RASHI_LUCKY = [
+    ['Red', 9], ['White', 6], ['Green', 5], ['Silver', 2], ['Gold', 1], ['Emerald', 5],
+    ['Cream', 6], ['Maroon', 9], ['Yellow', 3], ['Navy', 8], ['Royal Blue', 8], ['Saffron', 3]
+  ];
+  var CHOG_GOOD = { Amrit: 1, Shubh: 1, Labh: 1, Chal: 0 };
+  function updateLiveMuhurat() {
+    if (!muhEl || !window.Jyotish || !window.Jyotish.panchang) return;
+    try {
+      var now = new Date();
+      var ist = new Date(now.getTime() + 5.5 * 3600000);
+      var p = window.Jyotish.panchang({ year: ist.getUTCFullYear(), month: ist.getUTCMonth() + 1, day: ist.getUTCDate(), tzOffset: 5.5, lat: 28.6139, lon: 77.2090 });
+      var minsNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+      var curSlot = null;
+      if (p.choghadiya && p.choghadiya.day) {
+        var all = p.choghadiya.day.concat(p.choghadiya.night || []);
+        for (var i = 0; i < all.length; i++) {
+          var s = all[i];
+          var st = s.startMin != null ? s.startMin : null, en = s.endMin != null ? s.endMin : null;
+          if (st != null && en != null && minsNow >= st && minsNow < en) { curSlot = { name: s.name, left: Math.round(en - minsNow) }; break; }
+        }
+      }
+      var lck = RASHI_LUCKY[p.moonRashi] || ['Saffron', 3];
+      var mNames = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+      var cName = curSlot ? curSlot.name : 'Shubh';
+      var isGood = CHOG_GOOD[cName] === 1;
+      var cSub = curSlot ? (curSlot.left + 'm left') : 'IST live';
+      var cells = muhEl.querySelectorAll('.v6-muh-cell');
+      if (cells[0]) { cells[0].className = 'v6-muh-cell ' + (isGood ? 'is-good' : 'is-warn'); cells[0].querySelector('strong').textContent = cName + ' Muhurat'; cells[0].querySelector('small').textContent = cSub; }
+      if (cells[1]) { cells[1].querySelector('strong').textContent = mNames[p.moonRashi] || 'Moon'; }
+      if (cells[2]) { cells[2].querySelector('strong').textContent = lck[0] + ' · ' + lck[1]; cells[2].querySelector('small').textContent = 'From Moon sign'; }
+    } catch (e) {}
+  }
+  updateLiveMuhurat();
+
+  // Inline Quick Checks on Home (Yes/No 1–249 + Mobile No. Lucky Score)
+  var qTabs = document.querySelectorAll ? document.querySelectorAll('[data-qtab]') : [];
+  for (var qt = 0; qt < qTabs.length; qt++) {
+    qTabs[qt].addEventListener('click', function () {
+      var target = this.getAttribute('data-qtab');
+      for (var a = 0; a < qTabs.length; a++) qTabs[a].classList.toggle('is-on', qTabs[a] === this);
+      var qPs = document.querySelectorAll('[data-qpanel]');
+      for (var b = 0; b < qPs.length; b++) qPs[b].hidden = qPs[b].getAttribute('data-qpanel') !== target;
+    });
+  }
+  var ynForm = document.getElementById('v6-yn-form');
+  var ynOut = document.getElementById('v6-yn-out');
+  if (ynForm && ynOut) {
+    ynForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var num = parseInt((document.getElementById('v6-yn-num') || {}).value, 10);
+      if (!(num >= 1 && num <= 249) || !window.Jyotish || !window.Jyotish.kpHorary) { ynOut.hidden = false; ynOut.textContent = 'Enter a number from 1 to 249.'; return; }
+      var seg = window.Jyotish.kpHorary(num);
+      var posLords = { jupiter: 1, venus: 1, mercury: 1, moon: 1, sun: 1 };
+      var verdict = posLords[seg.subLord] ? '✓ Positive Signal (YES)' : (seg.subLord === 'saturn' ? '⏳ Delay — Patience Needed' : '⚠ Mixed — Check Carefully');
+      ynOut.hidden = false;
+      ynOut.innerHTML = '<strong>#' + num + ' → ' + verdict + '</strong><br><span class="muted">Sub-Lord: ' + seg.subLord.toUpperCase() + ' · Star: ' + seg.starLord.toUpperCase() + '</span> · <a href="' + hqPrefix + '/kp-chat/?mode=horary&h=' + num + '">Ask Guru Ji Why →</a>';
+    });
+  }
+  var mobForm = document.getElementById('v6-mob-form');
+  var mobOut = document.getElementById('v6-mob-out');
+  if (mobForm && mobOut) {
+    mobForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var digits = String((document.getElementById('v6-mob-num') || {}).value || '').replace(/\D+/g, '');
+      if (digits.length < 7) { mobOut.hidden = false; mobOut.textContent = 'Enter a valid 10-digit mobile number.'; return; }
+      var sum = 0; for (var i = 0; i < digits.length; i++) sum += Number(digits[i]);
+      var root = sum; while (root > 9) { var s = 0; while (root > 0) { s += root % 10; root = Math.floor(root / 10); } root = s; }
+      var rulers = { 1: 'Sun', 2: 'Moon', 3: 'Jupiter', 4: 'Rahu', 5: 'Mercury', 6: 'Venus', 7: 'Ketu', 8: 'Saturn', 9: 'Mars' };
+      var vibe = [1, 3, 5, 6, 9].indexOf(root) >= 0 ? '✓ Strong / Lucky Vibration' : (root === 2 ? 'Balanced / Emotional' : 'Mixed — Mind Expenses & Delays');
+      mobOut.hidden = false;
+      mobOut.innerHTML = '<strong>Total ' + sum + ' (Root ' + root + ' · ' + rulers[root] + ')</strong> — ' + vibe + ' · <a href="' + hqPrefix + '/numerology/#num-pro-hub">Full Analysis →</a>';
+    });
+  }
+
+  // 108 Digital Jaap Mala + Daily Remedy Checklist (offline localStorage)
+  var malaBtn = document.getElementById('mala-tap');
+  var malaCnt = document.getElementById('mala-count');
+  var malaStreak = document.getElementById('mala-streak');
+  var malaReset = document.getElementById('mala-reset');
+  if (malaBtn && malaCnt) {
+    var todayKey = new Date().toISOString().slice(0, 10);
+    var mState = { date: todayKey, count: 0, rounds: 0, checks: [false, false, false] };
+    try {
+      var rawM = JSON.parse(localStorage.getItem('dag_mala_v1') || 'null');
+      if (rawM && rawM.date === todayKey) mState = rawM;
+    } catch (e) {}
+    function saveM() { try { localStorage.setItem('dag_mala_v1', JSON.stringify(mState)); } catch (e) {} }
+    function paintM() {
+      malaCnt.textContent = String(mState.count);
+      if (malaStreak) malaStreak.textContent = 'Rounds today: ' + mState.rounds;
+      var chks = document.querySelectorAll('[data-remedy-chk]');
+      for (var ci = 0; ci < chks.length; ci++) chks[ci].checked = !!mState.checks[ci];
+    }
+    paintM();
+    malaBtn.addEventListener('click', function () {
+      mState.count++;
+      if (mState.count >= 108) { mState.count = 0; mState.rounds++; }
+      try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+      saveM(); paintM();
+    });
+    if (malaReset) malaReset.addEventListener('click', function () { mState.count = 0; saveM(); paintM(); });
+    var chks = document.querySelectorAll('[data-remedy-chk]');
+    for (var ci = 0; ci < chks.length; ci++) {
+      (function (idx, el) {
+        el.addEventListener('change', function () { mState.checks[idx] = !!el.checked; saveM(); });
+      })(ci, chks[ci]);
+    }
+  }
+
   // Quick Command Palette (Ctrl/Cmd+K or Search button) — jumps to modules, rashis, themes & saved clients
   var cmdModal = document.getElementById('dag-cmd-modal');
   var cmdInput = document.getElementById('dag-cmd-input');
@@ -276,9 +421,9 @@
       { t: 'Vastu Compass', s: '8-direction non-demolition fixes', href: px + '/vastu/' },
       { t: '12 Rashifal Hub', s: 'Daily horoscopes', href: px + '/rashifal/' },
       { t: '27 Nakshatra Library', s: 'Birth star guide', href: px + '/nakshatra/' },
-      { t: 'Theme: Astral Sapphire', s: 'Switch studio theme', theme: 'sapphire' },
-      { t: 'Theme: Midnight Gold', s: 'Switch studio theme', theme: 'obsidian' },
-      { t: 'Theme: Ivory Daylight', s: 'Switch studio theme', theme: 'ivory' }
+      { t: 'Theme: Warm Daylight', s: 'AstroTalk clean ivory/saffron', theme: 'daylight' },
+      { t: 'Theme: Royal Evening', s: 'Calm indigo dark theme', theme: 'evening' },
+      { t: 'Theme: Midnight Gold', s: 'Classic dark gold studio', theme: 'obsidian' }
     ];
     try {
       var saved = JSON.parse(localStorage.getItem('dag_saved_charts_v1') || '[]');

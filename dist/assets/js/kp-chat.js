@@ -1164,6 +1164,11 @@
       var savedKey = getSavedKey();
       if (savedKey) headers['X-User-Gemini-Key'] = savedKey;
 
+      var savedCtx = null;
+      try { savedCtx = JSON.parse(localStorage.getItem('dag_client_ctx_v1') || 'null'); } catch (e) {}
+      var detailMode = 'simple';
+      try { detailMode = localStorage.getItem('dag_chat_detail') === 'pro' ? 'pro' : 'simple'; } catch (e) {}
+
       var res = await fetch(apiEndpoint(), {
         method: 'POST',
         signal: controller ? controller.signal : undefined,
@@ -1171,6 +1176,8 @@
         body: JSON.stringify({
           question: q,
           lang: getReplyLang(),
+          detailMode: detailMode,
+          clientContext: savedCtx || undefined,
           mode: state.chartPayload.mode,
           chart: state.chartPayload,
           previousInteractionId: state.interactionId,
@@ -1518,6 +1525,19 @@
   }
 
   var replyLangEl = document.getElementById('kpc-reply-lang');
+  var detailBtns = document.querySelectorAll ? document.querySelectorAll('[data-chat-detail]') : [];
+  if (detailBtns.length) {
+    var initDet = 'simple';
+    try { initDet = localStorage.getItem('dag_chat_detail') === 'pro' ? 'pro' : 'simple'; } catch (e) {}
+    var applyDet = function (m) {
+      for (var di = 0; di < detailBtns.length; di++) detailBtns[di].classList.toggle('is-on', detailBtns[di].getAttribute('data-chat-detail') === m);
+      try { localStorage.setItem('dag_chat_detail', m); } catch (e) {}
+    };
+    applyDet(initDet);
+    for (var db = 0; db < detailBtns.length; db++) {
+      detailBtns[db].addEventListener('click', function () { applyDet(this.getAttribute('data-chat-detail') === 'pro' ? 'pro' : 'simple'); });
+    }
+  }
   var REPLY_LOCALES = { en: 'en-IN', hg: 'hi-IN', hi: 'hi-IN', or: 'or-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN' };
   function getReplyLang() {
     var v = (replyLangEl && replyLangEl.value) || '';

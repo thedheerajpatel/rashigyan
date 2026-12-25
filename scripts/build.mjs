@@ -281,18 +281,29 @@ function homePage(L) {
 
   const faqs = h.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
+  const v6Tiles = topicsByLang.map(([ico, lbl, href], i) =>
+    `<a class="v6-tile" href="${href}"><span class="v6-tile__ico vi-${i % 8}" aria-hidden="true">${ico}</span><span>${lbl}</span></a>`).join('');
+
   const content = `
-<section class="hero">
-  <div class="wrap hero__inner hero__inner--hub">
-    <div class="hero__copy">
-      <span class="hero__eyebrow">${h.eyebrow}</span>
-      <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
-      <p class="hero__lead">${h.lead}</p>
-      <div class="hq-topics" aria-label="Quick astrology topics">${topicPills}</div>
-      <div class="hero__trust">
-        ${h.trust.map(x => `<span>${x}</span>`).join('\n        ')}
-      </div>
+<section class="v6-home-top">
+  <div class="wrap">
+    <div class="v6-profile-pill" id="v6-active-profile">
+      <span>${L.lang === 'hg' ? 'Active Profile: <b>Apna Chart Set Karein</b>' : 'Active Profile: <b>Set Your Birth Chart</b>'}</span>
+      <button type="button" class="v6-profile-btn" data-fam-open>${L.lang === 'hg' ? 'Switch / Add' : 'Switch'}</button>
     </div>
+    <div class="v6-hero">
+      <div>
+        <span class="v6-eyebrow">✦ ${L.lang === 'hg' ? 'Simple Jawab · Real Calculations · Free' : 'Simple Answers · Real Calculations · Free'}</span>
+        <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
+        <p class="hero__lead">${h.lead}</p>
+        <div class="v6-cta-row">
+          <a class="btn btn--gold" href="/kp-chat/">${L.lang === 'hg' ? 'Ask Guru Ji Free →' : 'Ask Guru Ji Free →'}</a>
+          <a class="v6-btn-glass" href="/kp/">${L.lang === 'hg' ? 'My Kundli' : 'My Kundli'}</a>
+        </div>
+        <div class="v6-trust-row">
+          ${h.trust.map(x => `<span>✓ ${x}</span>`).join('\n          ')}
+        </div>
+      </div>
 
     <div class="hq-card" aria-label="${qfLabels.title}">
       <span class="hq-float-badge">${L.lang === 'hi' ? '✦ 100% मुफ़्त' : (L.lang === 'hg' ? '✦ FREE · NO LOGIN' : '✦ FREE · NO LOGIN')}</span>
@@ -355,65 +366,88 @@ function homePage(L) {
   </div>
 </section>
 
-<section class="section section--tight" aria-label="Live KP Sky" style="padding-top:16px">
+<section class="v6-topics-wrap" aria-label="Quick life topics">
   <div class="wrap">
-    <div class="card live-sky-card" id="live-kp-sky"></div>
-  </div>
-</section>
+    <div class="v6-sec-title">
+      <h2>${L.lang === 'hg' ? 'Aaj kya jaanna chahte hain?' : 'What would you like to know today?'}</h2>
+      <a href="/kp-chat/">${L.lang === 'hg' ? 'Chat Karein →' : 'Open Chat →'}</a>
+    </div>
+    <div class="v6-topic-grid">${v6Tiles}</div>
 
-<section class="section section--tight mod-flow-sec" aria-label="How it works">
-  <div class="wrap">
-    <div class="mod-shell">
-      <div class="mod-steps">
-        <div class="mod-step">
-          <span class="mod-step__num">1</span>
-          <div>
-            <strong>${L.lang === 'hi' ? 'जन्म विवरण डालें (या समय नहीं पता टिक करें)' : (L.lang === 'hg' ? 'Birth details daalein ya "No Time"' : 'Enter birth details (or "No Time")')}</strong>
-            <p>${L.lang === 'hi' ? 'दुनिया के किसी भी शहर के साथ — बिना लॉगिन।' : (L.lang === 'hg' ? 'Kisi bhi city se — bina login, 100% private.' : 'Any city worldwide — zero signup required.')}</p>
-          </div>
+    <div class="v6-muhurat" id="v6-muhurat-live" aria-live="polite">
+      <div class="v6-muh-cell is-good"><span>${L.lang === 'hg' ? 'Abhi Choghadiya' : 'Current Muhurat'}</span><strong>Loading…</strong><small>IST live</small></div>
+      <div class="v6-muh-cell"><span>${L.lang === 'hg' ? 'Aaj Moon Sign' : 'Moon Sign'}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
+      <div class="v6-muh-cell"><span>${L.lang === 'hg' ? 'Lucky Color / No.' : 'Lucky Color / No.'}</span><strong>Saffron · 3</strong><small>Daily guidance</small></div>
+      <div class="v6-muh-cell is-warn"><span>Rahu Kaal</span><strong>${pan.rahu}</strong><small>${L.lang === 'hg' ? 'Naya kaam taalein' : 'Avoid new starts'}</small></div>
+    </div>
+
+    <div class="v6-engage-grid">
+      <div class="card">
+        <div class="v6-mini-tabs" role="tablist">
+          <button type="button" class="is-on" data-qtab="yn">${L.lang === 'hg' ? 'Yes / No (1–249)' : 'Instant Yes / No'}</button>
+          <button type="button" data-qtab="mob">${L.lang === 'hg' ? 'Mobile No. Check' : 'Mobile No. Score'}</button>
         </div>
-        <div class="mod-step">
-          <span class="mod-step__num">2</span>
-          <div>
-            <strong>${L.lang === 'hi' ? '6+ ज्योतिष प्रणालियों का मिलान' : (L.lang === 'hg' ? '6+ systems ek saath check' : '6+ systems cross-checked')}</strong>
-            <p>${L.lang === 'hi' ? 'वैदिक, KP, नाड़ी, BNN, लाल किताब और अंक ज्योतिष।' : (L.lang === 'hg' ? 'Vedic, KP, Nadi, BNN, Lal Kitab & Numerology.' : 'Vedic, KP, Nadi, BNN, Lal Kitab & Numerology.')}</p>
-          </div>
+        <div data-qpanel="yn">
+          <form id="v6-yn-form" class="v6-inline-row" novalidate>
+            <input id="v6-yn-num" type="number" min="1" max="249" placeholder="Pick 1–249 (e.g. 108)" inputmode="numeric" required>
+            <button type="submit" class="btn btn--gold btn--sm">${L.lang === 'hg' ? 'Check' : 'Reveal'}</button>
+          </form>
+          <div class="v6-quick-out" id="v6-yn-out" hidden></div>
         </div>
-        <div class="mod-step">
-          <span class="mod-step__num">3</span>
-          <div>
-            <strong>${L.lang === 'hi' ? 'सीधा जवाब, समय व आसान उपाय' : (L.lang === 'hg' ? 'Seedha jawab, timing & upay' : 'Clear answer, timing & remedies')}</strong>
-            <p>${L.lang === 'hi' ? 'बोलकर पूछें, जवाब सुनें या PNG कार्ड शेयर करें।' : (L.lang === 'hg' ? 'Bolkar puchein, sunein ya PNG card share karein.' : 'Voice chat, read-aloud & shareable PNG cards.')}</p>
-          </div>
+        <div data-qpanel="mob" hidden>
+          <form id="v6-mob-form" class="v6-inline-row" novalidate>
+            <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile number" inputmode="tel" required>
+            <button type="submit" class="btn btn--gold btn--sm">${L.lang === 'hg' ? 'Score' : 'Check'}</button>
+          </form>
+          <div class="v6-quick-out" id="v6-mob-out" hidden></div>
         </div>
       </div>
 
-      <div class="mod-paths">
-        <a class="mod-path mod-path--mint" href="/kp-chat/?mode=birth">
-          <span class="mod-path__tag">${L.lang === 'hi' ? 'जन्म समय पता है' : (L.lang === 'hg' ? 'WITH BIRTH TIME' : 'WITH BIRTH TIME')}</span>
-          <strong>${L.lang === 'hi' ? '🎯 पूरा सटीक विश्लेषण' : (L.lang === 'hg' ? '🎯 Full Multi-System Report' : '🎯 Full Multi-System Report')}</strong>
-          <span>${L.lang === 'hi' ? 'सटीक तारीख़ें, D9/D10, SAV 337 और रत्न ऑडिट।' : (L.lang === 'hg' ? 'Exact timing, D9/D10, SAV 337 & safe gemstone check.' : 'Exact timing, D9/D10, SAV 337 & safe gemstone check.')}</span>
-        </a>
-        <a class="mod-path mod-path--amber" href="/kp-chat/?mode=birth&noTime=1">
-          <span class="mod-path__tag">${L.lang === 'hi' ? 'समय नहीं पता' : (L.lang === 'hg' ? 'NO BIRTH TIME?' : 'NO BIRTH TIME?')}</span>
-          <strong>${L.lang === 'hi' ? '🌙 BNN + चन्द्र + अंक ज्योतिष' : (L.lang === 'hg' ? '🌙 BNN + Chandra + Numerology' : '🌙 BNN + Moon + Numerology')}</strong>
-          <span>${L.lang === 'hi' ? 'बिना जन्म समय के भी करियर, विवाह व उपाय जानें।' : (L.lang === 'hg' ? 'Bina birth time ke bhi sahi direction aur easy upay.' : 'Accurate guidance even without exact birth time.')}</span>
-        </a>
+      <div class="card mala-card" id="dag-mala-card">
+        <div class="mala-top">
+          <h3 style="margin:0">${L.lang === 'hg' ? '108 Jaap Mala & Daily Upay' : '108 Jaap Mala & Daily Habit'}</h3>
+          <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
+            <option value="Om Namah Shivaya">Om Namah Shivaya</option>
+            <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
+            <option value="Om Sham Shanicharaya Namah">Shani Mantra</option>
+            <option value="Om Shukraya Namah">Shukra Mantra</option>
+            <option value="Om Gam Ganapataye Namah">Ganesh Mantra</option>
+          </select>
+        </div>
+        <div class="mala-core">
+          <button type="button" class="mala-tap" id="mala-tap" aria-label="Tap to count mantra">
+            <strong id="mala-count">0</strong>
+            <small>/ 108</small>
+          </button>
+          <div class="mala-checks">
+            <label><input type="checkbox" data-remedy-chk="0"><span>${L.lang === 'hg' ? 'Subah paani + surya darshan' : 'Morning water & sunlight'}</span></label>
+            <label><input type="checkbox" data-remedy-chk="1"><span>${L.lang === 'hg' ? 'Chhota daan / gratitude' : 'Small kindness / donation'}</span></label>
+            <label><input type="checkbox" data-remedy-chk="2"><span>${L.lang === 'hg' ? 'Raat 10:30 screen-off' : 'Calm sleep routine'}</span></label>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
+              <small class="muted" id="mala-streak">Rounds today: 0</small>
+              <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="mod-trust-card">
+    <div class="mod-trust-card" style="margin-top:16px">
       <div class="mod-trust-head">
-        <h2>${L.lang === 'hi' ? 'असली ज्योतिष गणित पर आधारित' : (L.lang === 'hg' ? 'Real Astrology Math Par Based' : 'Built on Real Astronomical Math')}</h2>
-        <span class="mod-trust-pill">✦ ${L.lang === 'hi' ? '6+ प्रणालियाँ · 100% मुफ़्त' : '6+ Systems · 100% Free'}</span>
+        <h2>${L.lang === 'hg' ? 'Real Astrology Math Par Based' : 'Built on Real Astronomical Math'}</h2>
+        <span class="mod-trust-pill">✦ 6+ Systems · 100% Free</span>
       </div>
       <div class="mod-stats">
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>${L.lang === 'hi' ? 'शास्त्रीय प्रणालियाँ' : (L.lang === 'hg' ? 'Classical Systems' : 'Classical Systems')}</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>320+</strong><small>${L.lang === 'hi' ? 'मुफ़्त गाइड व पेज' : (L.lang === 'hg' ? 'Free Guides & Tools' : 'Free Guides & Tools')}</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>${L.lang === 'hi' ? 'निजी · बिना लॉगिन' : (L.lang === 'hg' ? 'Private · No Login' : 'Private · No Login')}</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>2 · 7</strong><small>${L.lang === 'hi' ? '2 UI · 7 AI भाषाएँ' : (L.lang === 'hg' ? '2 Site UI · 7 AI Chat' : '2 Site UI · 7 AI Chat')}</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>Classical Systems</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>320+</strong><small>Free Guides & Tools</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>Private · No Login</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>2 · 7</strong><small>2 Site UI · 7 AI Chat</small></div>
       </div>
     </div>
+    <details class="card kpc-details" style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:700;color:var(--night)">${L.lang === 'hg' ? 'Pro Astrologer: Abhi ka Live KP Sky Dekhein' : 'Pro Astrologer: View Real-Time Live KP Sky'}</summary>
+      <div class="live-sky-card" id="live-kp-sky" style="margin-top:14px"></div>
+    </details>
   </div>
 </section>
 
@@ -1622,13 +1656,52 @@ function kpPage(L) {
   </div>
 
   <section class="result-panel" id="kp-result" hidden aria-live="polite">
-    <div class="tool-bar">
-      <button class="btn btn--line btn--sm" type="button" id="kp-share">${r.share}</button>
-      <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">${KP_CHAT_COPY[L.lang].chat.title} →</a>
-      <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">${KP_REPORT.copy[L.lang].button}</a>
-      <span class="copy-status" id="kp-copied" role="status"></span>
+    <div class="view-mode-bar">
+      <div class="vmb-seg" role="group" aria-label="Reading mode">
+        <button type="button" class="is-on" data-kp-view="simple">${L.lang === 'hg' ? 'Simple View (Easy)' : 'Simple View'}</button>
+        <button type="button" data-kp-view="pro">${L.lang === 'hg' ? 'Pro KP View' : 'Pro KP View'}</button>
+      </div>
+      <div class="tool-bar" style="margin:0">
+        <button class="btn btn--line btn--sm" type="button" id="kp-share">${r.share}</button>
+        <a class="btn btn--gold btn--sm" id="kp-ask-ai" href="/kp-chat/">${KP_CHAT_COPY[L.lang].chat.title} →</a>
+        <a class="btn btn--line btn--sm" id="kp-report" href="/kp-chat/">${KP_REPORT.copy[L.lang].button}</a>
+        <span class="copy-status" id="kp-copied" role="status"></span>
+      </div>
     </div>
-    <div class="kp-workspace">
+
+    <div id="kp-simple-panel">
+      <div class="card" id="li-phase-card" style="margin-bottom:14px"></div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>${L.lang === 'hg' ? 'Aapka Swabhav, Nature & Behaviour (1st CSL)' : 'Your Characteristics, Nature & Behaviour (1st CSL)'}</h2>
+        <div class="li-traits" id="li-traits"></div>
+      </div>
+      <div class="grid grid--2" style="margin-bottom:14px">
+        <div class="card">
+          <h2>${L.lang === 'hg' ? 'Past Check — Kya Aisa Hua Tha?' : 'Past Verification Check'}</h2>
+          <p class="muted" style="margin:0 0 8px;font-size:.8rem">${L.lang === 'hg' ? 'Apne real past events confirm karein — AI Guru next answer aur sharp dega.' : 'Confirm your past periods so AI Guru tailors guidance more accurately.'}</p>
+          <div id="li-verify"></div>
+        </div>
+        <div class="card">
+          <h2>${L.lang === 'hg' ? 'Health & Past Disease Tendencies' : 'Health & Past Disease Tendencies'}</h2>
+          <div id="li-health"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>${L.lang === 'hg' ? 'Accuracy Tuner (2–3 Quick Sawal)' : 'Quick Accuracy Questions'}</h2>
+        <p class="muted" style="margin:0 0 8px;font-size:.8rem">${L.lang === 'hg' ? 'Inke jawab save honge aur AI Chat me auto-use honge:' : 'Your answers save locally and tailor AI Guru Chat readings:'}</p>
+        <div id="li-questions"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn--gold btn--sm" id="li-ask-guru" href="/kp-chat/">${L.lang === 'hg' ? 'Ask Guru Ji With These Answers →' : 'Ask Guru Ji With These Answers →'}</a>
+          <a class="btn btn--line btn--sm" href="/contact/" id="li-consult-cta">${L.lang === 'hg' ? 'Book Personal Call' : 'Book Consultation'}</a>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>${L.lang === 'hg' ? '1st se 12th Cusp Sub-Lord — Poora Reading' : '1st to 12th Cusp Sub-Lord Life Readings'}</h2>
+        <div class="li-cusp-grid" id="li-cusps"></div>
+      </div>
+    </div>
+
+    <div class="kp-workspace" id="kp-pro-panel" hidden>
       <div class="kp-hero-grid">
         <div class="card kp-chart-card">
           <div id="kp-timeslice" class="ts-bar" aria-label="Time slice tool">
@@ -1788,7 +1861,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     jsonLd: [breadcrumbLd(items, L.lang), toolAppLd(c.crumb, '/kp/', L.lang), toolFaqLd(c.faqs, L.lang)]
   }), 'kp.js').replace('<script src="/assets/js/kp.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n<script src="/assets/js/kp.js" defer></script>');
 }
 
 /* ---- KP AI चैट ---- */
@@ -1969,7 +2042,11 @@ function kpChatPage(L) {
           </div>
         </div>
         <div class="at-head-actions">
-          <a class="at-consult-mini" href="${pathFor(L.lang, '/contact/')}" id="kpc-consult-top">${regional ? regional.text.consult : (L.lang === 'hi' ? 'परामर्श' : (L.lang === 'hg' ? 'Call / Book' : 'Consult'))}</a>
+          <div class="vmb-seg" role="group" aria-label="Answer style" style="margin-right:4px">
+            <button type="button" class="is-on" data-chat-detail="simple" style="padding:4px 9px;font-size:.68rem">Simple</button>
+            <button type="button" data-chat-detail="pro" style="padding:4px 9px;font-size:.68rem">Pro</button>
+          </div>
+          <a class="at-consult-mini" href="${pathFor(L.lang, '/contact/')}" id="kpc-consult-top">${regional ? regional.text.consult : (L.lang === 'hg' ? 'Call / Book' : 'Consult')}</a>
           <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
         </div>
       </div>
@@ -2033,7 +2110,7 @@ ${ctaBand(L.lang)}
   }), 'kp-chat.js');
 
   return html.replace('<script src="/assets/js/kp-chat.js" defer></script>',
-    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
+    '<script src="/assets/js/multi-system.js" defer></script>\n<script src="/assets/js/pro-engine.js" defer></script>\n<script src="/assets/js/life-insights.js" defer></script>\n' + (regional ? '' : '<script src="/assets/js/kp-chat-i18n.js" defer></script>\n') + '<script src="/assets/js/chart-audit-i18n.js" defer></script>\n<script src="/assets/js/kp-report.js" defer></script>\n<script src="/assets/js/kp-chat.js" defer></script>');
 }
 
 /* ---------------- स्टैटिक पेज ---------------- */
@@ -2121,7 +2198,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v3';
+const CACHE = 'dag-v4';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
