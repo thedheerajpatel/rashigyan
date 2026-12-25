@@ -32,47 +32,47 @@
     sun: {
       en: 'natural authority, self-respect and a need to lead with dignity',
       hg: 'natural confidence, self-respect aur leadership wali soch',
-      health: 'headache, eye strain, acidity or blood-pressure sensitivity under stress'
+      health: 'morning sunlight, screen/eye breaks and cooling down after busy days'
     },
     moon: {
       en: 'deep emotional awareness, strong memory and sensitivity to surroundings',
       hg: 'gehri feelings, strong memory aur mahaul ka turant asar',
-      health: 'sleep irregularity, mood swings, cold/sinus or fluid sensitivity'
+      health: 'steady sleep schedule, hydration and quiet evening wind-down'
     },
     mars: {
       en: 'fast action, protective instinct, frank speech and competitive energy',
       hg: 'tez decision, straight baat, himmat aur competitive energy',
-      health: 'heat/acidity, blood/BP spikes, muscle strain or minor injury haste'
+      health: 'brisk daily movement, cooling hydration and unhurried pacing'
     },
     mercury: {
       en: 'quick wit, analytical calculation, business sense and expressive speech',
       hg: 'tez dimaag, calculation power, business sense aur baat-cheet ka skill',
-      health: 'nerve fatigue, neck/shoulder tension, skin or digestion irregularity'
+      health: 'short mental breaks, regular meal timing and relaxed neck posture'
     },
     jupiter: {
       en: 'wise judgment, ethical outlook, desire to teach or guide others',
       hg: 'samajhdari, principles, aur dusron ko sahi guide karne ka nature',
-      health: 'weight/sugar balance, liver heaviness or lifestyle fatigue'
+      health: 'light balanced meals, daily walks and steady routine'
     },
     venus: {
       en: 'aesthetic taste, diplomatic charm, love for comfort and harmonious bonds',
       hg: 'creative pasand, sweet nature, comfort aur relationship harmony',
-      health: 'hormonal/reproductive balance, throat/sweet cravings or kidney hydration'
+      health: 'clean hydration, gentle exercise and restful comfort'
     },
     saturn: {
       en: 'disciplined patience, practical realism, strong endurance and cautious trust',
       hg: 'mehnat, patience, practical soch aur dheere-dheere trust karne ki aadat',
-      health: 'joint/knee stiffness, back pain, dental/bone care or chronic tiredness'
+      health: 'joint mobility stretches, upright posture and consistent rest'
     },
     rahu: {
       en: 'ambitious unconventional thinking, curiosity for tech/new paths and restless drive',
       hg: 'bade sapne, hatt ke soch, tech/growth hunger aur restless energy',
-      health: 'overthinking anxiety, irregular sleep, allergies or mystery fatigue'
+      health: 'screen-free bedtime, calm breathing and fixed daily rhythm'
     },
     ketu: {
       en: 'sharp intuition, sudden detachment, spiritual depth and preference for genuine people',
       hg: 'strong gut feeling, andar ki clarity, fake logo se doori aur spiritual depth',
-      health: 'low energy dips, spine/nerve sensitivity, unexplained allergies or worry'
+      health: 'quiet mindfulness, grounding warm meals and steady rest'
     }
   };
 
@@ -280,7 +280,7 @@
     return out;
   }
 
-  // 4. HEALTH & PAST DISEASE TENDENCIES (H1, H6, H8, H12 + Dosha — traditional tendencies ONLY)
+  // 4. GENERAL WELLNESS & ROUTINE BALANCE (H6, H8, H12 — lifestyle tips ONLY, never disease diagnosis)
   function computeHealthTendencies(kpChart, healthProfile, lang) {
     if (!kpChart || !kpChart.cusps) return null;
     var isHg = lang === 'hg';
@@ -289,9 +289,9 @@
     var h12 = kpChart.cusps[11];
     var items = [];
     [
-      { h: 'H6', sub: h6.subLord || h6.signLord, label: isHg ? 'Recurring / Daily Health' : 'Recurring Tendency' },
-      { h: 'H8', sub: h8.subLord || h8.signLord, label: isHg ? 'Sudden / Hidden Stress' : 'Sudden / Long-Term Watch' },
-      { h: 'H12', sub: h12.subLord || h12.signLord, label: isHg ? 'Sleep / Recovery' : 'Sleep & Recovery' }
+      { h: 'H6', sub: h6.subLord || h6.signLord, label: isHg ? 'Daily Routine Focus' : 'Daily Routine Focus' },
+      { h: 'H8', sub: h8.subLord || h8.signLord, label: isHg ? 'Energy & Pacing' : 'Energy & Pacing' },
+      { h: 'H12', sub: h12.subLord || h12.signLord, label: isHg ? 'Sleep & Recovery' : 'Sleep & Recovery' }
     ].forEach(function (x) {
       var info = PLANET_TRAIT[x.sub];
       if (!info) return;
@@ -299,11 +299,11 @@
     });
     return {
       dosha: healthProfile ? (healthProfile.primaryDosha + (healthProfile.secondaryDosha ? '–' : '') + (healthProfile.secondaryDosha || '')) : 'Balanced',
-      risk: healthProfile ? healthProfile.riskLevel : 'Moderate',
+      risk: healthProfile ? healthProfile.riskLevel : 'Preventive',
       items: items,
       disclaimer: isHg
-        ? 'Note: Yeh traditional astrology tendencies hain — medical diagnosis nahi. Koi bhi bimari ya symptom ho to doctor se checkup zaroor karayein.'
-        : 'Note: These are traditional astrology tendencies, NOT a medical diagnosis. Always consult a qualified doctor for symptoms or treatment.'
+        ? 'Note: Yeh sirf general lifestyle aur routine tips hain — disease prediction ya medical advice nahi. Kisi bhi symptom ya health issue ke liye doctor se zaroor milein.'
+        : 'Note: General lifestyle & routine tips ONLY — NOT disease predictions and NOT a medical diagnosis or advice. Always consult a qualified doctor for any symptoms or care.'
     };
   }
 

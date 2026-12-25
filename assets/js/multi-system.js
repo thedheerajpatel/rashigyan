@@ -428,8 +428,8 @@
 
   // 7. Full 12-House Summary (1st..12th — zero confusion on house meanings, lords, occupants, SAV)
   var HOUSE_THEMES = [
-    '1st Self/Body/Health', '2nd Wealth/Family/Speech', '3rd Courage/Effort/Travel',
-    '4th Home/Mother/Property', '5th Children/Education/Love', '6th Job/Debt/Disease',
+    '1st Self/Body/Energy', '2nd Wealth/Family/Speech', '3rd Courage/Effort/Travel',
+    '4th Home/Mother/Property', '5th Children/Education/Love', '6th Job/Routine/Wellness',
     '7th Marriage/Business/Partner', '8th Obstacles/Transform/Sudden', '9th Luck/Father/2nd-Marriage',
     '10th Career/Status/Karma', '11th Gains/Fulfillment/Network', '12th Loss/Foreign/Sleep'
   ];
@@ -990,38 +990,38 @@
     };
   }
 
-  // 17. Health & Disease Tendency Profile (Ayurvedic Dosha + 1/6/8/12 Sign-Planet Body Map)
+  // 17. General Wellness & Lifestyle Routine Profile (Ayurvedic Dosha — NOT disease prediction!)
   var SIGN_DOSHA = ['Pitta', 'Kapha', 'Vata', 'Kapha', 'Pitta', 'Vata', 'Vata', 'Pitta', 'Pitta', 'Vata', 'Vata', 'Kapha'];
   var PLANET_DOSHA = { sun: 'Pitta', moon: 'Kapha', mars: 'Pitta', mercury: 'Vata', jupiter: 'Kapha', venus: 'Kapha', saturn: 'Vata', rahu: 'Vata', ketu: 'Pitta' };
   var SIGN_BODY = [
-    { part: 'Head, brain & face', issues: 'Headaches, migraine, eye strain, heat/BP spikes' },
-    { part: 'Throat, neck & thyroid', issues: 'Tonsils, thyroid shifts, neck stiffness, sugar/weight balance' },
-    { part: 'Shoulders, arms & lungs', issues: 'Respiratory sensitivity, allergies, nervous tension, cervical ache' },
-    { part: 'Chest, stomach & fluids', issues: 'Acidity, fluid retention, chest congestion, stress-linked digestion' },
-    { part: 'Heart, upper back & vitality', issues: 'Blood pressure, cholesterol/heart load, eye strain, back stiffness' },
-    { part: 'Intestines, digestion & nerves', issues: 'IBS/gas, gut sensitivity, skin rashes, anxiety-gut link' },
-    { part: 'Lower back, kidneys & sugar', issues: 'Kidney/hydration load, lower-back ache, hormonal or urinary balance' },
-    { part: 'Reproductive & excretory system', issues: 'Piles/fissure, UT/reproductive sensitivity, hidden infections' },
-    { part: 'Hips, thighs & liver', issues: 'Liver/fatty-liver load, sciatica, weight gain, thigh/hip strain' },
-    { part: 'Knees, bones & joints', issues: 'Joint stiffness, vitamin D/calcium deficit, dental or skin dryness' },
-    { part: 'Calves, ankles & circulation', issues: 'Circulation issues, nerve cramps, sleep disturbance, fatigue' },
-    { part: 'Feet, immunity & sleep', issues: 'Sleep cycle issues, ankle/foot pain, low immunity, lymph/allergy' }
+    { part: 'Daily energy & head rest', issues: 'Screen breaks, hydration, cooling down after stress' },
+    { part: 'Voice, neck posture & routine', issues: 'Warm fluids, gentle neck stretches, steady meal times' },
+    { part: 'Breathing & upper-body mobility', issues: 'Fresh air walks, shoulder relaxation, calm breathing' },
+    { part: 'Digestion & emotional calm', issues: 'Regular home-cooked meals, water intake, calm evenings' },
+    { part: 'Vitality & back posture', issues: 'Daily movement, upright posture, sunlight and sleep consistency' },
+    { part: 'Routine & gut habits', issues: 'Fiber-rich simple meals, mindful eating, stress-free schedule' },
+    { part: 'Hydration & lower-back care', issues: 'Adequate water, desk stretch breaks, balanced rest' },
+    { part: 'Recovery & personal rhythm', issues: 'Adequate hydration, quiet recovery time, routine checkups' },
+    { part: 'Stamina & outdoor activity', issues: 'Brisk walking, hip stretching, balanced meal portions' },
+    { part: 'Joints, posture & pacing', issues: 'Gentle mobility exercises, warmth, steady sleep routine' },
+    { part: 'Circulation & wind-down', issues: 'Evening walks, leg stretches, screen-free bedtime' },
+    { part: 'Sleep cycle & recharge', issues: 'Consistent bedtime, calm mornings, restful recovery' }
   ];
   var PLANET_BODY = {
-    sun: 'eyes, heart, blood pressure, vitamin D',
-    moon: 'sleep, mood/stress, chest fluids, hormones',
-    mars: 'blood/iron, inflammation, BP, minor injuries/cuts',
-    mercury: 'nerves, skin, speech/throat, digestive rhythm',
-    jupiter: 'liver, fat/sugar metabolism, ears, weight',
-    venus: 'kidneys, hormonal/reproductive balance, throat, sugar',
-    saturn: 'joints, bones, teeth, chronic fatigue, constipation',
-    rahu: 'irregular sleep, sudden/hard-to-diagnose allergy or anxiety',
-    ketu: 'nerve/skin sensitivity, low appetite, sudden inflammation'
+    sun: 'daily energy, morning light, eye breaks',
+    moon: 'sleep rhythm, hydration, emotional calm',
+    mars: 'active exercise, cooling down, patience',
+    mercury: 'mental rest, screen breaks, meal timing',
+    jupiter: 'balanced meals, regular walking, pacing',
+    venus: 'hydration, gentle routine, restful comfort',
+    saturn: 'mobility stretches, posture, steady rest',
+    rahu: 'fixed sleep schedule, digital detox, calm breath',
+    ketu: 'quiet mindfulness, grounding meals, steady rest'
   };
   var DOSHA_TIPS = {
-    Vata: 'Warm cooked meals, fixed sleep schedule, oil massage/stretching, limit cold/skipped meals and late-night screens.',
-    Pitta: 'Cooling hydration, avoid excess spicy/fried food & late anger, evening walks, eye breaks from screens.',
-    Kapha: 'Daily brisk cardio/sweat, lighter dinners before 8 PM, reduce excess sugar/refined carbs, stay active early morning.'
+    Vata: 'Warm cooked meals, fixed sleep schedule, gentle stretching, limit skipped meals and late-night screens.',
+    Pitta: 'Steady hydration, avoid excess spicy/fried food, evening walks, regular eye breaks from screens.',
+    Kapha: 'Daily brisk walks, lighter dinners before 8 PM, balanced portions, stay active early morning.'
   };
   function computeHealthProfile(kpChart, dignity, lagnaProfile, sav) {
     var doshaPts = { Vata: 0, Pitta: 0, Kapha: 0 };
@@ -1048,13 +1048,13 @@
       var cusp = kpChart.cusps[h - 1];
       var occ = kpChart.planets.filter(function (p) { return p.house === h; });
       var savVal = (sav && sav.byHouse) ? sav.byHouse[h - 1] : 28;
-      var roleLbl = h === 6 ? 'H6 (Acute / Routine)' : (h === 8 ? 'H8 (Chronic / Sudden)' : 'H12 (Sleep / Hospital / Recovery)');
+      var roleLbl = h === 6 ? 'H6 (Daily Routine)' : (h === 8 ? 'H8 (Pacing & Recovery)' : 'H12 (Rest & Sleep)');
       var sb = SIGN_BODY[cusp.rashi];
       var planetNotes = occ.map(function (p) {
-        riskScore += (h === 8 ? 2 : 1);
+        riskScore += 1;
         return CAP(p.key) + ' (' + (PLANET_BODY[p.key] || '') + ')';
       });
-      if (savVal <= 24) riskScore += 2;
+      if (savVal <= 24) riskScore += 1;
       if (occ.length || savVal <= 25 || h === 6) {
         concerns.push({
           house: h,
@@ -1069,19 +1069,18 @@
       }
     });
 
-    // Check Lagna Lord affliction (vitality)
     var llKey = SIGN_LORD[ascSign];
     var llObj = kpChart.planets.filter(function (p) { return p.key === llKey; })[0];
     var llDig = dignity.planets[llKey];
-    var vitalityNote = 'Steady base vitality';
+    var vitalityNote = 'Steady lifestyle balance';
     if (llObj && (llObj.house === 6 || llObj.house === 8 || llObj.house === 12)) {
-      riskScore += 2;
-      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' sits in H' + llObj.house + ' — protect stamina, rest & routine checkups.';
+      riskScore += 1;
+      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' sits in H' + llObj.house + ' — prioritize rest, pacing and regular preventive checkups.';
     } else if (llDig && (llDig.status === 'Debilitated' || llDig.combust)) {
       riskScore += 1;
-      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' is ' + (llDig.combust ? 'combust' : 'debilitated') + ' — pace energy and avoid burnout.';
+      vitalityNote = 'Lagna lord ' + CAP(llKey) + ' benefits from calmer pacing and avoiding burnout.';
     }
-    var level = riskScore >= 6 ? 'Caution (Extra Care)' : (riskScore >= 3 ? 'Moderate' : 'Mild / Preventive');
+    var level = riskScore >= 4 ? 'Extra Care' : (riskScore >= 2 ? 'Balanced' : 'Preventive');
     return {
       riskLevel: level,
       vitalityNote: vitalityNote,
@@ -1090,7 +1089,7 @@
       doshaPct: doshaPct,
       preventiveTip: DOSHA_TIPS[primaryDosha],
       concerns: concerns,
-      disclaimer: 'Traditional astrological body-tendency indicator only — NOT a medical diagnosis. For any symptom, pain, or condition, please consult a qualified doctor.'
+      disclaimer: 'General wellness & lifestyle routine note ONLY — NOT a disease prediction or medical diagnosis. For any symptom, pain, or health concern, please consult a qualified doctor.'
     };
   }
 
@@ -1265,11 +1264,6 @@
     var next24m = computeFutureWindows(kpChart, birthUtcMs, nowMs);
     var personality = computePersonalityProfile(kpChart, dignity, lagnaProfile);
     var healthProfile = computeHealthProfile(kpChart, dignity, lagnaProfile, sav);
-    if (sensitivePoints.mrityuBhagaHits.length) {
-      healthProfile.sensitiveAlerts = sensitivePoints.mrityuBhagaHits.map(function (h) {
-        return h.point + ' in Mrityu Bhaga (' + h.sign + ' ' + h.deg + '°, MB ' + h.mbDeg + '°' + (h.mitigated ? ' — mitigated by Pushkara' : '') + ')';
-      });
-    }
     healthProfile.kharaLord = sensitivePoints.drekkana22_lagna.lord;
     healthProfile.khareshLord = sensitivePoints.navamsa64_lagna.lord;
 

@@ -180,7 +180,7 @@ function homePage(L) {
       [ICO.brief, 'नौकरी या व्यवसाय?', '/kp-chat/?q=' + encodeURIComponent('मेरे लिए नौकरी बेहतर रहेगी या व्यवसाय?')],
       [ICO.coin, 'पैसा व करियर ग्रोथ', '/kp-chat/?q=' + encodeURIComponent('मेरी आर्थिक स्थिति, आय वृद्धि और करियर ग्रोथ कब बेहतर होगी?')],
       [ICO.phone, 'मोबाइल नंबर व घड़ी', '/numerology/#num-pro-hub'],
-      [ICO.gem, 'बेस्ट रत्न व उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में असली समस्या क्या है? सबसे उपयुक्त रत्न (रत्ती/कैरेट, धातु, उंगली, दिन), मंत्र, लाल किताब उपाय, दान और पूजा step-by-step बताएँ।')],
+      [ICO.gem, 'सरल मुफ़्त उपाय', '/kp-chat/?q=' + encodeURIComponent('मेरी कुंडली में कौन-से आसान, मुफ़्त या कम खर्च वाले उपाय, दैनिक आदतें और लाल किताब सुझाव सहायक हैं? (रत्न केवल वैकल्पिक रूप से बताएँ, कोई दबाव नहीं।)')],
       [ICO.grid, 'अंक ज्योतिष व नाम', '/numerology/'],
       [ICO.orb, 'तुरंत Yes/No (249)', '/kp-chat/?mode=horary']
     ],
@@ -190,7 +190,7 @@ function homePage(L) {
       [ICO.brief, 'Job vs Business', '/kp-chat/?q=' + encodeURIComponent('Is a salaried job or business better for me?')],
       [ICO.coin, 'Wealth & Growth', '/kp-chat/?q=' + encodeURIComponent('How is my financial growth and when will money flow improve?')],
       [ICO.phone, 'Mobile No & Watch', '/numerology/#num-pro-hub'],
-      [ICO.gem, 'Gemstone & Remedies', '/kp-chat/?q=' + encodeURIComponent('What is the root problem in my chart? Suggest the best gemstone with logic (carat/ratti, metal, finger, day), mantra, Lal Kitab remedies, donation and pooja step-by-step.')],
+      [ICO.gem, 'Simple Free Upay', '/kp-chat/?q=' + encodeURIComponent('Based on my chart planets, houses and dasha, what simple free or low-cost daily habits and safe Lal Kitab practices fit best? (Mention gemstones only as optional reference.)')],
       [ICO.grid, 'Numerology & Name', '/numerology/'],
       [ICO.orb, 'Instant Yes/No (249)', '/kp-chat/?mode=horary']
     ],
@@ -200,7 +200,7 @@ function homePage(L) {
       [ICO.brief, 'Job ya Business?', '/kp-chat/?q=' + encodeURIComponent('Mere liye job better rahegi ya khud ka business?')],
       [ICO.coin, 'Paisa & Career', '/kp-chat/?q=' + encodeURIComponent('Meri financial growth aur paisa rukne ki problem kab door hogi?')],
       [ICO.phone, 'Mobile No & Watch', '/numerology/#num-pro-hub'],
-      [ICO.gem, 'Best Gemstone & Upay', '/kp-chat/?q=' + encodeURIComponent('Meri kundli me asli problem kya hai? Best gemstone (logic, kitna carat/ratti, kaunsi dhatu, ungli, din), mantra, Lal Kitab remedies, daan aur pooja step-by-step batayein.')],
+      [ICO.gem, 'Simple Free Upay', '/kp-chat/?q=' + encodeURIComponent('Mere chart ke planets, houses aur dasha ke hisab se kaunse easy, free ya low-cost daily upay aur safe Lal Kitab practices sabse helpful hain? (Gemstone sirf optional batao, koi pressure nahi.)')],
       [ICO.grid, 'Numerology & Name', '/numerology/'],
       [ICO.orb, 'Quick Yes/No (249)', '/kp-chat/?mode=horary']
     ]
@@ -1677,7 +1677,7 @@ function kpPage(L) {
           <div id="li-verify"></div>
         </div>
         <div class="card">
-          <h2>${L.lang === 'hg' ? 'Health & Past Disease Tendencies' : 'Health & Past Disease Tendencies'}</h2>
+          <h2>${L.lang === 'hg' ? 'Wellness & Routine Balance (Not Medical)' : 'Wellness & Routine Balance (Not Medical)'}</h2>
           <div id="li-health"></div>
         </div>
       </div>
@@ -2196,7 +2196,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v9';
+const CACHE = 'dag-v10';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

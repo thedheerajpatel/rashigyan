@@ -36,7 +36,7 @@ export const KP_CHAT_COPY = {
       ['शादी में देरी / रिश्ता', 'मेरी शादी कब तक होगी, देरी क्यों हो रही है और जीवनसाथी कैसा होगा? सरल भाषा में बताएँ।'],
       ['नौकरी करूँ या व्यापार?', 'मेरे लिए नौकरी बेहतर रहेगी या खुद का व्यापार? असली ताकत और सही दिशा बताएँ।'],
       ['घर / मानसिक तनाव', 'मन में तनाव, भ्रम या घर में परेशानी क्यों है? असली कारण और तुरंत करने योग्य आसान उपाय बताएँ।'],
-      ['कौन सा रत्न सुरक्षित है?', 'मेरी कुंडली के अनुसार सबसे सुरक्षित रत्न कौन सा है (कितने रत्ती, धातु, उंगली, दिन) और किस रत्न से बचना चाहिए?'],
+      ['आसान मुफ़्त उपाय', 'मेरे ग्रह, भाव और दशा के आधार पर सबसे आसान ₹0–₹50 दैनिक उपाय व सुरक्षित लाल किताब सुझाव बताएँ। (रत्न केवल वैकल्पिक रूप से बताएँ, कोई दबाव नहीं।)'],
       ['आने वाला 1 साल कैसा रहेगा?', 'मेरा आने वाला 1 साल (2026–27) करियर, धन और सेहत के लिए कैसा रहेगा?']
     ],
     explainEyebrow: 'क्यों सटीक है?',
@@ -90,7 +90,7 @@ export const KP_CHAT_COPY = {
       ['Marriage Delay / Partner', 'When will I get married, why is there delay, and what kind of partner is indicated? Answer in simple words.'],
       ['Job vs Business?', 'Should I focus on a job or my own business? Tell me the real root strength and clear direction.'],
       ['Stress / Home Tension', 'Why am I facing stress, confusion, or family tension right now? Give simple root cause and practical remedies.'],
-      ['Safe Gemstone Guide', 'Which gemstone is truly safe for me (ratti, metal, finger, day) and which stones should I strictly avoid?'],
+      ['Free / Low-Cost Upay', 'Based on my computed planets, houses and dasha, give me safe free or low-cost daily habits and Lal Kitab practices first. (Mention any gemstone only as optional reference.)'],
       ['Next 1 Year Outlook', 'How will my coming year (2026–27) be for career, money, and health?']
     ],
     explainEyebrow: 'Why It Works',
@@ -144,7 +144,7 @@ export const KP_CHAT_COPY = {
       ['Shaadi Me Delay', 'Meri shaadi kab tak hogi, delay kyun ho raha hai aur partner kaisa hoga? Simple words me batayein.'],
       ['Job ya Business?', 'Mere liye job better rahegi ya khud ka business? Sahi direction aur practical plan batayein.'],
       ['Stress / Ghar Me Tension', 'Mann me tension, confusion ya ghar me pareshani kyun chal rahi hai? Root cause aur turant karne wale upay batayein.'],
-      ['Kaunsa Ratna Safe Hai?', 'Mere liye sabse safe gemstone kaunsa hai (ratti, dhatu, ungli, din) aur kaunse ratna se bachna chahiye?'],
+      ['Free & Safe Upay', 'Mere planets, houses aur dasha ke hisab se pehle free ya low-cost daily habits aur safe Lal Kitab upay batayein. (Gemstone sirf optional reference me, koi kharidne ka pressure nahi.)'],
       ['2026–27 Kaisa Rahega?', 'Mera aane wala 1 saal (2026–27) career, paisa aur health ke liye kaisa rahega?']
     ],
     explainEyebrow: 'Kaise Kaam Karta Hai?',

@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
   const vote = body && body.vote === 'up' ? 'up' : (body && body.vote === 'down' ? 'down' : '');
   if (!vote) return json({ ok: false, error: 'vote must be "up" or "down"' }, 400, request);
   const mode = body.mode === 'horary' ? 'horary' : 'birth';
-  const lang = ['hi', 'en', 'hg'].includes(body.lang) ? body.lang : 'hi';
+  const lang = ['hi', 'en', 'hg', 'or', 'mr', 'gu', 'bn'].includes(body.lang) ? body.lang : 'en';
   const model = cleanShort(body.model, 'unknown', 40);
   const topic = cleanShort(body.topic, 'general', 32);
 

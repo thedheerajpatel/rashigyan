@@ -496,7 +496,7 @@
     var chips = [
       chip('Lagna', lp.lagnaSign + ' (' + lp.lagnaLord + ')', true),
       chip('Yogakaraka', lp.yogakaraka.join(', ')),
-      chip('Maraka', lp.marakaLords.join(', ')),
+      chip('2nd/7th Lords', lp.marakaLords.join(', ')),
       chip('Badhaka', 'H' + lp.badhakaHouse + ' (' + lp.badhakaLord + ')'),
       chip('Sade Sati', ms.vedic.sadeSati ? cap(ms.vedic.sadeSati.phase) : 'None')
     ];
@@ -613,7 +613,7 @@
       chip('64th Navamsa (Lagna)', sp.navamsa64_lagna.sign + ' (' + sp.navamsa64_lagna.lord + ')') +
       chip('64th Navamsa (Moon)', sp.navamsa64_moon.sign + ' (' + sp.navamsa64_moon.lord + ')') +
       '</div>' +
-      '<p style="margin:0 0 6px"><strong>Mrityu Bhaga Hits (±1°):</strong> ' + (sp.mrityuBhagaHits.length ? sp.mrityuBhagaHits.map(function (h) { return '<span class="badge ' + (h.mitigated ? 'badge--green' : 'badge--red') + '">' + esc(h.point + ' ' + h.sign + ' ' + h.deg + '° (MB ' + h.mbDeg + '°' + (h.mitigated ? ', Pushkara' : '') + ')') + '</span>'; }).join(' ') : '<span class="badge badge--green">None active</span>') + '</p>' +
+      '<p style="margin:0 0 6px"><strong>Traditional Sensitive Degrees (±1°, non-alarmist):</strong> ' + (sp.mrityuBhagaHits.length ? sp.mrityuBhagaHits.map(function (h) { return '<span class="badge">' + esc(h.point + ' ' + h.sign + ' ' + h.deg + '°' + (h.mitigated ? ' · Pushkara' : '')) + '</span>'; }).join(' ') : '<span class="badge badge--green">None active</span>') + '</p>' +
       '<p style="margin:0 0 6px"><strong>Pushkara Bhaga Blessings (±1°):</strong> ' + (sp.pushkaraBhagaHits.length ? sp.pushkaraBhagaHits.map(function (h) { return '<span class="badge badge--gold">' + esc(h.point + ' ' + h.sign + ' ' + h.deg + '° (PB ' + h.pbDeg + '°)') + '</span>'; }).join(' ') : '<span class="muted">None exact</span>') + '</p>' +
       '<p class="form-note" style="margin:4px 0 0">' + esc(sp.source) + ' — ' + esc(sp.note) + '</p>'
     ) : '';
@@ -633,7 +633,7 @@
       '<div class="chip-row" style="margin-top:12px">' + chips.join('') + '</div>' + alertHtml + '</div>' +
       '<div class="grid grid--2" style="margin-top:14px">' +
       '<div class="card"><h2>Nature & Behaviour Profile</h2>' + perHtml + '</div>' +
-      '<div class="card"><h2>Health & Disease Tendencies</h2>' + hpHtml + '</div></div>' +
+      '<div class="card"><h2>Wellness & Routine Balance (Not Medical)</h2>' + hpHtml + '</div></div>' +
       '<div class="card ms-sec" style="margin-top:14px"><h2>Classical Sensitive & Blessed Degrees (BPHS · Jataka Parijata)</h2>' + spHtml + '</div>' +
       '<div class="grid grid--2" style="margin-top:14px">' +
       '<div class="card"><h2>KP 4-Step Theory (Final Arbiter)</h2><div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Planet</th><th>S1 (Self)</th><th>S2 (Star)</th><th>S3 (Sub)</th><th>S4 (Star of Sub)</th></tr></thead><tbody>' + fsRows + '</tbody></table></div><p class="form-note" style="margin:6px 0 0">Sunil Gondhalekar 4-Step Theory: Step 4 (Star Lord of Sub-Lord) decides final outcome; Rahu/Ketu follow Conj (≤3°20′) &gt; Asp &gt; Star &gt; Sign hierarchy.</p></div>' +
@@ -766,18 +766,20 @@
           var avoidHtml = pack.avoidGemstones.length
             ? '<p style="margin:8px 0 4px"><strong>Avoid / Do Not Wear:</strong> ' + pack.avoidGemstones.map(function (a) { return esc(a.stone) + ' (' + esc(a.planet) + ' — ' + esc(a.reason) + ')'; }).join(' · ') + '</p>'
             : '';
-          rpEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Best Gemstone, Mantra & Lal Kitab Remedies' : 'Complete Safe Gemstone & Lal Kitab Remedy Pack') + '</h2>' +
-            '<div class="li-trait-box" style="margin-bottom:10px">' +
-              '<strong>#1 Safe Gemstone · ' + esc(g.planet) + ' (Hybrid ' + g.hybridScore + (typeof g.kpPureScore === 'number' ? ' · KP Pure ' + (g.kpPureScore > 0 ? '+' : '') + g.kpPureScore + ' ' + esc(g.kpPureAdvice) : '') + ')</strong>' +
-              '<span><b>' + esc(g.stone) + '</b> · ' + esc(g.ratti) + ' · ' + esc(g.metal) + ' · ' + esc(g.finger) + ' · ' + esc(g.day) + '<br>' +
-              'Budget Substitute (Uparatna): <b>' + esc(g.substitute) + '</b><br>' +
-              'Mantra: <code id="li-gem-mantra">' + esc(g.mantra) + '</code> (' + esc(g.count) + ') <button type="button" class="li-vbtn" id="li-copy-mantra" style="margin-left:6px">Copy</button></span>' +
-            '</div>' +
-            avoidHtml +
-            '<h3 style="margin:10px 0 6px;font-size:.95rem">' + (U.lang === 'hg' ? 'Lal Kitab Safe House Remedies' : 'Safe House-Based Lal Kitab Remedies') + '</h3>' +
-            '<ul style="margin:0 0 8px;padding-left:1.2em;font-size:.86rem">' + pack.lalKitabRemedies.map(function (x) { return '<li style="margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ul>' +
-            '<h3 style="margin:10px 0 6px;font-size:.95rem">' + (U.lang === 'hg' ? 'Aaj Se Shuru Karein (Free Upay)' : 'Start Today (Free Daily Practices)') + '</h3>' +
-            '<div class="chip-row">' + pack.dailyHabits.map(function (x) { return '<span class="chip chip--gold">' + esc(x) + '</span>'; }).join('') + '</div>' +
+          rpEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Free & Low-Cost Upay (No Pressure)' : 'Free & Low-Cost Practices First') + '</h2>' +
+            '<h3 style="margin:6px 0;font-size:.95rem">' + (U.lang === 'hg' ? '1. Aaj Se Shuru Karein (₹0 Free Upay)' : '1. Start Today (Free Daily Practices — ₹0)') + '</h3>' +
+            '<div class="chip-row" style="margin-bottom:10px">' + pack.dailyHabits.map(function (x) { return '<span class="chip chip--gold">' + esc(x) + '</span>'; }).join('') + '</div>' +
+            '<h3 style="margin:10px 0 6px;font-size:.95rem">' + (U.lang === 'hg' ? '2. Lal Kitab Safe Cultural Habits (Free / Low-Cost)' : '2. Safe House-Based Cultural / Lal Kitab Habits') + '</h3>' +
+            '<ul style="margin:0 0 10px;padding-left:1.2em;font-size:.86rem">' + pack.lalKitabRemedies.map(function (x) { return '<li style="margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            '<details class="kpc-settings-box" style="margin-top:8px"><summary>' + (U.lang === 'hg' ? 'Optional Traditional Gemstone Reference (kharidna zaroori nahi)' : 'Optional Traditional Gemstone Reference (no pressure to buy)') + '</summary>' +
+              '<div class="li-trait-box" style="margin:8px 0 6px">' +
+                '<strong>Optional Reference · ' + esc(g.planet) + ' (Hybrid ' + g.hybridScore + (typeof g.kpPureScore === 'number' ? ' · KP Pure ' + (g.kpPureScore > 0 ? '+' : '') + g.kpPureScore + ' ' + esc(g.kpPureAdvice) : '') + ')</strong>' +
+                '<span><b>' + esc(g.stone) + '</b> · ' + esc(g.ratti) + ' · ' + esc(g.metal) + ' · ' + esc(g.finger) + ' · ' + esc(g.day) + '<br>' +
+                'Budget Alternative (Uparatna): <b>' + esc(g.substitute) + '</b><br>' +
+                'Mantra: <code id="li-gem-mantra">' + esc(g.mantra) + '</code> (' + esc(g.count) + ') <button type="button" class="li-vbtn" id="li-copy-mantra" style="margin-left:6px">Copy</button></span>' +
+              '</div>' +
+              avoidHtml +
+            '</details>' +
             '<p class="form-note" style="margin:8px 0 0">' + esc(pack.note) + '</p>';
           var cpBtn = rpEl.querySelector && rpEl.querySelector('#li-copy-mantra');
           if (cpBtn) {

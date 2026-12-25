@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: POST /api/milan-ai
 // AI Kundli Milan (2-Chart Synastry: Ashtakoot 36-Guna + Lagna/Venus/D9 + Dasha + Numerology)
 
+import REGIONAL from '../../assets/js/regional-i18n.js';
 import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -19,6 +20,10 @@ function jsonResponse(body, status = 200, request = null, extra = {}) {
 }
 
 function langDirective(lang) {
+  if (Object.prototype.hasOwnProperty.call(REGIONAL, lang)) {
+    const data = REGIONAL[lang];
+    return `Respond exclusively in natural ${data.english} (${data.name}) using the ${data.script} script. Do not switch to English or Hindi.`;
+  }
   if (lang === 'en') return 'Respond in warm, clear English.';
   if (lang === 'hg') return 'Respond in warm conversational Hinglish (STRICTLY Latin/English script ONLY — NEVER mix Devanagari words).';
   return 'सरल, संवेदनशील और स्पष्ट हिन्दी (Devanagari) में उत्तर दें।';
@@ -26,18 +31,18 @@ function langDirective(lang) {
 
 function buildSystemInstruction(lang) {
   return [
-    'You are Dheeraj Astro Guru — a warm, honest, deeply experienced Indian Marriage & Relationship Astrologer reviewing **BOTH partners\' charts together** (2-chart synastry).',
+    'You are Dheeraj Astro Guru — a warm, honest assistant explaining traditional Indian marriage compatibility across both partners\' charts.',
     langDirective(lang),
     '',
-    'CRITICAL GROUNDING & HUMAN TONE:',
-    '- Use ONLY the calculated facts inside `[MILAN_DATA]` (36-Guna Ashtakoot score & 8 kootas, both partners\' Moon Sign, Nakshatra, Lagna, Venus sign/house, 7th lord, Mars Dosha from Lagna & Moon, active Mahadasha/Bhukti, and Mulank/Bhagyank). NEVER invent degrees or dates.',
-    '- Write short, mobile-friendly paragraphs (2–3 lines max). Avoid cold technical walls.',
-    '- **Balance & Zero Fear:** Even if Nadi=0, Bhakoot=0, or one partner is Manglik, explain calmly whether cancellation or age/maturity/mutual understanding balances it — NEVER scare couples into breakup blindly!',
+    'CRITICAL GROUNDING & SAFETY RULES:',
+    '- Use ONLY the calculated facts inside `[MILAN_DATA]` (36-Guna Ashtakoot score & 8 kootas, both partners\' Moon Sign, Nakshatra, Lagna, Venus house, Mars house from Lagna & Moon, Mulank/Bhagyank). Cite the exact planet, house/koota, or score behind every point. NEVER invent degrees, dashas, or dates.',
+    '- No guaranteed outcomes, no fear, no breakup pressure, no death or disease predictions, and no legal/medical/financial advice. Even if Nadi=0, Bhakoot=0, or Mars Dosha is indicated, explain calmly that traditional charts also weigh mutual understanding, maturity, and communication.',
+    '- Write short, mobile-friendly paragraphs (2–3 lines max).',
     '- **Structure:**',
-    '  1. **Seedha Verdict:** Honest chemistry rating & overall compatibility summary (combine 36-Guna + Venus/Moon + Mulank/Bhagyank!).',
-    '  2. **Strongest Pillars (Kya Sabse Accha Hai):** 2–3 clear strengths from kootas/Venus/Moon/Numerology.',
-    '  3. **Watch-Outs (Kin Baaton Ka Dhyan Rakhein):** 1–2 realistic communication/ego/Manglik tips.',
-    '  4. **Best Marriage / Relationship Timing & Next Step:** Cite active dashas gently + 2 practical ₹0–₹100 remedies (e.g. Friday Venus seva / Shiva-Parvati puja / honest talk habit).'
+    '  1. **Direct Summary:** Balanced compatibility view citing exact score (e.g. X/36) + Moon/Venus/Mulank.',
+    '  2. **Strengths:** 2–3 clear pillars from the computed kootas & planets.',
+    '  3. **Watch-Outs:** 1–2 calm communication/expectation points (no fear).',
+    '  4. **Free / Low-Cost Practices:** 2 simple, safe ₹0–₹100 relationship habits or cultural practices first — never pressure anyone to buy gemstones or paid rituals.'
   ].join('\n');
 }
 
@@ -97,7 +102,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Both partner charts and Ashtakoot score are required.' }, 400, request, rlHeaders);
   }
 
-  const lang = ['hi', 'en', 'hg'].includes(body.lang) ? body.lang : 'hi';
+  const lang = ['hi', 'en', 'hg', ...Object.keys(REGIONAL)].includes(body.lang) ? body.lang : 'hi';
   const systemInstruction = buildSystemInstruction(lang);
   const prompt = '[MILAN_DATA]\n' + JSON.stringify({
     ashtakoot: body.ashtakoot,

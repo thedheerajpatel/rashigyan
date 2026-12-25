@@ -258,6 +258,8 @@
       : ['Start the day with clean water & 5 min morning sunlight', 'Chant ' + det.mantra + ' calmly (use the 108 Mala)', 'Do 1 simple kindness / elder seva every week'];
 
     return {
+      dailyHabits: dailyHabits,
+      lalKitabRemedies: lkRemedies.slice(0, 6),
       primaryGemstone: {
         planet: CAP(pKey),
         stone: det.stone,
@@ -274,11 +276,9 @@
         verdict: top.verdict || ''
       },
       avoidGemstones: avoidList.slice(0, 4),
-      lalKitabRemedies: lkRemedies.slice(0, 6),
-      dailyHabits: dailyHabits,
       note: isHg
-        ? 'Traditional cultural guidance only — koi mehenga ratna kharidne se pehle comfortable budget & trial dekhein. Lal Kitab upay 100% safe, eco-friendly & free/low-cost rakhe gaye hain.'
-        : 'Traditional cultural guidance only — choose safe, affordable practices first; never treat gemstones or remedies as medical/financial guarantees.'
+        ? 'Free aur low-cost upay hamesha pehle try karein — koi bhi gemstone kharidne ka pressure bilkul nahi hai. Yeh sirf traditional cultural guidance hai, guaranteed result nahi.'
+        : 'Start with free and low-cost daily practices first — zero pressure to buy any gemstone. Cultural guidance only, not medical/financial guarantees.'
     };
   }
 

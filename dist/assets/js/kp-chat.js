@@ -613,7 +613,15 @@
       items.push(['BTR Alert', multiSystem.boundaryAlerts.length + ' border cusp(s)']);
     }
     if (state.chartPayload && state.chartPayload.timeUnknown) {
-      items = [['', qualityText[lang] || qualityText.en]];
+      var noTimeLimits = {
+        en: 'Cannot be judged without birth time: Lagna/Ascendant, house cusps & placements, KP sub-lords, D9/D10 charts, birth-time rectification, and exact dasha/event timing windows.',
+        hg: 'Birth time bina ye nahi dekha ja sakta: Lagna, house cusps/placements, KP sub-lords, D9/D10 charts, time rectification aur exact dasha/event timing.',
+        hi: 'जन्म समय के बिना ये नहीं देखा जा सकता: लग्न, भाव कस्प व स्थिति, KP उप स्वामी, D9/D10 चार्ट, समय सुधार और सटीक दशा/घटना समय।'
+      };
+      items = [
+        ['', qualityText[lang] || qualityText.en],
+        ['Limit', noTimeLimits[lang] || noTimeLimits.en]
+      ];
     }
     var sensitivity = state.chartPayload && state.chartPayload.timeSensitivity;
     if (sensitivity && sensitivity.method &&
