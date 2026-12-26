@@ -45,8 +45,8 @@ assert.ok(kpJs.includes('dtl-wrap') && kpJs.includes('dtl-bar'), 'kp.js must kee
 const repJs = fs.readFileSync(path.join(ROOT, 'assets/js/kp-report.js'), 'utf8');
 assert.ok(repJs.includes('report-emblem'), 'kp-report.js must keep branded emblem');
 const sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'dag-v15';/, 'dist/sw.js must be dag-v15');
-console.log('✓ Visual dasha timeline, branded PDF report & SW dag-v15 verified');
+assert.match(sw, /const CACHE = 'dag-v1[5-9]';/, 'dist/sw.js must be dag-v15+');
+console.log('✓ Visual dasha timeline, branded PDF report & SW dag-v15+ verified');
 
 // 5. Static payload summary (honest Lighthouse note)
 const homeBytes = Buffer.byteLength(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), 'utf8');

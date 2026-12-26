@@ -299,10 +299,11 @@ export function validateAiReply(replyText, chart, opts = {}) {
     }
   }
 
-  // 6. Active Mahadasha / Bhukti claim checks
+  // 6. Active Mahadasha / Bhukti / Antara claim checks
   if (idx.activeMd && !timeUnknown) {
     const mdPatterns = [
-      new RegExp(`(?:current(?:ly)?|running|active|abhi|present)\\s+(?:is\\s+|in\\s+|aapki\\s+|your\\s+)?(${P_ALT})\\s+(?:mahadasha|maha\\s*dasha|MD)(?![\\w])`, 'gi'),
+      new RegExp(`(?:current(?:ly)?|running|active|abhi|present)\\s+(?:is\\s+|in\\s+|aapki\\s+|your\\s+|period\\s*[:\\-]\\s*)?(${P_ALT})\\s+(?:mahadasha|maha\\s*dasha|MD)(?![\\w])`, 'gi'),
+      new RegExp(`(?:active|current)\\s+(?:dasha|maha\\s*dasha|mahadasha)(?:[-–/](?:bhukti|antardasha|ad|antara|pd)){0,2}\\s*[:\\-–]\\s*(${P_ALT})(?:\\s+(?:mahadasha|maha\\s*dasha|MD))?(?![\\w])`, 'gi'),
       new RegExp(`${WORD_PRE}(${P_ALT})\\s+(?:mahadasha|maha\\s*dasha)\\s+(?:is\\s+(?:active|running)|chal\\s+rahi)`, 'gi'),
       new RegExp(`(${P_ALT})\\s*(?:की\\s*)?(?:महादशा)\\s*(?:चल\\s*रही|सक्रिय)`, 'gi'),
       new RegExp(`(${P_ALT})\\s*ମହାଦଶା\\s*ଚାଲୁ`, 'gi')
@@ -320,7 +321,8 @@ export function validateAiReply(replyText, chart, opts = {}) {
   }
   if (idx.activeAd && !timeUnknown) {
     const adPatterns = [
-      new RegExp(`(?:current(?:ly)?|running|active|abhi|present)\\s+(?:bhukti|antardasha|antara|AD)\\s+(?:is\\s+|of\\s+)?(${P_ALT})${WORD_POST}`, 'gi'),
+      new RegExp(`(?:current(?:ly)?|running|active|abhi|present)\\s+(?:bhukti|antardasha|antara|AD)\\s+(?:is\\s+|of\\s+|[:\\-]\\s*)?(${P_ALT})${WORD_POST}`, 'gi'),
+      new RegExp(`${WORD_PRE}(?:mahadasha|maha\\s*dasha|MD)\\s*[,;\\-–/]\\s*(${P_ALT})\\s+(?:bhukti|antardasha|AD)(?![\\w])`, 'gi'),
       new RegExp(`${WORD_PRE}(${P_ALT})\\s+(?:bhukti|antardasha|AD)\\s+(?:is\\s+(?:active|running)|chal\\s+rahi)`, 'gi'),
       new RegExp(`(${P_ALT})\\s*(?:की\\s*)?(?:भुक्ति|अंतर्दशा)\\s*(?:चल\\s*रही|सक्रिय)`, 'gi')
     ];
@@ -331,6 +333,22 @@ export function validateAiReply(replyText, chart, opts = {}) {
         dashaClaims++;
         if (pk !== idx.activeAd) {
           pushUnique(mismatches, `Reply claims ${cap(pk)} Bhukti/AD is active, but computed active Bhukti is ${cap(idx.activeAd)}.`);
+        }
+      }
+    }
+  }
+  if (idx.activePd && !timeUnknown) {
+    const pdPatterns = [
+      new RegExp(`${WORD_PRE}(?:bhukti|antardasha|AD)\\s*[,;\\-–/]\\s*(${P_ALT})\\s+(?:antara|pratyantar(?:dasha)?|PD)(?![\\w])`, 'gi'),
+      new RegExp(`${WORD_PRE}(${P_ALT})\\s+(?:antara|pratyantar(?:dasha)?|PD)\\s+(?:is\\s+(?:active|running)|chal\\s+rahi)`, 'gi')
+    ];
+    for (const re of pdPatterns) {
+      for (const m of stripped.matchAll(re)) {
+        const pk = normPlanet(m[1]);
+        if (!pk) continue;
+        dashaClaims++;
+        if (pk !== idx.activePd) {
+          pushUnique(mismatches, `Reply claims ${cap(pk)} Antara/PD is active, but computed active Antara is ${cap(idx.activePd)}.`);
         }
       }
     }

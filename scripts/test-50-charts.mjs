@@ -35,9 +35,9 @@ console.log('|---|---:|---:|---:|');
 console.log(`| 1956-03-21 00:00 UT (ICRC true) | ${expected1956True.toFixed(6)}° | ${actual1956True.toFixed(6)}° | ${diff1956Arcsec.toFixed(2)}" |`);
 console.log(`| 2000-01-01 12:00 TT (J2000 mean) | ${expected2000Mean.toFixed(6)}° | ${actual2000Mean.toFixed(6)}° | ${diff2000Arcsec.toFixed(2)}" |`);
 
-// 2. Verify all 56 real NASA/JPL Horizons DE441 samples (1900–2035) and print worst-per-body table
+// 2. Verify all 70 real NASA/JPL Horizons DE441 samples (1900–2035, incl. 1943 wartime IST & 1947 Independence) and print worst-per-body table
 const jpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/jpl-longitudes.json'), 'utf8'));
-assert.equal(jpl.samples.length, 56);
+assert.equal(jpl.samples.length, 70);
 const worstByBody = {};
 for (const s of jpl.samples) {
   const actual = s.body === 'sun' ? A.sunTropical(s.jd) : (s.body === 'moon' ? A.moonTropical(s.jd) : A.planetTropical(s.body, s.jd));
@@ -48,7 +48,7 @@ for (const s of jpl.samples) {
     worstByBody[s.body] = { jd: s.jd, expected: s.longitude, actual, diffArcsec };
   }
 }
-console.log('\n### Worst-Case NASA/JPL Horizons DE441 Parity (56 samples, 1900–2035)');
+console.log('\n### Worst-Case NASA/JPL Horizons DE441 Parity (70 samples, 1900–2035)');
 console.log('| Body | JD | Expected (deg) | Actual (deg) | Diff (arcsec) |');
 console.log('|---|---:|---:|---:|---:|');
 for (const [body, w] of Object.entries(worstByBody)) {

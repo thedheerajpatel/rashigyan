@@ -179,5 +179,16 @@ if (insideMs >= Date.parse(`${mdStart}T00:00:00Z`) && insideMs <= Date.parse(`${
   assert.ok(vInside.warnings.length >= 1, 'Expected boundary warning for exact day inside period');
 }
 
-console.log('✓ Reply validator caught 7/7 hallucinations (wrong house, wrong sign, wrong MD, H13, fake date, fake year, no-time leak) with 0 lordship false positives');
+// Verify live gemini-3.5-flash-lite phrasing ("Active Dasha-Bhukti-Antara: X Mahadasha, Y Bhukti, Z Antara")
+const anName = cap(dasha.currentAntara.lord);
+const wrongPd = dasha.currentAntara.lord === 'mercury' ? 'mars' : 'mercury';
+const vLiveDba = validateAiReply(`- Active Dasha-Bhukti-Antara: ${mdName} Mahadasha, ${bhName} Bhukti, ${anName} Antara (${mdStart} to ${mdEnd}).`, chart);
+assert.equal(vLiveDba.ok, true, `Live DBA phrase failed: ${vLiveDba.mismatches}`);
+assert.ok(vLiveDba.checked.dashaClaims >= 3, `Expected >=3 dashaClaims on live DBA phrase, got ${vLiveDba.checked.dashaClaims}`);
+const vLiveBad = validateAiReply(`- Active Dasha-Bhukti-Antara: ${mdName} Mahadasha, ${bhName} Bhukti, ${cap(wrongPd)} Antara.`, chart);
+assert.equal(vLiveBad.ok, false, 'Wrong Antara in live DBA phrase must be caught');
+const vPeriodBad = validateAiReply(`Active period: ${cap(wrongMd)} Mahadasha.`, chart);
+assert.equal(vPeriodBad.ok, false, 'Wrong MD in "Active period:" phrase must be caught');
+
+console.log('✓ Reply validator caught 9/9 hallucinations incl. live "Active Dasha-Bhukti-Antara" phrasing (0 lordship false positives)');
 console.log('NOTE: Mock AI responder used; live Gemini/Workers AI model outputs remain unverified without live API calls.');

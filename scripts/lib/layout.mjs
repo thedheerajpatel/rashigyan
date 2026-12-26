@@ -65,8 +65,9 @@ export function pathFor(lang, pathKey) {
 }
 
 export const HINDI_MONTHS = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितम्बर', 'अक्टूबर', 'नवम्बर', 'दिसम्बर'];
+export const OR_MONTHS = ['ଜାନୁଆରୀ', 'ଫେବୃଆରୀ', 'ମାର୍ଚ୍ଚ', 'ଅପ୍ରେଲ', 'ମଇ', 'ଜୁନ', 'ଜୁଲାଇ', 'ଅଗଷ୍ଟ', 'ସେପ୍ଟେମ୍ବର', 'ଅକ୍ଟୋବର', 'ନଭେମ୍ବର', 'ଡିସେମ୍ବର'];
 export const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const MONTHS = { hi: HINDI_MONTHS, en: EN_MONTHS, hg: EN_MONTHS };
+export const MONTHS = { hi: HINDI_MONTHS, or: OR_MONTHS, en: EN_MONTHS, hg: EN_MONTHS };
 
 export function dateFor(lang, date) {
   const m = MONTHS[lang] || HINDI_MONTHS;

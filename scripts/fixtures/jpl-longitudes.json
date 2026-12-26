@@ -294,11 +294,83 @@
       "body": "venus",
       "jd": 2464593.5,
       "longitude": 191.8231531
+    },
+    {
+      "body": "jupiter",
+      "jd": 2430854.75,
+      "longitude": 110.2118052
+    },
+    {
+      "body": "mars",
+      "jd": 2430854.75,
+      "longitude": 347.1943637
+    },
+    {
+      "body": "mercury",
+      "jd": 2430854.75,
+      "longitude": 65.5643049
+    },
+    {
+      "body": "moon",
+      "jd": 2430854.75,
+      "longitude": 115.2539625
+    },
+    {
+      "body": "saturn",
+      "jd": 2430854.75,
+      "longitude": 72.3764929
+    },
+    {
+      "body": "sun",
+      "jd": 2430854.75,
+      "longitude": 48.713538
+    },
+    {
+      "body": "venus",
+      "jd": 2430854.75,
+      "longitude": 88.5683554
+    },
+    {
+      "body": "jupiter",
+      "jd": 2432412.2708333335,
+      "longitude": 228.9994832
+    },
+    {
+      "body": "mars",
+      "jd": 2432412.2708333335,
+      "longitude": 90.578035
+    },
+    {
+      "body": "mercury",
+      "jd": 2432412.2708333335,
+      "longitude": 126.7960746
+    },
+    {
+      "body": "moon",
+      "jd": 2432412.2708333335,
+      "longitude": 117.1053658
+    },
+    {
+      "body": "saturn",
+      "jd": 2432412.2708333335,
+      "longitude": 133.594841
+    },
+    {
+      "body": "sun",
+      "jd": 2432412.2708333335,
+      "longitude": 141.1108147
+    },
+    {
+      "body": "venus",
+      "jd": 2432412.2708333335,
+      "longitude": 135.6829928
     }
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-27",
   "epochs_jd": [
     2415020.5,
+    2430854.75,
+    2432412.2708333335,
     2433282.5,
     2447479.5,
     2451545,
@@ -307,5 +379,5 @@
     2461397,
     2464593.5
   ],
-  "note": "56 real NASA/JPL Horizons apparent geocentric longitudes (7 bodies x 8 epochs, 1900-2035). Regression check only — not a Swiss Ephemeris / Jagannatha Hora Lagna/cusp/dasha certification."
+  "note": "70 real NASA/JPL Horizons apparent geocentric longitudes (7 bodies x 10 epochs, 1900-2035, incl. 1943 wartime IST +6:30 & 1947-08-15 00:00 IST Independence). Regression check only — not a Swiss Ephemeris / Jagannatha Hora Lagna/cusp/dasha certification."
 }

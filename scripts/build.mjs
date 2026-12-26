@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import {
   SITE, ROOT, page, pathFor, breadcrumbs, breadcrumbLd, adSlot, affiliateCard, ctaBand, shareRow,
-  stars, dateFor, isoDate, LANGS, ALL_LANGS, REGIONAL_PATHS, fmt
+  stars, dateFor, isoDate, LANGS, ALL_LANGS, REGIONAL_PATHS, fmt, OR_MONTHS
 } from './lib/layout.mjs';
 import { COMMON, REGIONAL } from './lib/i18n.mjs';
 import { regionalChatCopy, regionalHomePage } from './lib/regional.mjs';
@@ -93,7 +93,7 @@ const DATA = {
   },
   or: {
     rashis: RASHI_OR, naks: NAK_OR,
-    months: MONTHS_EN, gems: GEMS_EN, rudras: RUDRAS_EN, pujas: PUJAS_EN, pages: PAGES_OR,
+    months: OR_MONTHS, gems: GEMS_EN, rudras: RUDRAS_EN, pujas: PUJAS_EN, pages: PAGES_OR,
     rashiWord: 'ରାଶିଫଳ', heroSuffix: 'ରାଶିଫଳ', rashifalWord: 'ରାଶିଫଳ', updatedLabel: PAGES_OR.updatedLabel,
     planetNames: REGIONAL.or.planets
   }
@@ -2259,7 +2259,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v15';
+const CACHE = 'dag-v16';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
