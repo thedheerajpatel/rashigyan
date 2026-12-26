@@ -1243,14 +1243,31 @@
       houseFallback: samples.some(function (sample) { return sample.chart.fallback; }) };
   }
 
-  // रूलिंग प्लैनेट्स (RP): लग्न + चन्द्र के राशि/नक्षत्र/उप स्वामी और दिन स्वामी
+  // रूलिंग प्लैनेट्स (RP): लग्न + चन्द्र के राशि/नक्षत्र/उप स्वामी, सूर्योदय आधारित वार स्वामी व राहु/केतु सहभागिता
   function kpRuling(input, opts) {
-    var jd = A.toJulian(new Date(kpUtcMs(input)));
+    var utcMs = kpUtcMs(input);
+    var jd = A.toJulian(new Date(utcMs));
     var settings = kpSettings(opts);
     var ayan = kpAyanamsa(jd, settings.ayanamsaMode);
     var asc = kpLords(norm360(A.ascendantTropical(jd, input.lat, input.lon) - ayan));
     var moon = kpLords(norm360(A.moonTropical(jd) - ayan));
     var wd = new Date(Date.UTC(input.year, input.month - 1, input.day)).getUTCDay();
+    var tz = (input.tzOffset != null && isFinite(input.tzOffset)) ? Number(input.tzOffset) : 0;
+    var localHourDec = (Number(input.hour) || 0) + (Number(input.minute) || 0) / 60 + (Number(input.second) || 0) / 3600;
+    var sunriseLocal = null, beforeSunrise = false, weekdayBasis = 'midnight-fallback';
+    if (isFinite(input.lat) && isFinite(input.lon) && Math.abs(input.lat) < 66) {
+      try {
+        var st = sunTimes(input.year, input.month, input.day, input.lat, input.lon, tz);
+        if (st && isFinite(st.sunrise)) {
+          sunriseLocal = fmtHM(st.sunrise);
+          weekdayBasis = 'sunrise';
+          if (localHourDec < st.sunrise) {
+            wd = (wd + 6) % 7;
+            beforeSunrise = true;
+          }
+        }
+      } catch (e) {}
+    }
     var items = [
       { role: 'ascStar', lord: asc.starLord }, { role: 'ascSub', lord: asc.subLord }, { role: 'ascSign', lord: KP_RASHI_LORD[asc.rashi] },
       { role: 'moonStar', lord: moon.starLord }, { role: 'moonSub', lord: moon.subLord }, { role: 'moonSign', lord: KP_RASHI_LORD[moon.rashi] },
@@ -1258,9 +1275,216 @@
     ];
     var count = {};
     items.forEach(function (it) { count[it.lord] = (count[it.lord] || 0) + 1; });
+
+    // Classical KP node joining: Rahu/Ketu join RPs if their sign lord OR a planet sharing their sign is in core RPs
+    var joiningNodes = [];
+    try {
+      var d0 = jd - 2451545.0;
+      var rahuT = settings.nodeMode === 'true' ? kpTrueNodeTropical(jd) : norm360(125.1228 - 0.0529538083 * d0);
+      var signOf = { rahu: Math.floor(norm360(rahuT - ayan) / 30), ketu: Math.floor(norm360(rahuT + 180 - ayan) / 30) };
+      ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].forEach(function (pk) {
+        var tp = A.planetTropical(pk, jd);
+        if (typeof tp === 'number' && isFinite(tp)) signOf[pk] = Math.floor(norm360(tp - ayan) / 30);
+      });
+      ['rahu', 'ketu'].forEach(function (nk) {
+        var nSign = signOf[nk];
+        var sLord = KP_RASHI_LORD[nSign];
+        var via = [];
+        if (count[sLord]) via.push('signLord:' + sLord);
+        ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].forEach(function (pk) {
+          if (signOf[pk] === nSign && count[pk]) via.push('conjunct:' + pk);
+        });
+        if (via.length) joiningNodes.push({ lord: nk, via: via });
+      });
+    } catch (e) {}
+
     var list = KP_PLANETS.filter(function (k) { return count[k]; }).map(function (k) { return { lord: k, count: count[k] }; });
     list.sort(function (a, b) { return b.count - a.count || KP_PLANETS.indexOf(a.lord) - KP_PLANETS.indexOf(b.lord); });
-    return { items: items, list: list, weekday: wd, asc: asc, moon: moon };
+    joiningNodes.forEach(function (jn) {
+      if (!count[jn.lord]) list.push({ lord: jn.lord, count: 1, agent: true, via: jn.via });
+    });
+    return {
+      items: items, list: list, joiningNodes: joiningNodes,
+      weekday: wd, weekdayBasis: weekdayBasis, beforeSunrise: beforeSunrise, sunriseLocal: sunriseLocal,
+      asc: asc, moon: moon
+    };
+  }
+
+  // Classical KP 5-step question rules (original structured table, zero copyrighted prose)
+  var KP_QUESTION_RULES = {
+    marriage:          { cusp: 7,  fav: [2, 7, 11],    neg: [1, 6, 10],    label: 'Marriage (general / proposal)', note: 'Check family, education, compatibility and health normally regardless of chart outcome.' },
+    love_marriage:     { cusp: 7,  fav: [2, 5, 7, 11], neg: [1, 6, 10],    label: 'Love marriage', note: 'If only house 5 shows, romance may feel strong while marriage needs family communication and effort.' },
+    reunite:           { cusp: 7,  fav: [2, 7, 11],    neg: [1, 6, 10],    label: 'Reconciliation after separation', note: 'Safety always comes first. If there is violence or threat, seek elders/legal help immediately (India: 112 / women helpline 181).' },
+    job:               { cusp: 10, fav: [2, 6, 10, 11], neg: [1, 5, 9],    label: 'Getting a job', note: 'Keep applying and preparing — a chart reflects one attempt, never your lifelong capability.' },
+    interview:         { cusp: 10, fav: [2, 6, 10, 11], neg: [1, 5, 9],    label: 'Interview selection', note: 'Judge each specific interview separately; prepare thoroughly even if the tendency looks mixed.' },
+    promotion:         { cusp: 10, fav: [2, 6, 10, 11], neg: [1, 5, 9],    label: 'Promotion / salary rise', note: 'Document deliverables and review timing alongside any traditional reading.' },
+    business:          { cusp: 10, fav: [2, 7, 10, 11], neg: [5, 8, 12],   label: 'Own business profit', note: 'Not financial advice — validate market demand, cash flow, costs and licenses with a CA.' },
+    partnership:       { cusp: 7,  fav: [2, 7, 11],    neg: [1, 6, 10],    label: 'Business partnership', note: 'Always execute a written partnership deed reviewed by a lawyer or CA.' },
+    loan:              { cusp: 6,  fav: [2, 6, 11],    neg: [5, 8, 12],    label: 'Loan approval', note: 'Approval differs from repayment capacity — verify EMI affordability and written bank terms.' },
+    money_lent:        { cusp: 11, fav: [2, 6, 11],    neg: [5, 8, 12],    label: 'Recovering money lent', note: 'Keep written records/witnesses, communicate calmly, or consult a lawyer for large sums.' },
+    buy_property:      { cusp: 4,  fav: [4, 11, 12],   neg: [3, 10],       label: 'Buying a house / plot', note: 'Verify title chain, encumbrance certificate, mutation, approved plan and RERA with a lawyer.' },
+    sell_property:     { cusp: 4,  fav: [3, 10, 11],   neg: [4, 12],       label: 'Selling a property', note: 'House 4 flips from favourable (buying) to negating (selling). Confirm valuation and papers legally.' },
+    vehicle:           { cusp: 4,  fav: [4, 11],       neg: [3, 10],       label: 'Buying a vehicle', note: 'Compare budget, insurance and financing terms before committing.' },
+    child:             { cusp: 5,  fav: [2, 5, 11],    neg: [1, 4, 10],    label: 'Parenthood / child', note: 'Always consult qualified doctors for both partners. Unborn sex determination is strictly illegal (PCPNDT Act).' },
+    exam:              { cusp: 9,  fav: [4, 9, 11],    neg: [3, 8, 10],    label: 'Higher studies / exam', note: 'Study and mock practice drive results; never discourage effort or pressure students over a chart.' },
+    abroad:            { cusp: 12, fav: [3, 9, 12],    neg: [4],           label: 'Going abroad / travel', note: 'Use only official visa channels and registered agents (e.g. eMigrate for overseas employment).' },
+    court_case:        { cusp: 6,  fav: [1, 6, 11],    neg: [5, 7, 12],    label: 'Court / legal dispute', note: 'Not legal advice — follow your lawyer, attend every hearing, and keep documents complete.' },
+    lost_item:         { cusp: 11, fav: [2, 6, 11],    neg: [5, 8, 12],    label: 'Finding a lost item', note: 'File a police report promptly; block lost phones via Sanchar Saathi (CEIR) and block bank cards.' },
+    wellness_recovery: { cusp: 6,  fav: [1, 5, 11],    neg: [6, 8, 12],    label: 'Recovery progress (after doctor visit)', note: 'Not medical advice — keep following your doctor, never stop medicines, seek a second opinion if unsure.' }
+  };
+
+  var SUN_SIGN_WINDOWS = [
+    ['mars', 'Aries', 'Mid-Apr to Mid-May'], ['venus', 'Taurus', 'Mid-May to Mid-Jun'],
+    ['mercury', 'Gemini', 'Mid-Jun to Mid-Jul'], ['moon', 'Cancer', 'Mid-Jul to Mid-Aug'],
+    ['sun', 'Leo', 'Mid-Aug to Mid-Sep'], ['mercury', 'Virgo', 'Mid-Sep to Mid-Oct'],
+    ['venus', 'Libra', 'Mid-Oct to Mid-Nov'], ['mars', 'Scorpio', 'Mid-Nov to Mid-Dec'],
+    ['jupiter', 'Sagittarius', 'Mid-Dec to Mid-Jan'], ['saturn', 'Capricorn', 'Mid-Jan to Mid-Feb'],
+    ['saturn', 'Aquarius', 'Mid-Feb to Mid-Mar'], ['jupiter', 'Pisces', 'Mid-Mar to Mid-Apr']
+  ];
+  var PLANET_WEEKDAY = { sun: 'Sunday', moon: 'Monday', mars: 'Tuesday', mercury: 'Wednesday', jupiter: 'Thursday', venus: 'Friday', saturn: 'Saturday' };
+  var NAK_EN_LIST = [
+    'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
+    'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
+    'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'
+  ];
+
+  // Computes the houses a planet owns based on which cusp longitudes fall in its signs
+  function kpOwnedHousesMap(cusps) {
+    var owned = { sun: [], moon: [], mars: [], mercury: [], jupiter: [], venus: [], saturn: [], rahu: [], ketu: [] };
+    (cusps || []).slice(0, 12).forEach(function (c, i) {
+      var lord = KP_RASHI_LORD[c.rashi];
+      if (owned[lord] && owned[lord].indexOf(i + 1) < 0) owned[lord].push(i + 1);
+    });
+    return owned;
+  }
+
+  // Classical KP 5-step horary/question verdict + RP cross-check + timing (never produces timing on NO)
+  function kpJudgeQuestion(chart, rp, questionKey, dasha) {
+    var rule = KP_QUESTION_RULES[questionKey] || KP_QUESTION_RULES.job;
+    if (!chart || !Array.isArray(chart.cusps) || !Array.isArray(chart.planets) || chart.cusps.length < 12) return null;
+    var byKey = {};
+    chart.planets.forEach(function (p) { byKey[p.key] = p; });
+    var owned = kpOwnedHousesMap(chart.cusps);
+    var sortedUniq = function (arr) {
+      var out = [];
+      arr.forEach(function (h) { if (h >= 1 && h <= 12 && out.indexOf(h) < 0) out.push(h); });
+      return out.sort(function (a, b) { return a - b; });
+    };
+
+    // Step 4 house delivery map per planet: occupied + owned by its STAR LORD (nodes also add sign lord's owned houses)
+    var nodeDelivery = function (k) {
+      var p = byKey[k];
+      if (!p) return [];
+      var hs = [p.house];
+      if (k === 'rahu' || k === 'ketu') {
+        hs = hs.concat(owned[KP_RASHI_LORD[p.rashi]] || []);
+      } else {
+        hs = hs.concat(owned[k] || []);
+      }
+      return sortedUniq(hs);
+    };
+    var resultHousesOf = {};
+    KP_PLANETS.forEach(function (pk) {
+      var p = byKey[pk];
+      resultHousesOf[pk] = p ? nodeDelivery(p.starLord) : [];
+    });
+
+    var cuspObj = chart.cusps[rule.cusp - 1];
+    var subLord = cuspObj.subLord;
+    var starOfSub = (byKey[subLord] && byKey[subLord].starLord) || cuspObj.starLord;
+    var resultHouses = resultHousesOf[subLord] || [];
+    var favHits = resultHouses.filter(function (h) { return rule.fav.indexOf(h) >= 0; });
+    var negHits = resultHouses.filter(function (h) { return rule.neg.indexOf(h) >= 0; });
+    var verdict = (favHits.length && !negHits.length) ? 'YES' : (favHits.length && negHits.length ? 'DELAY' : 'NO');
+
+    // Note alternative teacher view when the sub lord itself sits in a negating house
+    var subHouse = byKey[subLord] ? byKey[subLord].house : null;
+    var altViewNote = (verdict === 'YES' && subHouse && rule.neg.indexOf(subHouse) >= 0)
+      ? 'Note: Under the star-lord route this reads YES; teachers who also weigh where the sub lord itself sits (house ' + subHouse + ') would treat it as DELAY.'
+      : '';
+
+    // Empty house reminder (C & D still speak)
+    var hasOccupants = chart.planets.some(function (p) { return p.house === rule.cusp; });
+    var emptyNote = !hasOccupants ? ('House ' + rule.cusp + ' has no occupant — it works fully through its sign lord and planets in its stars.') : '';
+
+    // RP cross-check (never overturns verdict)
+    var rpSet = {};
+    if (rp && Array.isArray(rp.list)) rp.list.forEach(function (x) { rpSet[x.lord] = true; });
+    var subInRp = !!rpSet[subLord];
+    var starInRp = !!rpSet[starOfSub];
+    var rpFit = (subInRp && starInRp) ? 'both' : ((subInRp || starInRp) ? 'one' : 'none');
+
+    // Sort all 9 planets into favourable / mixed / negating / unrelated
+    var groups = { favourable: [], mixed: [], negating: [], unrelated: [] };
+    KP_PLANETS.forEach(function (pk) {
+      var hs = resultHousesOf[pk] || [];
+      var hasF = hs.some(function (h) { return rule.fav.indexOf(h) >= 0; });
+      var hasN = hs.some(function (h) { return rule.neg.indexOf(h) >= 0; });
+      var rec = { planet: pk, houses: hs, isRp: !!rpSet[pk] };
+      if (hasF && !hasN) groups.favourable.push(rec);
+      else if (hasF && hasN) groups.mixed.push(rec);
+      else if (!hasF && hasN) groups.negating.push(rec);
+      else groups.unrelated.push(rec);
+    });
+
+    // Timing is strictly withheld on NO
+    var timing = null;
+    if (verdict === 'YES' || verdict === 'DELAY') {
+      var timingPlanets = groups.favourable.filter(function (r) { return r.isRp; }).map(function (r) { return r.planet; });
+      var activeForTransit = timingPlanets.length ? timingPlanets : groups.favourable.map(function (r) { return r.planet; });
+      var transitHints = activeForTransit.slice(0, 4).map(function (pk) {
+        var stars = [];
+        for (var ni = 0; ni < 27; ni++) if (KP_SEQ[ni % 9] === pk) stars.push(NAK_EN_LIST[ni]);
+        var sunWins = SUN_SIGN_WINDOWS.filter(function (w) { return w[0] === pk; }).map(function (w) { return w[1] + ' (' + w[2] + ')'; });
+        return {
+          planet: pk,
+          isTimingRp: timingPlanets.indexOf(pk) >= 0,
+          stars: stars,
+          sunSigns: sunWins,
+          weekday: PLANET_WEEKDAY[pk] || null
+        };
+      });
+      var upcomingBhuktis = [];
+      if (dasha && Array.isArray(dasha.bhuktis)) {
+        dasha.bhuktis.forEach(function (b) {
+          if (activeForTransit.indexOf(b.lord) >= 0) upcomingBhuktis.push({ lord: b.lord, start: b.start, end: b.end, active: !!b.active });
+        });
+      }
+      timing = {
+        timingPlanets: timingPlanets,
+        fallbackUsed: timingPlanets.length === 0,
+        transitHints: transitHints,
+        favorableBhuktis: upcomingBhuktis.slice(0, 4),
+        note: 'Traditional period guide only — never a guaranteed date.'
+      };
+    }
+
+    var gentleMessage = verdict === 'YES'
+      ? 'This question shows favourable KP support without negating houses on the star-lord route. Continue normal effort and verification.'
+      : (verdict === 'DELAY'
+        ? 'Both supportive and obstructing houses appear — classically read as achievable after delay, obstacles, or a second attempt. Do not treat DELAY as NO.'
+        : 'For this specific question and current situation, favourable houses do not appear on the star-lord route. This is NOT "never" — consider other openings and only ask afresh after conditions genuinely change.');
+
+    return {
+      questionKey: questionKey,
+      questionLabel: rule.label,
+      cusp: rule.cusp,
+      fav: rule.fav,
+      neg: rule.neg,
+      subLord: subLord,
+      starOfSub: starOfSub,
+      resultHouses: resultHouses,
+      favHits: favHits,
+      negHits: negHits,
+      verdict: verdict,
+      gentleMessage: gentleMessage,
+      altViewNote: altViewNote,
+      emptyNote: emptyNote,
+      rpCheck: { subInRp: subInRp, starInRp: starInRp, fit: rpFit, weekdayBasis: rp && rp.weekdayBasis, beforeSunrise: !!(rp && rp.beforeSunrise), sunriseLocal: (rp && rp.sunriseLocal) || null, joiningNodes: (rp && rp.joiningNodes) || [] },
+      planetGroups: groups,
+      timing: timing,
+      practicalNote: rule.note
+    };
   }
 
   // KP होररी टेबल 1–249: राशि-सीमाओं पर विभाजित (राशि + नक्षत्र + उप) खंड
@@ -1638,6 +1862,8 @@
     kpHoraryTable: kpHoraryTable,
     kpHorary: kpHorary,
     kpHoraryChart: kpHoraryChart,
+    KP_QUESTION_RULES: KP_QUESTION_RULES,
+    kpJudgeQuestion: kpJudgeQuestion,
     kpGemstoneAudit: kpGemstoneAudit,
     kpPromiseMatrix: kpPromiseMatrix,
     kpLiveTransit: kpLiveTransit,

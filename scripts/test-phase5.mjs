@@ -183,7 +183,7 @@ const getJson = await rGet.json();
 assert.deepEqual(getJson.byReason, [{ reason: 'inaccurate_timing', total: 1 }]);
 console.log('✓ 7-language 👎 reason tags, D1 reason column, pre-0004 fallback & byReason analytics verified');
 
-// 5. Service Worker bumped to dag-v12
-assert.ok(fs.readFileSync(path.join(ROOT, 'dist/sw.js'), 'utf8').includes("const CACHE = 'dag-v12';"), 'dist/sw.js must be dag-v12');
-console.log('✓ Service worker cache bumped to dag-v12');
+// 5. Service Worker bumped to dag-v12 or newer
+assert.match(fs.readFileSync(path.join(ROOT, 'dist/sw.js'), 'utf8'), /const CACHE = 'dag-v1[2-9]';/, 'dist/sw.js must be dag-v12+');
+console.log('✓ Service worker cache >= dag-v12');
 console.log('\n✓ Phase 5 verification passed');

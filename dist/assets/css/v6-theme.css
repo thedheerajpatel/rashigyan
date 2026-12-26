@@ -445,3 +445,16 @@ html[data-theme="daylight"] .site-footer .brand__text small { color: #fcd34d !im
 .kpc-fb-reason-btn { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: .72rem; font-weight: 600; cursor: pointer; min-height: 30px; }
 .kpc-fb-reason-btn:hover { border-color: var(--saffron-2); background: var(--paper-2); }
 @media (max-width: 520px) { .dtl-bar { overflow-x: auto; } .dtl-seg { min-width: 38px; flex-shrink: 0; } }
+
+/* Classical KP 5-Step Horary Judge Card */
+.kph-verdict { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--paper-2); }
+.kph-verdict__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.kph-badge { font-weight: 800; letter-spacing: .06em; padding: 5px 14px; border-radius: 999px; font-size: .82rem; }
+.kph-badge--yes { background: #15803d; color: #fff; }
+.kph-badge--delay { background: #b45309; color: #fff; }
+.kph-badge--no { background: #475569; color: #fff; }
+.kph-msg { margin: 0 0 10px; font-size: .92rem; color: var(--ink); line-height: 1.5; }
+.kph-chain { padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: .84rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kph-rp { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--saffron-2); background: var(--card); border-radius: 0 8px 8px 0; font-size: .82rem; }
+.kph-timing { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: .84rem; }
+.kph-note { margin: 10px 0 0; font-size: .79rem; color: var(--ink-2); }

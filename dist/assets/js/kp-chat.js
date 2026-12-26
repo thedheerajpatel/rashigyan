@@ -915,6 +915,11 @@
           : null;
         state.chartPayload = serializeChart('horary', { name: '', date: dateVal, time: timeVal, city: city + ' (' + place.tz + ')' }, res, res.ruling, res.dasha, null, hTransit, null, hMs);
         state.chartPayload.dataQuality = { source: 'client-computed, not independently server-verified', timezone: place.tz, tzOffset: place.tzOffset, utc: new Date(hUtcMs).toISOString(), lat: place.lat, lon: place.lon, timeAccuracy: 'user supplied horary cast time; not a birth time', houseFallback: !!res.fallback };
+        if (J.kpJudgeQuestion) {
+          var qKeyParam = (U.param && U.param('qKey')) || 'job';
+          if (J.KP_QUESTION_RULES && !J.KP_QUESTION_RULES[qKeyParam]) qKeyParam = 'job';
+          state.chartPayload.kpVerdict = J.kpJudgeQuestion(res, res.ruling, qKeyParam, res.dasha);
+        }
         prepareReport(res, res.dasha, hUtcMs);
         state.urlParams = { mode: 'horary', h: n, city: city, date: dateVal, time: timeVal, ayanamsa: opts.ayanamsaMode, nodeMode: opts.nodeMode };
         if (isFinite(place.lat) && isFinite(place.lon)) { state.urlParams.lat = place.lat; state.urlParams.lon = place.lon; if (place.tz) state.urlParams.tz = place.tz; }

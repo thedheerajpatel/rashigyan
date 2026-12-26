@@ -975,13 +975,13 @@
     });
   }
 
-  function showHorary(num, scroll) {
-    var seg = J.kpHorary(num);
-    if (!seg) { alert(S.horary.alert); return; }
+  function renderHoraryVerdictHtml(seg, j, castLabel) {
     var def = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
-    var aiLabel = U.lang === 'hi' ? 'इस प्रश्न पर गुरु जी से पूछें →' : (U.lang === 'hg' ? 'Is sawal par Guru Ji se Puchein →' : 'Ask Guru Ji With This Question →');
-    var aiHref = U.url('/kp-chat/', { mode: 'horary', h: seg.n, city: (cityEl && cityEl.value.trim()) || 'Delhi' });
-    hResult.innerHTML = '<div class="kp-horary">' +
+    var aiLabel = U.lang === 'hi' ? 'इस प्रश्न पर गुरु जी से पूछें →' : (U.lang === 'or' ? 'AI ଗୁରୁଙ୍କୁ ପଚାରନ୍ତୁ →' : (U.lang === 'hg' ? 'Is sawal par Guru Ji se Puchein →' : 'Ask Guru Ji With This Question →'));
+    var qSel = document.getElementById('kph-question');
+    var qKey = (qSel && qSel.value) || 'job';
+    var aiHref = U.url('/kp-chat/', { mode: 'horary', h: seg.n, qKey: qKey, city: (cityEl && cityEl.value.trim()) || 'Delhi' });
+    var html = '<div class="kp-horary">' +
       '<div class="kp-horary__num">#' + seg.n + '</div>' +
       '<div class="def-list">' +
       def(S.horary.sign, rashiName(seg.sign)) +
@@ -991,10 +991,92 @@
       def(S.horary.sub, lordName(seg.subLord)) +
       def(S.horary.subSub, lordName(seg.subSubLord)) +
       def(S.horary.range, dms(seg.start, true) + ' – ' + dms(seg.end, true, true)) +
-      '</div></div>' +
-      '<div style="margin-top:14px"><a class="btn btn--gold btn--sm" href="' + aiHref + '">' + aiLabel + '</a></div>';
-    hResult.hidden = false;
-    if (scroll && hResult.scrollIntoView) hResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      '</div></div>';
+
+    if (j) {
+      var vCls = j.verdict === 'YES' ? 'kph-badge--yes' : (j.verdict === 'DELAY' ? 'kph-badge--delay' : 'kph-badge--no');
+      var rpText = j.rpCheck.fit === 'both'
+        ? 'Both Sub Lord & Star Lord match Ruling Planets (firm confirmation).'
+        : (j.rpCheck.fit === 'one'
+          ? 'One of the two (Sub Lord / Star Lord) matches Ruling Planets — proceed carefully.'
+          : 'Neither judge is in Ruling Planets — double-check question, number, time and city (verdict unchanged).');
+      var joinTxt = (j.rpCheck.joiningNodes && j.rpCheck.joiningNodes.length)
+        ? ' · Nodes joining RP: ' + j.rpCheck.joiningNodes.map(function (n) { return lordName(n.lord); }).join(', ')
+        : '';
+      var sunTxt = j.rpCheck.sunriseLocal
+        ? ('Weekday basis: sunrise ' + j.rpCheck.sunriseLocal + (j.rpCheck.beforeSunrise ? ' (before sunrise → previous day lord)' : ''))
+        : 'Weekday basis: calendar day';
+
+      html += '<div class="kph-verdict">' +
+        '<div class="kph-verdict__head">' +
+          '<div><small class="muted">' + U.esc(castLabel) + '</small><h3 style="margin:2px 0 0">' + U.esc(j.questionLabel) + '</h3></div>' +
+          '<span class="kph-badge ' + vCls + '">' + j.verdict + '</span>' +
+        '</div>' +
+        '<p class="kph-msg">' + U.esc(j.gentleMessage) + '</p>' +
+        '<div class="kph-chain">' +
+          '<span><strong>Cusp ' + j.cusp + '</strong></span> → ' +
+          '<span>Sub: <strong>' + lordName(j.subLord) + '</strong></span> → ' +
+          '<span>Star: <strong>' + lordName(j.starOfSub) + '</strong></span> → ' +
+          '<span>Delivers: <strong>' + (j.resultHouses.join(', ') || '—') + '</strong></span>' +
+        '</div>' +
+        '<p class="muted" style="margin:8px 0 0;font-size:.82rem">Favourable: <strong>' + j.fav.join(', ') + '</strong> (hit: ' + (j.favHits.join(', ') || 'none') + ') · Negating: <strong>' + j.neg.join(', ') + '</strong> (hit: ' + (j.negHits.join(', ') || 'none') + ')</p>' +
+        (j.emptyNote ? '<p class="muted" style="margin:6px 0 0;font-size:.8rem">ℹ ' + U.esc(j.emptyNote) + '</p>' : '') +
+        (j.altViewNote ? '<p class="muted" style="margin:6px 0 0;font-size:.8rem">ℹ ' + U.esc(j.altViewNote) + '</p>' : '') +
+        '<div class="kph-rp"><strong>Ruling Planets Check:</strong> ' + U.esc(rpText) + U.esc(joinTxt) + '<br><small class="muted">' + U.esc(sunTxt) + '</small></div>';
+
+      if (j.timing) {
+        var tpLabel = j.timing.timingPlanets.length
+          ? j.timing.timingPlanets.map(lordName).join(', ')
+          : ('No favourable planet in RP — check favourable periods: ' + j.timing.transitHints.map(function (t) { return lordName(t.planet); }).join(', '));
+        html += '<div class="kph-timing"><strong>Timing Guide (Period only, not a fixed date):</strong> ' + U.esc(tpLabel) +
+          (j.timing.transitHints.length
+            ? '<ul style="margin:6px 0 0;padding-left:18px;font-size:.82rem">' + j.timing.transitHints.map(function (t) {
+                return '<li><strong>' + lordName(t.planet) + '</strong>' + (t.weekday ? ' (' + t.weekday + ')' : '') +
+                  (t.sunSigns.length ? ' · Sun in ' + t.sunSigns.join(' / ') : '') +
+                  ' · Moon stars: ' + t.stars.join(', ') + '</li>';
+              }).join('') + '</ul>'
+            : '') +
+          '</div>';
+      }
+      html += '<p class="kph-note">⚠ ' + U.esc(j.practicalNote) + '</p></div>';
+    }
+    html += '<div style="margin-top:14px"><a class="btn btn--gold btn--sm" href="' + aiHref + '">' + aiLabel + '</a></div>';
+    return html;
+  }
+
+  function showHorary(num, scroll) {
+    var seg = J.kpHorary(num);
+    if (!seg) { alert(S.horary.alert); return; }
+    var qSel = document.getElementById('kph-question');
+    var qKey = (qSel && qSel.value) || 'job';
+    var paint = function (place, fallbackUsed) {
+      var j = null, castLabel = '';
+      if (place && J.kpHoraryChart && J.kpJudgeQuestion) {
+        try {
+          var now = new Date();
+          var locMs = now.getTime() + place.tzOffset * 3600000;
+          var d = new Date(locMs);
+          var opts = J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value });
+          var hInput = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds(), tzOffset: place.tzOffset, lat: place.lat, lon: place.lon };
+          var hc = J.kpHoraryChart(num, hInput, opts);
+          if (hc) {
+            j = J.kpJudgeQuestion(hc, hc.ruling, qKey, hc.dasha);
+            castLabel = 'Cast now: ' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' · ' + (place.label || (cityEl && cityEl.value.trim()) || 'Delhi') + (fallbackUsed ? ' (set city above for exact cusps)' : '');
+          }
+        } catch (err) {}
+      }
+      hResult.innerHTML = renderHoraryVerdictHtml(seg, j, castLabel);
+      hResult.hidden = false;
+      if (scroll && hResult.scrollIntoView) hResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (cityEl && cityEl.value.trim() && U.resolvePlace) {
+      var today = new Date();
+      var dStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var tStr = String(today.getHours()).padStart(2, '0') + ':' + String(today.getMinutes()).padStart(2, '0');
+      U.resolvePlace(cityEl, dStr, tStr, function (place) { paint(place, false); });
+    } else {
+      paint(null, false);
+    }
   }
 
   form.addEventListener('submit', function (e) {

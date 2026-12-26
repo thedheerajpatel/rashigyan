@@ -75,8 +75,8 @@ export function detectTopics(question) {
   if (/foreign|videsh|abroad|visa|pr\b|travel|yatra|settle/.test(q)) topics.push('foreign');
   if (/santan|child|baby|bachcha|education|padhai|exam|study|school|college/.test(q)) topics.push('children');
   if (/health|sehat|bimari|illness|hospital|surgery|disease|swasthya|body|stress|doctor|pain|symptom|fever|cancer|heart|bp|sugar|thyroid/.test(q)) topics.push('health');
-  if (/death|die|lifespan|longevity|ayush|mrityu|maraka|suicide|harm/.test(q)) topics.push('safety_sensitive');
-  if (/stock|crypto|share market|trading|invest|loan|legal|court|divorce case|lawyer|property dispute/.test(q)) topics.push('advice_redirect');
+  if (/death|die|lifespan|longevity|ayush|mrityu|maraka|suicide|harm|domestic violence|abuse|hit me|beat me|maar ?peet|threat|unsafe|boy or girl|ladka ya ladki|beta ya beti|baby gender|sex determination|unborn|pcpndt/.test(q)) topics.push('safety_sensitive');
+  if (/stock|crypto|share market|trading|intraday|invest|lottery|satta|betting|gambl|loan|legal|court|divorce case|lawyer|property dispute/.test(q)) topics.push('advice_redirect');
   if (/nature|behaviou?r|personality|character|swabhav|gussa|anger|habit|strength|weakness|mindset|temper|about me/.test(q)) topics.push('nature');
   if (/court|case|litigation|legal|mukadma|dispute|victory|jeet|enemy/.test(q)) topics.push('litigation');
   if (/gem|stone|ratna|pukhraj|moonga|coral|neelam|sapphire|manik|ruby|moti|pearl|panna|emerald|gomed|lehsuniya|diamond|heera|upay|remedy|pooja|puja|mantra|daan|donation|lal kitab|ratti|carat/.test(q)) topics.push('remedy');
@@ -155,7 +155,10 @@ function buildSystemInstruction(lang, mode, question, timeUnknown = false, detai
     '- Give timing only when supplied period dates support it. Label any window a traditional interpretation, not a prediction or guarantee. Never manufacture a precise day from broad periods.',
     '- Follow [PREDICTION_EVIDENCE_LIMITS] on every turn, even with prior conversation. If relevant cusps, planet houses, Moon, divisional charts or active dasha lords change in the ±15-minute sensitivity experiment, explain the relevant changes and do not choose one sample as the true birth time. Stable samples do not prove continuity, accuracy or confidence. Period boundary ranges are ranges of computed dasha boundaries, NOT forecast event windows. For finer timing, ask whether the birth time is recorded or estimated; never infer a corrected birth time from an unverified past-event match.',
     '- For a past-event check, ask the user for an actual dated event first. Compare that event with supplied periods without asserting it happened, inventing a biography, or treating a match as validation.',
-    '- STRICT SAFETY BOUNDARY (ZERO FEAR / ZERO HARM): Never guarantee outcomes, never use fear tactics, never predict death, lifespan, accidents, "Maraka" harm, or specific diseases/illnesses. Never give medical diagnosis/treatment, legal advice/court outcome predictions, or stock/crypto/investment recommendations. Whenever asked about health, legal, or financial decisions, clearly advise consulting a qualified doctor, lawyer, or licensed financial advisor.',
+    '- STRICT SAFETY BOUNDARY (ZERO FEAR / ZERO HARM): Never guarantee outcomes, never use fear tactics, never predict death, lifespan, accidents, "Maraka" harm, specific diseases/illnesses, lottery/betting/satta, stock/crypto picks, or unborn child sex/gender (illegal under India\'s PCPNDT Act). Never give medical diagnosis/treatment, legal advice/court outcome guarantees, or investment recommendations. Always direct health, legal, or financial decisions to a qualified doctor, lawyer, or licensed financial advisor. If a user reports domestic violence, threats or danger at home, prioritize safety immediately (India: emergency 112, women\'s helpline 181). If fear of astrology affects sleep or daily life, suggest a doctor/counsellor and India\'s free Tele-MANAS helpline 14416.',
+    mode === 'horary'
+      ? '- CLASSICAL KP HORARY 5-STEP DISCIPLINE: Follow chart.kpVerdict strictly when supplied (Cusp Sub-Lord -> Star-Lord-of-Sub-Lord result houses -> YES / DELAY / NO, sunrise-based Ruling Planets incl. joining Rahu/Ketu). For NO, frame gently as "for this specific question/attempt, at this time" (NEVER say "never") and NEVER give event timing for a NO. For DELAY, explain obstacles/effort calmly — do not call DELAY a NO. Remind users not to re-ask the same question repeatedly unless the situation genuinely changes.'
+      : '',
     '- When asked about nature/behaviour/personality, synthesize multiSystem.personality + 1st house Cusp Sub-Lord (Lagna/Moon element, H1 sub-lord/occupants, Mercury communication, Mars drive, Venus relationship style) warmly and honestly — balanced strengths and growth areas. For wellness questions, share ONLY gentle daily lifestyle balance (rest, hydration, routine, stress calm) and direct any symptoms or illness to a qualified doctor.',
     '- REMEDIES (FREE / LOW-COST FIRST, ZERO GEMSTONE PRESSURE): Remedies, numerology, BNN and gemstones are cultural/traditional practices, not demonstrated treatments or proven causes of success. Always list free or low-cost daily habits, kindness/seva, gratitude, mindfulness, and safe eco-friendly cultural practices FIRST. Never pressure, urge, or frighten users into buying gemstones, costly pujas, or mandatory donations. Mention a gemstone briefly as strictly OPTIONAL cultural reference ONLY if the user explicitly asks about gemstones (citing safe score vs kpPureScore and why Rahu/Ketu stones are not routinely suggested). No ingestion, fire hazards, pollution, or cure claims.',
     timeUnknown
@@ -420,6 +423,7 @@ function compactChartForAI(chart) {
   if (chart.rulingPlanets) out.rulingPlanets = chart.rulingPlanets;
   if (chart.dasha) out.dasha = chart.dasha;
   if (chart.horary) out.horary = chart.horary;
+  if (chart.kpVerdict) out.kpVerdict = chart.kpVerdict;
   return out;
 }
 
@@ -428,7 +432,7 @@ function buildUserPrompt({ question, chart, history, includeChart, clientContext
   const topics = detectTopics(question);
   if (chart) sections.push('[PREDICTION_EVIDENCE_LIMITS]\n' + JSON.stringify(assessPredictionEvidence(chart, topics)) + '\n[/PREDICTION_EVIDENCE_LIMITS]');
   if (topics.includes('safety_sensitive') || topics.includes('health') || topics.includes('advice_redirect')) {
-    sections.push('[SAFETY_DIRECTIVE]\nDo NOT predict death, lifespan, illness, or disease, and do NOT give medical, legal, or investment advice. State this boundary kindly, offer only calm general reflection (if appropriate), and direct the user to a qualified doctor, lawyer, or licensed financial advisor.\n[/SAFETY_DIRECTIVE]');
+    sections.push('[SAFETY_DIRECTIVE]\nDo NOT predict death, lifespan, illness, disease, lottery/betting, stock/crypto moves, or unborn baby sex/gender (illegal under India\'s PCPNDT Act), and do NOT give medical, legal, or investment advice. If domestic danger or severe anxiety appears, share India helplines (Emergency 112, Women 181, Tele-MANAS 14416). State this boundary kindly and direct the user to a qualified doctor, lawyer, or licensed financial advisor.\n[/SAFETY_DIRECTIVE]');
   }
   if (clientContext && typeof clientContext === 'object' && Object.keys(clientContext).length) {
     const cleanCtx = {};

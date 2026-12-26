@@ -1863,7 +1863,31 @@ ${adSlot('bottom', L.lang)}
       <h2>${h.h2}</h2>
       <p>${h.p}</p>
       <form id="kph-form" novalidate>
-        <div class="form-grid">
+        <div class="form-grid form-grid--3">
+          <div class="field">
+            <label for="kph-question">${{ en: 'Your question (1 matter)', hg: 'Aapka sawal (1 matter)', hi: 'आपका प्रश्न (1 विषय)', or: 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ (1 ବିଷୟ)' }[L.lang] || 'Your question (1 matter)'}</label>
+            <select id="kph-question" name="qkey">
+              <option value="marriage">Marriage (general / proposal) — Cusp 7</option>
+              <option value="love_marriage">Love marriage — Cusp 7</option>
+              <option value="reunite">Reconciliation after separation — Cusp 7</option>
+              <option value="job" selected>Getting a job — Cusp 10</option>
+              <option value="interview">Interview selection — Cusp 10</option>
+              <option value="promotion">Promotion / salary rise — Cusp 10</option>
+              <option value="business">Own business profit — Cusp 10</option>
+              <option value="partnership">Business partnership — Cusp 7</option>
+              <option value="loan">Loan approval — Cusp 6</option>
+              <option value="money_lent">Recovering money lent — Cusp 11</option>
+              <option value="buy_property">Buying a house / plot — Cusp 4</option>
+              <option value="sell_property">Selling a property — Cusp 4</option>
+              <option value="vehicle">Buying a vehicle — Cusp 4</option>
+              <option value="child">Parenthood / child — Cusp 5</option>
+              <option value="exam">Higher studies / exam — Cusp 9</option>
+              <option value="abroad">Going abroad / travel — Cusp 12</option>
+              <option value="court_case">Court / legal dispute — Cusp 6</option>
+              <option value="lost_item">Finding a lost item — Cusp 11</option>
+              <option value="wellness_recovery">Recovery progress (after doctor visit) — Cusp 6</option>
+            </select>
+          </div>
           <div class="field">
             <label for="kph-num">${l.horaryNum}</label>
             <input id="kph-num" name="num" type="number" min="1" max="249" inputmode="numeric" required>
@@ -2230,7 +2254,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v12';
+const CACHE = 'dag-v13';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
