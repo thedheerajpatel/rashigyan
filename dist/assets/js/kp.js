@@ -111,7 +111,14 @@
     var sliceBadge = sliceOffsetSec !== 0
       ? '<p class="form-note" style="margin:6px 0 0"><strong>⏱ Time Slice Active:</strong> ' + (sliceOffsetSec > 0 ? '+' : '') + sliceOffsetSec + 's → ' + U.pad(lastInput.hour) + ':' + U.pad(lastInput.minute) + ':' + U.pad(lastInput.second || 0) + ' (birth input unchanged until saved)</p>'
       : '';
-    summaryEl.innerHTML = who + '<div class="chip-row">' + chips.join('') + '</div>' + sliceBadge;
+    var bWarns = J.kpBoundaryWarnings ? J.kpBoundaryWarnings(res) : [];
+    var keyWarns = bWarns.filter(function (w) { return ['moon', 'sun', 'cusp1', 'cusp7', 'cusp10'].indexOf(w.point) >= 0; });
+    var warnBox = keyWarns.length
+      ? '<div class="note-box" id="kp-boundary-warn" style="margin:10px 0 0;font-size:.82rem"><strong>⚠ Key Point Near Boundary (' + keyWarns.length + '):</strong> ' +
+        keyWarns.map(function (w) { return U.esc(w.point) + ' (' + U.esc(w.kind) + ' ' + w.distArcmin + '′)'; }).join(' · ') +
+        ' — even a small time or ayanamsa difference can flip this lord.</div>'
+      : '';
+    summaryEl.innerHTML = who + '<div class="chip-row">' + chips.join('') + '</div>' + sliceBadge + warnBox;
   }
 
   function renderPlanets(res) {

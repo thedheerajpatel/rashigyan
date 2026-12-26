@@ -1824,6 +1824,44 @@
     return base;
   }
 
+  // Boundary proximity warnings: flags planets, Moon, Lagna & cusps near sign, nakshatra, or KP sub-lord boundaries
+  function kpBoundaryWarnings(chart) {
+    if (!chart || !Array.isArray(chart.planets) || !Array.isArray(chart.cusps)) return [];
+    var warnings = [];
+    var subTable = kpHoraryTable();
+    function checkLon(point, lon, checkSignNak) {
+      var x = norm360(lon);
+      if (checkSignNak) {
+        var inSign = x % 30;
+        var signDist = Math.min(inSign, 30 - inSign);
+        if (signDist <= 0.25) {
+          warnings.push({ point: point, kind: 'sign', distArcmin: Number((signDist * 60).toFixed(1)), lon: x });
+        }
+        var inNak = x % KP_NAK_LEN;
+        var nakDist = Math.min(inNak, KP_NAK_LEN - inNak);
+        if (nakDist <= 0.20) {
+          warnings.push({ point: point, kind: 'nakshatra', distArcmin: Number((nakDist * 60).toFixed(1)), lon: x });
+        }
+      }
+      var minSub = 999;
+      for (var i = 0; i < subTable.length; i++) {
+        var s = subTable[i];
+        if (x >= s.start && x <= s.end) {
+          minSub = Math.min(x - s.start, s.end - x);
+          break;
+        }
+      }
+      if (minSub <= (5 / 60)) {
+        warnings.push({ point: point, kind: 'subLord', distArcmin: Number((minSub * 60).toFixed(1)), lon: x });
+      }
+    }
+    chart.planets.forEach(function (p) { checkLon(p.key, p.lon, true); });
+    chart.cusps.forEach(function (c, idx) {
+      checkLon('cusp' + (idx + 1), c.lon, idx === 0 || idx === 6);
+    });
+    return warnings;
+  }
+
   return {
     YOGA_NAMES: YOGA_NAMES,
     KARANA_NAMES: KARANA_NAMES,
@@ -1864,6 +1902,7 @@
     kpHoraryChart: kpHoraryChart,
     KP_QUESTION_RULES: KP_QUESTION_RULES,
     kpJudgeQuestion: kpJudgeQuestion,
+    kpBoundaryWarnings: kpBoundaryWarnings,
     kpGemstoneAudit: kpGemstoneAudit,
     kpPromiseMatrix: kpPromiseMatrix,
     kpLiveTransit: kpLiveTransit,

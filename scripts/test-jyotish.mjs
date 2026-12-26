@@ -79,16 +79,16 @@ console.log('\nसाढ़े साती व शनि गोचर इंज
   check('saturnLon = planetSidereal("saturn")', Math.abs(s.saturnLon - sat) < 1e-9);
   const tl2 = J.saturnIngresses(2025, 2033);
   const e1 = tl2.find(e => ymd(e.date) === '2025-03-29');
-  const e2 = tl2.find(e => ymd(e.date) === '2027-06-02');
+  const e2 = tl2.find(e => ymd(e.date) === '2027-06-03');
   check('शनि मीन प्रवेश 2025-03-29', !!e1 && e1.rashi === 11, e1 ? e1.rashi : '—');
-  check('शनि मेष प्रवेश 2027-06-02 UTC (VSOP87)', !!e2 && e2.rashi === 0, e2 ? e2.rashi : '—');
+  check('शनि मेष प्रवेश 2027-06-03 UTC (VSOP87, ICRC 1956 Lahiri)', !!e2 && e2.rashi === 0, e2 ? e2.rashi : '—');
   check('गोचर सूची समय-क्रम में व राशि बदलती है', tl2.length >= 6 && tl2.every((e, i) => i === 0 || e.jd > tl2[i - 1].jd) && tl2.every((e, i) => i === 0 || e.rashi !== tl2[i - 1].rashi));
 
   const tl = J.saturnIngresses(1985, 2070);
   const plan = J.sadeSatiPlan(0, tl);
   const ss = plan.sadeSati.find(p => p.start.getUTCFullYear() === 2025);
   check('मेष साढ़े साती 2025-03-29 → 2032-05-30', !!ss && ymd(ss.start) === '2025-03-29' && ymd(ss.end) === '2032-05-30', ss ? `${ymd(ss.start)}→${ymd(ss.end)}` : '—');
-  check('शिखर 2027-06-02 UTC, अस्त 2029-08-08', !!ss && ymd(ss.peakStart) === '2027-06-02' && !!ss.settingStart && ymd(ss.settingStart) === '2029-08-08', ss ? `${ss.peakStart && ymd(ss.peakStart)} / ${ss.settingStart && ymd(ss.settingStart)}` : '—');
+  check('शिखर 2027-06-03 UTC, अस्त 2029-08-08', !!ss && ymd(ss.peakStart) === '2027-06-03' && !!ss.settingStart && ymd(ss.settingStart) === '2029-08-08', ss ? `${ss.peakStart && ymd(ss.peakStart)} / ${ss.settingStart && ymd(ss.settingStart)}` : '—');
   check('साढ़े साती अवधि ~7.2–8 वर्ष', plan.sadeSati.every(p => { const y = (p.endJd - p.startJd) / 365.2425; return y > 7 && y < 8.2; }), plan.sadeSati.map(p => ((p.endJd - p.startJd) / 365.2425).toFixed(2)).join(','));
   check('ढैया अवधियाँ मौजूद, चरण dhaiya1/dhaiya2', plan.dhaiyas.length >= 3 && plan.dhaiyas.every(p => p.phase === 'dhaiya1' || p.phase === 'dhaiya2'));
   check('ढैया अवधि ~2–3.5 वर्ष', plan.dhaiyas.every(p => { const y = (p.endJd - p.startJd) / 365.2425; return y > 2 && y < 3.5; }), plan.dhaiyas.map(p => ((p.endJd - p.startJd) / 365.2425).toFixed(2)).join(','));

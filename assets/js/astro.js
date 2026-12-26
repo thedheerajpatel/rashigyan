@@ -72,12 +72,13 @@
     return x < 0 ? x + 360 : x;
   }
 
-  // Lahiri (Chitrapaksha) true ayanamsa: IAU 1976 Lieske precession + dominant nutation in longitude (dPsi)
-  // Cancels nutation present in apparent geocentric tropical longitudes from astronomy-engine (VSOP87+ELP, MIT).
-  // J2000.0 mean baseline 23.8531° (23°51′11.16″). Not Swiss Ephemeris (AGPL/commercial); verified vs JPL Horizons.
+  // Lahiri (Chitrapaksha) true ayanamsa: ICRC 1956 epoch (23°15′00.658″ true on 1956-03-21 0h UT -> 23.85709236° mean J2000.0),
+  // IAU 1976 Lieske cubic precession + Meeus Ch. 22 nutation in longitude (dPsi).
+  // Cancels nutation in apparent geocentric tropical longitudes from astronomy-engine (VSOP87+ELP, MIT licence).
+  // Swiss Ephemeris (dual AGPL v3 / commercial) is NOT bundled; longitudes verified vs NASA/JPL Horizons DE441 samples.
   function ayanamsa(jd) {
     var t = (jd - 2451545.0) / 36525.0;
-    var meanDeg = 23.8531 + (5029.0966 * t + 1.11161 * t * t) / 3600;
+    var meanDeg = 23.85709236 + (5029.0966 * t + 1.11113 * t * t - 0.000006 * t * t * t) / 3600;
     return meanDeg + nutation(jd).dPsi;
   }
 
