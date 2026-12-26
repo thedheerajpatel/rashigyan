@@ -1011,7 +1011,7 @@
     return /^(hi+|hey+|hello+|namaste|namaskar|pranam|radhe radhe|jai shri ram|good (morning|afternoon|evening)|kaise ho|how are you)[!.?🙏\s]*$/i.test(String(txt || '').trim());
   }
 
-  function addMessage(role, text, pending, modelName) {
+  function addMessage(role, text, pending, modelName, validation) {
     if (emptyEl) emptyEl.hidden = true;
     var parsed = (role !== 'user' && !pending) ? extractNextChips(text) : { cleanText: text, chips: [] };
     var displayText = parsed.cleanText;
@@ -1041,6 +1041,23 @@
     }
     wrap.appendChild(meta);
     wrap.appendChild(body);
+    if (role !== 'user' && !pending && validation && typeof validation === 'object' && typeof wrap.appendChild === 'function') {
+      var vBox = document.createElement('div');
+      var chk = validation.checked || {};
+      var hasWarn = Array.isArray(validation.warnings) && validation.warnings.length > 0;
+      var hasMiss = Array.isArray(validation.mismatches) && validation.mismatches.length > 0;
+      vBox.className = 'kpc-verify ' + (hasMiss ? 'is-warn' : (hasWarn ? 'is-note' : 'is-ok'));
+      if (hasMiss) {
+        var vHead = document.createElement('strong');
+        vHead.textContent = lang === 'hi' ? '⚠ चार्ट से मिलान जाँचें: ' : (lang === 'hg' ? '⚠ Chart mismatch check karein: ' : '⚠ Verify against chart: ');
+        vBox.appendChild(vHead);
+        vBox.appendChild(document.createTextNode(validation.mismatches.join(' · ')));
+      } else {
+        var counts = (chk.planets || 0) + 'P · ' + (chk.houses || 0) + 'H · ' + (chk.dates || 0) + 'D';
+        vBox.textContent = (hasWarn ? 'ℹ ' : '✓ ') + (lang === 'hi' ? 'चार्ट जाँचा गया (' + counts + ')' : (lang === 'hg' ? 'Chart checked (' + counts + ')' : 'Chart-checked (' + counts + ')')) + (hasWarn ? ' — ' + validation.warnings[0] : '');
+      }
+      wrap.appendChild(vBox);
+    }
     if (role !== 'user' && !pending && typeof wrap.appendChild === 'function') {
       if (parsed.chips && parsed.chips.length) {
         var nextWrap = document.createElement('div');
@@ -1316,7 +1333,7 @@
 
       pendingEl.remove();
       if (data.model) state.lastModel = data.model;
-      var aiMsgEl = addMessage('ai', data.answer, false, data.model);
+      var aiMsgEl = addMessage('ai', data.answer, false, data.model, data.validation);
       scrollToMessageTop(aiMsgEl);
       if (data.interactionId) state.interactionId = data.interactionId;
       var cleanForHist = extractNextChips(data.answer).cleanText;

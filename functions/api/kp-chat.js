@@ -3,6 +3,7 @@
 
 import REGIONAL from '../../assets/js/regional-i18n.js';
 import { assessPredictionEvidence } from '../lib/prediction-evidence.js';
+import { validateAiReply } from '../lib/reply-validator.js';
 
 import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
 
@@ -165,8 +166,8 @@ function buildSystemInstruction(lang, mode, question, timeUnknown = false, detai
       ? 'STRICT NO-BIRTH-TIME MODE: Birth time is unknown. Begin your reply by clearly stating what CANNOT be judged without a birth time: (1) Ascendant/Lagna, (2) house cusps and house placements, (3) KP cuspal sub-lords and significators, (4) D9/D10 divisional charts, (5) birth-time rectification, and (6) exact dasha balance or event timing windows. Noon positions are reference-only, NOT a recovered birth time — Moon sign, nakshatra, BNN chains, Sade Sati and dashas may shift during the date and have NOT been verified stable. Offer only date-based reflection and invite a birth-time range if available.'
       : 'Birth time is user supplied, not independently verified or rectified. Explain sensitivity to uncertain time where relevant. KP, Vedic, BNN (Bhrigu Nandi Nadi), and numerology are different traditional frameworks; do not invent agreement or conceal contradictions.',
     isPro
-      ? '- RESPONSE FORMAT (PRO KP ASTROLOGER MODE — structured, transparent, zero fear): Cite exact **planet, house, CSL/Star/Sub/SSL, and MD/AD/PD date ranges** from chart data. Organize in 4 clean sections: **Direct View**, **Chart Basis (Planet · House · Dasha)**, **Traditional Timing Window**, **Free / Low-Cost Practices First** (mention optional gemstone only if asked).'
-      : '- RESPONSE FORMAT (SIMPLE ASTROTALK-STYLE CARD — short, crystal-clear, under ~160 words when possible): Use 3 short sections:\n  1. **Direct Answer:** 1–2 crisp, calm lines (no guarantees, no fear).\n  2. **Chart Basis (Planet · House · Dasha):** 2 short bullets citing the exact planet, house, and period dates from supplied data.\n  3. **Free / Low-Cost Steps First:** 1–2 practical ₹0–₹50 daily habits or kindness/seva steps (mention optional gemstone ONLY if the user explicitly asks, with zero pressure to buy).\n  If a detail is missing (e.g. married/single, job/business, event year), ask 1 polite clarifying question.',
+      ? '- RESPONSE FORMAT (MANDATORY 5-PART STRUCTURE — PRO DEPTH): Organize EVERY answer into these exact 5 clear headings (localized to the reply language/script):\n  1. **Short Answer** (1–2 calm lines, zero guarantees)\n  2. **Chart Evidence (Planet · House · Dasha)** (exact computed planet, house, CSL/Star/Sub/SSL, MD/AD/PD date ranges)\n  3. **Time Window** (supported period range labelled traditional interpretation; omit/state none for NO horary verdict or unknown birth time)\n  4. **Uncertainty** (birth-time sensitivity / ±15 min changes / no-time limits / non-guarantee note)\n  5. **Free Remedy** (₹0–₹50 daily habits, kindness/seva, eco-friendly cultural practice FIRST; mention optional gemstone ONLY if explicitly asked, zero pressure)'
+      : '- RESPONSE FORMAT (MANDATORY 5-PART STRUCTURE — SIMPLE & CLEAR, ~160–220 words): Organize EVERY answer into these exact 5 crisp headings (localized to the reply language/script):\n  1. **Short Answer** (1–2 calm lines, zero guarantees)\n  2. **Chart Evidence (Planet · House · Dasha)** (2 short bullets citing exact planet, house, and active period dates from supplied JSON)\n  3. **Time Window** (only if supplied dates support it; otherwise state clearly no timing window can be given)\n  4. **Uncertainty** (birth-time sensitivity, unknown-time limits, and honest non-guarantee note)\n  5. **Free Remedy** (1–2 ₹0–₹50 daily habits or kindness/seva steps FIRST; mention optional gemstone ONLY if asked, zero pressure)\n  If a detail is missing (e.g. married/single, job/business, event year), ask 1 polite clarifying question.',
     '- When using classical frameworks from chart data (KP 4-Step, BPHS 22nd Drekkana / 64th Navamsa, Pushkara Bhaga, or Prastarashtakavarga 3°45′ Kaksha), cite the framework name concisely. Never mention fear-inducing death terms or fabricate verse numbers/book quotes not present in the data.',
     '- When kpAdv data is supplied (kpAdv.dailyHabits, kpAdv.lalKitab, kpAdv.remedy, kpAdv.triggers, kpAdv.exceptions), lead with free daily habits and safe house-based eco-friendly practices FIRST. Mention kpAdv.remedy (optional gemstone reference) ONLY when the user explicitly asks about gemstones — never push purchases.',
     '- When pro data is supplied (pro.shadbala, pro.vargas, pro.aspects, pro.varshaphal, pro.calendar6m), integrate real planet strength rankings (Rupas/%), Vargottama/Vimshopaka, exact Tajika Varshaphal (Solar Return, Muntha, Varshesha, active Mudda Dasha, Sahams), tight aspects, and upcoming 6-month calendar highlights into your reasoning concisely.',
@@ -532,7 +533,8 @@ export async function onRequestPost(context) {
           input: prompt,
           previousInteractionId: prevId
         });
-        return jsonResponse({ ok: true, ...out }, 200, request, rlHeaders);
+        const validation = validateAiReply(out.answer, chart, { question, lang, timeUnknown: Boolean(chart.timeUnknown) });
+        return jsonResponse({ ok: true, ...out, validation }, 200, request, rlHeaders);
       } catch (err) {
         lastErr = err;
         // If previous_interaction_id expired/invalid, retry stateless with chart + history
@@ -546,7 +548,8 @@ export async function onRequestPost(context) {
               input: fallbackPrompt,
               previousInteractionId: null
             });
-            return jsonResponse({ ok: true, ...out }, 200, request, rlHeaders);
+            const validation = validateAiReply(out.answer, chart, { question, lang, timeUnknown: Boolean(chart.timeUnknown) });
+            return jsonResponse({ ok: true, ...out, validation }, 200, request, rlHeaders);
           } catch (retryErr) {
             lastErr = retryErr;
           }
@@ -577,7 +580,9 @@ export async function onRequestPost(context) {
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
       if (answer.trim()) {
-        return jsonResponse({ ok: true, answer: answer.trim(), interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey) }, 200, request, rlHeaders);
+        const cleanAns = answer.trim();
+        const validation = validateAiReply(cleanAns, chart, { question, lang, timeUnknown: Boolean(chart.timeUnknown) });
+        return jsonResponse({ ok: true, answer: cleanAns, interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey), validation }, 200, request, rlHeaders);
       }
     } catch (err) {
       return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: err.message || 'Workers AI failed' }, 502, request, rlHeaders);
