@@ -275,12 +275,14 @@ function homePage(L) {
 
   const rashiCards = L.rashis.map((r, i) => {
     const d = dailyFor(L, i), name = dispName(L, r);
+    const shortRaw = String(d.overall || '').split(/[.।]/)[0].trim();
+    const shortLine = shortRaw.length > 90 ? shortRaw.slice(0, 88).replace(/\s+\S*$/, '') + '…' : shortRaw;
     return `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
       <span class="badge rashi-card__score">${d.badgeText}</span>
       <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
       <span class="rashi-card__name">${name}</span>
       <span class="rashi-card__meta">${h.rashiMeta} ${r.lord} · ${r.element}</span>
-      <span class="rashi-card__line">${d.overall}</span>
+      <span class="rashi-card__line">${shortLine}</span>
     </a>`;
   }).join('');
 
@@ -402,14 +404,14 @@ function homePage(L) {
             <input id="v6-yn-num" type="number" min="1" max="249" placeholder="Pick 1–249 (e.g. 108)" inputmode="numeric" required>
             <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Reveal', hg: 'Check', hi: 'देखें', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Reveal'}</button>
           </form>
-          <div class="v6-quick-out" id="v6-yn-out" hidden></div>
+          <div class="v6-quick-out" id="v6-yn-out" role="status" aria-live="polite" hidden></div>
         </div>
         <div data-qpanel="mob" hidden>
           <form id="v6-mob-form" class="v6-inline-row" novalidate>
             <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile number" inputmode="tel" required>
             <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Check', hg: 'Score', hi: 'स्कोर', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Check'}</button>
           </form>
-          <div class="v6-quick-out" id="v6-mob-out" hidden></div>
+          <div class="v6-quick-out" id="v6-mob-out" role="status" aria-live="polite" hidden></div>
         </div>
       </div>
 
@@ -2257,7 +2259,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v14';
+const CACHE = 'dag-v15';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

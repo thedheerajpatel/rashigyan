@@ -57,7 +57,39 @@
     return null; // Fail closed: never silently fall back to Varanasi or another city
   }
 
+  function showStatus(anchorEl, msg, kind) {
+    if (!anchorEl || typeof document === 'undefined' || !document.createElement) return;
+    var parent = anchorEl.parentNode;
+    if (!parent || typeof parent.insertBefore !== 'function') return;
+    var key = 'dag-status-' + (anchorEl.id || 'place');
+    var box = (typeof document.getElementById === 'function' ? document.getElementById(key) : null);
+    if (!msg) {
+      if (box && box.parentNode && box.parentNode.removeChild) box.parentNode.removeChild(box);
+      return;
+    }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = key;
+      if (box.setAttribute) box.setAttribute('aria-live', 'polite');
+      parent.insertBefore(box, anchorEl.nextSibling || null);
+    }
+    box.className = 'dag-inline-status ' + (kind === 'error' ? 'is-error' : 'is-loading');
+    if (box.setAttribute) box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    box.textContent = msg;
+  }
+
+  function setBusy(el, busy) {
+    if (!el || !el.setAttribute) return;
+    el.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+
   function resolvePlace(inputEl, dateStr, timeStr, cb) {
+    var loadingMsg = {
+      hi: 'शहर और टाइमज़ोन जाँच रहे हैं…',
+      en: 'Checking city & timezone…',
+      hg: 'City aur timezone check ho raha hai…',
+      or: 'ସହର ଓ ସମୟ ମଣ୍ଡଳ ଯାଞ୍ଚ ହେଉଛି…'
+    }[lang] || 'Checking city & timezone…';
     function showPlaceError() {
         var messages = {
           hi: 'शहर सूची से चुनें और तारीख/समय जाँचें। टाइमज़ोन या दोहराए/छूटे स्थानीय समय की पुष्टि नहीं हुई।',
@@ -68,12 +100,19 @@
           gu: 'યાદીમાંથી શહેર પસંદ કરો અને તારીખ તથા સમય તપાસો. સમય ક્ષેત્ર અથવા સ્થાનિક સમયની ખાતરી થઈ નથી.',
           bn: 'তালিকা থেকে শহর বাছুন এবং তারিখ ও সময় যাচাই করুন। সময় অঞ্চল বা স্থানীয় সময় নিশ্চিত করা যায়নি।'
         };
-        if (typeof alert === 'function') alert(messages[lang] || messages.en);
+        var msg = messages[lang] || messages.en;
+        setBusy(inputEl, false);
+        showStatus(inputEl, msg, 'error');
+        if (typeof alert === 'function') alert(msg);
     }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
+      setBusy(inputEl, true);
+      showStatus(inputEl, loadingMsg, 'loading');
       window.PlacePicker.resolveCb(inputEl, dateStr, timeStr, function (place, error) {
+        setBusy(inputEl, false);
         if (error === 'stale') return;
         if (!place) { showPlaceError(); return; }
+        showStatus(inputEl, '', '');
         cb(place);
       });
       return;
@@ -194,7 +233,7 @@
 
   window.ToolsUI = {
     lang: lang, I: I, K: K, PREFIX: PREFIX, base: base,
-    fmt: fmt, esc: esc, pad: pad, cityCoords: cityCoords, resolvePlace: resolvePlace,
+    fmt: fmt, esc: esc, pad: pad, cityCoords: cityCoords, resolvePlace: resolvePlace, showStatus: showStatus, setBusy: setBusy,
     parseIso: parseIso, parseTime: parseTime,
     fmtDate: fmtDate, isoOf: isoOf, todayIso: todayIso,
     param: param, url: url, setUrl: setUrl, copyText: copyText, share: share

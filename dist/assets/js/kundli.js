@@ -149,7 +149,9 @@
       }
     }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
+      if (form.setAttribute) form.setAttribute('aria-busy', 'true');
       window.PlacePicker.resolveCb(form.city, dateIso, timeStr, function (place) {
+        if (form.setAttribute) form.setAttribute('aria-busy', 'false');
         if (!place) { alert(I.errCalc); return; }
         calcWith(place.lat, place.lon, place.tzOffset);
       });

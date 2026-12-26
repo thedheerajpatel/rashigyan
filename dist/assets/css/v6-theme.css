@@ -470,3 +470,33 @@ html[data-theme="daylight"] .site-footer .brand__text small { color: #fcd34d !im
 .kpc-verify.is-warn { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.35); color: #b91c1c; }
 html[data-theme="evening"] .kpc-verify.is-warn,
 html[data-theme="obsidian"] .kpc-verify.is-warn { color: #fca5a5; }
+
+/* Phase D: Simpler Rhythm, Short Clamped Rashifal Cards, Inline Loading/Error & A11y Focus */
+.rashi-card__line {
+  display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important;
+  overflow: hidden !important; font-size: .82rem !important; line-height: 1.4 !important;
+}
+.today-section { padding-top: 14px !important; padding-bottom: 6px !important; }
+@media (max-width: 600px) {
+  .v6-home-top { padding-top: 10px; }
+  .v6-topics-wrap { padding-top: 14px; }
+  .v6-engage-grid { gap: 10px; margin-top: 10px; }
+  .rashi-card { padding: 14px 12px !important; }
+}
+.dag-inline-status {
+  margin-top: 8px; padding: 8px 11px; border-radius: 10px; font-size: .8rem; line-height: 1.4;
+  border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink);
+}
+.dag-inline-status.is-loading {
+  border-color: rgba(217, 119, 6, 0.45); background: rgba(245, 158, 11, 0.10); color: var(--ink);
+}
+.dag-inline-status.is-error {
+  border-color: rgba(220, 38, 38, 0.45); background: rgba(220, 38, 38, 0.08); color: #b91c1c; font-weight: 600;
+}
+html[data-theme="evening"] .dag-inline-status.is-error,
+html[data-theme="obsidian"] .dag-inline-status.is-error { color: #fca5a5; }
+[aria-busy="true"] { opacity: .78; transition: opacity .15s ease; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--saffron) !important;
+  outline-offset: 2px !important;
+}
