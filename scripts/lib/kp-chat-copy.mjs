@@ -97,7 +97,7 @@ export const KP_CHAT_COPY = {
     explainH2: 'How AI Guru Chat Prevents Wrong Predictions',
     cards: [
       ['1. Real Astronomical Math First', 'The AI never guesses planetary positions. Our browser engine first computes exact Vedic, KP, Nadi, BNN, Lal Kitab, Numerology and dasha data.'],
-      ['2. Right System Automatically', 'With birth time we combine KP, Nadi and Vedic for exact timing. Without birth time we seamlessly switch to BNN, Moon Sign and Numerology.'],
+      ['2. Right System Automatically', 'With birth time we combine KP, Nadi and Vedic for broad timing windows. Without birth time we seamlessly switch to BNN, Moon Sign and Numerology.'],
       ['3. Clear, Human Remedies', 'Instead of jargon, you get straight root-cause answers, realistic timing, and safe low-cost remedies plus clickable next-step questions.']
     ],
     faqs: [
@@ -151,7 +151,7 @@ export const KP_CHAT_COPY = {
     explainH2: 'AI Guru Chat Sateek Jawaab aur Upay Kaise Deta Hai',
     cards: [
       ['1. Pehle Real Astronomical Math', 'AI se planets ya dasha ka andaza nahi lagwaya jata. Pehle browser me Vedic, KP, Nadi, BNN, Lal Kitab aur Numerology ka real data banta hai.'],
-      ['2. Sahi Jagah Sahi System', 'Birth time ho to KP + Nadi + Vedic mix karke exact timing milti hai. Time na ho to automatically BNN + Chandra Kundli + Numerology lagti hai.'],
+      ['2. Sahi Jagah Sahi System', 'Birth time ho to KP + Nadi + Vedic mix karke broad timing windows milti hain. Time na ho to automatically BNN + Chandra Kundli + Numerology lagti hai.'],
       ['3. Simple Baat & Next-Step Chips', 'Bina boring jargon ke clear answer, easy upay aur har jawab ke neeche 1-tap next questions — taaki aap asaani se aage badh sakein.']
     ],
     faqs: [

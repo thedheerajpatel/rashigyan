@@ -234,12 +234,50 @@
     };
   }
 
-  function levelFromRatio(good, total) {
-    var r = total ? good / total : 0.5;
-    if (r >= 0.75) return { key: 'strong', stars: 5, label: { en: 'Strong', hg: 'Majboot', hi: 'उत्तम' } };
-    if (r >= 0.55) return { key: 'supportive', stars: 4, label: { en: 'Supportive', hg: 'Sahayak', hi: 'अनुकूल' } };
-    if (r >= 0.35) return { key: 'mixed', stars: 3, label: { en: 'Balanced', hg: 'Santulit', hi: 'संतुलित' } };
-    return { key: 'mindful', stars: 2, label: { en: 'Mindful', hg: 'Savdhani', hi: 'संयमित' } };
+  // Classical weighted Gochar rating rule (documented traditional heuristic, NOT probability):
+  //   Planet transit score: 1.0 if house in GOCHAR_GOOD[p] (Phaladeepika / Brihat Samhita);
+  //   0.75 if in own or exalted sign (Swakshetra / Uccha relief);
+  //   0.65 if in trikona house (1, 5, 9); 0.15 if dusthana (6, 8, 12) and not classical good;
+  //   0.45 otherwise (neutral). Retrograde planets (non-nodes) take -0.10 adjustment.
+  //   Area weights use distinct classical significators per domain.
+  var OWN_SIGNS = {
+    sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5],
+    jupiter: [8, 11], venus: [1, 6], saturn: [9, 10], rahu: [], ketu: []
+  };
+  var EXALT_SIGN = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6, rahu: -1, ketu: -1 };
+  var AREA_WEIGHTS = {
+    overall: { sun: 1, moon: 1, mars: 1, mercury: 1, jupiter: 1, venus: 1, saturn: 1, rahu: 1, ketu: 1 },
+    love: { venus: 2.0, moon: 1.5, jupiter: 1.0 },
+    career: { saturn: 1.5, sun: 1.5, mercury: 1.0, mars: 0.5 },
+    money: { jupiter: 2.0, mercury: 1.5, venus: 1.0 },
+    health: { moon: 1.5, mars: 1.5, sun: 1.0, saturn: 1.0 }
+  };
+
+  function planetTransitScore(k, house, signIdx, isRetro) {
+    var s = 0.45;
+    if (GOCHAR_GOOD[k].indexOf(house) !== -1) s = 1.0;
+    else if (OWN_SIGNS[k].indexOf(signIdx) !== -1 || EXALT_SIGN[k] === signIdx) s = 0.75;
+    else if (house === 1 || house === 5 || house === 9) s = 0.65;
+    else if (house === 6 || house === 8 || house === 12) s = 0.15;
+    if (isRetro && k !== 'rahu' && k !== 'ketu') s = Math.max(0.05, s - 0.10);
+    return s;
+  }
+
+  function areaLevel(areaKey, pScores) {
+    var w = AREA_WEIGHTS[areaKey];
+    var sum = 0, total = 0;
+    Object.keys(w).forEach(function (pk) {
+      sum += (pScores[pk] || 0) * w[pk];
+      total += w[pk];
+    });
+    var r = total ? sum / total : 0.5;
+    var out;
+    if (r >= 0.72) out = { key: 'strong', stars: 5, label: { en: 'Strong', hg: 'Majboot', hi: 'उत्तम' } };
+    else if (r >= 0.56) out = { key: 'supportive', stars: 4, label: { en: 'Supportive', hg: 'Sahayak', hi: 'अनुकूल' } };
+    else if (r >= 0.40) out = { key: 'mixed', stars: 3, label: { en: 'Balanced', hg: 'Santulit', hi: 'संतुलित' } };
+    else out = { key: 'mindful', stars: 2, label: { en: 'Mindful', hg: 'Savdhani', hi: 'संयमित' } };
+    out.score = Number(r.toFixed(2));
+    return out;
   }
 
   function dailyForTransit(rashiIndex, dateStr, lang, skyOverride) {
@@ -272,7 +310,8 @@
         levels: {
           overall: lvOr(baseOr.levels.overall), love: lvOr(baseOr.levels.love),
           career: lvOr(baseOr.levels.career), money: lvOr(baseOr.levels.money), health: lvOr(baseOr.levels.health)
-        }
+        },
+        ratingRule: 'ଗୋଚର ଆଧାରିତ ପାରମ୍ପରିକ ସୂଚକ (ପ୍ରେମ: ଶୁକ୍ର+ଚନ୍ଦ୍ର+ଗୁରୁ, କ୍ୟାରିୟର: ଶନି+ସୂର୍ଯ୍ୟ+ବୁଧ+ମଙ୍ଗଳ, ଅର୍ଥ: ଗୁରୁ+ବୁଧ+ଶୁକ୍ର, ସ୍ୱାସ୍ଥ୍ୟ: ଚନ୍ଦ୍ର+ମଙ୍ଗଳ+ସୂର୍ଯ୍ୟ+ଶନି; ସ୍ୱରାଶି/ଉଚ୍ଚ/ତ୍ରିକୋଣ ଆଶ୍ୱାସନା ସହ)। ଏହା ସମ୍ଭାବନା ପ୍ରତିଶତ ନୁହେଁ।'
       });
     }
     var L = (lang === 'en' || lang === 'hg' || lang === 'hi') ? lang : 'en';
@@ -304,18 +343,23 @@
       hi: { rising: 'साढ़े साती उदय', peak: 'साढ़े साती शिखर', setting: 'साढ़े साती अस्त', dhaiya: 'शनि ढैया', clear: 'साढ़े साती नहीं' }
     }[L][satPhase];
 
-    var loveGood = (fav.venus ? 1 : 0) + (fav.moon ? 1 : 0) + (fav.jupiter ? 1 : 0);
-    var careerGood = (fav.sun ? 1 : 0) + (fav.saturn ? 1 : 0) + (fav.mercury ? 1 : 0) + (fav.jupiter ? 1 : 0);
-    var moneyGood = (fav.jupiter ? 1 : 0) + (fav.mercury ? 1 : 0) + (fav.venus ? 1 : 0);
-    var healthGood = (fav.moon ? 1 : 0) + (fav.mars ? 1 : 0) + (fav.sun ? 1 : 0) + (fav.saturn ? 1 : 0);
+    var pScores = {};
+    PLANET_KEYS.forEach(function (k) {
+      pScores[k] = planetTransitScore(k, houses[k], sky.signs[k], !!sky.retro[k]);
+    });
 
     var levels = {
-      overall: levelFromRatio(favCount, 9),
-      love: levelFromRatio(loveGood, 3),
-      career: levelFromRatio(careerGood, 4),
-      money: levelFromRatio(moneyGood, 3),
-      health: levelFromRatio(healthGood, 4)
+      overall: areaLevel('overall', pScores),
+      love: areaLevel('love', pScores),
+      career: areaLevel('career', pScores),
+      money: areaLevel('money', pScores),
+      health: areaLevel('health', pScores)
     };
+    var ratingRule = {
+      en: 'Weighted Gochar heuristic (not a probability): Love = Venus/Moon/Jupiter; Career = Saturn/Sun/Mercury/Mars; Money = Jupiter/Mercury/Venus; Health = Moon/Mars/Sun/Saturn. Classical good = 1.0, own/exalted = 0.75, trine = 0.65, neutral = 0.45, dusthana = 0.15 (−0.10 retrograde).',
+      hg: 'Gochar weighted rule (probability nahi): Love = Shukra/Moon/Guru; Career = Shani/Surya/Budh/Mangal; Money = Guru/Budh/Shukra; Health = Moon/Mangal/Surya/Shani. Good = 1.0, own/exalt = 0.75, trine = 0.65, neutral = 0.45, dusthana = 0.15 (−0.10 retro).',
+      hi: 'गोचर भारित नियम (संभावना प्रतिशत नहीं): प्रेम = शुक्र/चन्द्र/गुरु; करियर = शनि/सूर्य/बुध/मंगल; धन = गुरु/बुध/शुक्र; स्वास्थ्य = चन्द्र/मंगल/सूर्य/शनि। शुभ = 1.0, स्वराशि/उच्च = 0.75, त्रिकोण = 0.65, सामान्य = 0.45, दुस्थान = 0.15 (−0.10 वक्री)।'
+    }[L];
 
     var moonTheme = MOON_HOUSE[L][houses.moon];
     var moonSignName = signNames[sky.signs.moon];
@@ -407,17 +451,19 @@
       luckyNumber: ((rIdx + wd.num) % 9) + 1,
       luckyTime: wd.win[L],
       levels: {
-        overall: { key: levels.overall.key, stars: levels.overall.stars, label: levels.overall.label[L] },
-        love: { key: levels.love.key, stars: levels.love.stars, label: levels.love.label[L] },
-        career: { key: levels.career.key, stars: levels.career.stars, label: levels.career.label[L] },
-        money: { key: levels.money.key, stars: levels.money.stars, label: levels.money.label[L] },
-        health: { key: levels.health.key, stars: levels.health.stars, label: levels.health.label[L] }
-      }
+        overall: { key: levels.overall.key, stars: levels.overall.stars, score: levels.overall.score, label: levels.overall.label[L] },
+        love: { key: levels.love.key, stars: levels.love.stars, score: levels.love.score, label: levels.love.label[L] },
+        career: { key: levels.career.key, stars: levels.career.stars, score: levels.career.score, label: levels.career.label[L] },
+        money: { key: levels.money.key, stars: levels.money.stars, score: levels.money.score, label: levels.money.label[L] },
+        health: { key: levels.health.key, stars: levels.health.stars, score: levels.health.score, label: levels.health.label[L] }
+      },
+      ratingRule: ratingRule
     };
   }
 
   return {
     GOCHAR_GOOD: GOCHAR_GOOD,
+    AREA_WEIGHTS: AREA_WEIGHTS,
     computeSky: computeSky,
     dailyForTransit: dailyForTransit
   };

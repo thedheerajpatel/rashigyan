@@ -89,7 +89,7 @@ export function nakshatraDetailPage(L, idx, { page, breadcrumbs, breadcrumbLd, c
     </div>
   </div>
   <div class="card" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid var(--gold)">
-    <div><strong>${langStr(lang, `क्या ${n.hi} आपका जन्म नक्षत्र है?`, `Is ${n.en} your birth Nakshatra?`, `Kya ${n.en} aapka janam nakshatra hai?`)}</strong><p class="muted" style="margin:4px 0 0">${langStr(lang, 'दशा, गोचर और सुरक्षित रत्न जानने के लिए गुरु जी से पूछें।', 'Get personalized timing & safe remedies in AI Guru Chat.', 'Exact timing aur safe upay ke liye Guru Ji se puchein.')}</p></div>
+    <div><strong>${langStr(lang, `क्या ${n.hi} आपका जन्म नक्षत्र है?`, `Is ${n.en} your birth Nakshatra?`, `Kya ${n.en} aapka janam nakshatra hai?`)}</strong><p class="muted" style="margin:4px 0 0">${langStr(lang, 'दशा, गोचर और सुरक्षित रत्न जानने के लिए गुरु जी से पूछें।', 'Get personalized timing & safe remedies in AI Guru Chat.', 'Dasha timing aur safe upay ke liye Guru Ji se puchein.')}</p></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
       <a class="btn btn--gold" href="/kp-chat/?q=${qChat}">${langStr(lang, '✦ गुरु जी से पूछें →', '✦ Ask Guru Ji →', '✦ Guru Ji Se Puchein →')}</a>
       <a class="btn btn--line" href="/kundli/">${langStr(lang, 'मुफ़्त कुंडली बनाएँ', 'Check My Kundli', 'Apna Nakshatra Check Karein')}</a>
@@ -183,7 +183,7 @@ ${ctaBand(lang)}`;
 
   return page({
     title: langStr(lang, `${rName} शनि साढ़े साती 2026–27 — तारीख़ें व उपाय`, `${enName} Shani Sade Sati 2026–27 — Dates, Phase & Remedies`, `${enName} Shani Sade Sati 2026–27 — Dates & Upay`),
-    description: `${enName} (${rName}) Saturn Sade Sati 2026–27 live phase (${statusLabel}), exact dates 2025–2032+ & simple remedies.`,
+    description: `${enName} (${rName}) Saturn Sade Sati 2026–27 live phase (${statusLabel}), projected dates 2025–2032+ & simple remedies.`,
     pathKey: `/sadesati/${slug}/`,
     content, lang,
     jsonLd: [breadcrumbLd(items, lang), faqLd(faqs, L.t.inLanguage)]

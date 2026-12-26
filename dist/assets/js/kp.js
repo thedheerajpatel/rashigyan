@@ -873,7 +873,7 @@
       var trEl = document.getElementById('li-triggers');
       if (trEl && KA.computeTransitTriggers) {
         var trs = KA.computeTransitTriggers(res, dba, Date.now(), input, J.kpSettings({ ayanamsaMode: ayanEl && ayanEl.value, nodeMode: nodeEl && nodeEl.value }), J);
-        trEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Next 120 Days — Exact Timing Trigger Windows' : 'Next 120 Days — Exact Transit Degree Triggers') + '</h2>' +
+        trEl.innerHTML = '<h2>' + (U.lang === 'hg' ? 'Next 120 Days — Transit Degree Trigger Windows' : 'Next 120 Days — Transit Degree Triggers') + '</h2>' +
           (trs.length
             ? '<div class="table-scroll"><table class="planet-table planet-table--compact"><thead><tr><th>Window</th><th>Transit Trigger</th><th>Life Area</th></tr></thead><tbody>' +
               trs.map(function (t) {

@@ -136,6 +136,7 @@ function todayPanchang(L) {
     nakshatra: L.naks[p.nakshatra.index][0],
     sunRashi: L.rashiNames[p.sunRashi],
     moonRashi: L.rashiNames[p.moonRashi],
+    moonRashiIdx: p.moonRashi,
     sunrise: p.sunrise,
     sunset: p.sunset,
     rahu: `${p.rahu.startLabel} – ${p.rahu.endLabel}`
@@ -159,6 +160,7 @@ function dailyFor(L, idx) {
 function homePage(L) {
   const h = L.t.home;
   const pan = todayPanchang(L);
+  const homeDaily = dailyFor(L, pan.moonRashiIdx);
   const sl = L.copy.panchang.staticLabels;
   const wheel = (() => {
     const links = L.rashis.map((r, idx) => {
@@ -274,7 +276,7 @@ function homePage(L) {
   const rashiCards = L.rashis.map((r, i) => {
     const d = dailyFor(L, i), name = dispName(L, r);
     return `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
-      <span class="badge rashi-card__score">${d.badgeText}<span class="sr-only"> Gochar</span></span>
+      <span class="badge rashi-card__score">${d.badgeText}</span>
       <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
       <span class="rashi-card__name">${name}</span>
       <span class="rashi-card__meta">${h.rashiMeta} ${r.lord} · ${r.element}</span>
@@ -385,7 +387,7 @@ function homePage(L) {
     <div class="v6-muhurat" id="v6-muhurat-live" aria-live="polite">
       <div class="v6-muh-cell is-good"><span>${{ en: 'Current Muhurat', hg: 'Abhi Choghadiya', hi: 'वर्तमान चौघड़िया', or: 'ବର୍ତ୍ତମାନର ମୁହୂର୍ତ୍ତ' }[L.lang] || 'Current Muhurat'}</span><strong>Loading…</strong><small>IST live</small></div>
       <div class="v6-muh-cell"><span>${{ en: 'Moon Sign', hg: 'Aaj Moon Sign', hi: 'आज चन्द्र राशि', or: 'ଚନ୍ଦ୍ର ରାଶି' }[L.lang] || 'Moon Sign'}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
-      <div class="v6-muh-cell"><span>${{ en: 'Lucky Color / No.', hg: 'Lucky Color / No.', hi: 'शुभ रंग / अंक', or: 'ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ' }[L.lang] || 'Lucky Color / No.'}</span><strong>Saffron · 3</strong><small>Daily guidance</small></div>
+      <div class="v6-muh-cell"><span>${{ en: 'Lucky Color / No.', hg: 'Lucky Color / No.', hi: 'शुभ रंग / अंक', or: 'ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ' }[L.lang] || 'Lucky Color / No.'}</span><strong>${homeDaily.color} · ${homeDaily.luckyNumber}</strong><small>${{ en: 'Matches Rashifal', hg: 'Rashifal se match', hi: 'राशिफल अनुसार', or: 'ରାଶିଫଳ ଅନୁସାରେ' }[L.lang] || 'Matches Rashifal'}</small></div>
       <div class="v6-muh-cell is-warn"><span>${L.lang === 'hi' ? 'राहु काल' : (L.lang === 'or' ? 'ରାହୁ କାଳ' : 'Rahu Kaal')}</span><strong>${pan.rahu}</strong><small>${{ en: 'Avoid new starts', hg: 'Naya kaam taalein', hi: 'नया कार्य टालें', or: 'ନୂଆ କାମ ଟାଳନ୍ତୁ' }[L.lang] || 'Avoid new starts'}</small></div>
     </div>
 
@@ -443,12 +445,12 @@ function homePage(L) {
     <div class="mod-trust-card" style="margin-top:16px">
       <div class="mod-trust-head">
         <h2>${L.lang === 'hg' ? 'Real Astrology Math Par Based' : 'Built on Real Astronomical Math'}</h2>
-        <span class="mod-trust-pill">✦ 6+ Systems · 100% Free</span>
+        <span class="mod-trust-pill">✦ 9 Tools · Multi-System · Free</span>
       </div>
       <div class="mod-stats">
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>Classical Systems</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>320+</strong><small>Free Guides & Tools</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>100%</strong><small>Private · No Login</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>640</strong><small>Free Guides & Tools</small></div>
+        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>No Login</strong><small>Consent-Based AI</small></div>
         <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>4 · 7</strong><small>4 Site UI · 7 AI Chat</small></div>
       </div>
     </div>
@@ -543,7 +545,7 @@ ${ctaBand(L.lang)}
     lang: L.lang,
     isHome: true
   }).replace('<script src="/assets/js/site.js" defer></script>',
-    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
+    '<script src="/assets/js/astronomy-engine.js" defer></script>\n<script src="/assets/js/astro.js" defer></script>\n<script src="/assets/js/rashifal-transit.js" defer></script>\n<script src="/assets/js/jyotish.js" defer></script>\n<script src="/assets/js/kp-extra.js" defer></script>\n<script src="/assets/js/places.js" defer></script>\n<script src="/assets/js/site.js" defer></script>');
 }
 
 /* ---------------- राशिफल हब ---------------- */
@@ -674,6 +676,7 @@ ${adSlot('top', L.lang)}
       <div class="card">
         <h2 style="font-size:1.4rem">${rs.rating}</h2>
         ${['overall', 'love', 'career', 'money', 'health'].map(rateRow).join('\n        ')}
+        <p class="muted" style="font-size:.74rem;margin:10px 0 0;line-height:1.45">${d.ratingRule || ''}</p>
       </div>
     </div>
   </div>
@@ -1976,7 +1979,7 @@ function kpChatPage(L) {
           </div>
         </div>
         <details class="kpc-settings-box" style="margin-top:12px">
-          <summary>${L.lang === 'hi' ? 'प्रो KP सेटिंग्स (अयनांश, नोड, BTR ±10 मिनट)' : L.lang === 'hg' ? 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)' : 'Pro KP Settings (Ayanamsa, Node, BTR ±10 min)'}</summary>
+          <summary>${L.lang === 'hi' ? 'प्रो KP सेटिंग्स (अयनांश, नोड, BTR ±15 मिनट)' : L.lang === 'hg' ? 'Pro KP Settings (Ayanamsa, Node, BTR ±15 min)' : 'Pro KP Settings (Ayanamsa, Node, BTR ±15 min)'}</summary>
           <div class="form-grid form-grid--3" style="margin-top:10px">
             <div class="field">
               <label for="kpc-ayanamsa">${L.lang === 'hi' ? 'KP अयनांश' : 'KP Ayanamsa'}</label>

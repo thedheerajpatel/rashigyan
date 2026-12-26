@@ -341,7 +341,11 @@
           }
         }
       }
-      var lck = RASHI_LUCKY[p.moonRashi] || ['Saffron', 3];
+      var istDateStr = ist.getUTCFullYear() + '-' + String(ist.getUTCMonth() + 1).padStart(2, '0') + '-' + String(ist.getUTCDate()).padStart(2, '0');
+      var rdHome = (window.RashifalTransit && window.RashifalTransit.dailyForTransit)
+        ? window.RashifalTransit.dailyForTransit(p.moonRashi, istDateStr, bodyLang || 'en')
+        : null;
+      var lck = rdHome ? [rdHome.color, rdHome.luckyNumber] : (RASHI_LUCKY[p.moonRashi] || ['Saffron', 3]);
       var mNames = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
       var cName = curSlot ? curSlot.name : 'Shubh';
       var isGood = curSlot ? curSlot.good : (CHOG_GOOD[cName] === 1);
@@ -349,7 +353,7 @@
       var cells = muhEl.querySelectorAll('.v6-muh-cell');
       if (cells[0]) { cells[0].className = 'v6-muh-cell ' + (isGood ? 'is-good' : 'is-warn'); cells[0].querySelector('strong').textContent = cName + ' Muhurat'; cells[0].querySelector('small').textContent = cSub; }
       if (cells[1]) { cells[1].querySelector('strong').textContent = mNames[p.moonRashi] || 'Moon'; }
-      if (cells[2]) { cells[2].querySelector('strong').textContent = lck[0] + ' · ' + lck[1]; cells[2].querySelector('small').textContent = 'From Moon sign'; }
+      if (cells[2]) { cells[2].querySelector('strong').textContent = lck[0] + ' · ' + lck[1]; cells[2].querySelector('small').textContent = rdHome ? 'Matches Rashifal' : 'From Moon sign'; }
     } catch (e) {}
   }
   updateLiveMuhurat();
