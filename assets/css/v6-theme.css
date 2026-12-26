@@ -169,10 +169,11 @@ html[data-theme="evening"] .svg-bg-b { stop-color: #17122e !important; }
 .v6-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .v6-btn-glass {
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.38) !important; background: rgba(255,255,255,.14) !important;
   color: #fff !important; text-decoration: none; border-radius: 13px; padding: 11px 16px;
   font-weight: 700; font-size: .88rem; cursor: pointer;
 }
+.v6-btn-glass:hover { background: rgba(255,255,255,.24) !important; border-color: rgba(255,255,255,.55) !important; color: #fff !important; }
 .v6-trust-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: .74rem; font-weight: 600; color: rgba(255,255,255,.82); }
 
 /* Keep embedded quick form sleek & clean on right side of hero */

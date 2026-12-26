@@ -2254,7 +2254,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v13';
+const CACHE = 'dag-v14';
 const SHELL = ['/', '/favicon.svg', '/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
