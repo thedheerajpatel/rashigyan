@@ -11,61 +11,23 @@
   var path = loc.pathname || '/';
   var base = path.indexOf('/rashigyan/') === 0 ? '/rashigyan' : '';
 
-  // शहर → [अक्षांश, देशांतर] (कुंडली पेज जैसी ही सूची)
-  var CITIES = [
-    [['दिल्ली', 'delhi', 'new delhi'], [28.6139, 77.2090]],
-    [['मुंबई', 'mumbai'], [19.0760, 72.8777]],
-    [['कोलकाता', 'kolkata', 'calcutta'], [22.5726, 88.3639]],
-    [['चेन्नई', 'chennai'], [13.0827, 80.2707]],
-    [['बेंगल', 'bengaluru', 'bangalore'], [12.9716, 77.5946]],
-    [['हैदराबाद', 'hyderabad'], [17.3850, 78.4867]],
-    [['जयपुर', 'jaipur'], [26.9124, 75.7873]],
-    [['लखनऊ', 'lucknow'], [26.8467, 80.9462]],
-    [['पटना', 'patna'], [25.5941, 85.1376]],
-    [['अहमदाबाद', 'ahmedabad'], [23.0225, 72.5714]],
-    [['पुणे', 'pune'], [18.5204, 73.8567]],
-    [['भोपाल', 'bhopal'], [23.2599, 77.4126]],
-    [['इंदौर', 'indore'], [22.7196, 75.8577]],
-    [['वाराणसी', 'varanasi', 'banaras'], [25.3176, 82.9739]],
-    [['नागपुर', 'nagpur'], [21.1458, 79.0882]],
-    [['सूरत', 'surat'], [21.1702, 72.8311]],
-    [['कानपुर', 'kanpur'], [26.4499, 80.3319]],
-    [['जोधपुर', 'jodhpur'], [26.2389, 73.0243]],
-    [['चंडीगढ़', 'chandigarh'], [30.7333, 76.7794]],
-    [['गुवाहाटी', 'guwahati'], [26.1445, 91.7362]],
-    [['रांची', 'ranchi'], [23.3441, 85.3096]],
-    [['रायपुर', 'raipur'], [21.2514, 81.6296]],
-    [['देहरादून', 'dehradun'], [30.3165, 78.0322]],
-    [['जम्मू', 'jammu'], [32.7266, 74.8570]],
-    [['श्रीनगर', 'srinagar'], [34.0837, 74.7973]],
-    [['अमृतसर', 'amritsar'], [31.6340, 74.8723]],
-    [['कोच्चि', 'kochi', 'तिरुवनंतपुरम'], [9.9312, 76.2673]],
-    [['गया', 'gaya'], [24.7914, 85.0002]]
-  ];
-
   function cityCoords(v) {
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.findOffline) {
       var hit = window.PlacePicker.findOffline(v);
       if (hit) return [hit.lat, hit.lon];
     }
-    v = (v || '').toLowerCase().trim();
-    for (var i = 0; i < CITIES.length; i++) {
-      for (var j = 0; j < CITIES[i][0].length; j++) {
-        if (v.indexOf(CITIES[i][0][j]) !== -1) return CITIES[i][1];
-      }
-    }
     return null; // Fail closed: never silently fall back to Varanasi or another city
   }
 
-  function showStatus(anchorEl, msg, kind) {
-    if (!anchorEl || typeof document === 'undefined' || !document.createElement) return;
+  function showStatus(anchorEl, msg, kind, onRetry) {
+    if (!anchorEl || typeof document === 'undefined' || !document.createElement) return false;
     var parent = anchorEl.parentNode;
-    if (!parent || typeof parent.insertBefore !== 'function') return;
+    if (!parent || typeof parent.insertBefore !== 'function') return false;
     var key = 'dag-status-' + (anchorEl.id || 'place');
     var box = (typeof document.getElementById === 'function' ? document.getElementById(key) : null);
     if (!msg) {
       if (box && box.parentNode && box.parentNode.removeChild) box.parentNode.removeChild(box);
-      return;
+      return true;
     }
     if (!box) {
       box = document.createElement('div');
@@ -76,6 +38,15 @@
     box.className = 'dag-inline-status ' + (kind === 'error' ? 'is-error' : 'is-loading');
     if (box.setAttribute) box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     box.textContent = msg;
+    if (kind === 'error' && typeof onRetry === 'function' && typeof box.appendChild === 'function') {
+      var rBtn = document.createElement('button');
+      rBtn.type = 'button';
+      rBtn.className = 'dag-retry-btn';
+      rBtn.textContent = lang === 'hi' ? 'पुनः प्रयास करें' : (lang === 'hg' ? 'Retry' : (lang === 'or' ? 'ପୁଣି ଚେଷ୍ଟା' : 'Retry'));
+      if (rBtn.addEventListener) rBtn.addEventListener('click', onRetry);
+      box.appendChild(rBtn);
+    }
+    return true;
   }
 
   function setBusy(el, busy) {
@@ -102,8 +73,8 @@
         };
         var msg = messages[lang] || messages.en;
         setBusy(inputEl, false);
-        showStatus(inputEl, msg, 'error');
-        if (typeof alert === 'function') alert(msg);
+        var renderedInline = showStatus(inputEl, msg, 'error', function () { resolvePlace(inputEl, dateStr, timeStr, cb); });
+        if (!renderedInline && typeof alert === 'function') alert(msg);
     }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
       setBusy(inputEl, true);

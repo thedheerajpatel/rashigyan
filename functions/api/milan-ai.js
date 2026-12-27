@@ -2,7 +2,8 @@
 // AI Kundli Milan (2-Chart Synastry: Ashtakoot 36-Guna + Lagna/Venus/D9 + Dasha + Numerology)
 
 import REGIONAL from '../../assets/js/regional-i18n.js';
-import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+import { buildCorsHeaders, checkGlobalDailyCap, checkRateLimit, globalCapResponse, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+import { logServerError } from '../lib/error-log.js';
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
@@ -82,9 +83,12 @@ export async function onRequestPost(context) {
 
   const rl = await checkRateLimit(request, env, 'milan-ai-hour', 10, 3600);
   if (!rl.allowed) return rateLimitResponse(request, rl, 'POST, OPTIONS', 'Content-Type');
+  const dailyCap = await checkGlobalDailyCap(env, 'milan-ai', 250);
+  if (!dailyCap.allowed) return globalCapResponse(request, dailyCap, 'POST, OPTIONS', 'Content-Type');
   const rlHeaders = {
     'X-RateLimit-Limit': String(rl.limit),
-    'X-RateLimit-Remaining': String(rl.remaining)
+    'X-RateLimit-Remaining': String(rl.remaining),
+    'X-Daily-Quota-Remaining': String(dailyCap.remaining)
   };
 
   const parsed = await readJsonLimited(request, MAX_BODY_BYTES);
@@ -156,10 +160,13 @@ export async function onRequestPost(context) {
       });
       const answer = (aiRes && (aiRes.response || (aiRes.choices && aiRes.choices[0] && aiRes.choices[0].message && aiRes.choices[0].message.content))) || '';
       if (answer.trim()) return jsonResponse({ ok: true, answer: answer.trim(), model: 'workers-ai', fallback: Boolean(apiKey) }, 200, request, rlHeaders);
+      logServerError('/api/milan-ai', 'WORKERS_AI_EMPTY', 'Empty Workers AI response', { model: 'workers-ai' });
     } catch (err) {
-      return jsonResponse({ ok: false, error: err.message || 'Workers AI failed' }, 502, request, rlHeaders);
+      logServerError('/api/milan-ai', 'WORKERS_AI_ERROR', err, { model: 'workers-ai' });
+      return jsonResponse({ ok: false, error: 'AI couple report is temporarily busy. Please tap Retry in a moment.' }, 502, request, rlHeaders);
     }
   }
 
-  return jsonResponse({ ok: false, error: (lastErr && lastErr.message) || 'AI service unavailable' }, 502, request, rlHeaders);
+  if (lastErr) logServerError('/api/milan-ai', 'GEMINI_ALL_FAILED', lastErr);
+  return jsonResponse({ ok: false, error: 'AI couple report is temporarily unavailable. Your 36-Guna score above is complete and offline-ready.' }, 502, request, rlHeaders);
 }

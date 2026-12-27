@@ -117,6 +117,62 @@ export async function checkRateLimit(request, env, bucket, limit, windowSeconds)
   };
 }
 
+// Global daily AI circuit-breaker cap across all IPs (protects free Gemini / Workers AI quotas).
+// Reuses the existing D1 `rate_limits` table — zero schema migration required.
+export async function checkGlobalDailyCap(env, bucket, defaultCap = 500) {
+  const envCap = Number(env && env.DAILY_AI_CAP);
+  const limit = Number.isFinite(envCap) && envCap > 0 ? Math.floor(envCap) : defaultCap;
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const nextUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const nowSec = Math.floor(now.getTime() / 1000);
+  const endSec = Math.floor(nextUtcMidnight / 1000);
+  const retryAfter = Math.max(60, endSec - nowSec);
+  const key = `global:${bucket}:${day}`;
+
+  if (env && env.DB && typeof env.DB.prepare === 'function') {
+    try {
+      const row = await env.DB.prepare(
+        `INSERT INTO rate_limits (key, count, window_end) VALUES (?, 1, ?)
+         ON CONFLICT(key) DO UPDATE SET
+           count = CASE WHEN window_end <= ? THEN 1 ELSE count + 1 END,
+           window_end = CASE WHEN window_end <= ? THEN ? ELSE window_end END
+         RETURNING count, window_end`
+      ).bind(key, endSec, nowSec, nowSec, endSec).first();
+      const used = Number((row && row.count) || 1);
+      return { allowed: used <= limit, limit, used, remaining: Math.max(0, limit - used), retryAfter, store: 'd1' };
+    } catch {
+      // Fall through to in-memory isolate counter if D1 unavailable
+    }
+  }
+
+  let entry = memBuckets.get(key);
+  if (!entry || entry.windowEnd <= nowSec) {
+    entry = { count: 1, windowEnd: endSec };
+    memBuckets.set(key, entry);
+  } else {
+    entry.count += 1;
+  }
+  return { allowed: entry.count <= limit, limit, used: entry.count, remaining: Math.max(0, limit - entry.count), retryAfter, store: 'memory' };
+}
+
+export function globalCapResponse(request, cap, methods = 'POST, OPTIONS', extraHeaders = 'Content-Type') {
+  return new Response(JSON.stringify({
+    ok: false,
+    code: 'DAILY_QUOTA_REACHED',
+    error: 'Daily free AI limit has been reached to keep this service free. Please try again after 00:00 UTC (05:30 IST). Offline Kundli, KP Chart & Panchang continue to work freely.'
+  }), {
+    status: 429,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...buildCorsHeaders(request, methods, extraHeaders),
+      'Retry-After': String(cap.retryAfter),
+      'X-Daily-Quota-Limit': String(cap.limit),
+      'X-Daily-Quota-Remaining': '0'
+    }
+  });
+}
+
 export function rateLimitResponse(request, rl, methods = 'POST, OPTIONS', extraHeaders = 'Content-Type') {
   return new Response(JSON.stringify({
     ok: false,

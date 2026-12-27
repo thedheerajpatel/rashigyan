@@ -2244,39 +2244,85 @@ function manifest() {
     id: '/',
     name: COMMON.hi.brand + ' – ' + COMMON.hi.tagline,
     short_name: 'Astro Guru',
-    description: 'Accurate astrology guidance combining Vedic, KP, Nadi, BNN, Lal Kitab & Numerology in Hindi, English & Hinglish.',
+    description: 'Accurate astrology guidance combining Vedic, KP, Nadi, BNN, Lal Kitab & Numerology in English, Hinglish, Hindi & Odia.',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#fcfbf7',
-    theme_color: '#12203a',
+    background_color: '#faf6f0',
+    theme_color: '#2d1463',
     lang: 'en',
     categories: ['lifestyle'],
-    icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
+    icons: [
+      { src: '/assets/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+    ]
   }, null, 2);
 }
 
 function serviceWorker() {
-  return `// Dheeraj Astro Guru lightweight PWA service worker (Play Store / TWA ready)
-const CACHE = 'dag-v16';
-const SHELL = ['/', '/favicon.svg', '/manifest.json'];
+  return `// Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
+const CACHE = 'dag-v17';
+const SHELL = [
+  '/',
+  '/kundli/',
+  '/hi/kundli/',
+  '/hinglish/kundli/',
+  '/or/kundli/',
+  '/panchang/',
+  '/favicon.svg',
+  '/manifest.json',
+  '/assets/img/icon-192.png',
+  '/assets/img/icon-512.png',
+  '/assets/css/bundle.css',
+  '/assets/css/v6-theme.css',
+  '/assets/js/astronomy-engine.js',
+  '/assets/js/astro.js',
+  '/assets/js/jyotish.js',
+  '/assets/js/kundli-i18n.js',
+  '/assets/js/regional-i18n.js',
+  '/assets/js/kundli.js',
+  '/assets/js/places.js',
+  '/assets/js/shared-birth.js',
+  '/assets/js/site.js'
+];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if (url.pathname.startsWith('/assets/fonts/') || url.pathname.startsWith('/assets/img/')) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-      const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return res;
+      if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+      return res;
     })));
     return;
   }
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then(r => r || caches.match('/'))));
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res && res.ok && (url.pathname.endsWith('/') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+        const cp = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, cp));
+      }
+      return res;
+    }).catch(() =>
+      caches.match(e.request, { ignoreSearch: true })
+        .then(r => r || (e.request.mode === 'navigate' ? caches.match('/kundli/') || caches.match('/') : undefined))
+    )
+  );
 });
 `;
 }
@@ -2388,6 +2434,7 @@ function build() {
     '/gu/* /kp-chat/?replyLang=gu 301',
     '/bn /kp-chat/?replyLang=bn 301',
     '/bn/* /kp-chat/?replyLang=bn 301',
+    '/manifest.webmanifest /manifest.json 301',
     ''
   ].join('\n'));
 
@@ -2405,6 +2452,7 @@ function build() {
     '  X-Frame-Options: SAMEORIGIN',
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(self), geolocation=()',
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org https://geocoding-api.open-meteo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
     '/assets/fonts/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/assets/img/*',

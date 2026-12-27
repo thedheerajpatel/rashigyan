@@ -6,3 +6,4 @@
 /gu/* /kp-chat/?replyLang=gu 301
 /bn /kp-chat/?replyLang=bn 301
 /bn/* /kp-chat/?replyLang=bn 301
+/manifest.webmanifest /manifest.json 301

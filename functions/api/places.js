@@ -2,6 +2,7 @@
 // Live worldwide geocoding (Photon OSM + Nominatim fallback) + IANA timezone mapping
 
 import { buildCorsHeaders, checkRateLimit, rateLimitResponse } from '../lib/rate-limit.js';
+import { logServerError } from '../lib/error-log.js';
 
 const COUNTRY_TZ = {
   IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', LK: 'Asia/Colombo', BD: 'Asia/Dhaka',
@@ -153,14 +154,18 @@ export async function onRequestGet(context) {
     const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`;
     const data = await fetchJson(photonUrl, { 'User-Agent': 'DheerajAstroGuru/1.0' });
     places = normalizePhoton(data);
-  } catch {}
+  } catch (err) {
+    logServerError('/api/places', 'PHOTON_FAIL', err);
+  }
 
   if (!places.length) {
     try {
       const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q=${encodeURIComponent(q)}`;
       const data = await fetchJson(nomUrl, { 'User-Agent': 'DheerajAstroGuru/1.0 (hello@dheerajastroguru.com)' });
       places = normalizeNominatim(data);
-    } catch {}
+    } catch (err) {
+      logServerError('/api/places', 'NOMINATIM_FAIL', err);
+    }
   }
 
   // Resolve exact coordinate-based IANA timezone for top 3 results in parallel (handles multi-TZ countries)

@@ -262,7 +262,13 @@
           els.aiBody.innerHTML = formatMilanMd(pack.d.answer);
         })
         .catch(function (err) {
-          els.aiBody.innerHTML = '<p class="kpc-error">' + U.esc(err.message || 'Could not load AI couple report.') + '</p>';
+          els.aiBody.innerHTML = '<p class="kpc-error">' + U.esc(err.message || 'Could not load AI couple report.') +
+            ' <button type="button" class="dag-retry-btn" id="ml-ai-retry">' +
+            (U.lang === 'hi' ? 'पुनः प्रयास करें' : 'Retry') + '</button></p>';
+          var rb = document.getElementById('ml-ai-retry');
+          if (rb && rb.addEventListener && els.aiBtn && els.aiBtn.click) {
+            rb.addEventListener('click', function () { els.aiBtn.click(); });
+          }
         })
         .finally(function () {
           els.aiBtn.disabled = false;

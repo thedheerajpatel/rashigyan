@@ -142,7 +142,16 @@ export function page(opts) {
   const t = COMMON[lang] || COMMON.hi;
   const prefix = LANG_PREFIX[lang] || '';
   const pathName = pathFor(lang, pathKey);
-  const fullTitle = title === t.brand ? `${t.brand} – ${t.tagline}` : `${title} | ${t.brand}`;
+  const fullTitleBase = title === t.brand ? `${t.brand} – ${t.tagline}` : `${title} | ${t.brand}`;
+  const fullTitle = (lang === 'hg' && title !== t.brand && !/Hinglish|Jawaab|Shaadi|Kaise|Aaj|Bata|Kundli Milan.*Match/i.test(title) && ['Disclaimer', 'Privacy Policy', 'Terms & Conditions', 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)', 'Kundli Milan – 36 Guna Ashtakoot Guna Milan Calculator', 'Free 3-Card Tarot Reading — Love, Career & Yes/No'].includes(title))
+    ? `${title} (Hinglish) | ${t.brand}`
+    : fullTitleBase;
+  const rawDesc = String(description || '');
+  const descTag = { hg: ' (Hinglish)', hi: ' (हिन्दी)', or: ' (ଓଡ଼ିଆ)' }[lang] || '';
+  const hasIndic = /[\u0900-\u097F\u0B00-\u0B7F]/.test(rawDesc);
+  const safeDesc = (descTag && !hasIndic && !rawDesc.includes(descTag.trim()) && !/\b(Hinglish|Hindi|Odia)\b/i.test(rawDesc))
+    ? rawDesc.replace(/\.$/, '') + descTag + '.'
+    : (lang === 'hg' && rawDesc.includes('Hinglish') ? rawDesc : (descTag && !hasIndic && !rawDesc.includes(descTag.trim()) ? rawDesc + descTag : rawDesc));
   const canonical = SITE.url.replace(/\/$/, '') + pathName;
   const base = SITE.url.replace(/\/$/, '');
   // भाषा-अनुसार OG इमेज (न मिले तो डिफ़ॉल्ट हिन्दी वाली)
@@ -198,7 +207,7 @@ export function page(opts) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
-<meta name="description" content="${description}">
+<meta name="description" content="${safeDesc}">
 <link rel="canonical" href="${canonical}">
 ${hreflangs}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
@@ -211,7 +220,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${t.brand}">
 <meta property="og:title" content="${fullTitle}">
-<meta property="og:description" content="${description}">
+<meta property="og:description" content="${safeDesc}">
 <meta property="og:url" content="${canonical}">
 ${ogImage ? `<meta property="og:image" content="${ogImage}">
 <meta property="og:image:type" content="image/png">
@@ -222,9 +231,9 @@ ${ogImage ? `<meta property="og:image" content="${ogImage}">
 ${ogAltTags}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${fullTitle}">
-<meta name="twitter:description" content="${description}">
+<meta name="twitter:description" content="${safeDesc}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/img/icon-192.png">
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}

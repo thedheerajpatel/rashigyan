@@ -5,7 +5,8 @@ import REGIONAL from '../../assets/js/regional-i18n.js';
 import { assessPredictionEvidence } from '../lib/prediction-evidence.js';
 import { validateAiReply } from '../lib/reply-validator.js';
 
-import { buildCorsHeaders, checkRateLimit, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+import { buildCorsHeaders, checkGlobalDailyCap, checkRateLimit, globalCapResponse, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+import { logServerError } from '../lib/error-log.js';
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash'];
@@ -475,9 +476,12 @@ export async function onRequestPost(context) {
   if (!burst.allowed) return rateLimitResponse(request, burst, 'POST, OPTIONS', 'Content-Type');
   const hourly = await checkRateLimit(request, env, 'kp-chat-hour', 20, 3600);
   if (!hourly.allowed) return rateLimitResponse(request, hourly, 'POST, OPTIONS', 'Content-Type');
+  const dailyCap = await checkGlobalDailyCap(env, 'kp-chat', 500);
+  if (!dailyCap.allowed) return globalCapResponse(request, dailyCap, 'POST, OPTIONS', 'Content-Type');
   const rlHeaders = {
     'X-RateLimit-Limit': String(hourly.limit),
-    'X-RateLimit-Remaining': String(hourly.remaining)
+    'X-RateLimit-Remaining': String(hourly.remaining),
+    'X-Daily-Quota-Remaining': String(dailyCap.remaining)
   };
 
   const parsed = await readJsonLimited(request, MAX_BODY_BYTES);
@@ -514,9 +518,9 @@ export async function onRequestPost(context) {
   // API key stays strictly server-side; client-supplied keys are never accepted.
   const apiKey = env && env.GEMINI_API_KEY && String(env.GEMINI_API_KEY).trim();
   const systemInstruction = buildSystemInstruction(lang, mode, question, Boolean(chart.timeUnknown), detailMode);
+  let lastErr = null;
 
   if (apiKey) {
-    let lastErr = null;
     for (const model of GEMINI_MODELS) {
       try {
         const prompt = buildUserPrompt({
@@ -557,11 +561,12 @@ export async function onRequestPost(context) {
       }
     }
     // Fall through to Cloudflare Workers AI free tier when all Gemini models fail
+    logServerError('/api/kp-chat', 'GEMINI_ALL_FAILED', lastErr || 'All Gemini models failed', { status: lastErr && lastErr.status });
     if (!(env && env.AI && typeof env.AI.run === 'function')) {
       return jsonResponse({
         ok: false,
         code: 'GEMINI_ERROR',
-        error: (lastErr && lastErr.message) || 'Gemini API request failed.'
+        error: 'AI is temporarily busy. Please tap Retry in a moment — your chart & Kundli remain ready offline.'
       }, 502, request, rlHeaders);
     }
   }
@@ -584,8 +589,10 @@ export async function onRequestPost(context) {
         const validation = validateAiReply(cleanAns, chart, { question, lang, timeUnknown: Boolean(chart.timeUnknown) });
         return jsonResponse({ ok: true, answer: cleanAns, interactionId: null, model: 'workers-ai', fallback: Boolean(apiKey), validation }, 200, request, rlHeaders);
       }
+      logServerError('/api/kp-chat', 'WORKERS_AI_EMPTY', 'Empty Workers AI response', { model: 'workers-ai' });
     } catch (err) {
-      return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: err.message || 'Workers AI failed' }, 502, request, rlHeaders);
+      logServerError('/api/kp-chat', 'WORKERS_AI_ERROR', err, { model: 'workers-ai' });
+      return jsonResponse({ ok: false, code: 'WORKERS_AI_ERROR', error: 'AI is temporarily busy. Please tap Retry in a moment.' }, 502, request, rlHeaders);
     }
   }
 
@@ -593,7 +600,7 @@ export async function onRequestPost(context) {
     return jsonResponse({
       ok: false,
       code: 'GEMINI_ERROR',
-      error: lastErr.message || 'Gemini API and Workers AI fallback failed.'
+      error: 'AI is temporarily unavailable. Please tap Retry in a moment.'
     }, 502, request, rlHeaders);
   }
 

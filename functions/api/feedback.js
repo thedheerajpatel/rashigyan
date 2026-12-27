@@ -2,6 +2,7 @@
 // Anonymous accuracy analytics backed by Cloudflare D1 (zero PII / no birth data)
 
 import { buildCorsHeaders, checkRateLimit, constantTimeEqual, rateLimitResponse, readJsonLimited } from '../lib/rate-limit.js';
+import { logServerError } from '../lib/error-log.js';
 
 function json(body, status = 200, request = null) {
   return new Response(JSON.stringify(body), {
@@ -59,10 +60,12 @@ export async function onRequestPost({ request, env }) {
           'INSERT INTO feedback (vote, mode, lang, model, topic) VALUES (?, ?, ?, ?, ?)'
         ).bind(vote, mode, lang, model, topic).run();
         return json({ ok: true, stored: 'd1' }, 201, request);
-      } catch {
+      } catch (e2) {
+        logServerError('/api/feedback', 'D1_INSERT_LEGACY_FAIL', e2);
         return json({ ok: false, error: 'Failed to store feedback' }, 500, request);
       }
     }
+    logServerError('/api/feedback', 'D1_INSERT_FAIL', err);
     return json({ ok: false, error: 'Failed to store feedback' }, 500, request);
   }
 }
@@ -111,7 +114,8 @@ export async function onRequestGet({ request, env }) {
       byLang: (byLang && byLang.results) || [],
       byReason
     }, 200, request);
-  } catch {
+  } catch (err) {
+    logServerError('/api/feedback', 'D1_ANALYTICS_FAIL', err);
     return json({ ok: false, error: 'Failed to load analytics' }, 500, request);
   }
 }

@@ -529,6 +529,29 @@
     });
   }
 
+  // Privacy-safe client error reporting (max 3/load, strips query strings so birth data never leaves device)
+  var _errSent = 0;
+  function _sendClientErr(kind, message, line) {
+    if (_errSent >= 3 || typeof fetch !== 'function') return;
+    _errSent++;
+    try {
+      var payload = JSON.stringify({
+        kind: kind,
+        route: (location && location.pathname) || '/',
+        message: String(message || 'error').replace(/\?[^\s]*/g, '').slice(0, 140),
+        line: Number(line) || 0
+      });
+      fetch('/api/client-error', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.message) _sendClientErr('error', e.message, e.lineno);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    _sendClientErr('unhandledrejection', (r && r.message) || r || 'rejection', 0);
+  });
+
   // PWA Service Worker registration (Play Store / TWA app-ready)
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('/sw.js').catch(function () {});

@@ -260,10 +260,18 @@
     return U.pad(n.getHours()) + ':' + U.pad(n.getMinutes()) + ':' + U.pad(n.getSeconds());
   }
 
-  function setError(msg) {
+  function setError(msg, retryQ) {
     if (!errEl) return;
     errEl.textContent = msg || '';
     errEl.hidden = !msg;
+    if (msg && retryQ && typeof document.createElement === 'function' && typeof errEl.appendChild === 'function') {
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'dag-retry-btn kpc-retry-btn';
+      rb.textContent = lang === 'hi' ? 'पुनः प्रयास करें' : (lang === 'hg' ? 'Retry Karein' : (lang === 'or' ? 'ପୁଣି ଚେଷ୍ଟା' : 'Retry'));
+      if (rb.addEventListener) rb.addEventListener('click', function () { askQuestion(retryQ); });
+      errEl.appendChild(rb);
+    }
   }
 
   function setMode(mode) {
@@ -1093,10 +1101,11 @@
       up.textContent = '👍';
       var dn = document.createElement('button');
       dn.type = 'button';
-      dn.className = 'kpc-fb-btn at-act';
-      dn.title = L.improve || (lang === 'hi' ? 'सुधार चाहिए' : 'Improve');
-      dn.setAttribute('aria-label', dn.title);
-      dn.textContent = '👎';
+      dn.className = 'kpc-fb-btn at-act kpc-report-btn';
+      var repLabel = lang === 'hi' ? 'गलत उत्तर रिपोर्ट' : (lang === 'hg' ? 'Report wrong answer' : (lang === 'or' ? 'ଭୁଲ ଉତ୍ତର ରିପୋର୍ଟ' : 'Report wrong answer'));
+      dn.title = repLabel;
+      dn.setAttribute('aria-label', repLabel);
+      dn.textContent = '⚠ ' + repLabel;
       function detectClientTopic(txt) {
         var s = String(txt || '').toLowerCase();
         if (/verify|past|trust test|pichle|ateet|2020|2021|2022|2023|2024/.test(s)) return 'past_verify';
@@ -1344,8 +1353,8 @@
       if (requestId !== state.requestId) return;
       pendingEl.remove();
       if (inputEl && !inputEl.value) inputEl.value = q;
-      if (timedOut) { setError(L.errTimeout); return; }
-      setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric);
+      if (timedOut) { setError(L.errTimeout, q); return; }
+      setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric, q);
     } finally {
       clearTimeout(timeout);
       if (requestId === state.requestId) {

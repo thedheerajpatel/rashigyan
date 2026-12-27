@@ -4,7 +4,7 @@
 //
 // PROVENANCE NOTICE (HONEST):
 // Checks internal astronomical/KP invariants, UTC equivalence, Vimshottari proportion tables,
-// and real NASA/JPL Horizons longitudes (tested separately in test-accuracy.mjs, 56 samples).
+// and real NASA/JPL Horizons longitudes (tested separately in test-accuracy.mjs, 70 samples).
 // NOT a live comparison against Jagannatha Hora or Swiss Ephemeris binaries (not installed locally).
 import assert from 'node:assert/strict';
 import path from 'node:path';
