@@ -41,7 +41,7 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=08ff9ba7">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=58d28ce5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"धीरज एस्ट्रो गुरु","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"धीरज एस्ट्रो गुरु","url":"https://dheerajastroguru.pages.dev/hi/","inLanguage":"hi-IN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"hi-IN","mainEntity":[{"@type":"Question","name":"क्या धीरज एस्ट्रो गुरु की सभी सेवाएँ निःशुल्क हैं?","acceptedAnswer":{"@type":"Answer","text":"हाँ। AI गुरु चैट, पूरी कुंडली रिपोर्ट, अष्टकूट मिलान और दैनिक पंचांग बिना पंजीकरण निःशुल्क उपलब्ध हैं।"}},{"@type":"Question","name":"AI गुरु चैट सामान्य चैट से अलग कैसे है?","acceptedAnswer":{"@type":"Answer","text":"सामान्य AI ग्रहों की स्थिति का अनुमान लगाते हैं। यहाँ आपका ब्राउज़र पहले वास्तविक वैदिक, KP, नाड़ी और BNN गणना करता है — AI को केवल उसी डेटा पर उत्तर देने की अनुमति है।"}},{"@type":"Question","name":"क्या जन्म विवरण सर्वर पर सहेजा जाता है?","acceptedAnswer":{"@type":"Answer","text":"नहीं। गणना आपके डिवाइस के ब्राउज़र में होती है और सेव किए गए चार्ट केवल आपके localStorage में रहते हैं।"}}]}</script>
@@ -64,7 +64,7 @@
     </nav>
     <button type="button" class="cmd-trigger" data-cmd-open aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span>Search</span><kbd>⌘K</kbd>
+      <span>खोजें</span><kbd>⌘K</kbd>
     </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
       <button type="button" class="tsw tsw--daylight" data-set-theme="daylight" aria-label="Warm Daylight theme" title="Warm Daylight"></button>
@@ -115,19 +115,14 @@
 <section class="v6-home-top">
   <div class="wrap">
     <div class="v6-profile-pill" id="v6-active-profile">
-      <span>सक्रिय प्रोफाइल: <b>अपनी जन्म कुंडली जोड़ें</b></span>
-      <button type="button" class="v6-profile-btn" data-fam-open>बदलें / जोड़ें</button>
+      <span>सक्रिय: <b>जन्म विवरण जोड़ें</b></span>
+      <button type="button" class="v6-profile-btn" data-fam-open>बदलें</button>
     </div>
-    <div class="v6-hero">
-      <div>
+    <div class="v6-hero v6-hero--focused">
+      <div class="v6-hero__copy">
         <span class="v6-eyebrow">✦ सरल उत्तर · वास्तविक गणना · मुफ़्त</span>
         <h1>सटीक ज्योतिष,<br><em>सीधा समाधान</em></h1>
         <p class="hero__lead">वैदिक, KP, नाड़ी, BNN और लाल किताब — हर प्रणाली का सही इस्तेमाल करके आपकी समस्या, संभावित समय और आसान उपाय बिल्कुल सरल भाषा में।</p>
-        <div class="v6-cta-row v6-cta-row--3" aria-label="Primary actions">
-          <a class="btn btn--line v6-btn-glass" href="/hi/kundli/">कुंडली</a>
-          <a class="btn btn--gold" href="/hi/kp-chat/">AI पूछें →</a>
-          <a class="btn btn--line v6-btn-glass" href="/hi/milan/">मिलान</a>
-        </div>
         <div class="v6-trust-row">
           <span>✓ वैदिक + KP + नाड़ी + लाल किताब</span>
           <span>✓ जन्म समय न हो तो BNN से भी</span>
@@ -135,13 +130,8 @@
         </div>
       </div>
 
-    <div class="hq-card" aria-label="अपनी समस्या का समाधान पाएँ">
-      <span class="hq-float-badge">✦ 100% मुफ़्त</span>
-      <div class="hq-tabs" role="tablist">
-        <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">जन्म विवरण</button>
-        <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">1 सवाल (Yes/No)</button>
-      </div>
-      <div id="hq-panel-birth" role="tabpanel" aria-labelledby="hq-tab-birth">
+      <details class="hq-card hq-card--single" id="hq-form-wrap" open aria-label="अपनी समस्या का समाधान पाएँ">
+        <summary class="hq-card__sum">जन्म विवरण बदलें / जोड़ें</summary>
         <form id="hq-birth-form" novalidate>
           <div class="form-grid">
             <div class="field field--full">
@@ -156,7 +146,7 @@
               <label for="hq-time">जन्म समय</label>
               <input id="hq-time" type="time" step="1" required value="10:30">
             </div>
-            <div class="field field--full" style="margin-top:-6px">
+            <div class="field field--full" style="margin-top:-4px">
               <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--ink-2);margin:0">
                 <input id="hq-no-time" type="checkbox" style="width:auto;margin:0">
                 <span>जन्म समय नहीं पता? (BNN + चन्द्र कुंडली से देखें)</span>
@@ -168,256 +158,275 @@
             </div>
           </div>
           <div class="hq-actions">
-            <button class="btn btn--gold btn--block" type="submit">✦ गुरु जी से पूछें →</button>
-            <button class="btn btn--line btn--block" type="button" id="hq-to-chart">अपनी कुंडली देखें</button>
+            <button class="btn btn--gold btn--block" type="submit" id="hq-submit-primary">✦ मेरी कुंडली और आज का दिन देखें →</button>
           </div>
+          <p class="dag-inline-status" id="hq-status" role="status" aria-live="polite" hidden></p>
+          <p class="hq-note">मुफ़्त · बिना लॉग-इन · गणना ब्राउज़र में</p>
         </form>
-      </div>
-      <div id="hq-panel-horary" role="tabpanel" aria-labelledby="hq-tab-horary" hidden>
-        <form id="hq-horary-form" novalidate>
-          <div class="form-grid">
-            <div class="field field--full">
-              <label for="hq-h-num">कोई 1 संख्या चुनें (1–249)</label>
-              <input id="hq-h-num" type="number" min="1" max="249" inputmode="numeric" required placeholder="1–249" value="108">
-              <small>जन्म समय न हो या तुरंत हाँ/ना जानना हो तो 1–249 चुनें</small>
-            </div>
-            <div class="field field--full">
-              <label for="hq-h-city">जन्म स्थान</label>
-              <input id="hq-h-city" type="text" placeholder="शहर खोजें (दिल्ली, मुंबई, न्यूयॉर्क…)" value="दिल्ली">
-            </div>
-          </div>
-          <div class="hq-actions">
-            <button class="btn btn--gold btn--block" type="submit">✦ तुरंत जवाब पाएँ →</button>
-          </div>
-        </form>
-      </div>
-      <p class="hq-note">मुफ़्त · गणना ब्राउज़र में · सहमति के बाद ही AI सर्वर को भेजा जाता है</p>
+      </details>
     </div>
-  </div>
-</section>
 
-<section class="v6-topics-wrap" aria-label="Quick life topics">
-  <div class="wrap">
-    <div class="v6-sec-title">
-      <h2>आज क्या जानना चाहते हैं?</h2>
-      <a href="/hi/kp-chat/">चैट खोलें →</a>
-    </div>
-    <div class="v6-topic-grid"><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%B6%E0%A4%BE%E0%A4%A6%E0%A5%80%20%E0%A4%95%E0%A4%AC%20%E0%A4%A4%E0%A4%95%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A5%80%20%E0%A4%94%E0%A4%B0%20%E0%A4%9C%E0%A5%80%E0%A4%B5%E0%A4%A8%E0%A4%B8%E0%A4%BE%E0%A4%A5%E0%A5%80%20%E0%A4%95%E0%A5%88%E0%A4%B8%E0%A4%BE%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A4%BE%3F"><span class="v6-tile__ico vi-0" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M9 7 12 3l3 4"/></svg></span><span>शादी कब होगी?</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%B2%E0%A4%B5%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%AB%2C%20%E0%A4%B0%E0%A4%BF%E0%A4%B2%E0%A5%87%E0%A4%B6%E0%A4%A8%E0%A4%B6%E0%A4%BF%E0%A4%AA%20%E0%A4%AF%E0%A4%BE%20%E0%A4%AA%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%9F%E0%A4%A8%E0%A4%B0%20%E0%A4%95%E0%A5%87%20%E0%A4%B8%E0%A4%BE%E0%A4%A5%20%E0%A4%AD%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%AF%20%E0%A4%95%E0%A5%88%E0%A4%B8%E0%A4%BE%20%E0%A4%B9%E0%A5%88%3F%20%E0%A4%85%E0%A4%B8%E0%A4%B2%E0%A5%80%20%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%94%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A5%80%20%E0%A4%B0%E0%A4%BE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%BE%20%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%8F%E0%A4%81%E0%A5%A4"><span class="v6-tile__ico vi-1" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span>लव / ब्रेकअप / Ex</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%87%20%E0%A4%B2%E0%A4%BF%E0%A4%8F%20%E0%A4%A8%E0%A5%8C%E0%A4%95%E0%A4%B0%E0%A5%80%20%E0%A4%AC%E0%A5%87%E0%A4%B9%E0%A4%A4%E0%A4%B0%20%E0%A4%B0%E0%A4%B9%E0%A5%87%E0%A4%97%E0%A5%80%20%E0%A4%AF%E0%A4%BE%20%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%B5%E0%A4%B8%E0%A4%BE%E0%A4%AF%3F"><span class="v6-tile__ico vi-2" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span>नौकरी या व्यवसाय?</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%A4%E0%A4%BF%2C%20%E0%A4%86%E0%A4%AF%20%E0%A4%B5%E0%A5%83%E0%A4%A6%E0%A5%8D%E0%A4%A7%E0%A4%BF%20%E0%A4%94%E0%A4%B0%20%E0%A4%95%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A4%B0%20%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A5%8B%E0%A4%A5%20%E0%A4%95%E0%A4%AC%20%E0%A4%AC%E0%A5%87%E0%A4%B9%E0%A4%A4%E0%A4%B0%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A5%80%3F"><span class="v6-tile__ico vi-3" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg></span><span>पैसा व करियर ग्रोथ</span></a><a class="v6-tile" href="/hi/numerology/#num-pro-hub"><span class="v6-tile__ico vi-4" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg></span><span>मोबाइल नंबर व घड़ी</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%95%E0%A5%81%E0%A4%82%E0%A4%A1%E0%A4%B2%E0%A5%80%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%95%E0%A5%8C%E0%A4%A8-%E0%A4%B8%E0%A5%87%20%E0%A4%86%E0%A4%B8%E0%A4%BE%E0%A4%A8%2C%20%E0%A4%AE%E0%A5%81%E0%A4%AB%E0%A4%BC%E0%A5%8D%E0%A4%A4%20%E0%A4%AF%E0%A4%BE%20%E0%A4%95%E0%A4%AE%20%E0%A4%96%E0%A4%B0%E0%A5%8D%E0%A4%9A%20%E0%A4%B5%E0%A4%BE%E0%A4%B2%E0%A5%87%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%AF%2C%20%E0%A4%A6%E0%A5%88%E0%A4%A8%E0%A4%BF%E0%A4%95%20%E0%A4%86%E0%A4%A6%E0%A4%A4%E0%A5%87%E0%A4%82%20%E0%A4%94%E0%A4%B0%20%E0%A4%B2%E0%A4%BE%E0%A4%B2%20%E0%A4%95%E0%A4%BF%E0%A4%A4%E0%A4%BE%E0%A4%AC%20%E0%A4%B8%E0%A5%81%E0%A4%9D%E0%A4%BE%E0%A4%B5%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%95%20%E0%A4%B9%E0%A5%88%E0%A4%82%3F%20(%E0%A4%B0%E0%A4%A4%E0%A5%8D%E0%A4%A8%20%E0%A4%95%E0%A5%87%E0%A4%B5%E0%A4%B2%20%E0%A4%B5%E0%A5%88%E0%A4%95%E0%A4%B2%E0%A5%8D%E0%A4%AA%E0%A4%BF%E0%A4%95%20%E0%A4%B0%E0%A5%82%E0%A4%AA%20%E0%A4%B8%E0%A5%87%20%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%8F%E0%A4%81%2C%20%E0%A4%95%E0%A5%8B%E0%A4%88%20%E0%A4%A6%E0%A4%AC%E0%A4%BE%E0%A4%B5%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%E0%A5%A4)"><span class="v6-tile__ico vi-5" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M2 9h20M12 21 8 9l4-6 4 6Z"/></svg></span><span>सरल मुफ़्त उपाय</span></a><a class="v6-tile" href="/hi/numerology/"><span class="v6-tile__ico vi-6" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span><span>अंक ज्योतिष व नाम</span></a><a class="v6-tile" href="/hi/kp-chat/?mode=horary"><span class="v6-tile__ico vi-7" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 17l-1 3m7-3 1 3"/></svg></span><span>तुरंत Yes/No (249)</span></a></div>
+    <section class="dag-dash" id="dag-personal-dashboard" hidden aria-live="polite" aria-label="आपका व्यक्तिगत डैशबोर्ड">
+      <div class="dag-dash__head">
+        <div>
+          <span class="eyebrow" style="margin:0">आपका व्यक्तिगत डैशबोर्ड</span>
+          <h2 class="dag-dash__name" id="dash-name"></h2>
+          <small class="muted" id="dash-meta"></small>
+        </div>
+        <button type="button" class="btn btn--line btn--sm" id="dash-edit-btn">विवरण बदलें</button>
+      </div>
+      <div class="dag-dash__grid">
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">आज का दिन</span>
+          <div id="dash-today">आपकी कुंडली की गणना हो रही है…</div>
+        </article>
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">वर्तमान दशा</span>
+          <div id="dash-dasha">—</div>
+        </article>
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">अगली 3 मुख्य तिथियाँ</span>
+          <ul class="dag-dash__dates" id="dash-dates"></ul>
+        </article>
+        <article class="dag-dash__card dag-dash__card--ask">
+          <span class="dag-dash__lbl">सीधा सवाल पूछें</span>
+          <form id="dash-ask-form" class="v6-inline-row" novalidate>
+            <input id="dash-ask-input" type="text" placeholder="जैसे: मेरी शादी कब होगी?" aria-label="आज आपका सवाल">
+            <button type="submit" class="btn btn--gold btn--sm">पूछें →</button>
+          </form>
+          <div class="dag-dash__links">
+            <a href="/hi/kundli/" id="dash-kundli-link">पूरी कुंडली (D1 + D9)</a>
+            <a href="/hi/milan/" id="dash-milan-link">मिलान (36 गुण)</a>
+          </div>
+        </article>
+      </div>
+    </section>
 
-    <div class="v6-muhurat" id="v6-muhurat-live" aria-live="polite">
-      <div class="v6-muh-cell is-good"><span>वर्तमान चौघड़िया</span><strong>Loading…</strong><small>IST live</small></div>
-      <div class="v6-muh-cell"><span>आज चन्द्र राशि</span><strong>कर्क</strong><small>आश्लेषा</small></div>
+    <div class="v6-muhurat v6-muhurat--compact" id="v6-muhurat-live" aria-live="polite">
+      <div class="v6-muh-cell is-good"><span>वर्तमान मुहूर्त</span><strong>Loading…</strong><small>IST</small></div>
+      <div class="v6-muh-cell"><span>चन्द्र राशि</span><strong>कर्क</strong><small>आश्लेषा</small></div>
       <div class="v6-muh-cell"><span>शुभ रंग / अंक</span><strong>केसरिया / सुनहरा · 5</strong><small>राशिफल अनुसार</small></div>
       <div class="v6-muh-cell is-warn"><span>राहु काल</span><strong>16:14 – 17:32</strong><small>नया कार्य टालें</small></div>
     </div>
-
-    <div class="v6-engage-grid">
-      <div class="card">
-        <div class="v6-mini-tabs" role="tablist">
-          <button type="button" class="is-on" data-qtab="yn">तुरंत हाँ / ना (1–249)</button>
-          <button type="button" data-qtab="mob">मोबाइल नंबर स्कोर</button>
-        </div>
-        <div data-qpanel="yn">
-          <form id="v6-yn-form" class="v6-inline-row" novalidate>
-            <input id="v6-yn-num" type="number" min="1" max="249" placeholder="Pick 1–249 (e.g. 108)" inputmode="numeric" required>
-            <button type="submit" class="btn btn--gold btn--sm">देखें</button>
-          </form>
-          <div class="v6-quick-out" id="v6-yn-out" role="status" aria-live="polite" hidden></div>
-        </div>
-        <div data-qpanel="mob" hidden>
-          <form id="v6-mob-form" class="v6-inline-row" novalidate>
-            <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile number" inputmode="tel" required>
-            <button type="submit" class="btn btn--gold btn--sm">स्कोर</button>
-          </form>
-          <div class="v6-quick-out" id="v6-mob-out" role="status" aria-live="polite" hidden></div>
-        </div>
-      </div>
-
-      <div class="card mala-card" id="dag-mala-card">
-        <div class="mala-top">
-          <h3 style="margin:0">108 जाप माला व दैनिक उपाय</h3>
-          <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
-            <option value="Om Namah Shivaya">Om Namah Shivaya</option>
-            <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
-            <option value="Om Sham Shanicharaya Namah">Shani Mantra</option>
-            <option value="Om Shukraya Namah">Shukra Mantra</option>
-            <option value="Om Gam Ganapataye Namah">Ganesh Mantra</option>
-          </select>
-        </div>
-        <div class="mala-core">
-          <button type="button" class="mala-tap" id="mala-tap" aria-label="Tap to count mantra">
-            <strong id="mala-count">0</strong>
-            <small>/ 108</small>
-          </button>
-          <div class="mala-checks">
-            <label><input type="checkbox" data-remedy-chk="0"><span>सुबह जल व सूर्य दर्शन</span></label>
-            <label><input type="checkbox" data-remedy-chk="1"><span>छोटा दान / आभार</span></label>
-            <label><input type="checkbox" data-remedy-chk="2"><span>शांत नींद की दिनचर्या</span></label>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
-              <small class="muted" id="mala-streak">Rounds today: 0</small>
-              <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mod-trust-card" style="margin-top:16px">
-      <div class="mod-trust-head">
-        <h2>Built on Real Astronomical Math</h2>
-        <span class="mod-trust-pill">✦ 9 Tools · Multi-System · Free</span>
-      </div>
-      <div class="mod-stats">
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>Classical Systems</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>640</strong><small>Free Guides & Tools</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>No Login</strong><small>Consent-Based AI</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>4 · 7</strong><small>4 Site UI · 7 AI Chat</small></div>
-      </div>
-    </div>
-    <details class="card kpc-details" style="margin-top:14px">
-      <summary style="cursor:pointer;font-weight:700;color:var(--night)">Pro Astrologer: View Real-Time Live KP Sky</summary>
-      <div class="live-sky-card" id="live-kp-sky" style="margin-top:14px"></div>
-    </details>
   </div>
 </section>
 
-<section class="today-section" aria-label="आज का पंचांग · नई दिल्ली">
+<section class="section section--tight v6-rashi-compact" id="rashifal">
   <div class="wrap">
-    <div class="today-card">
-      <div class="today-card__head">
-        <div>
-          <span class="eyebrow">आज का पंचांग · नई दिल्ली</span>
-          <strong class="today-card__date">27 दिसम्बर 2026 · रविवार</strong>
-        </div>
-        <a class="btn btn--line btn--sm" href="/hi/panchang/">पूरा पंचांग →</a>
-      </div>
-      <div class="today-card__grid">
-        <div class="today-stat"><span>तिथि</span><strong>कृष्ण पक्ष चतुर्थी</strong></div>
-        <div class="today-stat"><span>नक्षत्र</span><strong>आश्लेषा</strong></div>
-        <div class="today-stat"><span>चन्द्र राशि</span><strong>कर्क</strong></div>
-        <div class="today-stat"><span>सूर्योदय</span><strong>07:12</strong></div>
-        <div class="today-stat"><span>सूर्यास्त</span><strong>17:32</strong></div>
-        <div class="today-stat today-stat--alert"><span>राहु काल</span><strong>16:14 – 17:32</strong></div>
-      </div>
-      <p class="today-card__note">नई दिल्ली के अनुसार सूर्योदय आधारित मानक समय; अपने नगर हेतु पूरा पंचांग देखें।</p>
-    </div>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">मुख्य उपकरण</span>
-        <h2>नौ ज्योतिष सेवाएँ व टूल</h2>
-        <p>हर गणना सीधे आपके ब्राउज़र में खगोलीय सूत्रों से होती है।</p>
-      </div>
-    </div>
-    <div class="grid grid--3 tool-matrix"><a class="card card-link tool-card" href="/hi/kp-chat/"><span class="eyebrow">01 · AI गुरु</span><h3>AI गुरु चैट (सभी सवाल + उपाय)</h3><p class="muted">आपकी समस्या, सही समय और आसान उपाय सरल भाषा में — जन्म समय न हो तो BNN + चन्द्र कुंडली से भी।</p></a><a class="card card-link tool-card" href="/hi/milan/"><span class="eyebrow">02 · लव व विवाह</span><h3>लव, विवाह व 36 गुण मिलान</h3><p class="muted">प्रेम संबंध, विवाह अनुकूलता, नाड़ी-भकूट-गण और मांगलिक दोष का स्पष्ट संतुलन।</p></a><a class="card card-link tool-card" href="/hi/numerology/"><span class="eyebrow">03 · अंक ज्योतिष</span><h3>अंक ज्योतिष · मोबाइल · घड़ी</h3><p class="muted">मूलांक-भाग्यांक, Lo Shu ग्रिड, मोबाइल नंबर, शुभ कलाई घड़ी, वाहन/मकान नंबर व पर्सनल ईयर।</p></a><a class="card card-link tool-card" href="/hi/kp/"><span class="eyebrow">04 · फुल रिपोर्ट</span><h3>पूरी कुंडली रिपोर्ट (KP · SAV · नाड़ी)</h3><p class="muted">बहु-प्रणाली विश्लेषण: SAV 337, 15-इवेंट नाड़ी, दशा, अगले 24 महीने व रत्न ऑडिट।</p></a><a class="card card-link tool-card" href="/hi/kundli/"><span class="eyebrow">05 · वैदिक</span><h3>वैदिक जन्म कुंडली</h3><p class="muted">उत्तर भारतीय लग्न चक्र, नवग्रह अंश, नक्षत्र-पद, विंशोत्तरी दशा व मंगल दोष विचार।</p></a><a class="card card-link tool-card" href="/hi/sadesati/"><span class="eyebrow">06 · शनि गोचर</span><h3>शनि साढ़े साती व ढैया</h3><p class="muted">2025–2032+ तक शनि गोचर, उदय/शिखर/अस्त चरण और सरल सुरक्षात्मक उपाय।</p></a><a class="card card-link tool-card" href="/hi/panchang/"><span class="eyebrow">07 · काल गणना</span><h3>दैनिक पंचांग व मुहूर्त</h3><p class="muted">सूर्योदय-सूर्यास्त, तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और दिन-रात चौघड़िया।</p></a><a class="card card-link tool-card" href="/hi/rashifal/"><span class="eyebrow">08 · दैनिक</span><h3>द्वादश राशिफल</h3><p class="muted">चन्द्र राशि के आधार पर करियर, वित्त, संबंध और स्वास्थ्य का दैनिक आकलन।</p></a><a class="card card-link tool-card" href="/hi/kp-chat/?mode=horary"><span class="eyebrow">09 · तुरंत प्रश्न</span><h3>तुरंत Yes/No प्रश्न (1–249)</h3><p class="muted">जन्म समय पक्का न हो या किसी जरूरी सवाल का तुरंत हाँ/ना जवाब चाहिए तो 1–249 चुनें।</p></a></div>
-  </div>
-</section>
-
-<section class="section" id="rashifal">
-  <div class="wrap">
-    <div class="section-head">
+    <div class="section-head section-head--compact">
       <div>
         <span class="eyebrow">द्वादश राशियाँ</span>
         <h2>आज का राशिफल</h2>
-        <p>चन्द्र राशि के अनुसार दैनिक गोचर फल, शुभ अंक व व्यावहारिक दृष्टिकोण।</p>
       </div>
       <a class="btn btn--line btn--sm" href="/hi/rashifal/">सभी राशिफल →</a>
     </div>
-    <div style="margin-bottom:18px"><nav class="wheel" aria-label="आज का राशिफल"><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/mesh/" aria-label="मेष राशिफल"><span class="wheel__num" aria-hidden="true">01</span><small>मेष</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/vrishabh/" aria-label="वृषभ राशिफल"><span class="wheel__num" aria-hidden="true">02</span><small>वृषभ</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/mithun/" aria-label="मिथुन राशिफल"><span class="wheel__num" aria-hidden="true">03</span><small>मिथुन</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/kark/" aria-label="कर्क राशिफल"><span class="wheel__num" aria-hidden="true">04</span><small>कर्क</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/singh/" aria-label="सिंह राशिफल"><span class="wheel__num" aria-hidden="true">05</span><small>सिंह</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/kanya/" aria-label="कन्या राशिफल"><span class="wheel__num" aria-hidden="true">06</span><small>कन्या</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/tula/" aria-label="तुला राशिफल"><span class="wheel__num" aria-hidden="true">07</span><small>तुला</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/vrishchik/" aria-label="वृश्चिक राशिफल"><span class="wheel__num" aria-hidden="true">08</span><small>वृश्चिक</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/dhanu/" aria-label="धनु राशिफल"><span class="wheel__num" aria-hidden="true">09</span><small>धनु</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/makar/" aria-label="मकर राशिफल"><span class="wheel__num" aria-hidden="true">10</span><small>मकर</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/kumbh/" aria-label="कुंभ राशिफल"><span class="wheel__num" aria-hidden="true">11</span><small>कुंभ</small></a><a class="wheel__cell wheel__cell--link" href="/hi/rashifal/meen/" aria-label="मीन राशिफल"><span class="wheel__num" aria-hidden="true">12</span><small>मीन</small></a></nav></div>
-    <div class="grid grid--4"><a class="card card-link rashi-card" href="/hi/rashifal/mesh/">
-      <span class="badge rashi-card__score">1/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♈</span>
-      <span class="rashi-card__name">मेष</span>
-      <span class="rashi-card__meta">स्वामी मंगल · अग्नि</span>
-      <span class="rashi-card__line">आज मेष राशि के लिए चन्द्र कर्क (4वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/vrishabh/">
-      <span class="badge rashi-card__score">4/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♉</span>
-      <span class="rashi-card__name">वृषभ</span>
-      <span class="rashi-card__meta">स्वामी शुक्र · पृथ्वी</span>
-      <span class="rashi-card__line">आज वृषभ राशि के लिए चन्द्र कर्क (3वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/mithun/">
-      <span class="badge rashi-card__score">2/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♊</span>
-      <span class="rashi-card__name">मिथुन</span>
-      <span class="rashi-card__meta">स्वामी बुध · वायु</span>
-      <span class="rashi-card__line">आज मिथुन राशि के लिए चन्द्र कर्क (2वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/kark/">
-      <span class="badge rashi-card__score">5/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♋</span>
-      <span class="rashi-card__name">कर्क</span>
-      <span class="rashi-card__meta">स्वामी चन्द्र · जल</span>
-      <span class="rashi-card__line">आज कर्क राशि के लिए चन्द्र कर्क (1वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/singh/">
-      <span class="badge rashi-card__score">2/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♌</span>
-      <span class="rashi-card__name">सिंह</span>
-      <span class="rashi-card__meta">स्वामी सूर्य · अग्नि</span>
-      <span class="rashi-card__line">आज सिंह राशि के लिए चन्द्र कर्क (12वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/kanya/">
-      <span class="badge rashi-card__score">4/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♍</span>
-      <span class="rashi-card__name">कन्या</span>
-      <span class="rashi-card__meta">स्वामी बुध · पृथ्वी</span>
-      <span class="rashi-card__line">आज कन्या राशि के लिए चन्द्र कर्क (11वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/tula/">
-      <span class="badge rashi-card__score">6/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♎</span>
-      <span class="rashi-card__name">तुला</span>
-      <span class="rashi-card__meta">स्वामी शुक्र · वायु</span>
-      <span class="rashi-card__line">आज तुला राशि के लिए चन्द्र कर्क (10वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/vrishchik/">
-      <span class="badge rashi-card__score">3/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♏</span>
-      <span class="rashi-card__name">वृश्चिक</span>
-      <span class="rashi-card__meta">स्वामी मंगल · जल</span>
-      <span class="rashi-card__line">आज वृश्चिक राशि के लिए चन्द्र कर्क (9वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/dhanu/">
-      <span class="badge rashi-card__score">2/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♐</span>
-      <span class="rashi-card__name">धनु</span>
-      <span class="rashi-card__meta">स्वामी गुरु · अग्नि</span>
-      <span class="rashi-card__line">आज धनु राशि के लिए चन्द्र कर्क (8वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/makar/">
-      <span class="badge rashi-card__score">2/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♑</span>
-      <span class="rashi-card__name">मकर</span>
-      <span class="rashi-card__meta">स्वामी शनि · पृथ्वी</span>
-      <span class="rashi-card__line">आज मकर राशि के लिए चन्द्र कर्क (7वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/kumbh/">
-      <span class="badge rashi-card__score">6/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♒</span>
-      <span class="rashi-card__name">कुंभ</span>
-      <span class="rashi-card__meta">स्वामी शनि · वायु</span>
-      <span class="rashi-card__line">आज कुंभ राशि के लिए चन्द्र कर्क (6वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
-    </a><a class="card card-link rashi-card" href="/hi/rashifal/meen/">
-      <span class="badge rashi-card__score">5/9 Gochar</span>
-      <span class="rashi-card__icon" aria-hidden="true">♓</span>
-      <span class="rashi-card__name">मीन</span>
-      <span class="rashi-card__meta">स्वामी गुरु · जल</span>
-      <span class="rashi-card__line">आज मीन राशि के लिए चन्द्र कर्क (5वें भाव, आश्लेषा नक्षत्र) में गोचर कर रहे हैं — आज का…</span>
+    <div class="v6-rashi-grid"><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/mesh/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♈</span>
+        <span class="rashi-card__name">मेष</span>
+        <span class="badge rashi-card__score">1/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज मेष राशि के लिए चन्द्र कर्क (4वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/vrishabh/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♉</span>
+        <span class="rashi-card__name">वृषभ</span>
+        <span class="badge rashi-card__score">4/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज वृषभ राशि के लिए चन्द्र कर्क (3वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/mithun/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♊</span>
+        <span class="rashi-card__name">मिथुन</span>
+        <span class="badge rashi-card__score">2/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज मिथुन राशि के लिए चन्द्र कर्क (2वें भाव, आश्लेषा नक्षत्र) में गोचर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/kark/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♋</span>
+        <span class="rashi-card__name">कर्क</span>
+        <span class="badge rashi-card__score">5/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज कर्क राशि के लिए चन्द्र कर्क (1वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/singh/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♌</span>
+        <span class="rashi-card__name">सिंह</span>
+        <span class="badge rashi-card__score">2/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज सिंह राशि के लिए चन्द्र कर्क (12वें भाव, आश्लेषा नक्षत्र) में गोचर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/kanya/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♍</span>
+        <span class="rashi-card__name">कन्या</span>
+        <span class="badge rashi-card__score">4/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज कन्या राशि के लिए चन्द्र कर्क (11वें भाव, आश्लेषा नक्षत्र) में गोचर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/tula/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♎</span>
+        <span class="rashi-card__name">तुला</span>
+        <span class="badge rashi-card__score">6/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज तुला राशि के लिए चन्द्र कर्क (10वें भाव, आश्लेषा नक्षत्र) में गोचर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/vrishchik/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♏</span>
+        <span class="rashi-card__name">वृश्चिक</span>
+        <span class="badge rashi-card__score">3/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज वृश्चिक राशि के लिए चन्द्र कर्क (9वें भाव, आश्लेषा नक्षत्र) में गोचर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/dhanu/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♐</span>
+        <span class="rashi-card__name">धनु</span>
+        <span class="badge rashi-card__score">2/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज धनु राशि के लिए चन्द्र कर्क (8वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/makar/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♑</span>
+        <span class="rashi-card__name">मकर</span>
+        <span class="badge rashi-card__score">2/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज मकर राशि के लिए चन्द्र कर्क (7वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/kumbh/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♒</span>
+        <span class="rashi-card__name">कुंभ</span>
+        <span class="badge rashi-card__score">6/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज कुंभ राशि के लिए चन्द्र कर्क (6वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
+    </a><a class="card card-link rashi-card rashi-card--compact" href="/hi/rashifal/meen/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">♓</span>
+        <span class="rashi-card__name">मीन</span>
+        <span class="badge rashi-card__score">5/9 Gochar</span>
+      </div>
+      <span class="rashi-card__line">आज मीन राशि के लिए चन्द्र कर्क (5वें भाव, आश्लेषा नक्षत्र) में गोचर कर…</span>
     </a></div>
   </div>
 </section>
 
 <section class="section section--tight">
   <div class="wrap">
-    <div class="section-head"><div><span class="eyebrow">पद्धति व विश्वसनीयता</span><h2>अक्सर पूछे जाने वाले प्रश्न</h2></div></div>
-    <div class="faq"><details><summary>क्या धीरज एस्ट्रो गुरु की सभी सेवाएँ निःशुल्क हैं?</summary><p>हाँ। AI गुरु चैट, पूरी कुंडली रिपोर्ट, अष्टकूट मिलान और दैनिक पंचांग बिना पंजीकरण निःशुल्क उपलब्ध हैं।</p></details><details><summary>AI गुरु चैट सामान्य चैट से अलग कैसे है?</summary><p>सामान्य AI ग्रहों की स्थिति का अनुमान लगाते हैं। यहाँ आपका ब्राउज़र पहले वास्तविक वैदिक, KP, नाड़ी और BNN गणना करता है — AI को केवल उसी डेटा पर उत्तर देने की अनुमति है।</p></details><details><summary>क्या जन्म विवरण सर्वर पर सहेजा जाता है?</summary><p>नहीं। गणना आपके डिवाइस के ब्राउज़र में होती है और सेव किए गए चार्ट केवल आपके localStorage में रहते हैं।</p></details></div>
+    <details class="v6-more-tools" id="v6-more-tools">
+      <summary class="v6-more-tools__sum">
+        <span>सभी 9 टूल, उपाय, प्रश्न (1–249) व पंचांग खोलें</span>
+        <span class="v6-more-tools__pill">9</span>
+      </summary>
+      <div class="v6-more-tools__body">
+        <div class="v6-sec-title">
+          <h3>त्वरित विषय</h3>
+          <a href="/hi/kp-chat/">चैट खोलें →</a>
+        </div>
+        <div class="v6-topic-grid"><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%B6%E0%A4%BE%E0%A4%A6%E0%A5%80%20%E0%A4%95%E0%A4%AC%20%E0%A4%A4%E0%A4%95%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A5%80%20%E0%A4%94%E0%A4%B0%20%E0%A4%9C%E0%A5%80%E0%A4%B5%E0%A4%A8%E0%A4%B8%E0%A4%BE%E0%A4%A5%E0%A5%80%20%E0%A4%95%E0%A5%88%E0%A4%B8%E0%A4%BE%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A4%BE%3F"><span class="v6-tile__ico vi-0" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M9 7 12 3l3 4"/></svg></span><span>शादी कब होगी?</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%B2%E0%A4%B5%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%AB%2C%20%E0%A4%B0%E0%A4%BF%E0%A4%B2%E0%A5%87%E0%A4%B6%E0%A4%A8%E0%A4%B6%E0%A4%BF%E0%A4%AA%20%E0%A4%AF%E0%A4%BE%20%E0%A4%AA%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%9F%E0%A4%A8%E0%A4%B0%20%E0%A4%95%E0%A5%87%20%E0%A4%B8%E0%A4%BE%E0%A4%A5%20%E0%A4%AD%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%AF%20%E0%A4%95%E0%A5%88%E0%A4%B8%E0%A4%BE%20%E0%A4%B9%E0%A5%88%3F%20%E0%A4%85%E0%A4%B8%E0%A4%B2%E0%A5%80%20%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%94%E0%A4%B0%20%E0%A4%B8%E0%A4%B9%E0%A5%80%20%E0%A4%B0%E0%A4%BE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%BE%20%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%8F%E0%A4%81%E0%A5%A4"><span class="v6-tile__ico vi-1" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span>लव / ब्रेकअप / Ex</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%87%20%E0%A4%B2%E0%A4%BF%E0%A4%8F%20%E0%A4%A8%E0%A5%8C%E0%A4%95%E0%A4%B0%E0%A5%80%20%E0%A4%AC%E0%A5%87%E0%A4%B9%E0%A4%A4%E0%A4%B0%20%E0%A4%B0%E0%A4%B9%E0%A5%87%E0%A4%97%E0%A5%80%20%E0%A4%AF%E0%A4%BE%20%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%B5%E0%A4%B8%E0%A4%BE%E0%A4%AF%3F"><span class="v6-tile__ico vi-2" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span>नौकरी या व्यवसाय?</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%A4%E0%A4%BF%2C%20%E0%A4%86%E0%A4%AF%20%E0%A4%B5%E0%A5%83%E0%A4%A6%E0%A5%8D%E0%A4%A7%E0%A4%BF%20%E0%A4%94%E0%A4%B0%20%E0%A4%95%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A4%B0%20%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A5%8B%E0%A4%A5%20%E0%A4%95%E0%A4%AC%20%E0%A4%AC%E0%A5%87%E0%A4%B9%E0%A4%A4%E0%A4%B0%20%E0%A4%B9%E0%A5%8B%E0%A4%97%E0%A5%80%3F"><span class="v6-tile__ico vi-3" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg></span><span>पैसा व करियर ग्रोथ</span></a><a class="v6-tile" href="/hi/numerology/#num-pro-hub"><span class="v6-tile__ico vi-4" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg></span><span>मोबाइल नंबर व घड़ी</span></a><a class="v6-tile" href="/hi/kp-chat/?q=%E0%A4%AE%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%95%E0%A5%81%E0%A4%82%E0%A4%A1%E0%A4%B2%E0%A5%80%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%95%E0%A5%8C%E0%A4%A8-%E0%A4%B8%E0%A5%87%20%E0%A4%86%E0%A4%B8%E0%A4%BE%E0%A4%A8%2C%20%E0%A4%AE%E0%A5%81%E0%A4%AB%E0%A4%BC%E0%A5%8D%E0%A4%A4%20%E0%A4%AF%E0%A4%BE%20%E0%A4%95%E0%A4%AE%20%E0%A4%96%E0%A4%B0%E0%A5%8D%E0%A4%9A%20%E0%A4%B5%E0%A4%BE%E0%A4%B2%E0%A5%87%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%AF%2C%20%E0%A4%A6%E0%A5%88%E0%A4%A8%E0%A4%BF%E0%A4%95%20%E0%A4%86%E0%A4%A6%E0%A4%A4%E0%A5%87%E0%A4%82%20%E0%A4%94%E0%A4%B0%20%E0%A4%B2%E0%A4%BE%E0%A4%B2%20%E0%A4%95%E0%A4%BF%E0%A4%A4%E0%A4%BE%E0%A4%AC%20%E0%A4%B8%E0%A5%81%E0%A4%9D%E0%A4%BE%E0%A4%B5%20%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%AF%E0%A4%95%20%E0%A4%B9%E0%A5%88%E0%A4%82%3F%20(%E0%A4%B0%E0%A4%A4%E0%A5%8D%E0%A4%A8%20%E0%A4%95%E0%A5%87%E0%A4%B5%E0%A4%B2%20%E0%A4%B5%E0%A5%88%E0%A4%95%E0%A4%B2%E0%A5%8D%E0%A4%AA%E0%A4%BF%E0%A4%95%20%E0%A4%B0%E0%A5%82%E0%A4%AA%20%E0%A4%B8%E0%A5%87%20%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%8F%E0%A4%81%2C%20%E0%A4%95%E0%A5%8B%E0%A4%88%20%E0%A4%A6%E0%A4%AC%E0%A4%BE%E0%A4%B5%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%E0%A5%A4)"><span class="v6-tile__ico vi-5" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M2 9h20M12 21 8 9l4-6 4 6Z"/></svg></span><span>सरल मुफ़्त उपाय</span></a><a class="v6-tile" href="/hi/numerology/"><span class="v6-tile__ico vi-6" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span><span>अंक ज्योतिष व नाम</span></a><a class="v6-tile" href="/hi/kp-chat/?mode=horary"><span class="v6-tile__ico vi-7" aria-hidden="true"><svg class="hq-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M7 20h10M9 17l-1 3m7-3 1 3"/></svg></span><span>तुरंत Yes/No (249)</span></a></div>
+
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="eyebrow">मुख्य उपकरण</span>
+            <h2>नौ ज्योतिष सेवाएँ व टूल</h2>
+            <p>हर गणना सीधे आपके ब्राउज़र में खगोलीय सूत्रों से होती है।</p>
+          </div>
+        </div>
+        <div class="grid grid--3 tool-matrix"><a class="card card-link tool-card" href="/hi/kp-chat/"><span class="eyebrow">01 · AI गुरु</span><h3>AI गुरु चैट (सभी सवाल + उपाय)</h3><p class="muted">आपकी समस्या, सही समय और आसान उपाय सरल भाषा में — जन्म समय न हो तो BNN + चन्द्र कुंडली से भी।</p></a><a class="card card-link tool-card" href="/hi/milan/"><span class="eyebrow">02 · लव व विवाह</span><h3>लव, विवाह व 36 गुण मिलान</h3><p class="muted">प्रेम संबंध, विवाह अनुकूलता, नाड़ी-भकूट-गण और मांगलिक दोष का स्पष्ट संतुलन।</p></a><a class="card card-link tool-card" href="/hi/numerology/"><span class="eyebrow">03 · अंक ज्योतिष</span><h3>अंक ज्योतिष · मोबाइल · घड़ी</h3><p class="muted">मूलांक-भाग्यांक, Lo Shu ग्रिड, मोबाइल नंबर, शुभ कलाई घड़ी, वाहन/मकान नंबर व पर्सनल ईयर।</p></a><a class="card card-link tool-card" href="/hi/kp/"><span class="eyebrow">04 · फुल रिपोर्ट</span><h3>पूरी कुंडली रिपोर्ट (KP · SAV · नाड़ी)</h3><p class="muted">बहु-प्रणाली विश्लेषण: SAV 337, 15-इवेंट नाड़ी, दशा, अगले 24 महीने व रत्न ऑडिट।</p></a><a class="card card-link tool-card" href="/hi/kundli/"><span class="eyebrow">05 · वैदिक</span><h3>वैदिक जन्म कुंडली</h3><p class="muted">उत्तर भारतीय लग्न चक्र, नवग्रह अंश, नक्षत्र-पद, विंशोत्तरी दशा व मंगल दोष विचार।</p></a><a class="card card-link tool-card" href="/hi/sadesati/"><span class="eyebrow">06 · शनि गोचर</span><h3>शनि साढ़े साती व ढैया</h3><p class="muted">2025–2032+ तक शनि गोचर, उदय/शिखर/अस्त चरण और सरल सुरक्षात्मक उपाय।</p></a><a class="card card-link tool-card" href="/hi/panchang/"><span class="eyebrow">07 · काल गणना</span><h3>दैनिक पंचांग व मुहूर्त</h3><p class="muted">सूर्योदय-सूर्यास्त, तिथि, नक्षत्र, राहु काल, अभिजित मुहूर्त और दिन-रात चौघड़िया।</p></a><a class="card card-link tool-card" href="/hi/rashifal/"><span class="eyebrow">08 · दैनिक</span><h3>द्वादश राशिफल</h3><p class="muted">चन्द्र राशि के आधार पर करियर, वित्त, संबंध और स्वास्थ्य का दैनिक आकलन।</p></a><a class="card card-link tool-card" href="/hi/kp-chat/?mode=horary"><span class="eyebrow">09 · तुरंत प्रश्न</span><h3>तुरंत Yes/No प्रश्न (1–249)</h3><p class="muted">जन्म समय पक्का न हो या किसी जरूरी सवाल का तुरंत हाँ/ना जवाब चाहिए तो 1–249 चुनें।</p></a></div>
+
+        <div class="v6-engage-grid" style="margin-top:18px">
+          <div class="card">
+            <div class="v6-mini-tabs" role="tablist">
+              <button type="button" class="is-on" data-qtab="yn">तुरंत हाँ / ना (1–249)</button>
+              <button type="button" data-qtab="mob">मोबाइल नंबर स्कोर</button>
+            </div>
+            <div data-qpanel="yn">
+              <form id="v6-yn-form" class="v6-inline-row" novalidate>
+                <input id="v6-yn-num" type="number" min="1" max="249" placeholder="1–249" inputmode="numeric" required>
+                <button type="submit" class="btn btn--gold btn--sm">देखें</button>
+              </form>
+              <div class="v6-quick-out" id="v6-yn-out" role="status" aria-live="polite" hidden></div>
+            </div>
+            <div data-qpanel="mob" hidden>
+              <form id="v6-mob-form" class="v6-inline-row" novalidate>
+                <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile" inputmode="tel" required>
+                <button type="submit" class="btn btn--gold btn--sm">स्कोर</button>
+              </form>
+              <div class="v6-quick-out" id="v6-mob-out" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+
+          <div class="card mala-card" id="dag-mala-card">
+            <div class="mala-top">
+              <h3 style="margin:0">108 जाप माला व दैनिक उपाय</h3>
+              <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
+                <option value="Om Namah Shivaya">Om Namah Shivaya</option>
+                <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
+                <option value="Om Sham Shanicharaya Namah">Shani Mantra</option>
+                <option value="Om Shukraya Namah">Shukra Mantra</option>
+                <option value="Om Gam Ganapataye Namah">Ganesh Mantra</option>
+              </select>
+            </div>
+            <div class="mala-core">
+              <button type="button" class="mala-tap" id="mala-tap" aria-label="Tap to count mantra">
+                <strong id="mala-count">0</strong>
+                <small>/ 108</small>
+              </button>
+              <div class="mala-checks">
+                <label><input type="checkbox" data-remedy-chk="0"><span>सुबह जल व सूर्य दर्शन</span></label>
+                <label><input type="checkbox" data-remedy-chk="1"><span>छोटा दान / आभार</span></label>
+                <label><input type="checkbox" data-remedy-chk="2"><span>शांत नींद की दिनचर्या</span></label>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
+                  <small class="muted" id="mala-streak">Rounds: 0</small>
+                  <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-card" style="margin-top:16px">
+          <div class="today-card__head">
+            <div>
+              <span class="eyebrow">आज का पंचांग · नई दिल्ली</span>
+              <strong class="today-card__date">27 दिसम्बर 2026 · रविवार</strong>
+            </div>
+            <a class="btn btn--line btn--sm" href="/hi/panchang/">पूरा पंचांग →</a>
+          </div>
+          <div class="today-card__grid">
+            <div class="today-stat"><span>तिथि</span><strong>कृष्ण पक्ष चतुर्थी</strong></div>
+            <div class="today-stat"><span>नक्षत्र</span><strong>आश्लेषा</strong></div>
+            <div class="today-stat"><span>चन्द्र राशि</span><strong>कर्क</strong></div>
+            <div class="today-stat"><span>सूर्योदय</span><strong>07:12</strong></div>
+            <div class="today-stat"><span>सूर्यास्त</span><strong>17:32</strong></div>
+            <div class="today-stat today-stat--alert"><span>राहु काल</span><strong>16:14 – 17:32</strong></div>
+          </div>
+          <p class="today-card__note">नई दिल्ली के अनुसार सूर्योदय आधारित मानक समय; अपने नगर हेतु पूरा पंचांग देखें।</p>
+        </div>
+
+        <details class="card kpc-details" style="margin-top:14px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--night)">प्रो ज्योतिषी: लाइव KP आकाश देखें</summary>
+          <div class="live-sky-card" id="live-kp-sky" style="margin-top:14px"></div>
+        </details>
+      </div>
+    </details>
+
+    <div class="mod-trust-card" style="margin-top:16px">
+      <div class="mod-trust-head">
+        <h2>वास्तविक खगोलीय गणित पर आधारित</h2>
+        <span class="mod-trust-pill">✦ 9 टूल · 4 भाषाएँ · बिना लॉग-इन</span>
+      </div>
+      <div class="mod-stats">
+        <div class="mod-stat"><strong>6+</strong><small>ज्योतिष प्रणालियाँ</small></div>
+        <div class="mod-stat"><strong>9</strong><small>मुख्य टूल</small></div>
+        <div class="mod-stat"><strong>No Login</strong><small>सहमति आधारित AI</small></div>
+        <div class="mod-stat"><strong>4 · 7</strong><small>4 UI · 7 AI भाषाएँ</small></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="wrap cta-band__inner">
-    <div>
-      <h2>अपनी कुंडली से शुरुआत करें</h2>
-      <p>जन्म तिथि, समय और स्थान भरें – राशि, नक्षत्र, लग्न और तिथि की तुरंत जानकारी पाएँ। पूरी जानकारी आपकी भाषा में।</p>
-    </div>
-    <a class="btn btn--gold" href="/hi/kundli/">मुफ़्त कुंडली बनाएँ</a>
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head section-head--compact"><div><span class="eyebrow">पद्धति व विश्वसनीयता</span><h2>अक्सर पूछे जाने वाले प्रश्न</h2></div></div>
+    <div class="faq"><details><summary>क्या धीरज एस्ट्रो गुरु की सभी सेवाएँ निःशुल्क हैं?</summary><p>हाँ। AI गुरु चैट, पूरी कुंडली रिपोर्ट, अष्टकूट मिलान और दैनिक पंचांग बिना पंजीकरण निःशुल्क उपलब्ध हैं।</p></details><details><summary>AI गुरु चैट सामान्य चैट से अलग कैसे है?</summary><p>सामान्य AI ग्रहों की स्थिति का अनुमान लगाते हैं। यहाँ आपका ब्राउज़र पहले वास्तविक वैदिक, KP, नाड़ी और BNN गणना करता है — AI को केवल उसी डेटा पर उत्तर देने की अनुमति है।</p></details><details><summary>क्या जन्म विवरण सर्वर पर सहेजा जाता है?</summary><p>नहीं। गणना आपके डिवाइस के ब्राउज़र में होती है और सेव किए गए चार्ट केवल आपके localStorage में रहते हैं।</p></details></div>
   </div>
 </section>
 
@@ -451,7 +460,7 @@
       <h3 style="margin:0">प्रोफाइल बदलें (परिवार / क्लाइंट)</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">यह विवरण आपके ब्राउज़र में सहेजा जाता है। सहमति के बाद ही AI सर्वर को भेजा जाता है।</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="/hi/kp/">+ जन्म कुंडली जोड़ें</a>
@@ -471,8 +480,8 @@
 </dialog>
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
-    <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">Select Language</h2>
+    <span class="eyebrow" style="margin:0 0 6px">धीरज एस्ट्रो गुरु</span>
+    <h2 id="dag-lang-title">भाषा चुनें</h2>
     <div class="lang-modal__btns">
       <a class="btn btn--line" href="/" data-lang-pick="en" lang="en">English</a>
       <a class="btn btn--line" href="/hinglish/" data-lang-pick="hg" lang="hi-Latn">Hinglish</a>
@@ -489,13 +498,13 @@
   <button type="button" data-cmd-open aria-label="खोजें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>खोजें</span></button>
 </nav>
 
-<script src="/assets/js/shared-birth.js?v=ab97e351" defer></script>
+<script src="/assets/js/shared-birth.js?v=b432d0f3" defer></script>
 <script src="/assets/js/astronomy-engine.js?v=f41139a8" defer></script>
 <script src="/assets/js/astro.js?v=eb899912" defer></script>
-<script src="/assets/js/rashifal-transit.js?v=9b7f8e35" defer></script>
+<script src="/assets/js/rashifal-transit.js?v=26a7be1c" defer></script>
 <script src="/assets/js/jyotish.js?v=1d9f878a" defer></script>
 <script src="/assets/js/kp-extra.js?v=4c761e65" defer></script>
 <script src="/assets/js/places.js?v=4580bc96" defer></script>
-<script src="/assets/js/site.js?v=6e401955" defer></script>
+<script src="/assets/js/site.js?v=c2b5b431" defer></script>
 </body>
 </html>

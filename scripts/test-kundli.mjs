@@ -78,12 +78,12 @@ for (const tc of cases) {
     hi: ['लग्न', 'चन्द्र राशि', 'महादशा', 'गुरु जी'],
     en: ['Lagna', 'Moon sign', 'Mahadasha', 'Ask Guru Ji'],
     hg: ['Lagna', 'Chandra rashi', 'Mahadasha', 'Guru Ji'],
-    or: ['ଲଗ୍ନ', 'Moon sign', 'Mahadasha', 'Ask Guru Ji']
+    or: ['ଲଗ୍ନ', 'ଚନ୍ଦ୍ର ରାଶି', 'ମହାଦଶା', 'AI ଗୁରୁଙ୍କୁ']
   }[tc.lang];
   const all = els['k-basic'].innerHTML + els['k-mangal'].innerHTML + els['k-gem'].innerHTML;
   check('भाषा-शब्द सही (' + langWords[0] + ')', langWords.every(w => all.includes(w) || els['k-dasha'].innerHTML.includes(w)), langWords.filter(w => !all.includes(w) && !els['k-dasha'].innerHTML.includes(w)).join(','));
   if (tc.lang === 'or') {
-    check('Odia में कोई Hindi Devanagari फ़ॉलबैक नहीं', !/[\u0900-\u097f]/.test(all + els['k-planets'].innerHTML));
+    check('Odia में कोई Hindi Devanagari फ़ॉलबैक नहीं', !/[\u0900-\u0963\u0966-\u097f]/.test(all + els['k-planets'].innerHTML));
   }
 }
 

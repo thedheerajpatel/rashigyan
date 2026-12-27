@@ -27,8 +27,8 @@ jobs:
           node-version: 22
       - name: Build site (subpath for GitHub Pages)
         run: BASE_PATH=/rashigyan node scripts/build.mjs
-      - name: Run full QA test suite (20 suites)
-        run: node scripts/test.mjs && node scripts/test-kundli.mjs && node scripts/test-jyotish.mjs && node scripts/test-chat.mjs && node scripts/test-report.mjs && node scripts/test-regional.mjs && node scripts/test-accuracy.mjs && node scripts/test-prediction.mjs && node scripts/test-pro.mjs && node scripts/test-phase1.mjs && node scripts/test-charts-36.mjs && node scripts/test-phase3.mjs && node scripts/test-phase4.mjs && node scripts/test-phase5.mjs && node scripts/test-kp-book-rules.mjs && node scripts/test-50-charts.mjs && node scripts/test-30-questions.mjs && node scripts/test-phase-c.mjs && node scripts/test-phase-d.mjs && node scripts/test-reliability.mjs
+      - name: Run full QA test suite (21 suites)
+        run: node scripts/test.mjs && node scripts/test-kundli.mjs && node scripts/test-jyotish.mjs && node scripts/test-chat.mjs && node scripts/test-report.mjs && node scripts/test-regional.mjs && node scripts/test-accuracy.mjs && node scripts/test-prediction.mjs && node scripts/test-pro.mjs && node scripts/test-phase1.mjs && node scripts/test-charts-36.mjs && node scripts/test-phase3.mjs && node scripts/test-phase4.mjs && node scripts/test-phase5.mjs && node scripts/test-kp-book-rules.mjs && node scripts/test-50-charts.mjs && node scripts/test-30-questions.mjs && node scripts/test-phase-c.mjs && node scripts/test-phase-d.mjs && node scripts/test-reliability.mjs && node scripts/test-step2.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -228,60 +228,125 @@ function homePage(L) {
 
   const qfLabels = {
     hi: {
-      tabBirth: 'जन्म विवरण', tabHorary: '1 सवाल (Yes/No)',
       title: 'अपनी समस्या का समाधान पाएँ',
       name: 'नाम (वैकल्पिक)', namePh: 'जैसे: राहुल शर्मा',
       date: 'जन्म तिथि', time: 'जन्म समय', noTime: 'जन्म समय नहीं पता? (BNN + चन्द्र कुंडली से देखें)',
       city: 'जन्म स्थान', cityPh: 'शहर खोजें (दिल्ली, मुंबई, न्यूयॉर्क…)',
-      submitAi: '✦ गुरु जी से पूछें →', submitChart: 'अपनी कुंडली देखें',
-      hNum: 'कोई 1 संख्या चुनें (1–249)', hSub: 'जन्म समय न हो या तुरंत हाँ/ना जानना हो तो 1–249 चुनें',
-      hBtn: '✦ तुरंत जवाब पाएँ →', defaultCity: 'दिल्ली',
-      note: 'मुफ़्त · गणना ब्राउज़र में · सहमति के बाद ही AI सर्वर को भेजा जाता है'
+      submitOne: '✦ मेरी कुंडली और आज का दिन देखें →',
+      defaultCity: 'दिल्ली',
+      note: 'मुफ़्त · बिना लॉग-इन · गणना ब्राउज़र में',
+      formToggle: 'जन्म विवरण बदलें / जोड़ें',
+      moreTitle: 'सभी 9 टूल, उपाय, प्रश्न (1–249) व पंचांग खोलें',
+      liveSky: 'प्रो ज्योतिषी: लाइव KP आकाश देखें',
+      trustHead: 'वास्तविक खगोलीय गणित पर आधारित',
+      trustPill: '✦ 9 टूल · 4 भाषाएँ · बिना लॉग-इन',
+      stats: [['6+', 'ज्योतिष प्रणालियाँ'], ['9', 'मुख्य टूल'], ['No Login', 'सहमति आधारित AI'], ['4 · 7', '4 UI · 7 AI भाषाएँ']],
+      panchangShort: 'आज का पंचांग व राहु काल देखें',
+      quickQ: 'आज आपका सवाल', quickPh: 'जैसे: मेरी शादी कब होगी?', quickAsk: 'पूछें →',
+      dashToday: 'आज का दिन', dashDasha: 'वर्तमान दशा', dashDates: 'अगली 3 मुख्य तिथियाँ', dashAsk: 'सीधा सवाल पूछें',
+      dashEdit: 'विवरण बदलें', dashKundli: 'पूरी कुंडली (D1 + D9)', dashMilan: 'मिलान (36 गुण)',
+      dashEyebrow: 'आपका व्यक्तिगत डैशबोर्ड', dashLoading: 'आपकी कुंडली की गणना हो रही है…',
+      muhCur: 'वर्तमान मुहूर्त', muhMoon: 'चन्द्र राशि', muhLucky: 'शुभ रंग / अंक', muhRahu: 'राहु काल',
+      muhMatch: 'राशिफल अनुसार', muhAvoid: 'नया कार्य टालें',
+      ynTitle: 'तुरंत हाँ / ना (1–249)', mobTitle: 'मोबाइल नंबर स्कोर',
+      ynBtn: 'देखें', mobBtn: 'स्कोर',
+      malaTitle: '108 जाप माला व दैनिक उपाय',
+      chk0: 'सुबह जल व सूर्य दर्शन', chk1: 'छोटा दान / आभार', chk2: 'शांत नींद की दिनचर्या',
+      openChat: 'चैट खोलें →', topicsTitle: 'त्वरित विषय'
     },
     en: {
-      tabBirth: 'Birth Details', tabHorary: 'Quick Yes/No (1–249)',
-      title: 'Get Your Personal Astrology Solution',
+      title: 'See Your Personal Astrology Dashboard',
       name: 'Name (optional)', namePh: 'e.g. Rahul Sharma',
-      date: 'Date of birth', time: 'Time of birth', noTime: "Don't know birth time? (Use BNN + Moon + Numerology)",
+      date: 'Date of birth', time: 'Time of birth', noTime: "Don't know birth time? (Use BNN + Moon Sign)",
       city: 'Birth place', cityPh: 'Search any city (Delhi, London, NY…)',
-      submitAi: '✦ Ask Astrologer →', submitChart: 'View My Kundli',
-      hNum: 'Pick Any Number (1–249)', hSub: 'Best for instant Yes/No or when birth time is unknown',
-      hBtn: '✦ Get Instant Answer →', defaultCity: 'Delhi',
-      note: 'Free · Computed locally · Sent to AI only with consent'
+      submitOne: '✦ See My Kundli & Today →',
+      defaultCity: 'Delhi',
+      note: 'Free · No login · Computed in your browser',
+      formToggle: 'Edit / enter birth details',
+      moreTitle: 'All 9 Tools, Yes/No (1–249), Remedies & Panchang',
+      liveSky: 'Pro Astrologer: View Live KP Sky',
+      trustHead: 'Built on Real Astronomical Math',
+      trustPill: '✦ 9 Core Tools · 4 Languages · No Login',
+      stats: [['6+', 'Classical Systems'], ['9', 'Core Tools'], ['No Login', 'Consent-Based AI'], ['4 · 7', '4 UI · 7 AI Languages']],
+      panchangShort: 'Today’s Panchang & Rahu Kaal',
+      quickQ: 'Ask a question', quickPh: 'e.g. Job or business next year?', quickAsk: 'Ask →',
+      dashToday: 'Today', dashDasha: 'Current Dasha', dashDates: 'Next 3 Important Dates', dashAsk: 'Ask a Question',
+      dashEdit: 'Edit Details', dashKundli: 'Full Kundli (D1 + D9)', dashMilan: 'Milan (36)',
+      dashEyebrow: 'Your Personal Dashboard', dashLoading: 'Computing your chart locally…',
+      muhCur: 'Current Muhurat', muhMoon: 'Moon Sign', muhLucky: 'Lucky Color / No.', muhRahu: 'Rahu Kaal',
+      muhMatch: 'Matches Rashifal', muhAvoid: 'Avoid new starts',
+      ynTitle: 'Instant Yes / No (1–249)', mobTitle: 'Mobile No. Score',
+      ynBtn: 'Reveal', mobBtn: 'Score',
+      malaTitle: '108 Jaap Mala & Daily Habit',
+      chk0: 'Morning water & sunlight', chk1: 'Small kindness / donation', chk2: 'Calm sleep routine',
+      openChat: 'Open Chat →', topicsTitle: 'Quick Topics'
     },
     hg: {
-      tabBirth: 'Janam Details', tabHorary: 'Quick Yes/No (1–249)',
-      title: 'Apni Problem Ka Sahi Samadhan Paayein',
+      title: 'Apna Personal Astrology Dashboard Dekhein',
       name: 'Naam (optional)', namePh: 'jaise: Rahul Sharma',
-      date: 'Birth Date', time: 'Birth Time', noTime: 'Birth time nahi pata? (BNN + Chandra Kundli se dekhenge)',
+      date: 'Birth Date', time: 'Birth Time', noTime: 'Birth time nahi pata? (BNN + Chandra Kundli)',
       city: 'Birth Place', cityPh: 'Koi bhi city search karein (Delhi, London…)',
-      submitAi: '✦ Guru Ji Se Puchein →', submitChart: 'Apni Kundli Dekhein',
-      hNum: 'Koi 1 Number Chunein (1–249)', hSub: 'Urgent Yes/No sawal ke liye mann me 1–249 sochein',
-      hBtn: '✦ Turant Jawaab Paayein →', defaultCity: 'Delhi',
-      note: 'Free · Browser math · Consent ke baad hi AI server ko bheja jata hai'
+      submitOne: '✦ Meri Kundli & Aaj Ka Din Dekhein →',
+      defaultCity: 'Delhi',
+      note: 'Free · No login · Calculation aapke browser me',
+      formToggle: 'Birth details badlein / bharein',
+      moreTitle: 'Sabhi 9 Tools, Yes/No (1–249), Upay & Panchang',
+      liveSky: 'Pro Astrologer: Abhi ka Live KP Sky Dekhein',
+      trustHead: 'Real Astrology Math Par Based',
+      trustPill: '✦ 9 Core Tools · 4 Languages · No Login',
+      stats: [['6+', 'Systems'], ['9', 'Core Tools'], ['No Login', 'Consent-Based AI'], ['4 · 7', '4 UI · 7 AI Langs']],
+      panchangShort: 'Aaj ka Panchang & Rahu Kaal',
+      quickQ: 'Apna sawal likhein', quickPh: 'jaise: Meri shaadi kab hogi?', quickAsk: 'Puchein →',
+      dashToday: 'Aaj Ka Din', dashDasha: 'Current Dasha', dashDates: 'Next 3 Important Dates', dashAsk: 'Sawal Puchein',
+      dashEdit: 'Details Badlein', dashKundli: 'Poori Kundli (D1 + D9)', dashMilan: 'Milan (36)',
+      dashEyebrow: 'Aapka Personal Dashboard', dashLoading: 'Chart compute ho raha hai…',
+      muhCur: 'Abhi Choghadiya', muhMoon: 'Moon Sign', muhLucky: 'Lucky Color / No.', muhRahu: 'Rahu Kaal',
+      muhMatch: 'Rashifal se match', muhAvoid: 'Naya kaam taalein',
+      ynTitle: 'Yes / No (1–249)', mobTitle: 'Mobile No. Check',
+      ynBtn: 'Check', mobBtn: 'Score',
+      malaTitle: '108 Jaap Mala & Daily Upay',
+      chk0: 'Subah paani + surya darshan', chk1: 'Chhota daan / gratitude', chk2: 'Raat 10:30 screen-off',
+      openChat: 'Chat Karein →', topicsTitle: 'Quick Topics'
     },
     or: {
-      tabBirth: 'ଜନ୍ମ ତଥ୍ୟ', tabHorary: 'ତୁରନ୍ତ Yes/No (1–249)',
-      title: 'ଆପଣଙ୍କ ଜ୍ୟୋତିଷ ସମାଧାନ ପାଆନ୍ତୁ',
+      title: 'ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ ଜ୍ୟୋତିଷ ଡ୍ୟାସବୋର୍ଡ',
       name: 'ନାମ (ଇଚ୍ଛାଧୀନ)', namePh: 'ଉଦା: ରାହୁଲ ଶର୍ମା',
       date: 'ଜନ୍ମ ତାରିଖ', time: 'ଜନ୍ମ ସମୟ', noTime: 'ଜନ୍ମ ସମୟ ଜଣାନାହିଁ? (BNN + ଚନ୍ଦ୍ର ରାଶି)',
       city: 'ଜନ୍ମ ସ୍ଥାନ', cityPh: 'ସହର ଖୋଜନ୍ତୁ (ଭୁବନେଶ୍ୱର, କଟକ, ଦିଲ୍ଲୀ…)',
-      submitAi: '✦ AI ଗୁରୁଙ୍କୁ ପଚାରନ୍ତୁ →', submitChart: 'କୁଣ୍ଡଳୀ ଦେଖନ୍ତୁ',
-      hNum: '1–249 ମଧ୍ୟରୁ ଏକ ସଂଖ୍ୟା ବାଛନ୍ତୁ', hSub: 'ତୁରନ୍ତ ପ୍ରଶ୍ନ ପାଇଁ ଉପଯୋଗୀ',
-      hBtn: '✦ ଉତ୍ତର ପାଆନ୍ତୁ →', defaultCity: 'Bhubaneswar',
-      note: 'ମାଗଣା · ବ୍ରାଉଜର ଗଣନା · ସମ୍ମତି ପରେ AI ସର୍ଭରକୁ ପଠାଯାଏ'
+      submitOne: '✦ ମୋର କୁଣ୍ଡଳୀ ଓ ଆଜିର ଦିନ ଦେଖନ୍ତୁ →',
+      defaultCity: 'Bhubaneswar',
+      note: 'ମାଗଣା · ନୋ ଲଗ୍‌ଇନ୍ · ବ୍ରାଉଜର ଗଣନା',
+      formToggle: 'ଜନ୍ମ ତଥ୍ୟ ବଦଳାନ୍ତୁ / ଦିଅନ୍ତୁ',
+      moreTitle: 'ସମସ୍ତ 9 ଟୁଲ୍, Yes/No (1–249), ଉପାୟ ଓ ପଞ୍ଚାଙ୍ଗ',
+      liveSky: 'ପ୍ରୋ ଜ୍ୟୋତିଷ: ଲାଇଭ୍ KP ଆକାଶ ଦେଖନ୍ତୁ',
+      trustHead: 'ବାସ୍ତବ ଖଗୋଳ ଗଣନା ଉପରେ ଆଧାରିତ',
+      trustPill: '✦ 9 ଟୁଲ୍ · 4 ଭାଷା · ନୋ ଲଗ୍‌ଇନ୍',
+      stats: [['6+', 'ପ୍ରଣାଳୀ'], ['9', 'ମୁଖ୍ୟ ଟୁଲ୍'], ['No Login', 'ସମ୍ମତି ପରେ AI'], ['4 · 7', '4 UI · 7 AI ଭାଷା']],
+      panchangShort: 'ଆଜିର ପଞ୍ଚାଙ୍ଗ ଓ ରାହୁ କାଳ',
+      quickQ: 'ଆପଣଙ୍କ ପ୍ରଶ୍ନ', quickPh: 'ଉଦା: ଚାକିରି ଭଲ ନା ବ୍ୟବସାୟ?', quickAsk: 'ପଚାରନ୍ତୁ →',
+      dashToday: 'ଆଜିର ଦିନ', dashDasha: 'ବର୍ତ୍ତମାନର ଦଶା', dashDates: 'ଆଗାମୀ 3 ମୁଖ୍ୟ ତାରିଖ', dashAsk: 'ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ',
+      dashEdit: 'ତଥ୍ୟ ବଦଳାନ୍ତୁ', dashKundli: 'ପୂର୍ଣ୍ଣ କୁଣ୍ଡଳୀ (D1 + D9)', dashMilan: 'ମିଳନ (36)',
+      dashEyebrow: 'ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ ଡ୍ୟାସବୋର୍ଡ', dashLoading: 'କୁଣ୍ଡଳୀ ଗଣନା ହେଉଛି…',
+      muhCur: 'ବର୍ତ୍ତମାନର ମୁହୂର୍ତ୍ତ', muhMoon: 'ଚନ୍ଦ୍ର ରାଶି', muhLucky: 'ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ', muhRahu: 'ରାହୁ କାଳ',
+      muhMatch: 'ରାଶିଫଳ ଅନୁସାରେ', muhAvoid: 'ନୂଆ କାମ ଟାଳନ୍ତୁ',
+      ynTitle: 'ତୁରନ୍ତ Yes / No (1–249)', mobTitle: 'ମୋବାଇଲ୍ ନମ୍ବର ସ୍କୋର',
+      ynBtn: 'ଯାଞ୍ଚ', mobBtn: 'ସ୍କୋର',
+      malaTitle: '108 ଜପ ମାଳା ଓ ଦୈନିକ ଅଭ୍ୟାସ',
+      chk0: 'ସକାଳେ ଜଳ ଓ ସୂର୍ଯ୍ୟ ଦର୍ଶନ', chk1: 'ଛୋଟ ଦାନ / କୃତଜ୍ଞତା', chk2: 'ଶାନ୍ତ ନିଦ ଅଭ୍ୟାସ',
+      openChat: 'ଚାଟ୍ ଖୋଲନ୍ତୁ →', topicsTitle: 'ତୁରନ୍ତ ବିଷୟ'
     }
   }[L.lang];
 
   const rashiCards = L.rashis.map((r, i) => {
     const d = dailyFor(L, i), name = dispName(L, r);
     const shortRaw = String(d.overall || '').split(/[.।]/)[0].trim();
-    const shortLine = shortRaw.length > 90 ? shortRaw.slice(0, 88).replace(/\s+\S*$/, '') + '…' : shortRaw;
-    return `<a class="card card-link rashi-card" href="/rashifal/${SLUGS[i]}/">
-      <span class="badge rashi-card__score">${d.badgeText}</span>
-      <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
-      <span class="rashi-card__name">${name}</span>
-      <span class="rashi-card__meta">${h.rashiMeta} ${r.lord} · ${r.element}</span>
+    const shortLine = shortRaw.length > 74 ? shortRaw.slice(0, 72).replace(/\s+\S*$/, '') + '…' : shortRaw;
+    return `<a class="card card-link rashi-card rashi-card--compact" href="/rashifal/${SLUGS[i]}/">
+      <div class="rashi-card__top">
+        <span class="rashi-card__icon" aria-hidden="true">${r.symbol}</span>
+        <span class="rashi-card__name">${name}</span>
+        <span class="badge rashi-card__score">${d.badgeText}</span>
+      </div>
       <span class="rashi-card__line">${shortLine}</span>
     </a>`;
   }).join('');
@@ -299,31 +364,21 @@ function homePage(L) {
 <section class="v6-home-top">
   <div class="wrap">
     <div class="v6-profile-pill" id="v6-active-profile">
-      <span>${{ en: 'Active Profile: <b>Set Your Birth Chart</b>', hg: 'Active Profile: <b>Apna Chart Set Karein</b>', hi: 'सक्रिय प्रोफाइल: <b>अपनी जन्म कुंडली जोड़ें</b>', or: 'ସକ୍ରିୟ ପ୍ରୋଫାଇଲ୍: <b>ଜନ୍ମ କୁଣ୍ଡଳୀ ସେଟ୍ କରନ୍ତୁ</b>' }[L.lang] || 'Active Profile: <b>Set Your Birth Chart</b>'}</span>
-      <button type="button" class="v6-profile-btn" data-fam-open>${{ en: 'Switch', hg: 'Switch / Add', hi: 'बदलें / जोड़ें', or: 'ବଦଳାନ୍ତୁ' }[L.lang] || 'Switch'}</button>
+      <span>${{ en: 'Active: <b>Enter Birth Details</b>', hg: 'Active: <b>Apna Chart Set Karein</b>', hi: 'सक्रिय: <b>जन्म विवरण जोड़ें</b>', or: 'ସକ୍ରିୟ: <b>ଜନ୍ମ ତଥ୍ୟ ଦିଅନ୍ତୁ</b>' }[L.lang] || 'Active: <b>Enter Birth Details</b>'}</span>
+      <button type="button" class="v6-profile-btn" data-fam-open>${{ en: 'Switch', hg: 'Switch', hi: 'बदलें', or: 'ବଦଳାନ୍ତୁ' }[L.lang] || 'Switch'}</button>
     </div>
-    <div class="v6-hero">
-      <div>
+    <div class="v6-hero v6-hero--focused">
+      <div class="v6-hero__copy">
         <span class="v6-eyebrow">✦ ${{ en: 'Simple Answers · Real Calculations · Free', hg: 'Simple Jawab · Real Calculations · Free', hi: 'सरल उत्तर · वास्तविक गणना · मुफ़्त', or: 'ସରଳ ଉତ୍ତର · ସଠିକ୍ ଗଣନା · ମାଗଣା' }[L.lang] || 'Simple Answers · Real Calculations · Free'}</span>
         <h1>${h.h1a}<br><em>${h.h1b}</em>${h.h1c}</h1>
         <p class="hero__lead">${h.lead}</p>
-        <div class="v6-cta-row v6-cta-row--3" aria-label="Primary actions">
-          <a class="btn btn--line v6-btn-glass" href="/kundli/">${{ en: 'Kundli', hg: 'Kundli', hi: 'कुंडली', or: 'କୁଣ୍ଡଳୀ' }[L.lang] || 'Kundli'}</a>
-          <a class="btn btn--gold" href="/kp-chat/">${{ en: 'Ask AI', hg: 'Ask AI', hi: 'AI पूछें', or: 'AI ପଚାରନ୍ତୁ' }[L.lang] || 'Ask AI'} →</a>
-          <a class="btn btn--line v6-btn-glass" href="/milan/">${{ en: 'Milan', hg: 'Milan', hi: 'मिलान', or: 'ମିଳନ' }[L.lang] || 'Milan'}</a>
-        </div>
         <div class="v6-trust-row">
           ${h.trust.map(x => `<span>✓ ${x}</span>`).join('\n          ')}
         </div>
       </div>
 
-    <div class="hq-card" aria-label="${qfLabels.title}">
-      <span class="hq-float-badge">${{ en: '✦ FREE · NO LOGIN', hg: '✦ FREE · NO LOGIN', hi: '✦ 100% मुफ़्त', or: '✦ ମାଗଣା · ନୋ ଲଗ୍‌ଇନ୍' }[L.lang] || '✦ FREE · NO LOGIN'}</span>
-      <div class="hq-tabs" role="tablist">
-        <button class="hq-tab is-active" type="button" id="hq-tab-birth" role="tab" aria-selected="true" aria-controls="hq-panel-birth">${qfLabels.tabBirth}</button>
-        <button class="hq-tab" type="button" id="hq-tab-horary" role="tab" aria-selected="false" aria-controls="hq-panel-horary">${qfLabels.tabHorary}</button>
-      </div>
-      <div id="hq-panel-birth" role="tabpanel" aria-labelledby="hq-tab-birth">
+      <details class="hq-card hq-card--single" id="hq-form-wrap" open aria-label="${qfLabels.title}">
+        <summary class="hq-card__sum">${qfLabels.formToggle}</summary>
         <form id="hq-birth-form" novalidate>
           <div class="form-grid">
             <div class="field field--full">
@@ -338,7 +393,7 @@ function homePage(L) {
               <label for="hq-time">${qfLabels.time}</label>
               <input id="hq-time" type="time" step="1" required value="10:30">
             </div>
-            <div class="field field--full" style="margin-top:-6px">
+            <div class="field field--full" style="margin-top:-4px">
               <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--ink-2);margin:0">
                 <input id="hq-no-time" type="checkbox" style="width:auto;margin:0">
                 <span>${qfLabels.noTime}</span>
@@ -350,180 +405,192 @@ function homePage(L) {
             </div>
           </div>
           <div class="hq-actions">
-            <button class="btn btn--gold btn--block" type="submit">${qfLabels.submitAi}</button>
-            <button class="btn btn--line btn--block" type="button" id="hq-to-chart">${qfLabels.submitChart}</button>
+            <button class="btn btn--gold btn--block" type="submit" id="hq-submit-primary">${qfLabels.submitOne}</button>
           </div>
+          <p class="dag-inline-status" id="hq-status" role="status" aria-live="polite" hidden></p>
+          <p class="hq-note">${qfLabels.note}</p>
         </form>
-      </div>
-      <div id="hq-panel-horary" role="tabpanel" aria-labelledby="hq-tab-horary" hidden>
-        <form id="hq-horary-form" novalidate>
-          <div class="form-grid">
-            <div class="field field--full">
-              <label for="hq-h-num">${qfLabels.hNum}</label>
-              <input id="hq-h-num" type="number" min="1" max="249" inputmode="numeric" required placeholder="1–249" value="108">
-              <small>${qfLabels.hSub}</small>
-            </div>
-            <div class="field field--full">
-              <label for="hq-h-city">${qfLabels.city}</label>
-              <input id="hq-h-city" type="text" placeholder="${qfLabels.cityPh}" value="${qfLabels.defaultCity}">
-            </div>
-          </div>
-          <div class="hq-actions">
-            <button class="btn btn--gold btn--block" type="submit">${qfLabels.hBtn}</button>
-          </div>
-        </form>
-      </div>
-      <p class="hq-note">${qfLabels.note}</p>
-    </div>
-  </div>
-</section>
-
-<section class="v6-topics-wrap" aria-label="Quick life topics">
-  <div class="wrap">
-    <div class="v6-sec-title">
-      <h2>${{ en: 'What would you like to know today?', hg: 'Aaj kya jaanna chahte hain?', hi: 'आज क्या जानना चाहते हैं?', or: 'ଆଜି କ’ଣ ଜାଣିବାକୁ ଚାହୁଁଛନ୍ତି?' }[L.lang] || 'What would you like to know today?'}</h2>
-      <a href="/kp-chat/">${{ en: 'Open Chat →', hg: 'Chat Karein →', hi: 'चैट खोलें →', or: 'ଚାଟ୍ ଖୋଲନ୍ତୁ →' }[L.lang] || 'Open Chat →'}</a>
-    </div>
-    <div class="v6-topic-grid">${v6Tiles}</div>
-
-    <div class="v6-muhurat" id="v6-muhurat-live" aria-live="polite">
-      <div class="v6-muh-cell is-good"><span>${{ en: 'Current Muhurat', hg: 'Abhi Choghadiya', hi: 'वर्तमान चौघड़िया', or: 'ବର୍ତ୍ତମାନର ମୁହୂର୍ତ୍ତ' }[L.lang] || 'Current Muhurat'}</span><strong>Loading…</strong><small>IST live</small></div>
-      <div class="v6-muh-cell"><span>${{ en: 'Moon Sign', hg: 'Aaj Moon Sign', hi: 'आज चन्द्र राशि', or: 'ଚନ୍ଦ୍ର ରାଶି' }[L.lang] || 'Moon Sign'}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
-      <div class="v6-muh-cell"><span>${{ en: 'Lucky Color / No.', hg: 'Lucky Color / No.', hi: 'शुभ रंग / अंक', or: 'ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ' }[L.lang] || 'Lucky Color / No.'}</span><strong>${homeDaily.color} · ${homeDaily.luckyNumber}</strong><small>${{ en: 'Matches Rashifal', hg: 'Rashifal se match', hi: 'राशिफल अनुसार', or: 'ରାଶିଫଳ ଅନୁସାରେ' }[L.lang] || 'Matches Rashifal'}</small></div>
-      <div class="v6-muh-cell is-warn"><span>${L.lang === 'hi' ? 'राहु काल' : (L.lang === 'or' ? 'ରାହୁ କାଳ' : 'Rahu Kaal')}</span><strong>${pan.rahu}</strong><small>${{ en: 'Avoid new starts', hg: 'Naya kaam taalein', hi: 'नया कार्य टालें', or: 'ନୂଆ କାମ ଟାଳନ୍ତୁ' }[L.lang] || 'Avoid new starts'}</small></div>
+      </details>
     </div>
 
-    <div class="v6-engage-grid">
-      <div class="card">
-        <div class="v6-mini-tabs" role="tablist">
-          <button type="button" class="is-on" data-qtab="yn">${{ en: 'Instant Yes / No', hg: 'Yes / No (1–249)', hi: 'तुरंत हाँ / ना (1–249)', or: 'ତୁରନ୍ତ Yes / No' }[L.lang] || 'Instant Yes / No'}</button>
-          <button type="button" data-qtab="mob">${{ en: 'Mobile No. Score', hg: 'Mobile No. Check', hi: 'मोबाइल नंबर स्कोर', or: 'ମୋବାଇଲ୍ ନମ୍ବର ସ୍କୋର' }[L.lang] || 'Mobile No. Score'}</button>
-        </div>
-        <div data-qpanel="yn">
-          <form id="v6-yn-form" class="v6-inline-row" novalidate>
-            <input id="v6-yn-num" type="number" min="1" max="249" placeholder="Pick 1–249 (e.g. 108)" inputmode="numeric" required>
-            <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Reveal', hg: 'Check', hi: 'देखें', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Reveal'}</button>
-          </form>
-          <div class="v6-quick-out" id="v6-yn-out" role="status" aria-live="polite" hidden></div>
-        </div>
-        <div data-qpanel="mob" hidden>
-          <form id="v6-mob-form" class="v6-inline-row" novalidate>
-            <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile number" inputmode="tel" required>
-            <button type="submit" class="btn btn--gold btn--sm">${{ en: 'Check', hg: 'Score', hi: 'स्कोर', or: 'ଯାଞ୍ଚ' }[L.lang] || 'Check'}</button>
-          </form>
-          <div class="v6-quick-out" id="v6-mob-out" role="status" aria-live="polite" hidden></div>
-        </div>
-      </div>
-
-      <div class="card mala-card" id="dag-mala-card">
-        <div class="mala-top">
-          <h3 style="margin:0">${{ en: '108 Jaap Mala & Daily Habit', hg: '108 Jaap Mala & Daily Upay', hi: '108 जाप माला व दैनिक उपाय', or: '108 ଜପ ମାଳା ଓ ଦୈନିକ ଅଭ୍ୟାସ' }[L.lang] || '108 Jaap Mala & Daily Habit'}</h3>
-          <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
-            <option value="Om Namah Shivaya">Om Namah Shivaya</option>
-            <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
-            <option value="Om Sham Shanicharaya Namah">Shani Mantra</option>
-            <option value="Om Shukraya Namah">Shukra Mantra</option>
-            <option value="Om Gam Ganapataye Namah">Ganesh Mantra</option>
-          </select>
-        </div>
-        <div class="mala-core">
-          <button type="button" class="mala-tap" id="mala-tap" aria-label="Tap to count mantra">
-            <strong id="mala-count">0</strong>
-            <small>/ 108</small>
-          </button>
-          <div class="mala-checks">
-            <label><input type="checkbox" data-remedy-chk="0"><span>${{ en: 'Morning water & sunlight', hg: 'Subah paani + surya darshan', hi: 'सुबह जल व सूर्य दर्शन', or: 'ସକାଳେ ଜଳ ଓ ସୂର୍ଯ୍ୟ ଦର୍ଶନ' }[L.lang] || 'Morning water & sunlight'}</span></label>
-            <label><input type="checkbox" data-remedy-chk="1"><span>${{ en: 'Small kindness / donation', hg: 'Chhota daan / gratitude', hi: 'छोटा दान / आभार', or: 'ଛୋଟ ଦାନ / କୃତଜ୍ଞତା' }[L.lang] || 'Small kindness / donation'}</span></label>
-            <label><input type="checkbox" data-remedy-chk="2"><span>${{ en: 'Calm sleep routine', hg: 'Raat 10:30 screen-off', hi: 'शांत नींद की दिनचर्या', or: 'ଶାନ୍ତ ନିଦ ଅଭ୍ୟାସ' }[L.lang] || 'Calm sleep routine'}</span></label>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
-              <small class="muted" id="mala-streak">Rounds today: 0</small>
-              <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mod-trust-card" style="margin-top:16px">
-      <div class="mod-trust-head">
-        <h2>${L.lang === 'hg' ? 'Real Astrology Math Par Based' : 'Built on Real Astronomical Math'}</h2>
-        <span class="mod-trust-pill">✦ 9 Tools · Multi-System · Free</span>
-      </div>
-      <div class="mod-stats">
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18"/></svg></span><strong>6+</strong><small>Classical Systems</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>640</strong><small>Free Guides & Tools</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><strong>No Login</strong><small>Consent-Based AI</small></div>
-        <div class="mod-stat"><span class="mod-stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><strong>4 · 7</strong><small>4 Site UI · 7 AI Chat</small></div>
-      </div>
-    </div>
-    <details class="card kpc-details" style="margin-top:14px">
-      <summary style="cursor:pointer;font-weight:700;color:var(--night)">${L.lang === 'hg' ? 'Pro Astrologer: Abhi ka Live KP Sky Dekhein' : 'Pro Astrologer: View Real-Time Live KP Sky'}</summary>
-      <div class="live-sky-card" id="live-kp-sky" style="margin-top:14px"></div>
-    </details>
-  </div>
-</section>
-
-<section class="today-section" aria-label="${h.panchang}">
-  <div class="wrap">
-    <div class="today-card">
-      <div class="today-card__head">
+    <section class="dag-dash" id="dag-personal-dashboard" hidden aria-live="polite" aria-label="${qfLabels.dashEyebrow}">
+      <div class="dag-dash__head">
         <div>
-          <span class="eyebrow">${h.panchang}</span>
-          <strong class="today-card__date">${L.dateLabel} · ${pan.weekday}</strong>
+          <span class="eyebrow" style="margin:0">${qfLabels.dashEyebrow}</span>
+          <h2 class="dag-dash__name" id="dash-name"></h2>
+          <small class="muted" id="dash-meta"></small>
         </div>
-        <a class="btn btn--line btn--sm" href="/panchang/">${h.panchangLink}</a>
+        <button type="button" class="btn btn--line btn--sm" id="dash-edit-btn">${qfLabels.dashEdit}</button>
       </div>
-      <div class="today-card__grid">
-        ${[
-          [sl.tithi, pan.tithi],
-          [sl.nakshatra, pan.nakshatra],
-          [sl.moonRashi, pan.moonRashi],
-          [sl.sunrise, pan.sunrise],
-          [sl.sunset, pan.sunset],
-          [sl.rahu, pan.rahu]
-        ].map(([label, val], i) => `<div class="today-stat${i === 5 ? ' today-stat--alert' : ''}"><span>${label}</span><strong>${val}</strong></div>`).join('\n        ')}
+      <div class="dag-dash__grid">
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">${qfLabels.dashToday}</span>
+          <div id="dash-today">${qfLabels.dashLoading}</div>
+        </article>
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">${qfLabels.dashDasha}</span>
+          <div id="dash-dasha">—</div>
+        </article>
+        <article class="dag-dash__card">
+          <span class="dag-dash__lbl">${qfLabels.dashDates}</span>
+          <ul class="dag-dash__dates" id="dash-dates"></ul>
+        </article>
+        <article class="dag-dash__card dag-dash__card--ask">
+          <span class="dag-dash__lbl">${qfLabels.dashAsk}</span>
+          <form id="dash-ask-form" class="v6-inline-row" novalidate>
+            <input id="dash-ask-input" type="text" placeholder="${qfLabels.quickPh}" aria-label="${qfLabels.quickQ}">
+            <button type="submit" class="btn btn--gold btn--sm">${qfLabels.quickAsk}</button>
+          </form>
+          <div class="dag-dash__links">
+            <a href="/kundli/" id="dash-kundli-link">${qfLabels.dashKundli}</a>
+            <a href="/milan/" id="dash-milan-link">${qfLabels.dashMilan}</a>
+          </div>
+        </article>
       </div>
-      <p class="today-card__note">${h.panchangNote}</p>
+    </section>
+
+    <div class="v6-muhurat v6-muhurat--compact" id="v6-muhurat-live" aria-live="polite">
+      <div class="v6-muh-cell is-good"><span>${qfLabels.muhCur}</span><strong>Loading…</strong><small>IST</small></div>
+      <div class="v6-muh-cell"><span>${qfLabels.muhMoon}</span><strong>${pan.moonRashi}</strong><small>${pan.nakshatra}</small></div>
+      <div class="v6-muh-cell"><span>${qfLabels.muhLucky}</span><strong>${homeDaily.color} · ${homeDaily.luckyNumber}</strong><small>${qfLabels.muhMatch}</small></div>
+      <div class="v6-muh-cell is-warn"><span>${qfLabels.muhRahu}</span><strong>${pan.rahu}</strong><small>${qfLabels.muhAvoid}</small></div>
     </div>
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section section--tight v6-rashi-compact" id="rashifal">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${h.toolsEyebrow}</span>
-        <h2>${h.toolsH2}</h2>
-        <p>${h.toolsP}</p>
-      </div>
-    </div>
-    <div class="grid grid--3 tool-matrix">${tools}</div>
-  </div>
-</section>
-
-<section class="section" id="rashifal">
-  <div class="wrap">
-    <div class="section-head">
+    <div class="section-head section-head--compact">
       <div>
         <span class="eyebrow">${h.rashiEyebrow}</span>
         <h2>${h.rashiH2}</h2>
-        <p>${h.rashiP}</p>
       </div>
       <a class="btn btn--line btn--sm" href="/rashifal/">${h.rashiAll}</a>
     </div>
-    <div style="margin-bottom:18px">${wheel}</div>
-    <div class="grid grid--4">${rashiCards}</div>
+    <div class="v6-rashi-grid">${rashiCards}</div>
   </div>
 </section>
 
 <section class="section section--tight">
   <div class="wrap">
-    <div class="section-head"><div><span class="eyebrow">${h.faqEyebrow}</span><h2>${h.faqH2}</h2></div></div>
-    <div class="faq">${faqs}</div>
+    <details class="v6-more-tools" id="v6-more-tools">
+      <summary class="v6-more-tools__sum">
+        <span>${qfLabels.moreTitle}</span>
+        <span class="v6-more-tools__pill">9</span>
+      </summary>
+      <div class="v6-more-tools__body">
+        <div class="v6-sec-title">
+          <h3>${qfLabels.topicsTitle}</h3>
+          <a href="/kp-chat/">${qfLabels.openChat}</a>
+        </div>
+        <div class="v6-topic-grid">${v6Tiles}</div>
+
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="eyebrow">${h.toolsEyebrow}</span>
+            <h2>${h.toolsH2}</h2>
+            <p>${h.toolsP}</p>
+          </div>
+        </div>
+        <div class="grid grid--3 tool-matrix">${tools}</div>
+
+        <div class="v6-engage-grid" style="margin-top:18px">
+          <div class="card">
+            <div class="v6-mini-tabs" role="tablist">
+              <button type="button" class="is-on" data-qtab="yn">${qfLabels.ynTitle}</button>
+              <button type="button" data-qtab="mob">${qfLabels.mobTitle}</button>
+            </div>
+            <div data-qpanel="yn">
+              <form id="v6-yn-form" class="v6-inline-row" novalidate>
+                <input id="v6-yn-num" type="number" min="1" max="249" placeholder="1–249" inputmode="numeric" required>
+                <button type="submit" class="btn btn--gold btn--sm">${qfLabels.ynBtn}</button>
+              </form>
+              <div class="v6-quick-out" id="v6-yn-out" role="status" aria-live="polite" hidden></div>
+            </div>
+            <div data-qpanel="mob" hidden>
+              <form id="v6-mob-form" class="v6-inline-row" novalidate>
+                <input id="v6-mob-num" type="tel" maxlength="14" placeholder="10-digit mobile" inputmode="tel" required>
+                <button type="submit" class="btn btn--gold btn--sm">${qfLabels.mobBtn}</button>
+              </form>
+              <div class="v6-quick-out" id="v6-mob-out" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+
+          <div class="card mala-card" id="dag-mala-card">
+            <div class="mala-top">
+              <h3 style="margin:0">${qfLabels.malaTitle}</h3>
+              <select class="mala-sel" id="mala-mantra" aria-label="Choose mantra">
+                <option value="Om Namah Shivaya">Om Namah Shivaya</option>
+                <option value="Om Brim Brihaspataye Namah">Guru Mantra</option>
+                <option value="Om Sham Shanicharaya Namah">Shani Mantra</option>
+                <option value="Om Shukraya Namah">Shukra Mantra</option>
+                <option value="Om Gam Ganapataye Namah">Ganesh Mantra</option>
+              </select>
+            </div>
+            <div class="mala-core">
+              <button type="button" class="mala-tap" id="mala-tap" aria-label="Tap to count mantra">
+                <strong id="mala-count">0</strong>
+                <small>/ 108</small>
+              </button>
+              <div class="mala-checks">
+                <label><input type="checkbox" data-remedy-chk="0"><span>${qfLabels.chk0}</span></label>
+                <label><input type="checkbox" data-remedy-chk="1"><span>${qfLabels.chk1}</span></label>
+                <label><input type="checkbox" data-remedy-chk="2"><span>${qfLabels.chk2}</span></label>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
+                  <small class="muted" id="mala-streak">Rounds: 0</small>
+                  <button type="button" id="mala-reset" style="border:0;background:none;color:var(--saffron-2);font-size:.72rem;font-weight:700;cursor:pointer;padding:0">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-card" style="margin-top:16px">
+          <div class="today-card__head">
+            <div>
+              <span class="eyebrow">${h.panchang}</span>
+              <strong class="today-card__date">${L.dateLabel} · ${pan.weekday}</strong>
+            </div>
+            <a class="btn btn--line btn--sm" href="/panchang/">${h.panchangLink}</a>
+          </div>
+          <div class="today-card__grid">
+            ${[
+              [sl.tithi, pan.tithi],
+              [sl.nakshatra, pan.nakshatra],
+              [sl.moonRashi, pan.moonRashi],
+              [sl.sunrise, pan.sunrise],
+              [sl.sunset, pan.sunset],
+              [sl.rahu, pan.rahu]
+            ].map(([label, val], i) => `<div class="today-stat${i === 5 ? ' today-stat--alert' : ''}"><span>${label}</span><strong>${val}</strong></div>`).join('\n            ')}
+          </div>
+          <p class="today-card__note">${h.panchangNote}</p>
+        </div>
+
+        <details class="card kpc-details" style="margin-top:14px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--night)">${qfLabels.liveSky}</summary>
+          <div class="live-sky-card" id="live-kp-sky" style="margin-top:14px"></div>
+        </details>
+      </div>
+    </details>
+
+    <div class="mod-trust-card" style="margin-top:16px">
+      <div class="mod-trust-head">
+        <h2>${qfLabels.trustHead}</h2>
+        <span class="mod-trust-pill">${qfLabels.trustPill}</span>
+      </div>
+      <div class="mod-stats">
+        ${qfLabels.stats.map(([big, sm]) => `<div class="mod-stat"><strong>${big}</strong><small>${sm}</small></div>`).join('\n        ')}
+      </div>
+    </div>
   </div>
 </section>
 
-${ctaBand(L.lang)}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head section-head--compact"><div><span class="eyebrow">${h.faqEyebrow}</span><h2>${h.faqH2}</h2></div></div>
+    <div class="faq">${faqs}</div>
+  </div>
+</section>
 `;
 
   const jsonLd = [
@@ -791,6 +858,13 @@ function kundliPage(L) {
   const explainCards = r.cards.map(([h3, p]) =>
     `<div class="card"><h3>${h3}</h3><p class="muted">${p}</p></div>`).join('');
 
+  const kUi = {
+    hi: { date: 'जन्म तिथि', time: 'जन्म समय', manual: 'तारीख/समय अलग से बदलें', demo: 'डेमो कुंडली खोलें', d1: 'D1 लग्न चक्र', d9: 'D9 नवमांश चक्र', tech: 'तकनीकी विवरण — ग्रह तालिका, दशा, मंगल दोष व वैकल्पिक रत्न' },
+    hg: { date: 'Birth Date', time: 'Birth Time', manual: 'Date/time alag se edit karein', demo: 'Demo Chart Dekhein', d1: 'D1 Lagna Chart', d9: 'D9 Navamsa Chart', tech: 'Technical Details — Planets, Dasha, Mangal & Gemstone' },
+    en: { date: 'Date of birth', time: 'Time of birth', manual: 'Enter day / month / year manually', demo: 'Load Sample Chart', d1: 'D1 Lagna Chart', d9: 'D9 Navamsa Chart', tech: 'Technical Details — Planets, Dasha, Mangal & Optional Gem' },
+    or: { date: 'ଜନ୍ମ ତାରିଖ', time: 'ଜନ୍ମ ସମୟ', manual: 'ଦିନ / ମାସ / ବର୍ଷ ଅଲଗା ଭାବରେ ଭରନ୍ତୁ', demo: 'ନମୁନା କୁଣ୍ଡଳୀ ଦେଖନ୍ତୁ', d1: 'D1 ଲଗ୍ନ ଚକ୍ର', d9: 'D9 ନବାଂଶ ଚକ୍ର', tech: 'ବୈଷୟିକ ବିବରଣୀ — ଗ୍ରହ ତାଲିକା, ଦଶା, ମଙ୍ଗଳ ଦୋଷ ଓ ରତ୍ନ' }
+  }[L.lang];
+
   const content = `
 <section class="page-head page-head--compact">
   <div class="wrap">
@@ -809,26 +883,12 @@ function kundliPage(L) {
           <input id="k-name" name="name" type="text" placeholder="${l.namePh}" autocomplete="name">
         </div>
         <div class="field">
-          <label for="k-day">${l.day}</label>
-          <input id="k-day" name="day" type="number" min="1" max="31" required placeholder="${l.dayPh}">
+          <label for="k-date-native">${kUi.date}</label>
+          <input id="k-date-native" type="date" value="1995-08-15">
         </div>
         <div class="field">
-          <label for="k-month">${l.month}</label>
-          <select id="k-month" name="month" required>
-            ${L.months.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label for="k-year">${l.year}</label>
-          <input id="k-year" name="year" type="number" min="1900" max="2100" required placeholder="${l.yearPh}">
-        </div>
-        <div class="field">
-          <label for="k-hour">${l.hour}</label>
-          <input id="k-hour" name="hour" type="number" min="0" max="23" required value="10">
-        </div>
-        <div class="field">
-          <label for="k-minute">${l.minute}</label>
-          <input id="k-minute" name="minute" type="number" min="0" max="59" required value="0">
+          <label for="k-time-native">${kUi.time}</label>
+          <input id="k-time-native" type="time" value="10:00">
         </div>
         <div class="field field--full">
           <label for="k-city">${l.city}</label>
@@ -839,9 +899,36 @@ function kundliPage(L) {
           <small>${l.cityFallback}</small>
         </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <details class="k-manual-dt" style="margin-top:10px">
+        <summary class="k-manual-dt__sum">${kUi.manual}</summary>
+        <div class="form-grid form-grid--3" style="margin-top:10px">
+          <div class="field">
+            <label for="k-day">${l.day}</label>
+            <input id="k-day" name="day" type="number" min="1" max="31" required value="15" placeholder="${l.dayPh}">
+          </div>
+          <div class="field">
+            <label for="k-month">${l.month}</label>
+            <select id="k-month" name="month" required>
+              ${L.months.map((m, i) => `<option value="${i + 1}"${i === 7 ? ' selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label for="k-year">${l.year}</label>
+            <input id="k-year" name="year" type="number" min="1900" max="2100" required value="1995" placeholder="${l.yearPh}">
+          </div>
+          <div class="field">
+            <label for="k-hour">${l.hour}</label>
+            <input id="k-hour" name="hour" type="number" min="0" max="23" required value="10">
+          </div>
+          <div class="field">
+            <label for="k-minute">${l.minute}</label>
+            <input id="k-minute" name="minute" type="number" min="0" max="59" required value="0">
+          </div>
+        </div>
+      </details>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">${l.submit}</button>
-        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${L.lang === 'hi' ? 'डेमो कुंडली खोलें' : (L.lang === 'hg' ? 'Demo Chart Dekhein' : 'Load Sample Chart')}</button>
+        <button class="btn btn--line btn--sm" type="button" id="kp-demo">${kUi.demo}</button>
         <span class="muted" style="font-size:.82rem">${l.tzNote}</span>
       </div>
     </form>
@@ -849,32 +936,44 @@ function kundliPage(L) {
   </div>
 
   <section class="result-panel" id="kundli-result" hidden aria-live="polite">
-    <div class="kundli-top">
-      <div class="chart-frame kundli-chart" id="k-chart"></div>
-      <div class="card">
-        <h2 style="font-size:1.35rem">${r.summaryTitle}</h2>
-        <div id="k-basic"></div>
+    <div class="card k-simple" id="k-simple"></div>
+
+    <div class="kundli-charts-duo" style="margin-top:16px">
+      <div class="card k-chart-card">
+        <h2 class="k-chart-card__h">${kUi.d1}</h2>
+        <div class="chart-frame kundli-chart" id="k-chart"></div>
+      </div>
+      <div class="card k-chart-card">
+        <h2 class="k-chart-card__h">${kUi.d9}</h2>
+        <div class="chart-frame kundli-chart" id="k-chart-d9"></div>
       </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
-      <h2 style="font-size:1.35rem">${r.planetsTitle}</h2>
-      <div class="table-scroll"><table class="planet-table" id="k-planets"></table></div>
-      <p class="form-note">${r.planetsNote}</p>
+    <div class="card" style="margin-top:16px">
+      <h2 style="font-size:1.25rem">${r.summaryTitle}</h2>
+      <div id="k-basic"></div>
     </div>
 
-    <div class="grid grid--2" style="margin-top:18px">
-      <div class="card">
-        <h2 style="font-size:1.35rem">${r.dashaTitle}</h2>
-        <div class="table-scroll"><table class="planet-table" id="k-dasha"></table></div>
+    <details class="k-details-toggle" style="margin-top:16px">
+      <summary class="k-details-toggle__sum">${kUi.tech}</summary>
+      <div class="card" style="margin-top:12px">
+        <h2 style="font-size:1.25rem">${r.planetsTitle}</h2>
+        <div class="table-scroll"><table class="planet-table" id="k-planets"></table></div>
+        <p class="form-note">${r.planetsNote}</p>
       </div>
-      <div class="card">
-        <h2 style="font-size:1.35rem">${r.mangalTitle}</h2>
-        <div class="note-box" id="k-mangal" style="margin-bottom:12px"></div>
-        <p class="muted" id="k-gem" style="font-size:.93rem"></p>
+      <div class="grid grid--2" style="margin-top:14px">
+        <div class="card">
+          <h2 style="font-size:1.25rem">${r.dashaTitle}</h2>
+          <div class="table-scroll"><table class="planet-table" id="k-dasha"></table></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1.25rem">${r.mangalTitle}</h2>
+          <div class="note-box" id="k-mangal" style="margin-bottom:12px"></div>
+          <p class="muted" id="k-gem" style="font-size:.93rem"></p>
+        </div>
       </div>
-    </div>
-    <div class="note-box" style="margin-top:18px">${r.important}</div>
+      <div class="note-box" style="margin-top:14px">${r.important}</div>
+    </details>
   </section>
 </div>
 ${adSlot('bottom', L.lang)}
@@ -1367,6 +1466,12 @@ function milanPage(L) {
         <button class="btn btn--gold" type="submit">${l.submit}</button>
         <span class="muted" style="font-size:.85rem">${l.note}</span>
       </div>
+      <p class="form-note" style="margin-top:10px">${{
+        en: 'Birth time unknown? Enter 12:00 as a midpoint — Moon sign Ashtakoot (36 Guna) still gives a broad guide, though Lagna-based Mangal Dosha cannot be confirmed.',
+        hg: 'Birth time nahi pata? 12:00 bhar sakte hain — Chandra rashi 36 Guna ek broad guide deta hai, par Lagna-based Mangal Dosha confirm nahi hota.',
+        hi: 'जन्म समय नहीं पता? 12:00 भरें — चन्द्र राशि आधारित 36 गुण मिलान मोटे तौर पर देखा जा सकता है, पर लग्न आधारित मंगल दोष पक्का नहीं कहा जा सकता।',
+        or: 'ଜନ୍ମ ସମୟ ଜଣା ନାହିଁ? 12:00 ଦିଅନ୍ତୁ — ଚନ୍ଦ୍ର ରାଶି ଆଧାରିତ 36 ଗୁଣ ମିଳନ ମୋଟାମୋଟି ଦେଖାଯାଇପାରିବ, କିନ୍ତୁ ଲଗ୍ନ ଆଧାରିତ ମଙ୍ଗଳ ଦୋଷ ନିଶ୍ଚିତ ନୁହେଁ।'
+      }[L.lang] || 'Birth time unknown? Enter 12:00 for a Moon-sign estimate only.'}</p>
     </form>
     <p class="form-note">${l.privacy}</p>
   </div>
@@ -2263,7 +2368,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
-const CACHE = 'dag-v18';
+const CACHE = 'dag-v19';
 const SHELL = [
   '/',
   '/kundli/',

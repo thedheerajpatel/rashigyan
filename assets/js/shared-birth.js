@@ -33,10 +33,14 @@
         if (kf.year) kf.year.value = String(+dp[0]);
         if (kf.month) kf.month.value = String(+dp[1]);
         if (kf.day) kf.day.value = String(+dp[2]);
+        var ndt2 = doc.getElementById('k-date-native');
+        if (ndt2) ndt2.value = p.date;
         if (p.time && /^\d{2}:\d{2}/.test(p.time)) {
           var tp = p.time.split(':');
           if (kf.hour) kf.hour.value = String(+tp[0]);
           if (kf.minute) kf.minute.value = String(+tp[1]);
+          var ntm2 = doc.getElementById('k-time-native');
+          if (ntm2) ntm2.value = p.time.slice(0, 5);
         }
         if (kf.city && p.city) setCityMeta(kf.city, p);
       }
@@ -64,9 +68,26 @@
     var anchorForm = doc.getElementById('kundli-form') || doc.getElementById('kp-form') || doc.getElementById('kpc-birth-form') || doc.getElementById('milan-form');
     if (!anchorForm || !anchorForm.parentNode || !anchorForm.parentNode.insertBefore) return;
     var list = listFamilyProfiles();
+    // Deduplicate identical charts (fixes repeated "KP Chart" chips cluttering the family bar)
+    var seen = {};
+    var uniqueList = [];
+    list.forEach(function (prof) {
+      if (!prof) return;
+      var k = [String(prof.dob || prof.date || '').trim(), prof.noTime ? 'nt' : String(prof.bt || prof.time || '').trim(), String(prof.city || '').toLowerCase().trim()].join('|');
+      if (k !== '||') {
+        if (seen[k]) {
+          var prev = seen[k];
+          if ((!prev.name || prev.name === 'KP Chart') && prof.name && prof.name !== 'KP Chart') prev.name = prof.name;
+          if (prof.pinned) prev.pinned = true;
+          return;
+        }
+        seen[k] = prof;
+      }
+      uniqueList.push(prof);
+    });
     var existing = doc.getElementById('dag-shared-fam-bar');
     if (existing) existing.remove();
-    if (!list.length) return;
+    if (!uniqueList.length) return;
     var bar = doc.createElement('div');
     bar.id = 'dag-shared-fam-bar';
     bar.className = 'dag-fam-bar';
@@ -77,12 +98,13 @@
     lbl.className = 'dag-fam-lbl';
     lbl.textContent = lblText;
     bar.appendChild(lbl);
-    list.slice(0, 6).forEach(function (prof) {
+    uniqueList.slice(0, 5).forEach(function (prof) {
       var btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'dag-fam-chip';
       btn.setAttribute('data-fam-apply', prof.id || '');
-      btn.textContent = (prof.pinned ? '★ ' : '') + String(prof.name || prof.dob || 'Chart').slice(0, 18);
+      var nm = (prof.name && prof.name !== 'KP Chart') ? prof.name : (prof.dob || prof.date || 'Chart');
+      btn.textContent = (prof.pinned ? '★ ' : '') + String(nm).slice(0, 18);
       if (btn.addEventListener) {
         btn.addEventListener('click', function () { applyProfileToDoc(doc, prof); });
       }
@@ -116,6 +138,7 @@
       lat: (typeof partial.lat === 'number' && isFinite(partial.lat)) ? partial.lat : cur.lat,
       lon: (typeof partial.lon === 'number' && isFinite(partial.lon)) ? partial.lon : cur.lon,
       tz: partial.tz !== undefined ? String(partial.tz || '') : (cur.tz || ''),
+      tzOffset: (typeof partial.tzOffset === 'number' && isFinite(partial.tzOffset)) ? partial.tzOffset : cur.tzOffset,
       updatedAt: Date.now()
     };
     try {
@@ -195,11 +218,15 @@
           if (ky) ky.value = String(+dp[0]);
           if (km) km.value = String(+dp[1]);
           if (kd) kd.value = String(+dp[2]);
+          var ndt = doc.getElementById('k-date-native');
+          if (ndt) ndt.value = p.date;
         }
         if (p.time && /^\d{2}:\d{2}/.test(p.time)) {
           var tp = p.time.split(':');
           if (kh) kh.value = String(+tp[0]);
           if (kmi) kmi.value = String(+tp[1]);
+          var ntm = doc.getElementById('k-time-native');
+          if (ntm) ntm.value = p.time.slice(0, 5);
         }
         if (kc && p.city) setCityMeta(kc, p);
       }

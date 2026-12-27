@@ -508,3 +508,51 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .dag-retry-btn:hover { background: rgba(217, 119, 6, 0.14); }
 .kpc-report-btn { font-size: .72rem !important; font-weight: 600 !important; padding: 5px 10px !important; border-radius: 999px !important; }
+
+/* Step 2: 1-Action Home, Dashboard, Compact Rashi, Drawer & D1+D9 */
+.v6-hero--focused{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+@media(max-width:860px){.v6-hero--focused{grid-template-columns:1fr;gap:10px}}
+.hq-card--single{padding:0;overflow:hidden}
+.hq-card__sum{list-style:none;cursor:pointer;padding:11px 14px;font-weight:700;font-size:.88rem;color:var(--night);display:flex;justify-content:space-between;align-items:center}
+.hq-card__sum::-webkit-details-marker,.v6-more-tools__sum::-webkit-details-marker{display:none}
+.hq-card__sum::after{content:"▾";color:var(--saffron-2)}
+.hq-card--single[open]>.hq-card__sum{border-bottom:1px solid var(--line)}
+.hq-card--single[open]>.hq-card__sum::after{content:"▴"}
+.hq-card--single>form{padding:12px 14px 14px}
+.dag-dash{margin:14px 0 10px;padding:14px;border-radius:14px;border:1.5px solid var(--saffron);background:var(--card);box-shadow:var(--shadow)}
+.dag-dash__head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dag-dash__name{margin:2px 0 0;font-size:1.2rem;color:var(--night)}
+.dag-dash__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.dag-dash__grid{grid-template-columns:1fr}}
+.dag-dash__card{padding:10px 11px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line)}
+.dag-dash__card--ask{grid-column:1/-1;background:var(--card);border-color:var(--line-strong)}
+.dag-dash__lbl{display:block;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:5px}
+.dag-dash__line{margin:4px 0;font-size:.84rem;line-height:1.4;color:var(--ink)}
+.dag-dash__dates{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:.81rem}
+.dag-dash__dates li{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline}
+.dag-dash__dates strong{color:var(--night);font-family:'JetBrains Mono',monospace;font-size:.76rem}
+.dag-dash__links{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-size:.8rem;font-weight:700}
+.v6-muhurat--compact{margin-top:10px}
+.section-head--compact{margin-bottom:8px!important}
+.v6-rashi-compact{padding:14px 0 6px!important}
+.v6-rashi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.v6-rashi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rashi-card--compact{padding:9px 10px!important;gap:3px!important;display:flex;flex-direction:column}
+.rashi-card__top{display:flex;align-items:center;gap:5px}
+.rashi-card--compact .rashi-card__icon{font-size:1.1rem!important;margin:0!important}
+.rashi-card--compact .rashi-card__name{font-size:.88rem!important;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rashi-card--compact .rashi-card__score{position:static!important;font-size:.64rem!important;padding:2px 5px!important}
+.rashi-card--compact .rashi-card__line{font-size:.74rem!important;color:var(--ink-2)}
+.v6-more-tools{border:1px solid var(--line-strong);border-radius:12px;background:var(--card);overflow:hidden}
+.v6-more-tools__sum{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;color:var(--night);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+.v6-more-tools__pill{padding:2px 8px;border-radius:999px;background:var(--saffron-grad);color:#fff;font-size:.72rem;font-weight:800}
+.v6-more-tools__body{padding:12px 14px 16px;border-top:1px solid var(--line)}
+.k-simple{border-left:4px solid var(--saffron);background:var(--card)}
+.k-simple__title{margin:0 0 6px;font-size:1.18rem;color:var(--night)}
+.k-simple__text{margin:0 0 6px;font-size:.93rem;line-height:1.5;color:var(--ink)}
+.k-simple__habit{margin:0 0 10px;font-size:.84rem;color:var(--ink-2)}
+.kundli-charts-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:680px){.kundli-charts-duo{grid-template-columns:1fr}}
+.k-chart-card{padding:10px}
+.k-chart-card__h{margin:0 0 6px;font-size:.96rem;text-align:center;color:var(--night)}
+.k-manual-dt__sum,.k-details-toggle__sum{cursor:pointer;font-weight:700;font-size:.84rem;color:var(--night);padding:8px 11px;border-radius:9px;background:var(--paper-2);border:1px solid var(--line)}

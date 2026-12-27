@@ -42,7 +42,7 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=08ff9ba7">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=58d28ce5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dheeraj Astro Guru","url":"https://dheerajastroguru.pages.dev/hinglish/","inLanguage":"hi-Latn"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dheerajastroguru.pages.dev/hinglish/"},{"@type":"ListItem","position":2,"name":"Kundli Calculator","item":"https://dheerajastroguru.pages.dev/hinglish/kundli/"}]}</script>
@@ -131,26 +131,12 @@
           <input id="k-name" name="name" type="text" placeholder="Jaise: Rahul Sharma" autocomplete="name">
         </div>
         <div class="field">
-          <label for="k-day">Birth din</label>
-          <input id="k-day" name="day" type="number" min="1" max="31" required placeholder="Jaise 15">
+          <label for="k-date-native">Birth Date</label>
+          <input id="k-date-native" type="date" value="1995-08-15">
         </div>
         <div class="field">
-          <label for="k-month">Birth mahina</label>
-          <select id="k-month" name="month" required>
-            <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="k-year">Birth saal</label>
-          <input id="k-year" name="year" type="number" min="1900" max="2100" required placeholder="Jaise 1990">
-        </div>
-        <div class="field">
-          <label for="k-hour">Birth ghanta (0–23)</label>
-          <input id="k-hour" name="hour" type="number" min="0" max="23" required value="10">
-        </div>
-        <div class="field">
-          <label for="k-minute">Birth minute (0–59)</label>
-          <input id="k-minute" name="minute" type="number" min="0" max="59" required value="0">
+          <label for="k-time-native">Birth Time</label>
+          <input id="k-time-native" type="time" value="10:00">
         </div>
         <div class="field field--full">
           <label for="k-city">Birth place</label>
@@ -161,7 +147,34 @@
           <small>Kripya suggestions se sahi city chunein. Koi Varanasi fallback nahi hai; har place ke lat/lon aur historical timezone/DST check hote hain.</small>
         </div>
       </div>
-      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <details class="k-manual-dt" style="margin-top:10px">
+        <summary class="k-manual-dt__sum">Date/time alag se edit karein</summary>
+        <div class="form-grid form-grid--3" style="margin-top:10px">
+          <div class="field">
+            <label for="k-day">Birth din</label>
+            <input id="k-day" name="day" type="number" min="1" max="31" required value="15" placeholder="Jaise 15">
+          </div>
+          <div class="field">
+            <label for="k-month">Birth mahina</label>
+            <select id="k-month" name="month" required>
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8" selected>August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="k-year">Birth saal</label>
+            <input id="k-year" name="year" type="number" min="1900" max="2100" required value="1995" placeholder="Jaise 1990">
+          </div>
+          <div class="field">
+            <label for="k-hour">Birth ghanta (0–23)</label>
+            <input id="k-hour" name="hour" type="number" min="0" max="23" required value="10">
+          </div>
+          <div class="field">
+            <label for="k-minute">Birth minute (0–59)</label>
+            <input id="k-minute" name="minute" type="number" min="0" max="59" required value="0">
+          </div>
+        </div>
+      </details>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <button class="btn btn--gold" type="submit">Kundli calculate karo</button>
         <button class="btn btn--line btn--sm" type="button" id="kp-demo">Demo Chart Dekhein</button>
         <span class="muted" style="font-size:.82rem">Indian Standard Time (IST) ke hisaab se · Lahiri ayanamsa</span>
@@ -171,32 +184,44 @@
   </div>
 
   <section class="result-panel" id="kundli-result" hidden aria-live="polite">
-    <div class="kundli-top">
-      <div class="chart-frame kundli-chart" id="k-chart"></div>
-      <div class="card">
-        <h2 style="font-size:1.35rem">Kundli ka saar</h2>
-        <div id="k-basic"></div>
+    <div class="card k-simple" id="k-simple"></div>
+
+    <div class="kundli-charts-duo" style="margin-top:16px">
+      <div class="card k-chart-card">
+        <h2 class="k-chart-card__h">D1 Lagna Chart</h2>
+        <div class="chart-frame kundli-chart" id="k-chart"></div>
+      </div>
+      <div class="card k-chart-card">
+        <h2 class="k-chart-card__h">D9 Navamsa Chart</h2>
+        <div class="chart-frame kundli-chart" id="k-chart-d9"></div>
       </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
-      <h2 style="font-size:1.35rem">Graho ki position</h2>
-      <div class="table-scroll"><table class="planet-table" id="k-planets"></table></div>
-      <p class="form-note">Position degree tak simple astronomical formulas se nikali gayi hai. Bhava number North Indian padhati me lagna se gine gaye hain.</p>
+    <div class="card" style="margin-top:16px">
+      <h2 style="font-size:1.25rem">Kundli ka saar</h2>
+      <div id="k-basic"></div>
     </div>
 
-    <div class="grid grid--2" style="margin-top:18px">
-      <div class="card">
-        <h2 style="font-size:1.35rem">Vimshottari Mahadasha</h2>
-        <div class="table-scroll"><table class="planet-table" id="k-dasha"></table></div>
+    <details class="k-details-toggle" style="margin-top:16px">
+      <summary class="k-details-toggle__sum">Technical Details — Planets, Dasha, Mangal & Gemstone</summary>
+      <div class="card" style="margin-top:12px">
+        <h2 style="font-size:1.25rem">Graho ki position</h2>
+        <div class="table-scroll"><table class="planet-table" id="k-planets"></table></div>
+        <p class="form-note">Position degree tak simple astronomical formulas se nikali gayi hai. Bhava number North Indian padhati me lagna se gine gaye hain.</p>
       </div>
-      <div class="card">
-        <h2 style="font-size:1.35rem">Mangal Dosha aur Ratna</h2>
-        <div class="note-box" id="k-mangal" style="margin-bottom:12px"></div>
-        <p class="muted" id="k-gem" style="font-size:.93rem"></p>
+      <div class="grid grid--2" style="margin-top:14px">
+        <div class="card">
+          <h2 style="font-size:1.25rem">Vimshottari Mahadasha</h2>
+          <div class="table-scroll"><table class="planet-table" id="k-dasha"></table></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1.25rem">Mangal Dosha aur Ratna</h2>
+          <div class="note-box" id="k-mangal" style="margin-bottom:12px"></div>
+          <p class="muted" id="k-gem" style="font-size:.93rem"></p>
+        </div>
       </div>
-    </div>
-    <div class="note-box" style="margin-top:18px"><strong>Important:</strong> Ye calculation education aur general guidance ke liye hai. Shaadi, investment ya health jaise important decisions ke liye qualified astrologer se detail me consult karein. Ratna pehnne se pehle expert ki salah zaroori maanein.</div>
+      <div class="note-box" style="margin-top:14px"><strong>Important:</strong> Ye calculation education aur general guidance ke liye hai. Shaadi, investment ya health jaise important decisions ke liye qualified astrologer se detail me consult karein. Ratna pehnne se pehle expert ki salah zaroori maanein.</div>
+    </details>
   </section>
 </div>
 
@@ -253,7 +278,7 @@
       <h3 style="margin:0">Profile Badlein (Family / Client)</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">Ye data sirf aapke browser me save rehta hai. Consent ke baad hi AI server ko bheja jata hai.</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="/hinglish/kp/">+ Birth Chart Jodein</a>
@@ -274,7 +299,7 @@
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
     <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">Select Language</h2>
+    <h2 id="dag-lang-title">Bhasha Chunein</h2>
     <div class="lang-modal__btns">
       <a class="btn btn--line" href="/kundli/" data-lang-pick="en" lang="en">English</a>
       <a class="btn btn--gold" href="/hinglish/kundli/" data-lang-pick="hg" lang="hi-Latn">Hinglish</a>
@@ -291,12 +316,12 @@
   <button type="button" data-cmd-open aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
 </nav>
 <a class="dag-fab" href="/hinglish/kp-chat/" aria-label="AI Guru Chat" title="AI Guru Chat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>
-<script src="/assets/js/shared-birth.js?v=ab97e351" defer></script>
+<script src="/assets/js/shared-birth.js?v=b432d0f3" defer></script>
 <script src="/assets/js/astronomy-engine.js?v=f41139a8" defer></script>
 <script src="/assets/js/astro.js?v=eb899912" defer></script>
-<script src="/assets/js/kundli-i18n.js?v=6db90a3f" defer></script>
+<script src="/assets/js/kundli-i18n.js?v=25a26042" defer></script>
 <script src="/assets/js/places.js?v=4580bc96" defer></script>
-<script src="/assets/js/kundli.js?v=435137b3" defer></script>
-<script src="/assets/js/site.js?v=6e401955" defer></script>
+<script src="/assets/js/kundli.js?v=7c8f6004" defer></script>
+<script src="/assets/js/site.js?v=c2b5b431" defer></script>
 </body>
 </html>

@@ -50,11 +50,14 @@ for (const lm of LANG_META) {
   assert.ok(home.includes('prefers-color-scheme: dark'), `${lm.code} home missing OS dark mode respect`);
   assert.ok(home.includes('shared-birth.js'), `${lm.code} home missing shared-birth.js`);
 
-  // Exactly 3 main actions in hero CTA row
-  const ctaMatch = home.match(/<div class="v6-cta-row v6-cta-row--3"[^>]*>([\s\S]*?)<\/div>/);
-  assert.ok(ctaMatch, `${lm.code} home missing 3-action hero CTA row`);
-  const ctaLinks = [...ctaMatch[1].matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(ctaLinks, lm.ctas, `${lm.code} hero CTAs mismatch: ${ctaLinks.join(', ')}`);
+  // Step 2: Single main action hero form -> personal dashboard + collapsible tools menu containing Kundli, Ask AI & Milan
+  assert.ok(home.includes('id="hq-birth-form"') && home.includes('id="hq-submit-primary"'), `${lm.code} home missing single-action hero birth form`);
+  assert.ok(home.includes('id="dag-personal-dashboard"'), `${lm.code} home missing personal dashboard section`);
+  const menuMatch = home.match(/<details class="v6-more-tools"[^>]*>([\s\S]*?)<\/details>/);
+  assert.ok(menuMatch, `${lm.code} home missing collapsible More Tools menu`);
+  for (const reqHref of lm.ctas) {
+    assert.ok(menuMatch[1].includes(`href="${reqHref}"`), `${lm.code} More Tools menu missing ${reqHref}`);
+  }
 
   // hreflang completeness on homepage
   assert.ok(home.includes(`hreflang="en" href="${ORIGIN}/"`), `${lm.code} missing en hreflang`);

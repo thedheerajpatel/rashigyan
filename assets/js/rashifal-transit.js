@@ -36,14 +36,20 @@
   };
 
   var WEEKDAY_INFO = {
-    0: { lord: 'sun', color: { en: 'Saffron / Gold', hg: 'Saffron / Sunahra', hi: 'केसरिया / सुनहरा' }, num: 1, win: { en: '06:30–08:30 IST', hg: 'Subah 06:30–08:30 IST', hi: 'प्रातः 06:30–08:30 IST' } },
-    1: { lord: 'moon', color: { en: 'White / Silver', hg: 'Safed / Silver', hi: 'सफ़ेद / चाँदी' }, num: 2, win: { en: '07:00–09:00 IST', hg: 'Subah 07:00–09:00 IST', hi: 'प्रातः 07:00–09:00 IST' } },
-    2: { lord: 'mars', color: { en: 'Coral Red', hg: 'Laal / Coral', hi: 'लाल / मूंगा' }, num: 9, win: { en: '08:00–10:00 IST', hg: 'Subah 08:00–10:00 IST', hi: 'प्रातः 08:00–10:00 IST' } },
-    3: { lord: 'mercury', color: { en: 'Green', hg: 'Hara (Green)', hi: 'हरा' }, num: 5, win: { en: '09:30–11:30 IST', hg: 'Subah 09:30–11:30 IST', hi: 'प्रातः 09:30–11:30 IST' } },
-    4: { lord: 'jupiter', color: { en: 'Yellow', hg: 'Peela (Yellow)', hi: 'पीला' }, num: 3, win: { en: '07:30–09:30 IST', hg: 'Subah 07:30–09:30 IST', hi: 'प्रातः 07:30–09:30 IST' } },
-    5: { lord: 'venus', color: { en: 'Cream / Pink', hg: 'Cream / Gulabi', hi: 'क्रीम / गुलाबी' }, num: 6, win: { en: '10:00–12:00 IST', hg: 'Subah 10:00–12:00 IST', hi: 'प्रातः 10:00–12:00 IST' } },
-    6: { lord: 'saturn', color: { en: 'Navy / Slate', hg: 'Neela / Slate', hi: 'नीला / स्लेटी' }, num: 8, win: { en: '17:00–19:00 IST', hg: 'Shaam 17:00–19:00 IST', hi: 'सायं 17:00–19:00 IST' } }
+    0: { lord: 'sun', color: { en: 'Saffron / Gold', hg: 'Saffron / Sunahra', hi: 'केसरिया / सुनहरा', or: 'ଗେରୁଆ / ସୁନେଲି' }, num: 1, win: { en: '06:30–08:30 IST', hg: 'Subah 06:30–08:30 IST', hi: 'प्रातः 06:30–08:30 IST', or: 'ସକାଳ 06:30–08:30 IST' } },
+    1: { lord: 'moon', color: { en: 'White / Silver', hg: 'Safed / Silver', hi: 'सफ़ेद / चाँदी', or: 'ଧଳା / ରୁପା' }, num: 2, win: { en: '07:00–09:00 IST', hg: 'Subah 07:00–09:00 IST', hi: 'प्रातः 07:00–09:00 IST', or: 'ସକାଳ 07:00–09:00 IST' } },
+    2: { lord: 'mars', color: { en: 'Coral Red', hg: 'Laal / Coral', hi: 'लाल / मूंगा', or: 'ଲାଲ / ମୁଙ୍ଗା' }, num: 9, win: { en: '08:00–10:00 IST', hg: 'Subah 08:00–10:00 IST', hi: 'प्रातः 08:00–10:00 IST', or: 'ସକାଳ 08:00–10:00 IST' } },
+    3: { lord: 'mercury', color: { en: 'Green', hg: 'Hara (Green)', hi: 'हरा', or: 'ସବୁଜ' }, num: 5, win: { en: '09:30–11:30 IST', hg: 'Subah 09:30–11:30 IST', hi: 'प्रातः 09:30–11:30 IST', or: 'ସକାଳ 09:30–11:30 IST' } },
+    4: { lord: 'jupiter', color: { en: 'Yellow', hg: 'Peela (Yellow)', hi: 'पीला', or: 'ହଳଦିଆ' }, num: 3, win: { en: '07:30–09:30 IST', hg: 'Subah 07:30–09:30 IST', hi: 'प्रातः 07:30–09:30 IST', or: 'ସକାଳ 07:30–09:30 IST' } },
+    5: { lord: 'venus', color: { en: 'Cream / Pink', hg: 'Cream / Gulabi', hi: 'क्रीम / गुलाबी', or: 'କ୍ରିମ୍ / ଗୋଲାପୀ' }, num: 6, win: { en: '10:00–12:00 IST', hg: 'Subah 10:00–12:00 IST', hi: 'प्रातः 10:00–12:00 IST', or: 'ସକାଳ 10:00–12:00 IST' } },
+    6: { lord: 'saturn', color: { en: 'Navy / Slate', hg: 'Neela / Slate', hi: 'नीला / स्लेटी', or: 'ନୀଳ / ଧୂସର' }, num: 8, win: { en: '17:00–19:00 IST', hg: 'Shaam 17:00–19:00 IST', hi: 'सायं 17:00–19:00 IST', or: 'ସନ୍ଧ୍ୟା 17:00–19:00 IST' } }
   };
+  var ODIA_ORD = ['', '1ମ', '2ୟ', '3ୟ', '4ର୍ଥ', '5ମ', '6ଷ୍ଠ', '7ମ', '8ମ', '9ମ', '10ମ', '11ଶ', '12ଶ'];
+  var NAK_OR = [
+    'ଅଶ୍ୱିନୀ', 'ଭରଣୀ', 'କୃତ୍ତିକା', 'ରୋହିଣୀ', 'ମୃଗଶିରା', 'ଆର୍ଦ୍ରା', 'ପୁନର୍ବସୁ', 'ପୁଷ୍ୟା', 'ଆଶ୍ଳେଷା',
+    'ମଘା', 'ପୂର୍ବା ଫାଲ୍ଗୁନୀ', 'ଉତ୍ତରା ଫାଲ୍ଗୁନୀ', 'ହସ୍ତା', 'ଚିତ୍ରା', 'ସ୍ୱାତୀ', 'ବିଶାଖା', 'ଅନୁରାଧା', 'ଜ୍ୟେଷ୍ଠା',
+    'ମୂଳା', 'ପୂର୍ବାଷାଢ଼ା', 'ଉତ୍ତରାଷାଢ଼ା', 'ଶ୍ରବଣା', 'ଧନିଷ୍ଠା', 'ଶତଭିଷା', 'ପୂର୍ବ ଭାଦ୍ରପଦ', 'ଉତ୍ତର ଭାଦ୍ରପଦ', 'ରେବତୀ'
+  ];
 
   // Unique house-grounded traditional themes for Moon transit (1..12) — never identical across signs!
   var MOON_HOUSE = {
@@ -88,6 +94,20 @@
       10: 'करियर की ज़िम्मेदारी, प्रतिष्ठा और स्पष्ट कार्य',
       11: 'लाभ, सहायक संपर्क और रुके लक्ष्यों में गति',
       12: 'विश्राम, संतुलित खर्च और मानसिक शांति'
+    },
+    or: {
+      1: 'ଆତ୍ମବିଶ୍ୱାସ, ନୂଆ ଉତ୍ସାହ ଓ ନିଜ ଉପରେ ଧ୍ୟାନ',
+      2: 'ପରିବାର, ମଧୁର ବାଣୀ ଓ ଘର ବଜେଟ୍ ସନ୍ତୁଳନ',
+      3: 'ଛୋଟ ଯାତ୍ରା, ଯୋଗାଯୋଗ ଓ ପରିଶ୍ରମରୁ ଆଗ୍ରସରତା',
+      4: 'ଘରର ଶାନ୍ତି, ମାନସିକ ସୁଖ ଓ ପାରିବାରିକ କାମ',
+      5: 'ସୃଜନଶୀଳ ଚିନ୍ତା, ସ୍ନେହ ଓ ବୁଦ୍ଧିମାନ ଯୋଜନା',
+      6: 'ବାକିଥିବା କାମ ସାରିବା ଓ ନିୟମିତ ଦିନଚର୍ଯ୍ୟା',
+      7: 'ସାଥୀ/ସହଯୋଗୀଙ୍କ ସହ କଥାବାର୍ତ୍ତା ଓ ସନ୍ତୁଳନ',
+      8: 'ଧୈର୍ଯ୍ୟ, ଚିନ୍ତନ ଓ ତରବରିଆ ନିଷ୍ପତ୍ତିରୁ ଦୂରତା',
+      9: 'ଗୁରୁଜନଙ୍କ ପରାମର୍ଶ ଓ ଦୀର୍ଘକାଳୀନ ଦୃଷ୍ଟି',
+      10: 'କର୍ମକ୍ଷେତ୍ରର ଦାୟିତ୍ୱ ଓ ସୁନାମ',
+      11: 'ଆୟ ସୁଯୋଗ, ଭଲ ସମ୍ପର୍କ ଓ ଲକ୍ଷ୍ୟରେ ଅଗ୍ରଗତି',
+      12: 'ବିଶ୍ରାମ, ଖର୍ଚ୍ଚ ନିୟନ୍ତ୍ରଣ ଓ ମନର ଶାନ୍ତି'
     }
   };
 
@@ -106,6 +126,11 @@
       good: 'रिश्तों में स्नेह और समझ स्वाभाविक रहेगी; छोटे प्रयासों की सराहना करें।',
       mid: 'संवाद में विनम्रता रखें; छोटी गलतफ़हमी को शांत मन से सुलझाएँ।',
       care: 'भावनात्मक दबाव से बचें; धैर्य और सम्मान से संबंध मजबूत होंगे।'
+    },
+    or: {
+      good: 'ସମ୍ପର୍କରେ ସ୍ନେହ ଓ ବୁଝାମଣା ସ୍ୱାଭାବିକ ରହିବ; ଛୋଟ ଚେଷ୍ଟାକୁ ପ୍ରଶଂସା କରନ୍ତୁ।',
+      mid: 'କଥାବାର୍ତ୍ତାରେ ନମ୍ରତା ରଖନ୍ତୁ; ଛୋଟ ଭୁଲବୁଝାମଣାକୁ ଶାନ୍ତ ମନରେ ସମାଧାନ କରନ୍ତୁ।',
+      care: 'ଆଜି ଚାପ ପକାଇ ନିଷ୍ପତ୍ତି ନିଅନ୍ତୁ ନାହିଁ; ଧୈର୍ଯ୍ୟ ଓ ସମ୍ମାନ ସମ୍ପର୍କକୁ ମଜବୁତ କରିବ।'
     }
   };
 
@@ -113,47 +138,56 @@
     sun: {
       en: 'Offer clean water facing the morning sun, stand tall for 2 minutes, and speak truthfully today.',
       hg: 'Subah surya ko saaf paani arpit karein aur 2 minute deep breath lekar din ka 1 goal tay karein.',
-      hi: 'प्रातः सूर्य को शुद्ध जल अर्पित करें और दिन का एक स्पष्ट लक्ष्य तय करें।'
+      hi: 'प्रातः सूर्य को शुद्ध जल अर्पित करें और दिन का एक स्पष्ट लक्ष्य तय करें।',
+      or: 'ସକାଳେ ସୂର୍ଯ୍ୟଙ୍କୁ ଶୁଦ୍ଧ ଜଳ ଅର୍ପଣ କରନ୍ତୁ ଓ ଆଜିର ଗୋଟିଏ ମୁଖ୍ୟ ଲକ୍ଷ୍ୟ ଠିକ୍ କରନ୍ତୁ।'
     },
     moon: {
       en: 'Drink clean water mindfully, speak warmly to family elders, and step away from screens 30 min before sleep.',
       hg: 'Sone se 30 min pehle screen band karein, paani piyen aur Maa/badon se pyar se baat karein.',
-      hi: 'सोने से 30 मिनट पहले स्क्रीन बंद करें, पर्याप्त पानी पिएँ और परिवार के बड़ों से स्नेहपूर्ण संवाद करें।'
+      hi: 'सोने से 30 मिनट पहले स्क्रीन बंद करें, पर्याप्त पानी पिएँ और परिवार के बड़ों से स्नेहपूर्ण संवाद करें।',
+      or: 'ଶୋଇବାର 30 ମିନିଟ୍ ପୂର୍ବରୁ ଫୋନ୍ ବନ୍ଦ କରନ୍ତୁ, ପର୍ଯ୍ୟାପ୍ତ ପାଣି ପିଅନ୍ତୁ ଓ ଘରର ବଡ଼ମାନଙ୍କ ସହ ସ୍ନେହରେ କଥା ହୁଅନ୍ତୁ।'
     },
     mars: {
       en: 'Take a brisk 15-minute walk to release tension and pause 5 seconds before replying in any disagreement.',
       hg: '15 minute tez walk karein aur gusse me turant reply dene se pehle 5 second rukein.',
-      hi: '15 मिनट तेज़ टहलें और किसी बहस में तुरंत उत्तर देने से पहले गहरी साँस लें।'
+      hi: '15 मिनट तेज़ टहलें और किसी बहस में तुरंत उत्तर देने से पहले गहरी साँस लें।',
+      or: '15 ମିନିଟ୍ ଦ୍ରୁତ ଚାଲନ୍ତୁ ଓ ଯୁକ୍ତି ହେଲେ ଉତ୍ତର ଦେବା ପୂର୍ବରୁ 5 ସେକେଣ୍ଡ ଶାନ୍ତ ଭାବରେ ରୁହନ୍ତୁ।'
     },
     mercury: {
       en: 'Write down today’s top 3 priorities cleanly, double-check numbers/messages, and avoid gossip.',
       hg: 'Aaj ke top 3 kaam saaf likh lein, zaroori messages/numbers dobara check karein.',
-      hi: 'आज के तीन मुख्य कार्य लिखें और संदेश या दस्तावेज़ भेजने से पहले जाँच लें।'
+      hi: 'आज के तीन मुख्य कार्य लिखें और संदेश या दस्तावेज़ भेजने से पहले जाँच लें।',
+      or: 'ଆଜିର 3ଟି ମୁଖ୍ୟ କାମ ଲେଖି ରଖନ୍ତୁ ଓ ବାର୍ତ୍ତା ବା କାଗଜପତ୍ର ପଠାଇବା ପୂର୍ବରୁ ଆଉଥରେ ଯାଞ୍ଚ କରନ୍ତୁ।'
     },
     jupiter: {
       en: 'Read one inspiring page, respect a teacher/mentor, and share a helpful tip without expecting credit.',
       hg: 'Aaj kisi guru/senior ko respect dein aur bina matlab kisi ek insaan ki genuine madad karein.',
-      hi: 'किसी गुरु या वरिष्ठ का सम्मान करें और निःस्वार्थ किसी की छोटी मदद करें।'
+      hi: 'किसी गुरु या वरिष्ठ का सम्मान करें और निःस्वार्थ किसी की छोटी मदद करें।',
+      or: 'କୌଣସି ଗୁରୁ ବା ବରିଷ୍ଠଙ୍କୁ ସମ୍ମାନ ଦିଅନ୍ତୁ ଓ ନିଃସ୍ୱାର୍ଥ ଭାବରେ କାହାକୁ ଛୋଟ ସାହାଯ୍ୟ କରନ୍ତୁ।'
     },
     venus: {
       en: 'Tidy your workspace/bed, wear clean comfortable clothes, and offer gratitude to a loved one.',
       hg: 'Apni desk/room saaf rakhein, saaf kapde pehnein aur kisi apne ko genuine thank you bolein.',
-      hi: 'अपने कार्यस्थान को स्वच्छ रखें और किसी प्रियजन के प्रति आभार व्यक्त करें।'
+      hi: 'अपने कार्यस्थान को स्वच्छ रखें और किसी प्रियजन के प्रति आभार व्यक्त करें।',
+      or: 'ନିଜ କାମ କରିବାର ଜାଗା ସଫା ରଖନ୍ତୁ ଓ କୌଣସି ପ୍ରିୟଜନଙ୍କୁ ହୃଦୟରୁ ଧନ୍ୟବାଦ ଦିଅନ୍ତୁ।'
     },
     saturn: {
       en: 'Do one pending duty patiently, help an elder or worker kindly, and keep every small promise.',
       hg: 'Ek atka hua kaam patience se poora karein aur kisi elder ya helper ke saath respect se pesh aayein.',
-      hi: 'एक लंबित जिम्मेदारी धैर्य से निभाएँ और किसी बुज़ुर्ग या श्रमिक की विनम्र सहायता करें।'
+      hi: 'एक लंबित जिम्मेदारी धैर्य से निभाएँ और किसी बुज़ुर्ग या श्रमिक की विनम्र सहायता करें।',
+      or: 'ଗୋଟିଏ ବାକିଥିବା ଦାୟିତ୍ୱ ଧୈର୍ଯ୍ୟରେ ସାରନ୍ତୁ ଓ ବୟସ୍କ ବା ଶ୍ରମିକଙ୍କୁ ନମ୍ର ଭାବରେ ସାହାଯ୍ୟ କରନ୍ତୁ।'
     },
     rahu: {
       en: 'Declutter digital distractions, stick to honest shortcuts-free work, and spend 5 minutes in quiet focus.',
       hg: 'Shortcuts se bachein, phone distraction kam karein aur 5 minute shaant baith kar focus banayein.',
-      hi: 'अनावश्यक फ़ोन/भटकाव कम करें और ईमानदारी के साथ 5 मिनट मौन ध्यान करें।'
+      hi: 'अनावश्यक फ़ोन/भटकाव कम करें और ईमानदारी के साथ 5 मिनट मौन ध्यान करें।',
+      or: 'ଅଦରକାରୀ ଫୋନ୍ ଭଟକଣ କମାନ୍ତୁ ଓ ସଚ୍ଚୋଟ କାମ ସହ 5 ମିନିଟ୍ ଶାନ୍ତ ହୋଇ ବସନ୍ତୁ।'
     },
     ketu: {
       en: 'Spend 5 quiet minutes breathing calmly, feed a street bird or dog safely, and let go of over-control.',
       hg: '5 minute deep breathing karein aur kisi street bird/dog ko safe food dein.',
-      hi: '5 मिनट शांत श्वास अभ्यास करें और पक्षियों या जरूरतमंद जीव को स्वच्छ भोजन/जल दें।'
+      hi: '5 मिनट शांत श्वास अभ्यास करें और पक्षियों या जरूरतमंद जीव को स्वच्छ भोजन/जल दें।',
+      or: '5 ମିନିଟ୍ ଶାନ୍ତ ଶ୍ୱାସ ଅଭ୍ୟାସ କରନ୍ତୁ ଓ ପକ୍ଷୀ ବା ପଶୁଙ୍କୁ ସଫା ଖାଦ୍ୟ/ପାଣି ଦିଅନ୍ତୁ।'
     }
   };
 
@@ -282,31 +316,44 @@
 
   function dailyForTransit(rashiIndex, dateStr, lang, skyOverride) {
     if (lang === 'or') {
-      var baseOr = dailyForTransit(rashiIndex, dateStr, 'en', skyOverride);
+      var skyOr = skyOverride || computeSky(dateStr);
+      var baseOr = dailyForTransit(rashiIndex, dateStr, 'en', skyOr);
       var rIdxOr = ((Number(rashiIndex) || 0) % 12 + 12) % 12;
       var pOr = PLANET_NAME.or;
       var hOr = baseOr.houses;
+      var wdOr = WEEKDAY_INFO[skyOr.weekday] || WEEKDAY_INFO[0];
       var satOr = {
         rising: 'ସାଢ଼େ ସାତୀ ଉଦୟ', peak: 'ସାଢ଼େ ସାତୀ ଶିଖର', setting: 'ସାଢ଼େ ସାତୀ ଅସ୍ତ', dhaiya: 'ଶନି ଢୈୟା', clear: 'ସାଢ଼େ ସାତୀ ନାହିଁ'
       }[baseOr.saturnPhase];
       var lblOr = { Strong: 'ଉତ୍ତମ', Supportive: 'ଅନୁକୂଳ', Balanced: 'ସନ୍ତୁଳିତ', Mindful: 'ସଂଯମିତ' };
-      var lvOr = function (x) { return { key: x.key, stars: x.stars, label: lblOr[x.label] || x.label }; };
+      var lvOr = function (x) { return { key: x.key, stars: x.stars, score: x.score, label: lblOr[x.label] || x.label }; };
+      var retroOr = function (k) { return skyOr.retro[k] ? ' (ବକ୍ରୀ)' : ''; };
+      var ordOr = function (n) { return ODIA_ORD[n] || (n + 'ମ'); };
       var trOr = [
-        pOr.moon + ' ' + hOr.moon + 'ମ (' + SIGN_OR[baseOr.transits[1] ? SIGN_EN.indexOf(baseOr.transits[1].sign) : 0] + ')',
-        pOr.sun + ' ' + hOr.sun + 'ମ',
-        pOr.jupiter + ' ' + hOr.jupiter + 'ମ',
-        pOr.saturn + ' ' + hOr.saturn + 'ମ'
+        pOr.moon + ' ' + ordOr(hOr.moon) + ' (' + SIGN_OR[skyOr.signs.moon] + ')',
+        pOr.sun + ' ' + ordOr(hOr.sun),
+        pOr.jupiter + ' ' + ordOr(hOr.jupiter) + retroOr('jupiter'),
+        pOr.saturn + ' ' + ordOr(hOr.saturn) + retroOr('saturn')
       ].join(' · ');
+      var favOrMap = {};
+      PLANET_KEYS.forEach(function (k) { favOrMap[k] = GOCHAR_GOOD[k].indexOf(hOr[k]) !== -1; });
+      var remOrderOr = ['moon', 'mercury', 'jupiter', 'venus', 'sun', 'mars', 'saturn'];
+      var remKeyOr = wdOr.lord;
+      for (var oi = 0; oi < remOrderOr.length; oi++) { if (!favOrMap[remOrderOr[oi]]) { remKeyOr = remOrderOr[oi]; break; } }
       return Object.assign({}, baseOr, {
+        moonNakshatra: NAK_OR[skyOr.moonNakshatra],
         badgeText: baseOr.favCount + '/9 ଗୋଚର',
         saturnTag: satOr,
         transitSummary: trOr,
-        overall: 'ଆଜି ' + SIGN_OR[rIdxOr] + ' ରାଶି ପାଇଁ ଚନ୍ଦ୍ର ଆପଣଙ୍କ ' + hOr.moon + 'ମ ଭାବରେ, ବୃହସ୍ପତି ' + hOr.jupiter + 'ମ ଭାବରେ ଓ ଶନି ' + hOr.saturn + 'ମ ଭାବରେ ଗୋଚର କରୁଛନ୍ତି। ମୋଟ ' + baseOr.favCount + '/9 ଗ୍ରହ ଅନୁକୂଳ ଅଛନ୍ତି (' + satOr + ')। ' + baseOr.overall,
-        love: 'ଶୁକ୍ର ' + hOr.venus + 'ମ ଭାବରେ — ' + baseOr.love,
-        career: 'ସୂର୍ଯ୍ୟ ' + hOr.sun + 'ମ ଓ ଶନି ' + hOr.saturn + 'ମ ଭାବରେ — ' + baseOr.career,
-        money: 'ବୃହସ୍ପତି ' + hOr.jupiter + 'ମ ଓ ବୁଧ ' + hOr.mercury + 'ମ ଭାବରେ — ' + baseOr.money,
-        health: 'ମଙ୍ଗଳ ' + hOr.mars + 'ମ ଓ ଚନ୍ଦ୍ର ' + hOr.moon + 'ମ ଭାବରେ — ' + baseOr.health,
-        remedy: 'ଆଜିର ମାଗଣା ଅଭ୍ୟାସ: ' + baseOr.remedy,
+        color: wdOr.color.or,
+        luckyTime: wdOr.win.or,
+        remedyPlanet: pOr[remKeyOr],
+        overall: 'ଆଜି ' + SIGN_OR[rIdxOr] + ' ରାଶି ପାଇଁ ଚନ୍ଦ୍ର ' + SIGN_OR[skyOr.signs.moon] + ' (' + ordOr(hOr.moon) + ' ଭାବ, ' + NAK_OR[skyOr.moonNakshatra] + ' ନକ୍ଷତ୍ର) ରେ ଅଛନ୍ତି — ଆଜିର ମୁଖ୍ୟ ବିଷୟ: ' + MOON_HOUSE.or[hOr.moon] + '। ବୃହସ୍ପତି ' + ordOr(hOr.jupiter) + ' ଭାବରେ' + retroOr('jupiter') + ' ' + (favOrMap.jupiter ? 'ଭଲ ସହଯୋଗ ଓ ସ୍ପଷ୍ଟ ଦୃଷ୍ଟି ଦେଉଛନ୍ତି।' : 'ଧୈର୍ଯ୍ୟ ଓ ଭାବିଚିନ୍ତି ନିଷ୍ପତ୍ତି ନେବାକୁ କହୁଛନ୍ତି।') + ' ମୋଟ ' + baseOr.favCount + '/9 ଗ୍ରହ ଅନୁକୂଳ ଗୋଚରରେ ଅଛନ୍ତି (' + satOr + ')।',
+        love: 'ଶୁକ୍ର ' + SIGN_OR[skyOr.signs.venus] + ' (' + ordOr(hOr.venus) + ' ଭାବ' + retroOr('venus') + ') ରେ ଅଛନ୍ତି: ' + (favOrMap.venus ? VENUS_LOVE.or.good : (skyOr.retro.venus ? VENUS_LOVE.or.care : VENUS_LOVE.or.mid)) + ' ' + ordOr(hOr.moon) + ' ଭାବର ଚନ୍ଦ୍ର ମନର ଭାବନାକୁ ପ୍ରଭାବିତ କରିବେ।',
+        career: 'ସୂର୍ଯ୍ୟ ' + SIGN_OR[skyOr.signs.sun] + ' (' + ordOr(hOr.sun) + ' ଭାବ) ଓ ଶନି ' + SIGN_OR[skyOr.signs.saturn] + ' (' + ordOr(hOr.saturn) + ' ଭାବ' + retroOr('saturn') + ') ଅନୁସାରେ: ' + ((favOrMap.sun || favOrMap.mercury) ? 'ସ୍ପଷ୍ଟ କଥାବାର୍ତ୍ତା, ଲିଖିତ ହିସାବ ଓ ନିୟମିତ କାମରେ ଭଲ ଫଳ ମିଳିବ।' : 'କାମର ଗତି ଶାନ୍ତ ରଖନ୍ତୁ, କାଗଜପତ୍ର ଭଲଭାବେ ଯାଞ୍ଚ କରନ୍ତୁ ଓ ତରବରିଆ ନିଷ୍ପତ୍ତି ଟାଳନ୍ତୁ।'),
+        money: 'ବୃହସ୍ପତି (' + ordOr(hOr.jupiter) + ' ଭାବ) ଓ ବୁଧ ' + SIGN_OR[skyOr.signs.mercury] + ' (' + ordOr(hOr.mercury) + ' ଭାବ' + retroOr('mercury') + ') ଅନୁସାରେ: ' + ((favOrMap.jupiter && favOrMap.mercury) ? 'ବଜେଟ୍ ସମୀକ୍ଷା ଓ ବାକିଥିବା ହିସାବ ସଜାଡ଼ିବା ପାଇଁ ଭଲ ଦିନ।' : 'ଛୋଟ ଖର୍ଚ୍ଚ ଉପରେ ନଜର ରଖନ୍ତୁ, ସଂଖ୍ୟା ଆଉଥରେ ଗଣନ୍ତୁ ଓ ତୁରନ୍ତ ଋଣ/କିଣାକିଣିରୁ ଦୂରେଇ ରୁହନ୍ତୁ।'),
+        health: 'ମଙ୍ଗଳ ' + SIGN_OR[skyOr.signs.mars] + ' (' + ordOr(hOr.mars) + ' ଭାବ' + retroOr('mars') + ') ଓ ଚନ୍ଦ୍ର (' + ordOr(hOr.moon) + ' ଭାବ) ଅନୁସାରେ ଶକ୍ତି: ' + ((favOrMap.mars && favOrMap.moon) ? 'ଚଲାବୁଲା, ପାଣି ପିଇବା ଓ ସମୟରେ ଖାଇବା ଦ୍ୱାରା ସନ୍ତୁଳନ ରହିବ।' : 'ବିଶ୍ରାମ, ହାଲୁକା ଘରୋଇ ଖାଦ୍ୟ ଓ ଭଲ ନିଦକୁ ପ୍ରାଥମିକତା ଦିଅନ୍ତୁ।') + ' (ଏହା କେବଳ ଜୀବନଶୈଳୀ ସୂଚନା, ଡାକ୍ତରୀ ପରାମର୍ଶ ନୁହେଁ।)',
+        remedy: FREE_REMEDIES[remKeyOr].or,
         levels: {
           overall: lvOr(baseOr.levels.overall), love: lvOr(baseOr.levels.love),
           career: lvOr(baseOr.levels.career), money: lvOr(baseOr.levels.money), health: lvOr(baseOr.levels.health)

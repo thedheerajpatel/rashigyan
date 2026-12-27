@@ -48,10 +48,10 @@ export const LANG_LABEL = { en: 'English', hg: 'Hinglish', hi: 'हिन्द�
 export const REGIONAL_PATHS = [];
 
 const SHELL_I18N = {
-  en: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Switch Profile (Family / Client)', addChart: '+ Add Birth Chart', noTime: 'No Birth Time? Ask BNN', chatShort: 'Ask AI', kpShort: 'KP Pro' },
-  hg: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Profile Badlein (Family / Client)', addChart: '+ Birth Chart Jodein', noTime: 'Time Nahi? BNN Puchein', chatShort: 'Ask AI', kpShort: 'KP Pro' },
-  hi: { ws: 'कार्यक्षेत्र', home: 'होम', chat: 'AI गुरु चैट', kp: 'KP रिपोर्ट', charts: 'कुंडली व प्रणालियाँ', kundli: 'कुंडली', milan: 'मिलान (36)', panchang: 'पंचांग', sadesati: 'साढ़े साती', tools: 'अन्य टूल', num: 'अंक ज्योतिष', tarot: 'टैरो (3-कार्ड)', vastu: 'वास्तु', rashi: 'राशिफल', nak: '27 नक्षत्र', search: 'खोजें', famTitle: 'प्रोफाइल बदलें (परिवार / क्लाइंट)', addChart: '+ जन्म कुंडली जोड़ें', noTime: 'समय नहीं? BNN पूछें', chatShort: 'AI पूछें', kpShort: 'KP प्रो' },
-  or: { ws: 'କାର୍ଯ୍ୟକ୍ଷେତ୍ର', home: 'ହୋମ୍', chat: 'AI ଗୁରୁ ଚାଟ୍', kp: 'KP ରିପୋର୍ଟ', charts: 'କୁଣ୍ଡଳୀ ଓ ପ୍ରଣାଳୀ', kundli: 'କୁଣ୍ଡଳୀ', milan: 'ମିଳନ (36)', panchang: 'ପଞ୍ଚାଙ୍ଗ', sadesati: 'ସାଢ଼େ ସାତୀ', tools: 'ଅନ୍ୟ ଟୁଲ୍', num: 'ଅଙ୍କ ଜ୍ୟୋତିଷ', tarot: 'ଟ୍ୟାରୋ', vastu: 'ବାସ୍ତୁ', rashi: 'ରାଶିଫଳ', nak: '27 ନକ୍ଷତ୍ର', search: 'ଖୋଜନ୍ତୁ', famTitle: 'ପ୍ରୋଫାଇଲ୍ ବଦଳାନ୍ତୁ', addChart: '+ ଜନ୍ମ କୁଣ୍ଡଳୀ ଯୋଡ଼ନ୍ତୁ', noTime: 'ସମୟ ନାହିଁ? BNN ପଚାରନ୍ତୁ', chatShort: 'AI ପଚାରନ୍ତୁ', kpShort: 'KP ପ୍ରୋ' }
+  en: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Switch Profile (Family / Client)', famNote: 'Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.', addChart: '+ Add Birth Chart', noTime: 'No Birth Time? Ask BNN', chatShort: 'Ask AI', kpShort: 'KP Pro', langModal: 'Select Language' },
+  hg: { ws: 'Workspace', home: 'Home', chat: 'AI Guru Chat', kp: 'KP Studio', charts: 'Charts & Systems', kundli: 'Kundli', milan: 'Milan (36)', panchang: 'Panchang', sadesati: 'Sade Sati', tools: 'Guidance Tools', num: 'Numerology', tarot: 'Tarot (3-Card)', vastu: 'Vastu', rashi: 'Rashifal', nak: '27 Nakshatra', search: 'Search', famTitle: 'Profile Badlein (Family / Client)', famNote: 'Ye data sirf aapke browser me save rehta hai. Consent ke baad hi AI server ko bheja jata hai.', addChart: '+ Birth Chart Jodein', noTime: 'Time Nahi? BNN Puchein', chatShort: 'Ask AI', kpShort: 'KP Pro', langModal: 'Bhasha Chunein' },
+  hi: { ws: 'कार्यक्षेत्र', home: 'होम', chat: 'AI गुरु चैट', kp: 'KP रिपोर्ट', charts: 'कुंडली व प्रणालियाँ', kundli: 'कुंडली', milan: 'मिलान (36)', panchang: 'पंचांग', sadesati: 'साढ़े साती', tools: 'अन्य टूल', num: 'अंक ज्योतिष', tarot: 'टैरो (3-कार्ड)', vastu: 'वास्तु', rashi: 'राशिफल', nak: '27 नक्षत्र', search: 'खोजें', famTitle: 'प्रोफाइल बदलें (परिवार / क्लाइंट)', famNote: 'यह विवरण आपके ब्राउज़र में सहेजा जाता है। सहमति के बाद ही AI सर्वर को भेजा जाता है।', addChart: '+ जन्म कुंडली जोड़ें', noTime: 'समय नहीं? BNN पूछें', chatShort: 'AI पूछें', kpShort: 'KP प्रो', langModal: 'भाषा चुनें' },
+  or: { ws: 'କାର୍ଯ୍ୟକ୍ଷେତ୍ର', home: 'ହୋମ୍', chat: 'AI ଗୁରୁ ଚାଟ୍', kp: 'KP ରିପୋର୍ଟ', charts: 'କୁଣ୍ଡଳୀ ଓ ପ୍ରଣାଳୀ', kundli: 'କୁଣ୍ଡଳୀ', milan: 'ମିଳନ (36)', panchang: 'ପଞ୍ଚାଙ୍ଗ', sadesati: 'ସାଢ଼େ ସାତୀ', tools: 'ଅନ୍ୟ ଟୁଲ୍', num: 'ଅଙ୍କ ଜ୍ୟୋତିଷ', tarot: 'ଟ୍ୟାରୋ', vastu: 'ବାସ୍ତୁ', rashi: 'ରାଶିଫଳ', nak: '27 ନକ୍ଷତ୍ର', search: 'ଖୋଜନ୍ତୁ', famTitle: 'ପ୍ରୋଫାଇଲ୍ ବଦଳାନ୍ତୁ', famNote: 'ଏହି ତଥ୍ୟ ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ସଂରକ୍ଷିତ ରହେ। ସମ୍ମତି ପରେ ହିଁ AI ସର୍ଭରକୁ ପଠାଯାଏ।', addChart: '+ ଜନ୍ମ କୁଣ୍ଡଳୀ ଯୋଡ଼ନ୍ତୁ', noTime: 'ସମୟ ନାହିଁ? BNN ପଚାରନ୍ତୁ', chatShort: 'AI ପଚାରନ୍ତୁ', kpShort: 'KP ପ୍ରୋ', langModal: 'ଭାଷା ବାଛନ୍ତୁ' }
 };
 
 export function availableLangs() {
@@ -142,9 +142,10 @@ export function page(opts) {
   const t = COMMON[lang] || COMMON.hi;
   const prefix = LANG_PREFIX[lang] || '';
   const pathName = pathFor(lang, pathKey);
-  const fullTitleBase = title === t.brand ? `${t.brand} – ${t.tagline}` : `${title} | ${t.brand}`;
+  const hasBrand = title === t.brand || title.startsWith(`${t.brand} –`) || title.startsWith(`${t.brand} —`) || title.startsWith(`${t.brand} |`);
+  const fullTitleBase = title === t.brand ? `${t.brand} – ${t.tagline}` : (hasBrand ? title : `${title} | ${t.brand}`);
   const fullTitle = (lang === 'hg' && title !== t.brand && !/Hinglish|Jawaab|Shaadi|Kaise|Aaj|Bata|Kundli Milan.*Match/i.test(title) && ['Disclaimer', 'Privacy Policy', 'Terms & Conditions', 'Dheeraj Astro Guru – Personal AI Astrologer Chat (Vedic, KP, Nadi, BNN)', 'Kundli Milan – 36 Guna Ashtakoot Guna Milan Calculator', 'Free 3-Card Tarot Reading — Love, Career & Yes/No'].includes(title))
-    ? `${title} (Hinglish) | ${t.brand}`
+    ? (hasBrand ? `${title} (Hinglish)` : `${title} (Hinglish) | ${t.brand}`)
     : fullTitleBase;
   const rawDesc = String(description || '');
   const descTag = { hg: ' (Hinglish)', hi: ' (हिन्दी)', or: ' (ଓଡ଼ିଆ)' }[lang] || '';
@@ -254,7 +255,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`
     </nav>
     <button type="button" class="cmd-trigger" data-cmd-open aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span>Search</span><kbd>⌘K</kbd>
+      <span>${ui.search}</span><kbd>⌘K</kbd>
     </button>
     <div class="theme-swatches" role="group" aria-label="Studio theme">
       <button type="button" class="tsw tsw--daylight" data-set-theme="daylight" aria-label="Warm Daylight theme" title="Warm Daylight"></button>
@@ -327,7 +328,7 @@ ${localizeLinks(content, lang)}
       <h3 style="margin:0">${ui.famTitle}</h3>
       <button type="button" class="cmd-close" data-fam-close aria-label="Close">✕</button>
     </div>
-    <p class="muted" style="margin:0;font-size:.82rem">Saved locally in this browser. Chart data is sent to our AI server only when you ask a question after consenting.</p>
+    <p class="muted" style="margin:0;font-size:.82rem">${ui.famNote}</p>
     <div class="fam-list" id="dag-fam-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn btn--gold btn--sm" href="${pathFor(lang, '/kp/')}">${ui.addChart}</a>
@@ -347,8 +348,8 @@ ${localizeLinks(content, lang)}
 </dialog>
 <dialog class="lang-modal" id="dag-lang-modal" aria-labelledby="dag-lang-title">
   <div class="lang-modal__box">
-    <span class="eyebrow" style="margin:0 0 6px">Dheeraj Astro Guru</span>
-    <h2 id="dag-lang-title">Select Language</h2>
+    <span class="eyebrow" style="margin:0 0 6px">${t.brand}</span>
+    <h2 id="dag-lang-title">${ui.langModal}</h2>
     <div class="lang-modal__btns">
       ${ALL_LANGS.map(code => `<a class="btn ${code === lang ? 'btn--gold' : 'btn--line'}" href="${pathFor(code, availableLangs(pathKey).includes(code) ? pathKey : '/')}" data-lang-pick="${code}" lang="${COMMON[code].htmlLang}">${LANG_LABEL[code]}</a>`).join('\n      ')}
     </div>

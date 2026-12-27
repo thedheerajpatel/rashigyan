@@ -21,13 +21,20 @@
     [200, 300], [300, 350], [350, 300], [300, 200], [350, 100], [300, 50]
   ];
 
-  function chartSVG(res) {
-    var asc = res.ascRashi;
+  function navamsaSign(lon) {
+    var norm = ((lon % 360) + 360) % 360;
+    var sign = Math.floor(norm / 30);
+    var part = Math.min(8, Math.floor((norm % 30) / (30 / 9)));
+    var start = [0, 9, 6, 3][sign % 4];
+    return (start + part) % 12;
+  }
+
+  function chartSVG(asc, placements, ariaLabel, centerTag) {
     var byHouse = {};
-    res.planets.forEach(function (p, i) {
-      (byHouse[p.house] = byHouse[p.house] || []).push(I.abbr[i]);
+    placements.forEach(function (pl) {
+      (byHouse[pl.house] = byHouse[pl.house] || []).push(pl.abbr);
     });
-    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + (lang === 'hi' ? 'उत्तर भारतीय शैली की जन्म कुंडली' : (lang === 'or' ? 'ଉତ୍ତର ଭାରତୀୟ ଜନ୍ମ କୁଣ୍ଡଳୀ' : 'North Indian birth chart')) + '">';
+    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + ariaLabel + '">';
     s += '<rect x="4" y="4" width="392" height="392" fill="#fcfaf5" stroke="#b58b3e" stroke-width="1.5" rx="4"/>';
     s += '<polygon points="200,4 300,104 200,204 100,104" fill="rgba(181,139,62,.09)"/>';
     s += '<g stroke="#b58b3e" stroke-width="1.1" opacity=".75">';
@@ -46,7 +53,7 @@
         });
       }
       if (h === 0) {
-        s += '<text x="' + c[0] + '" y="' + (c[1] - 34) + '" text-anchor="middle" font-size="10" fill="#173b33" letter-spacing="1.5" font-family="Mukta, sans-serif">' + I.lagna + '</text>';
+        s += '<text x="' + c[0] + '" y="' + (c[1] - 34) + '" text-anchor="middle" font-size="10" fill="#173b33" letter-spacing="1.2" font-family="Mukta, sans-serif">' + (centerTag || I.lagna) + '</text>';
       }
     }
     s += '</svg>';
@@ -76,13 +83,51 @@
     var rashiName = function (idx) { return I.rashis[idx]; };
     var nakName = function (idx) { return I.nakshatras[idx]; };
 
-    document.getElementById('k-chart').innerHTML = chartSVG(res);
+    var d1Label = lang === 'hi' ? 'D1 लग्न कुंडली' : (lang === 'or' ? 'D1 ଲଗ୍ନ କୁଣ୍ଡଳୀ' : 'D1 North Indian birth chart');
+    document.getElementById('k-chart').innerHTML = chartSVG(
+      res.ascRashi,
+      res.planets.map(function (p, i) { return { house: p.house, abbr: I.abbr[i] }; }),
+      d1Label,
+      I.lagna
+    );
+    var d9El = document.getElementById('k-chart-d9');
+    if (d9El && typeof res.asc === 'number') {
+      var d9Asc = navamsaSign(res.asc);
+      var d9Label = lang === 'hi' ? 'D9 नवमांश कुंडली' : (lang === 'or' ? 'D9 ନବାଂଶ କୁଣ୍ଡଳୀ' : 'D9 Navamsa chart');
+      d9El.innerHTML = chartSVG(
+        d9Asc,
+        res.planets.map(function (p, i) {
+          var s9 = navamsaSign(p.lon);
+          return { house: ((s9 - d9Asc + 12) % 12) + 1, abbr: I.abbr[i] };
+        }),
+        d9Label,
+        'D9'
+      );
+    }
 
     var HI_PLANETS = ['सूर्य', 'चन्द्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'];
     var lordName = function (name) {
       var idx = HI_PLANETS.indexOf(name);
       return (idx !== -1 && I.planets && I.planets[idx]) ? I.planets[idx] : name;
     };
+
+    var simpleEl = document.getElementById('k-simple');
+    var kpChatLink = base + PREFIX + '/kp-chat/';
+    if (simpleEl && I.simpleDesc) {
+      simpleEl.innerHTML =
+        '<h2 class="k-simple__title">' + (I.simpleTitle || 'Your Chart in Plain Words') + '</h2>' +
+        '<p class="k-simple__text">' + fmt(I.simpleDesc, {
+          asc: rashiName(res.ascRashi),
+          moon: rashiName(res.moonRashi),
+          nak: nakName(res.moonNakshatra),
+          pada: res.moonPada,
+          dasha: lordName(res.currentDasha.lord),
+          dStart: fmtDate(res.currentDasha.start),
+          dEnd: fmtDate(res.currentDasha.end)
+        }) + '</p>' +
+        '<p class="k-simple__habit">' + (I.simpleHabit || '') + '</p>' +
+        '<div class="k-simple__actions"><a class="btn btn--gold btn--sm" href="' + kpChatLink + '">' + (I.simpleAsk || I.gemLink) + '</a></div>';
+    }
 
     document.getElementById('k-basic').innerHTML =
       '<div class="def-list">' +
@@ -109,19 +154,48 @@
 
     var mangalEl = document.getElementById('k-mangal');
     var mars = res.planets[2];
+    var OR_ORD = ['', '1ମ', '2ୟ', '3ୟ', '4ର୍ଥ', '5ମ', '6ଷ୍ଠ', '7ମ', '8ମ', '9ମ', '10ମ', '11ଶ', '12ଶ'];
+    var hFmt = function (n) { return (lang === 'or' && OR_ORD[n]) ? OR_ORD[n] : n; };
     if (res.marsDosha) {
-      var moonPart = res.marsFromMoonHouse !== mars.house ? fmt(I.mangalMoonPart, { mh: res.marsFromMoonHouse }) : '';
-      mangalEl.innerHTML = fmt(I.mangalHas, { lh: mars.house, moonPart: moonPart });
+      var moonPart = res.marsFromMoonHouse !== mars.house ? fmt(I.mangalMoonPart, { mh: hFmt(res.marsFromMoonHouse) }) : '';
+      mangalEl.innerHTML = fmt(I.mangalHas, { lh: hFmt(mars.house), moonPart: moonPart });
     } else {
-      mangalEl.innerHTML = fmt(I.mangalNo, { lh: mars.house, mh: res.marsFromMoonHouse });
+      mangalEl.innerHTML = fmt(I.mangalNo, { lh: hFmt(mars.house), mh: hFmt(res.marsFromMoonHouse) });
     }
 
     var gem = I.gems[res.moonRashi];
-    var kpChatLink = base + PREFIX + '/kp-chat/';
     document.getElementById('k-gem').innerHTML =
       fmt(I.gemIntro, { rashi: rashiName(res.moonRashi), gem: gem }) +
       ' <a href="' + kpChatLink + '">' + I.gemLink + '</a>';
   }
+
+  // Native mobile date/time pickers synced bidirectionally with day/month/year/hour/minute inputs
+  var nativeDate = document.getElementById('k-date-native');
+  var nativeTime = document.getElementById('k-time-native');
+  function syncNativeFromParts() {
+    if (nativeDate && form.year.value && form.month.value && form.day.value) {
+      nativeDate.value = String(+form.year.value).padStart(4, '0') + '-' + String(+form.month.value).padStart(2, '0') + '-' + String(+form.day.value).padStart(2, '0');
+    }
+    if (nativeTime && form.hour.value !== '' && form.minute.value !== '') {
+      nativeTime.value = String(+form.hour.value).padStart(2, '0') + ':' + String(+form.minute.value).padStart(2, '0');
+    }
+  }
+  if (nativeDate && nativeDate.addEventListener) {
+    nativeDate.addEventListener('change', function () {
+      var m = String(nativeDate.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) { form.year.value = String(+m[1]); form.month.value = String(+m[2]); form.day.value = String(+m[3]); }
+    });
+  }
+  if (nativeTime && nativeTime.addEventListener) {
+    nativeTime.addEventListener('change', function () {
+      var m = String(nativeTime.value || '').match(/^(\d{2}):(\d{2})/);
+      if (m) { form.hour.value = String(+m[1]); form.minute.value = String(+m[2]); }
+    });
+  }
+  ['year', 'month', 'day', 'hour', 'minute'].forEach(function (k) {
+    if (form[k] && form[k].addEventListener) form[k].addEventListener('change', syncNativeFromParts);
+  });
+  syncNativeFromParts();
 
   if (typeof window !== 'undefined' && window.PlacePicker && form.city) {
     window.PlacePicker.attach(form.city);

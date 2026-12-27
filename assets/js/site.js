@@ -151,19 +151,48 @@
     window.KpExtra.startLiveSky(liveEl, bodyLang);
   }
 
-  // होम पेज: AstroSage/AstroTalk स्टाइल Instant Action Quick Form (Birth + Horary 249)
-  var hqBirthTab = document.getElementById('hq-tab-birth');
-  var hqHoraryTab = document.getElementById('hq-tab-horary');
-  var hqBirthPanel = document.getElementById('hq-panel-birth');
-  var hqHoraryPanel = document.getElementById('hq-panel-horary');
+  // होम पेज: 1-Action Birth Form → Personal Dashboard (Today · Current Dasha · Next 3 Dates · Ask a Question)
+  var hqFormWrap = document.getElementById('hq-form-wrap');
   var hqBirthForm = document.getElementById('hq-birth-form');
-  var hqHoraryForm = document.getElementById('hq-horary-form');
-  var hqToChart = document.getElementById('hq-to-chart');
   var hqCity = document.getElementById('hq-city');
-  var hqHCity = document.getElementById('hq-h-city');
   var hqNoTime = document.getElementById('hq-no-time');
   var hqTime = document.getElementById('hq-time');
+  var hqStatus = document.getElementById('hq-status');
+  var dashEl = document.getElementById('dag-personal-dashboard');
+  var dashName = document.getElementById('dash-name');
+  var dashMeta = document.getElementById('dash-meta');
+  var dashToday = document.getElementById('dash-today');
+  var dashDasha = document.getElementById('dash-dasha');
+  var dashDates = document.getElementById('dash-dates');
+  var dashEditBtn = document.getElementById('dash-edit-btn');
+  var dashAskForm = document.getElementById('dash-ask-form');
+  var dashAskInput = document.getElementById('dash-ask-input');
+  var dashKundliLink = document.getElementById('dash-kundli-link');
+  var dashMilanLink = document.getElementById('dash-milan-link');
   var hqPrefix = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[bodyLang] || '';
+
+  var UI_TXT = {
+    en: { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Please enter a valid birth date (and time, or tick "Don\'t know birth time").', resolving: 'Checking city & timezone…', badCity: 'Could not verify city. Please select a suggested city.', noTimeDasha: 'Birth time unknown — showing Moon sign & Nakshatra trend only (Lagna/house dasha omitted).', noDates: 'Next transitions appear once birth time is set.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Patience Needed', ynMix: 'Mixed — Check Carefully', askWhy: 'Ask Guru Ji Why →', badNum: 'Enter a number from 1 to 249.', badMob: 'Enter a valid 10-digit mobile number.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' },
+    hg: { active: 'Active:', match: 'Rashifal se match', moonOnly: 'Moon sign se', enterDob: 'Sahi birth date bharein (time na ho to checkbox tick karein).', resolving: 'City aur timezone check ho raha hai…', badCity: 'City verify nahi hui. List se city chunein.', noTimeDasha: 'Birth time nahi diya gaya — sirf Moon sign aur Nakshatra trend dikh raha hai (Lagna/house omitted).', noDates: 'Exact transition dates ke liye birth time daalein.', until: 'tak', todayNote: 'Lucky', starts: 'shuru', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Thoda Patience', ynMix: 'Mixed — Dhyan Se Dekhein', askWhy: 'Guru Ji Se Puchein →', badNum: '1 se 249 ke beech number daalein.', badMob: 'Sahi 10-digit mobile number daalein.', fullNum: 'Poora Analysis →', rounds: 'Rounds: ' },
+    hi: { active: 'सक्रिय:', match: 'राशिफल अनुसार', moonOnly: 'चन्द्र राशि से', enterDob: 'कृपया जन्म तिथि भरें (समय न हो तो चेकबॉक्स चुनें)।', resolving: 'शहर व समय-क्षेत्र की जाँच हो रही है…', badCity: 'शहर सत्यापित नहीं हुआ। सुझाव सूची से शहर चुनें।', noTimeDasha: 'जन्म समय नहीं दिया गया — केवल चन्द्र राशि व नक्षत्र दिखाया गया है (लग्न/भाव नहीं)।', noDates: 'अगली सटीक तिथियों के लिए जन्म समय भरें।', until: 'तक', todayNote: 'शुभ', starts: 'प्रारंभ', ynPos: 'सकारात्मक संकेत (हाँ)', ynDelay: 'विलंब — धैर्य रखें', ynMix: 'मिश्रित संकेत', askWhy: 'कारण पूछें →', badNum: '1 से 249 के बीच संख्या भरें।', badMob: 'सही 10 अंकों का मोबाइल नंबर भरें।', fullNum: 'पूरा विश्लेषण →', rounds: 'माला: ' },
+    or: { active: 'ସକ୍ରିୟ:', match: 'ରାଶିଫଳ ଅନୁସାରେ', moonOnly: 'ଚନ୍ଦ୍ର ରାଶିରୁ', enterDob: 'ଦୟାକରି ଜନ୍ମ ତାରିଖ ଦିଅନ୍ତୁ (ସମୟ ନଥିଲେ ଚେକ୍‌ବକ୍ସ ବାଛନ୍ତୁ)।', resolving: 'ସହର ଓ ସମୟ-କ୍ଷେତ୍ର ଯାଞ୍ଚ ହେଉଛି…', badCity: 'ସହର ଚିହ୍ନଟ ହେଲା ନାହିଁ। ତାଲିକାରୁ ବାଛନ୍ତୁ।', noTimeDasha: 'ଜନ୍ମ ସମୟ ନାହିଁ — କେବଳ ଚନ୍ଦ୍ର ରାଶି ଓ ନକ୍ଷତ୍ର ଦେଖାଯାଉଛି (ଲଗ୍ନ/ଭାବ ନୁହେଁ)।', noDates: 'ଆଗାମୀ ତାରିଖ ପାଇଁ ଜନ୍ମ ସମୟ ଦିଅନ୍ତୁ।', until: 'ପର୍ଯ୍ୟନ୍ତ', todayNote: 'ଶୁଭ', starts: 'ଆରମ୍ଭ', ynPos: 'ସକାରାତ୍ମକ ସଙ୍କେତ (ହଁ)', ynDelay: 'ବିଳମ୍ବ — ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ', ynMix: 'ମିଶ୍ରିତ ସଙ୍କେତ', askWhy: 'କାରଣ ପଚାରନ୍ତୁ →', badNum: '1 ରୁ 249 ମଧ୍ୟରେ ସଂଖ୍ୟା ଦିଅନ୍ତୁ।', badMob: 'ସଠିକ୍ 10 ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ।', fullNum: 'ପୂର୍ଣ୍ଣ ବିଶ୍ଳେଷଣ →', rounds: 'ମାଳା: ' }
+  }[bodyLang] || { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Enter birth date.', resolving: 'Checking city…', badCity: 'Could not verify city.', noTimeDasha: 'Birth time unknown.', noDates: 'Add birth time for dates.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'YES', ynDelay: 'Delay', ynMix: 'Mixed', askWhy: 'Ask Why →', badNum: 'Enter 1–249.', badMob: 'Enter 10 digits.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' };
+  var SIGN_NAMES = {
+    en: ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
+    hg: ['Mesh','Vrishabh','Mithun','Kark','Singh','Kanya','Tula','Vrishchik','Dhanu','Makar','Kumbh','Meen'],
+    hi: ['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'],
+    or: ['ମେଷ','ବୃଷ','ମିଥୁନ','କର୍କଟ','ସିଂହ','କନ୍ୟା','ତୁଳା','ବିଛା','ଧନୁ','ମକର','କୁମ୍ଭ','ମୀନ']
+  }[bodyLang] || ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  var PL_CAP = { sun: 'Sun', moon: 'Moon', mars: 'Mars', mercury: 'Mercury', jupiter: 'Jupiter', venus: 'Venus', saturn: 'Saturn', rahu: 'Rahu', ketu: 'Ketu' };
+  var lastDashProfile = null;
+
+  function setHqStatus(msg, cls) {
+    if (!hqStatus) return;
+    hqStatus.hidden = !msg;
+    hqStatus.textContent = msg || '';
+    hqStatus.className = 'dag-inline-status' + (cls ? ' ' + cls : '');
+  }
+  function escHtml(s) { return String(s || '').replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
 
   if (hqNoTime && hqTime) {
     hqNoTime.addEventListener('change', function () {
@@ -171,81 +200,146 @@
       hqTime.style.opacity = hqNoTime.checked ? '0.45' : '1';
     });
   }
+  if (window.PlacePicker && hqCity) window.PlacePicker.attach(hqCity);
 
-  if (window.PlacePicker) {
-    if (hqCity) window.PlacePicker.attach(hqCity);
-    if (hqHCity) window.PlacePicker.attach(hqHCity);
+  function buildBirthQuery(prof) {
+    var qp = new URLSearchParams();
+    qp.set('mode', 'birth');
+    if (prof.name) qp.set('name', prof.name);
+    if (prof.date) qp.set('dob', prof.date);
+    qp.set('bt', prof.noTime ? '12:00' : (prof.time || '12:00'));
+    if (prof.noTime) qp.set('noTime', '1');
+    if (prof.city) qp.set('city', prof.city);
+    if (isFinite(prof.lat) && isFinite(prof.lon)) { qp.set('lat', String(prof.lat)); qp.set('lon', String(prof.lon)); }
+    if (prof.tz) qp.set('tz', prof.tz);
+    return qp;
   }
-  function setHqMode(mode) {
-    var isH = mode === 'horary';
-    if (hqBirthTab) { hqBirthTab.classList.toggle('is-active', !isH); hqBirthTab.setAttribute('aria-selected', isH ? 'false' : 'true'); }
-    if (hqHoraryTab) { hqHoraryTab.classList.toggle('is-active', isH); hqHoraryTab.setAttribute('aria-selected', isH ? 'true' : 'false'); }
-    if (hqBirthPanel) hqBirthPanel.hidden = isH;
-    if (hqHoraryPanel) hqHoraryPanel.hidden = !isH;
-  }
-  if (hqBirthTab) hqBirthTab.addEventListener('click', function () { setHqMode('birth'); });
-  if (hqHoraryTab) hqHoraryTab.addEventListener('click', function () { setHqMode('horary'); });
 
-  function buildBirthParams() {
-    var name = (document.getElementById('hq-name') || {}).value || '';
-    var dob = (document.getElementById('hq-date') || {}).value || '';
-    var noTime = Boolean(hqNoTime && hqNoTime.checked);
-    var bt = noTime ? '12:00' : ((document.getElementById('hq-time') || {}).value || '');
-    var city = (hqCity && hqCity.value) || '';
-    if (!dob || (!noTime && !bt)) {
-      alert(bodyLang === 'en' ? 'Please enter birth date (and time, or tick "Don\'t know birth time").' : (bodyLang === 'hg' ? 'Kripya birth date bharein (time na ho to checkbox tick karein).' : 'कृपया जन्म तिथि भरें (समय न हो तो चेकबॉक्स चुनें)।'));
-      return null;
+  function renderPersonalDashboard(prof, collapseForm) {
+    if (!dashEl || !prof || !prof.date || !/^\d{4}-\d{2}-\d{2}$/.test(prof.date)) return;
+    lastDashProfile = prof;
+    dashEl.hidden = false;
+    if (collapseForm && hqFormWrap) hqFormWrap.open = false;
+    var dp = prof.date.split('-').map(Number);
+    var tp = (prof.noTime ? '12:00' : (prof.time || '12:00')).split(':').map(Number);
+    var tzOff = isFinite(prof.tzOffset) ? Number(prof.tzOffset) : 5.5;
+    if (dashName) dashName.textContent = prof.name || prof.date;
+    if (dashMeta) dashMeta.textContent = prof.date + ' · ' + (prof.noTime ? 'No time' : (prof.time || '12:00').slice(0, 5)) + ' · ' + String(prof.city || '').split(',')[0];
+    var qStr = buildBirthQuery(prof).toString();
+    if (dashKundliLink) dashKundliLink.setAttribute('href', hqPrefix + '/kundli/?' + qStr);
+    if (dashMilanLink) dashMilanLink.setAttribute('href', hqPrefix + '/milan/?bd=' + encodeURIComponent(prof.date) + '&bt=' + encodeURIComponent((prof.time || '12:00').slice(0, 5)) + '&bc=' + encodeURIComponent(prof.city || '') + '&bn=' + encodeURIComponent(prof.name || ''));
+
+    // Today card (real transit via RashifalTransit + Astro)
+    try {
+      var now = new Date();
+      var ist = new Date(now.getTime() + 5.5 * 3600000);
+      var todayIso = ist.getUTCFullYear() + '-' + String(ist.getUTCMonth() + 1).padStart(2, '0') + '-' + String(ist.getUTCDate()).padStart(2, '0');
+      var lat = isFinite(prof.lat) ? Number(prof.lat) : 28.6139;
+      var lon = isFinite(prof.lon) ? Number(prof.lon) : 77.2090;
+      if (window.Astro && window.Astro.compute) {
+        var bChart = window.Astro.compute({ year: dp[0], month: dp[1], day: dp[2], hour: tp[0] || 12, minute: tp[1] || 0, second: tp[2] || 0, tzOffset: tzOff, lat: lat, lon: lon });
+        var rd = (window.RashifalTransit && window.RashifalTransit.dailyForTransit) ? window.RashifalTransit.dailyForTransit(bChart.moonRashi, todayIso, bodyLang || 'en') : null;
+        if (dashToday) {
+          var sName = SIGN_NAMES[bChart.moonRashi] || '';
+          dashToday.innerHTML = '<strong>' + escHtml(sName) + (rd ? ' · ' + escHtml(rd.badgeText) : '') + '</strong>' +
+            (rd ? '<p class="dag-dash__line">' + escHtml(String(rd.overall || '').split(/[.।]/)[0]) + '.</p><small class="muted">' + escHtml(UI_TXT.todayNote) + ': ' + escHtml(rd.color) + ' · ' + escHtml(String(rd.luckyNumber)) + '</small>' : '');
+        }
+      }
+      if (window.Jyotish && window.Jyotish.kpChart && window.Jyotish.kpDasha) {
+        if (prof.noTime) {
+          if (dashDasha) dashDasha.innerHTML = '<small class="muted">' + escHtml(UI_TXT.noTimeDasha) + '</small>';
+          if (dashDates) dashDates.innerHTML = '<li><small class="muted">' + escHtml(UI_TXT.noDates) + '</small></li>';
+        } else {
+          var res = window.Jyotish.kpChart({ year: dp[0], month: dp[1], day: dp[2], hour: tp[0] || 0, minute: tp[1] || 0, second: tp[2] || 0, tzOffset: tzOff, lat: lat, lon: lon });
+          var birthUtcMs = Date.UTC(dp[0], dp[1] - 1, dp[2], tp[0] || 0, tp[1] || 0, tp[2] || 0) - tzOff * 3600000;
+          var moonP = res.planets.filter(function (p) { return p.key === 'moon'; })[0];
+          var dsh = window.Jyotish.kpDasha(moonP.lon, birthUtcMs, now.getTime());
+          var cm = dsh.currentMaha, cb = dsh.currentBhukti, ca = dsh.currentAntara;
+          if (dashDasha) {
+            dashDasha.innerHTML = '<strong>' + escHtml(PL_CAP[cm.lord] + ' / ' + PL_CAP[cb.lord] + ' / ' + PL_CAP[ca.lord]) + '</strong>' +
+              '<small class="muted">Antara ' + escHtml(UI_TXT.until) + ' ' + escHtml(ca.end) + ' · Bhukti ' + escHtml(cb.end) + '</small>';
+          }
+          var nextEvents = [];
+          (dsh.antaras || []).forEach(function (a) {
+            if (a.startMs > now.getTime()) nextEvents.push({ ms: a.startMs, date: a.start, label: 'Antara: ' + PL_CAP[cb.lord] + '-' + PL_CAP[a.lord] });
+          });
+          (dsh.bhuktis || []).forEach(function (b) {
+            if (b.startMs > now.getTime()) nextEvents.push({ ms: b.startMs, date: b.start, label: 'Bhukti: ' + PL_CAP[cm.lord] + '-' + PL_CAP[b.lord] });
+          });
+          (dsh.mahas || []).forEach(function (m) {
+            if (m.startMs > now.getTime()) nextEvents.push({ ms: m.startMs, date: m.start, label: 'Mahadasha: ' + PL_CAP[m.lord] });
+          });
+          nextEvents.sort(function (x, y) { return x.ms - y.ms; });
+          if (dashDates) {
+            dashDates.innerHTML = nextEvents.slice(0, 3).map(function (ev) {
+              return '<li><strong>' + escHtml(ev.date) + '</strong><span>' + escHtml(ev.label) + ' ' + escHtml(UI_TXT.starts) + '</span></li>';
+            }).join('') || '<li><small class="muted">—</small></li>';
+          }
+        }
+      }
+    } catch (err) {
+      if (dashToday) dashToday.innerHTML = '<small class="muted">' + escHtml(UI_TXT.badCity) + '</small>';
     }
-    var params = new URLSearchParams();
-    params.set('mode', 'birth');
-    if (name.trim()) params.set('name', name.trim());
-    params.set('dob', dob);
-    params.set('bt', bt);
-    if (noTime) params.set('noTime', '1');
-    if (city.trim()) params.set('city', city.trim());
-    if (hqCity && hqCity.dataset && hqCity.dataset.lat && hqCity.dataset.lon) {
-      params.set('lat', hqCity.dataset.lat);
-      params.set('lon', hqCity.dataset.lon);
-      if (hqCity.dataset.tz) params.set('tz', hqCity.dataset.tz);
-    }
-    return params;
+  }
+
+  if (dashEditBtn) {
+    dashEditBtn.addEventListener('click', function () {
+      if (hqFormWrap) { hqFormWrap.open = true; if (hqFormWrap.scrollIntoView) hqFormWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  }
+  if (dashAskForm) {
+    dashAskForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var qp = lastDashProfile ? buildBirthQuery(lastDashProfile) : new URLSearchParams({ mode: 'birth' });
+      var qv = (dashAskInput && dashAskInput.value || '').trim();
+      if (qv) qp.set('q', qv);
+      location.href = hqPrefix + '/kp-chat/?' + qp.toString();
+    });
   }
   if (hqBirthForm) {
     hqBirthForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var p = buildBirthParams();
-      if (p) location.href = hqPrefix + '/kp-chat/?' + p.toString();
-    });
-  }
-  if (hqToChart) {
-    hqToChart.addEventListener('click', function () {
-      var p = buildBirthParams();
-      if (p) {
-        p.delete('mode');
-        location.href = hqPrefix + '/kp/?' + p.toString();
+      var name = ((document.getElementById('hq-name') || {}).value || '').trim();
+      var dob = ((document.getElementById('hq-date') || {}).value || '').trim();
+      var noTime = Boolean(hqNoTime && hqNoTime.checked);
+      var bt = noTime ? '12:00' : (((document.getElementById('hq-time') || {}).value || '').trim());
+      if (!dob || (!noTime && !bt)) { setHqStatus(UI_TXT.enterDob, 'is-error'); return; }
+      var submitBtn = document.getElementById('hq-submit-primary');
+      if (window.PlacePicker && window.PlacePicker.resolveCb && hqCity) {
+        setHqStatus(UI_TXT.resolving, 'is-loading');
+        if (submitBtn) submitBtn.disabled = true;
+        window.PlacePicker.resolveCb(hqCity, dob, bt, function (place) {
+          if (submitBtn) submitBtn.disabled = false;
+          if (!place) { setHqStatus(UI_TXT.badCity, 'is-error'); return; }
+          setHqStatus('', '');
+          var prof = { name: name, date: dob, time: bt, noTime: noTime, city: place.label || hqCity.value || '', lat: place.lat, lon: place.lon, tz: place.tz || '', tzOffset: place.tzOffset };
+          if (window.SharedBirth && window.SharedBirth.save) window.SharedBirth.save(prof);
+          refreshActivePill();
+          renderPersonalDashboard(prof, true);
+          if (dashEl && dashEl.scrollIntoView) dashEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        setHqStatus(UI_TXT.badCity, 'is-error');
       }
     });
   }
-  if (hqHoraryForm) {
-    hqHoraryForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var num = parseInt(((document.getElementById('hq-h-num') || {}).value || '').trim(), 10);
-      if (!num || num < 1 || num > 249) {
-        alert(bodyLang === 'en' ? 'Enter a valid Horary number (1–249).' : (bodyLang === 'hg' ? 'Sahi Horary number (1–249) daalein.' : 'कृपया 1 से 249 के बीच सही होररी संख्या भरें।'));
-        return;
+  // Auto-restore saved birth profile into personal dashboard on revisit (resolve non-IST tzOffset cleanly)
+  if (dashEl && window.SharedBirth && window.SharedBirth.load) {
+    var savedProf = window.SharedBirth.load();
+    if (savedProf && savedProf.date && isFinite(savedProf.lat) && isFinite(savedProf.lon)) {
+      if (!isFinite(savedProf.tzOffset) && savedProf.tz && savedProf.tz !== 'Asia/Kolkata' && window.PlacePicker && window.PlacePicker.resolveCb && hqCity) {
+        hqCity.value = savedProf.city || '';
+        hqCity.dataset.lat = String(savedProf.lat);
+        hqCity.dataset.lon = String(savedProf.lon);
+        hqCity.dataset.tz = savedProf.tz;
+        window.PlacePicker.resolveCb(hqCity, savedProf.date, savedProf.time || '12:00', function (pl) {
+          if (pl && isFinite(pl.tzOffset)) savedProf.tzOffset = pl.tzOffset;
+          renderPersonalDashboard(savedProf, true);
+        });
+      } else {
+        renderPersonalDashboard(savedProf, true);
       }
-      var params = new URLSearchParams();
-      params.set('mode', 'horary');
-      params.set('h', String(num));
-      var city = (hqHCity && hqHCity.value) || '';
-      if (city.trim()) params.set('city', city.trim());
-      if (hqHCity && hqHCity.dataset && hqHCity.dataset.lat && hqHCity.dataset.lon) {
-        params.set('lat', hqHCity.dataset.lat);
-        params.set('lon', hqHCity.dataset.lon);
-        if (hqHCity.dataset.tz) params.set('tz', hqHCity.dataset.tz);
-      }
-      location.href = hqPrefix + '/kp-chat/?' + params.toString();
-    });
+    }
   }
   // v6 Active Family / Client Profile Switcher + Live Choghadiya + Quick Checks + 108 Jaap Mala
   var famModal = document.getElementById('dag-family-modal');
@@ -261,7 +355,7 @@
     var span = activePill.querySelector('span');
     var c = list.length ? list[0] : (shared && shared.date ? { name: shared.name || 'Saved', dob: shared.date } : null);
     if (c && span) {
-      span.innerHTML = 'Active: <b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
+      span.innerHTML = escHtml(UI_TXT.active) + ' <b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
     }
   }
   refreshActivePill();
@@ -352,8 +446,8 @@
       var cSub = curSlot ? (curSlot.left + 'm left · ' + curSlot.range) : 'Night / IST';
       var cells = muhEl.querySelectorAll('.v6-muh-cell');
       if (cells[0]) { cells[0].className = 'v6-muh-cell ' + (isGood ? 'is-good' : 'is-warn'); cells[0].querySelector('strong').textContent = cName + ' Muhurat'; cells[0].querySelector('small').textContent = cSub; }
-      if (cells[1]) { cells[1].querySelector('strong').textContent = mNames[p.moonRashi] || 'Moon'; }
-      if (cells[2]) { cells[2].querySelector('strong').textContent = lck[0] + ' · ' + lck[1]; cells[2].querySelector('small').textContent = rdHome ? 'Matches Rashifal' : 'From Moon sign'; }
+      if (cells[1]) { cells[1].querySelector('strong').textContent = SIGN_NAMES[p.moonRashi] || 'Moon'; }
+      if (cells[2]) { cells[2].querySelector('strong').textContent = lck[0] + ' · ' + lck[1]; cells[2].querySelector('small').textContent = rdHome ? UI_TXT.match : UI_TXT.moonOnly; }
     } catch (e) {}
   }
   updateLiveMuhurat();
@@ -374,12 +468,12 @@
     ynForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var num = parseInt((document.getElementById('v6-yn-num') || {}).value, 10);
-      if (!(num >= 1 && num <= 249) || !window.Jyotish || !window.Jyotish.kpHorary) { ynOut.hidden = false; ynOut.textContent = 'Enter a number from 1 to 249.'; return; }
+      if (!(num >= 1 && num <= 249) || !window.Jyotish || !window.Jyotish.kpHorary) { ynOut.hidden = false; ynOut.textContent = UI_TXT.badNum; return; }
       var seg = window.Jyotish.kpHorary(num);
       var posLords = { jupiter: 1, venus: 1, mercury: 1, moon: 1, sun: 1 };
-      var verdict = posLords[seg.subLord] ? '✓ Positive Signal (YES)' : (seg.subLord === 'saturn' ? '⏳ Delay — Patience Needed' : '⚠ Mixed — Check Carefully');
+      var verdict = posLords[seg.subLord] ? ('✓ ' + UI_TXT.ynPos) : (seg.subLord === 'saturn' ? ('⏳ ' + UI_TXT.ynDelay) : ('⚠ ' + UI_TXT.ynMix));
       ynOut.hidden = false;
-      ynOut.innerHTML = '<strong>#' + num + ' → ' + verdict + '</strong><br><span class="muted">Sub-Lord: ' + seg.subLord.toUpperCase() + ' · Star: ' + seg.starLord.toUpperCase() + '</span> · <a href="' + hqPrefix + '/kp-chat/?mode=horary&h=' + num + '">Ask Guru Ji Why →</a>';
+      ynOut.innerHTML = '<strong>#' + num + ' → ' + escHtml(verdict) + '</strong><br><span class="muted">Sub-Lord: ' + seg.subLord.toUpperCase() + ' · Star: ' + seg.starLord.toUpperCase() + '</span> · <a href="' + hqPrefix + '/kp-chat/?mode=horary&h=' + num + '">' + escHtml(UI_TXT.askWhy) + '</a>';
     });
   }
   var mobForm = document.getElementById('v6-mob-form');
@@ -388,13 +482,13 @@
     mobForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var digits = String((document.getElementById('v6-mob-num') || {}).value || '').replace(/\D+/g, '');
-      if (digits.length < 7) { mobOut.hidden = false; mobOut.textContent = 'Enter a valid 10-digit mobile number.'; return; }
+      if (digits.length < 7) { mobOut.hidden = false; mobOut.textContent = UI_TXT.badMob; return; }
       var sum = 0; for (var i = 0; i < digits.length; i++) sum += Number(digits[i]);
       var root = sum; while (root > 9) { var s = 0; while (root > 0) { s += root % 10; root = Math.floor(root / 10); } root = s; }
       var rulers = { 1: 'Sun', 2: 'Moon', 3: 'Jupiter', 4: 'Rahu', 5: 'Mercury', 6: 'Venus', 7: 'Ketu', 8: 'Saturn', 9: 'Mars' };
-      var vibe = [1, 3, 5, 6, 9].indexOf(root) >= 0 ? '✓ Strong / Lucky Vibration' : (root === 2 ? 'Balanced / Emotional' : 'Mixed — Mind Expenses & Delays');
+      var vibe = [1, 3, 5, 6, 9].indexOf(root) >= 0 ? '✓ Strong / Lucky' : (root === 2 ? 'Balanced' : 'Mixed');
       mobOut.hidden = false;
-      mobOut.innerHTML = '<strong>Total ' + sum + ' (Root ' + root + ' · ' + rulers[root] + ')</strong> — ' + vibe + ' · <a href="' + hqPrefix + '/numerology/#num-pro-hub">Full Analysis →</a>';
+      mobOut.innerHTML = '<strong>Total ' + sum + ' (Root ' + root + ' · ' + rulers[root] + ')</strong> — ' + vibe + ' · <a href="' + hqPrefix + '/numerology/#num-pro-hub">' + escHtml(UI_TXT.fullNum) + '</a>';
     });
   }
 
@@ -413,7 +507,7 @@
     function saveM() { try { localStorage.setItem('dag_mala_v1', JSON.stringify(mState)); } catch (e) {} }
     function paintM() {
       malaCnt.textContent = String(mState.count);
-      if (malaStreak) malaStreak.textContent = 'Rounds today: ' + mState.rounds;
+      if (malaStreak) malaStreak.textContent = UI_TXT.rounds + mState.rounds;
       var chks = document.querySelectorAll('[data-remedy-chk]');
       for (var ci = 0; ci < chks.length; ci++) chks[ci].checked = !!mState.checks[ci];
     }

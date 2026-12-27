@@ -20,7 +20,13 @@ window.KUNDLI_I18N = {
     gemLink: 'गुरु जी से सवाल पूछें →',
     months: ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितम्बर', 'अक्टूबर', 'नवम्बर', 'दिसम्बर'],
     alertDate: 'कृपया जन्म तिथि और समय पूरा भरें।',
-    errCalc: 'गणना में कुछ गड़बड़ हुई। कृपया तिथि जाँचें।'
+    errCalc: 'गणना में कुछ गड़बड़ हुई। कृपया तिथि जाँचें।',
+    d1Title: 'D1 लग्न चक्र',
+    d9Title: 'D9 नवमांश चक्र',
+    simpleTitle: 'सरल शब्दों में आपकी कुंडली',
+    simpleDesc: 'आपका <strong>{asc}</strong> लग्न आपके बाहरी स्वभाव और काम करने की शैली दिखाता है। आपकी चन्द्र राशि <strong>{moon}</strong> ({nak}, पद {pada}) आपके मन और दैनिक सोच से जुड़ी है। अभी <strong>{dasha}</strong> महादशा ({dStart} – {dEnd}) चल रही है — यह समय धैर्य और सही प्राथमिकता के साथ आगे बढ़ने का है।',
+    simpleHabit: 'आज का सरल व मुफ़्त उपाय: सुबह शांत मन से 5 मिनट गहरी साँस लें और एक छोटा कार्य पूरी लगन से पूरा करें।',
+    simpleAsk: 'इस कुंडली पर सवाल पूछें →'
   },
   en: {
     rashis: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'],
@@ -44,7 +50,13 @@ window.KUNDLI_I18N = {
     paksha: ['Shukla', 'Krishna'], amavasya: 'Amavasya',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     alertDate: 'Please fill in the complete birth date and time.',
-    errCalc: 'Something went wrong in the calculation. Please check the date.'
+    errCalc: 'Something went wrong in the calculation. Please check the date.',
+    d1Title: 'D1 Lagna Chart',
+    d9Title: 'D9 Navamsa Chart',
+    simpleTitle: 'Your Chart in Plain Words',
+    simpleDesc: 'Your <strong>{asc}</strong> Lagna reflects your outward style and approach to life. Your Moon sign <strong>{moon}</strong> ({nak}, Pada {pada}) shapes emotional tone and daily mindset. You are currently in <strong>{dasha}</strong> Mahadasha ({dStart} – {dEnd}) — a window to align daily effort with steady priorities.',
+    simpleHabit: 'Free daily habit: begin the morning with 5 calm minutes of steady breathing and complete one focused task first.',
+    simpleAsk: 'Ask a question on this chart →'
   },
   hg: {
     rashis: ['Mesh', 'Vrishabh', 'Mithun', 'Kark', 'Singh', 'Kanya', 'Tula', 'Vrishchik', 'Dhanu', 'Makar', 'Kumbh', 'Meen'],
@@ -68,6 +80,12 @@ window.KUNDLI_I18N = {
     paksha: ['Shukla', 'Krishna'], amavasya: 'Amavasya',
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     alertDate: 'Birth date aur time poora bharein.',
-    errCalc: 'Calculation me kuch problem hui. Date check karein.'
+    errCalc: 'Calculation me kuch problem hui. Date check karein.',
+    d1Title: 'D1 Lagna Chart',
+    d9Title: 'D9 Navamsa Chart',
+    simpleTitle: 'Aapki Kundli — Simple Bhasha Me',
+    simpleDesc: 'Aapka <strong>{asc}</strong> Lagna aapka outer style aur kaam karne ka tarika batata hai. Aapki Chandra rashi <strong>{moon}</strong> ({nak}, Pada {pada}) aapke mann aur daily mood ko shape karti hai. Abhi <strong>{dasha}</strong> Mahadasha ({dStart} – {dEnd}) chal rahi hai — steady focus aur sahi priority ke saath aage badhne ka samay.',
+    simpleHabit: 'Free daily habit: subah 5 minute shaant saans lein aur sabse zaroori ek kaam pehle poora karein.',
+    simpleAsk: 'Is kundli par sawal puchein →'
   }
 };

@@ -23,12 +23,21 @@ export const PAGES_OR = {
     crumb: 'ଜନ୍ମ କୁଣ୍ଡଳୀ',
     eyebrow: 'ମାଗଣା ଟୁଲ୍ · ବ୍ରାଉଜରରେ ଗଣନା',
     h1: 'ମାଗଣା ଜନ୍ମ କୁଣ୍ଡଳୀ ତିଆରି କରନ୍ତୁ',
-    lead: 'ଜନ୍ମ ତାରିଖ, ସମୟ ଓ ସ୍ଥାନ ଦିଅନ୍ତୁ — ଲଗ୍ନ, ଚନ୍ଦ୍ର ରାଶି, ନକ୍ଷତ୍ର, ତିଥି, ନବଗ୍ରହ ଓ ମହାଦଶା ତୁରନ୍ତ ଦେଖନ୍ତୁ। ' + OR_NOTICE,
+    lead: 'ଜନ୍ମ ତାରିଖ, ସମୟ ଓ ସ୍ଥାନ ଦିଅନ୍ତୁ — ଲଗ୍ନ, ନବାଂଶ (D9), ଚନ୍ଦ୍ର ରାଶି, ନକ୍ଷତ୍ର ଓ ଦଶା ସହଜ ଭାଷାରେ ଦେଖନ୍ତୁ। ' + OR_NOTICE,
+    seoTitle: 'ମାଗଣା ଜନ୍ମ କୁଣ୍ଡଳୀ — ଲଗ୍ନ, D9, ନକ୍ଷତ୍ର ଓ ମହାଦଶା',
+    seoDesc: 'ଆପଣଙ୍କ ଜନ୍ମ ତାରିଖ, ସମୟ ଓ ସ୍ଥାନରୁ ମାଗଣା ଓଡ଼ିଆ ଜନ୍ମ କୁଣ୍ଡଳୀ (D1 + D9), ଚନ୍ଦ୍ର ରାଶି, ନକ୍ଷତ୍ର ଓ ବିଂଶୋତ୍ତରୀ ମହାଦଶା ଦେଖନ୍ତୁ।',
     labels: {
       ...PAGES_EN.kundli.labels,
       name: OR_T.name, date: OR_T.date, time: OR_T.time, city: OR_T.city, cityPh: OR_T.cityPh,
       submit: 'କୁଣ୍ଡଳୀ ଦେଖନ୍ତୁ',
       privacy: OR_T.privacy
+    },
+    result: {
+      ...PAGES_EN.kundli.result,
+      summaryTitle: 'କୁଣ୍ଡଳୀ ସାରାଂଶ',
+      planetsTitle: 'ଗ୍ରହ ଅବସ୍ଥାନ',
+      dashaTitle: 'ବିଂଶୋତ୍ତରୀ ମହାଦଶା',
+      mangalTitle: 'ମଙ୍ଗଳ ଦୋଷ ଓ ରତ୍ନ'
     }
   },
   panchang: {
@@ -49,6 +58,10 @@ export const PAGES_OR = {
     eyebrow: 'ଅଷ୍ଟକୂଟ 36 ଗୁଣ ମିଳନ',
     h1: 'ବିବାହ ପାଇଁ କୁଣ୍ଡଳୀ ମିଳନ (36 ଗୁଣ)',
     lead: 'ଉଭୟଙ୍କ ଜନ୍ମ ତଥ୍ୟ ଦେଇ 36 ଗୁଣ ମିଳନ ଓ ମଙ୍ଗଳ ଦୋଷ ଯାଞ୍ଚ କରନ୍ତୁ। ' + OR_NOTICE,
+    seoTitle: 'କୁଣ୍ଡଳୀ ମିଳନ — 36 ଗୁଣ ଅଷ୍ଟକୂଟ ବିବାହ ମିଳନ',
+    seoDesc: 'ବର ଓ କନ୍ୟାଙ୍କ ଜନ୍ମ ତଥ୍ୟରୁ 36 ଗୁଣ ଅଷ୍ଟକୂଟ ମିଳନ, ନାଡ଼ୀ-ଭକୂଟ-ଗଣ ଓ ମଙ୍ଗଳ ଦୋଷ ଓଡ଼ିଆରେ ଯାଞ୍ଚ କରନ୍ତୁ।',
+    boyTitle: 'ବରଙ୍କ ତଥ୍ୟ',
+    girlTitle: 'କନ୍ୟାଙ୍କ ତଥ୍ୟ',
     labels: {
       ...PAGES_EN.milan.labels,
       name: OR_T.name, date: OR_T.date, time: OR_T.time, city: OR_T.city, cityPh: OR_T.cityPh,
