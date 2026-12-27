@@ -1,5 +1,5 @@
 // Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
-const CACHE = 'dag-v17';
+const CACHE = 'dag-v18';
 const SHELL = [
   '/',
   '/kundli/',
