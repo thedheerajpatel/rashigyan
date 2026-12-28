@@ -234,14 +234,17 @@
     if (key.length < 2) return Promise.resolve([]);
     if (queryCache[key]) return Promise.resolve(queryCache[key]);
     if (typeof fetch !== 'function') return Promise.resolve([]);
-    return fetch('/api/places?q=' + encodeURIComponent(q))
-      .then(function (r) { return r.ok ? r.json() : null; })
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = (ctrl && typeof setTimeout === 'function') ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+    var clear = function () { if (timer && typeof clearTimeout === 'function') clearTimeout(timer); };
+    return fetch('/api/places?q=' + encodeURIComponent(q), ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { clear(); return r.ok ? r.json() : null; })
       .then(function (d) {
         var list = (d && d.ok && Array.isArray(d.places)) ? d.places : [];
         if (list.length) queryCache[key] = list;
         return list;
       })
-      .catch(function () { return []; });
+      .catch(function () { clear(); return []; });
   }
 
   function fetchTz(place) {
