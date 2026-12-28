@@ -132,6 +132,6 @@ assert.ok(kpHtml.includes('id="kph-question"') && kpHtml.includes('value="sell_p
 const v6Css = fs.readFileSync(path.join(ROOT, 'assets/css/v6-theme.css'), 'utf8');
 assert.match(v6Css, /\.v6-btn-glass\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*\.?14\)\s*!important/, '.v6-btn-glass must override .btn--line background');
 assert.ok(fs.readFileSync(path.join(ROOT, 'assets/js/kp-chat.js'), 'utf8').includes('qKey: qKeyParam'), 'kp-chat.js must persist qKey in horary URL');
-assert.match(fs.readFileSync(path.join(ROOT, 'dist/sw.js'), 'utf8'), /const CACHE = 'dag-v1[4-9]';/, 'dist/sw.js must be dag-v14+');
+assert.match(fs.readFileSync(path.join(ROOT, 'dist/sw.js'), 'utf8'), /const CACHE = 'dag-v(?:1[4-9]|[2-9]\d+)';/, 'dist/sw.js must be dag-v14+');
 console.log('✓ Built /kp/ #kph-question, hero button contrast fix, horary qKey persistence & SW dag-v14 verified');
 console.log('\n✓ Classical KP rules verification passed');

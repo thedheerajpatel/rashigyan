@@ -2216,6 +2216,7 @@ function kpChatPage(L) {
         </div>
       </div>
       <div class="kpc-prompts at-prompts">${suggestionBtns}</div>
+      <div class="kpc-restore-bar" id="kpc-restore-bar" hidden role="region" aria-label="Saved conversation"></div>
       <div class="kpc-messages at-messages" id="kpc-messages" aria-live="polite">
         <p class="kpc-empty" id="kpc-empty">${ch.emptyHint}</p>
       </div>
@@ -2368,7 +2369,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
-const CACHE = 'dag-v19';
+const CACHE = 'dag-v20';
 const SHELL = [
   '/',
   '/kundli/',

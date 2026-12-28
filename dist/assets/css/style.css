@@ -2040,3 +2040,13 @@ html[data-theme="ivory"] .btn--gold { color: #fff !important; }
   body:not(.page-kp-chat) .site-footer { padding-bottom: 76px; }
   .dag-fab { bottom: 72px !important; }
 }
+
+/* Step 3: One-tap saved conversation restore bar */
+.kpc-restore-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; background: var(--paper-2); border-bottom: 1px solid var(--line-strong);
+  font-size: .8rem; color: var(--ink);
+}
+.kpc-restore-bar[hidden] { display: none !important; }
+.kpc-restore-bar__txt { font-weight: 600; }
+.kpc-restore-bar__acts { display: flex; gap: 6px; flex-wrap: wrap; }

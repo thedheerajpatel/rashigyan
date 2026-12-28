@@ -111,6 +111,6 @@ console.log('✓ Family bar deduplicates identical saved charts (5 → 1 chip)')
 
 // 7. SW cache dag-v19
 const sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
-assert.ok(sw.includes("const CACHE = 'dag-v19';"), 'dist/sw.js must be dag-v19');
+assert.match(sw, /const CACHE = 'dag-v(?:19|[2-9]\d+)';/, 'dist/sw.js must be dag-v19+');
 console.log('✓ Service worker cache bumped to dag-v19');
 console.log('\n✓ Step 2 verification passed');

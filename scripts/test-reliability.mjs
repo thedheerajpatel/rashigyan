@@ -129,7 +129,7 @@ assert.ok(mf.icons.some(i => i.sizes === '192x192' && i.type === 'image/png'));
 assert.ok(mf.icons.some(i => i.sizes === '512x512' && i.type === 'image/png'));
 assert.ok(/Odia/i.test(mf.description));
 const sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'dag-v1[7-9]';/);
+assert.match(sw, /const CACHE = 'dag-v(?:1[7-9]|[2-9]\d+)';/);
 for (const req of ['/kundli/', '/hi/kundli/', '/hinglish/kundli/', '/or/kundli/', '/assets/js/astronomy-engine.js', '/assets/js/astro.js', '/assets/js/jyotish.js', '/assets/js/kundli.js', '/assets/js/places.js', '/assets/css/bundle.css', '/assets/css/v6-theme.css']) {
   assert.ok(sw.includes(`'${req}'`), `sw.js missing offline precache: ${req}`);
 }

@@ -88,6 +88,7 @@
   var newChatBtn = document.getElementById('kpc-new-chat');
 
   var messagesEl = document.getElementById('kpc-messages');
+  var restoreBarEl = document.getElementById('kpc-restore-bar');
   var emptyEl = document.getElementById('kpc-empty');
   var promptBtns = document.querySelectorAll('[data-kp-prompt]');
   var inputEl = document.getElementById('kpc-input');
@@ -731,29 +732,88 @@
     return '';
   }
 
+  var RESTORE_TXT = {
+    en: { msg: 'Saved conversation on this device ({n} messages)', resume: 'Continue chat', fresh: 'Start fresh' },
+    hg: { msg: 'Is device par pichli chat saved hai ({n} msgs)', resume: 'Continue karein', fresh: 'Fresh start' },
+    hi: { msg: 'इस डिवाइस पर पिछली बातचीत सहेजी है ({n} संदेश)', resume: 'जारी रखें', fresh: 'नई शुरुआत' },
+    or: { msg: 'ଏହି ଡିଭାଇସ୍‌ରେ ପୂର୍ବ ଚାଟ୍ ଅଛି ({n}ଟି ବାର୍ତ୍ତା)', resume: 'ଆଗକୁ ବଢ଼ାନ୍ତୁ', fresh: 'ନୂଆ ଚାଟ୍' },
+    mr: { msg: 'या डिव्हाइसवर मागील चॅट जतन आहे ({n} संदेश)', resume: 'पुढे चालू ठेवा', fresh: 'नवीन सुरू करा' },
+    gu: { msg: 'આ ઉપકરણ પર પાછલી ચેટ સાચવેલી છે ({n} સંદેશ)', resume: 'ચાલુ રાખો', fresh: 'નવી શરૂઆત' },
+    bn: { msg: 'এই ডিভাইসে আগের চ্যাট সেভ আছে ({n}টি বার্তা)', resume: 'চালিয়ে যান', fresh: 'নতুন শুরু' }
+  };
+
+  function peekChatHistory() {
+    var k = chatStoreKey();
+    if (!k) return [];
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(k);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.slice(-24) : [];
+    } catch (e) { return []; }
+  }
+
+  function hideRestoreBar() {
+    if (!restoreBarEl) return;
+    restoreBarEl.hidden = true;
+    restoreBarEl.innerHTML = '';
+  }
+
+  function updateRestoreBanner() {
+    if (!restoreBarEl || !document.createElement) return;
+    var saved = peekChatHistory();
+    if (!saved.length || state.history.length > 0) { hideRestoreBar(); return; }
+    var rt = RESTORE_TXT[lang] || RESTORE_TXT.en;
+    restoreBarEl.innerHTML = '';
+    var txt = document.createElement('span');
+    txt.className = 'kpc-restore-bar__txt';
+    txt.textContent = rt.msg.replace('{n}', String(saved.length));
+    var acts = document.createElement('div');
+    acts.className = 'kpc-restore-bar__acts';
+    var resBtn = document.createElement('button');
+    resBtn.type = 'button';
+    resBtn.className = 'btn btn--gold btn--sm';
+    resBtn.id = 'kpc-restore-btn';
+    resBtn.textContent = rt.resume;
+    if (resBtn.addEventListener) {
+      resBtn.addEventListener('click', function () {
+        restoreChatHistory();
+        hideRestoreBar();
+      });
+    }
+    var frBtn = document.createElement('button');
+    frBtn.type = 'button';
+    frBtn.className = 'btn btn--line btn--sm';
+    frBtn.id = 'kpc-restore-clear';
+    frBtn.textContent = rt.fresh;
+    if (frBtn.addEventListener) {
+      frBtn.addEventListener('click', function () {
+        clearChatHistory();
+        hideRestoreBar();
+      });
+    }
+    acts.appendChild(resBtn);
+    acts.appendChild(frBtn);
+    restoreBarEl.appendChild(txt);
+    restoreBarEl.appendChild(acts);
+    restoreBarEl.hidden = false;
+  }
+
   function saveChatHistory() {
     var k = chatStoreKey();
     if (!k) return;
     try {
-      if (window.localStorage) window.localStorage.setItem(k, JSON.stringify(state.history.slice(-16)));
+      if (window.localStorage) window.localStorage.setItem(k, JSON.stringify(state.history.slice(-24)));
     } catch (e) {}
   }
 
   function restoreChatHistory() {
-    var k = chatStoreKey();
-    if (!k) return false;
-    try {
-      var raw = window.localStorage && window.localStorage.getItem(k);
-      var arr = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(arr) && arr.length) {
-        state.history = arr.slice(-16);
-        state.history.forEach(function (m) {
-          if (m && m.text) addMessage(m.role === 'user' ? 'user' : 'ai', m.text, false);
-        });
-        return true;
-      }
-    } catch (e) {}
-    return false;
+    var arr = peekChatHistory();
+    if (!arr.length) return false;
+    state.history = arr.slice(-24);
+    state.history.forEach(function (m) {
+      if (m && m.text) addMessage(m.role === 'user' ? 'user' : 'ai', m.text, false);
+    });
+    return true;
   }
 
   function clearChatHistory() {
@@ -773,6 +833,7 @@
     state.interactionId = null;
     state.history = [];
     if (!skipClear) clearChatHistory();
+    hideRestoreBar();
     if (messagesEl) messagesEl.innerHTML = '';
     if (emptyEl) emptyEl.hidden = false;
     setError('');
@@ -876,6 +937,7 @@
         renderCalculationAudit();
         renderSummary('birth', res, rp, dasha, liveTransit, multiSystem);
         resetConversation(true);
+        updateRestoreBanner();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
         if (E && E.SavedCharts) {
@@ -935,6 +997,7 @@
         renderCalculationAudit();
         renderSummary('horary', res, res.ruling, res.dasha, hTransit, hMs);
         resetConversation(true);
+        updateRestoreBanner();
         if (workspace) workspace.hidden = false;
         U.setUrl('/kp-chat/', state.urlParams);
       } catch (e) {
@@ -1301,7 +1364,7 @@
 
       var savedCtx = null;
       try {
-        var ctxKeyChat = 'dag_client_ctx_v2_' + [dateEl && dateEl.value || '', timeEl && timeEl.value || '', (cityEl && cityEl.value || '').trim().toLowerCase()].join('|');
+        var ctxKeyChat = 'dag_client_ctx_v2_' + [bDateEl && bDateEl.value || '', bTimeEl && bTimeEl.value || '', (bCityEl && bCityEl.value || '').trim().toLowerCase()].join('|');
         savedCtx = JSON.parse(localStorage.getItem(ctxKeyChat) || 'null');
       } catch (e) {}
       var detailMode = 'simple';
@@ -1345,9 +1408,10 @@
       var aiMsgEl = addMessage('ai', data.answer, false, data.model, data.validation);
       scrollToMessageTop(aiMsgEl);
       if (data.interactionId) state.interactionId = data.interactionId;
+      hideRestoreBar();
       var cleanForHist = extractNextChips(data.answer).cleanText;
       state.history.push({ role: 'user', text: q }, { role: 'assistant', text: cleanForHist });
-      if (state.history.length > 16) state.history = state.history.slice(-16);
+      if (state.history.length > 24) state.history = state.history.slice(-24);
       saveChatHistory();
     } catch (err) {
       if (requestId !== state.requestId) return;
@@ -1628,6 +1692,25 @@
     if (bDobSet(qDob, qBt || '12:00', qCity, qName)) {
       prefillCoords(bCityEl);
       loadBirthChart(false);
+    }
+  } else if (window.SharedBirth && window.SharedBirth.load) {
+    var remembered = window.SharedBirth.load();
+    if (remembered && remembered.date && (remembered.noTime || remembered.time) &&
+        ((typeof remembered.lat === 'number' && isFinite(remembered.lat) && typeof remembered.lon === 'number' && isFinite(remembered.lon)))) {
+      setMode('birth');
+      if (remembered.noTime && bNoTimeEl) {
+        bNoTimeEl.checked = true;
+        if (bTimeEl) { bTimeEl.disabled = true; bTimeEl.style.opacity = '0.45'; }
+      }
+      if (bDobSet(remembered.date, remembered.noTime ? '12:00' : remembered.time, remembered.city, remembered.name)) {
+        if (bCityEl && bCityEl.dataset) {
+          bCityEl.dataset.placeLabel = remembered.city || '';
+          bCityEl.dataset.lat = String(remembered.lat);
+          bCityEl.dataset.lon = String(remembered.lon);
+          if (remembered.tz) bCityEl.dataset.tz = remembered.tz;
+        }
+        loadBirthChart(false);
+      }
     }
   }
 
