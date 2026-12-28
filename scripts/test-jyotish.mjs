@@ -692,7 +692,7 @@ console.log('\nPro KP Accuracy Engine (6 अपग्रेड्स):');
       let bound = [];
       return {
         bind(...args) { bound = args; return this; },
-        async run() { rows.push(bound); return { success: true }; },
+        async run() { if (/INSERT INTO feedback/i.test(sql)) rows.push(bound); return { success: true }; },
         async first() { return { total: rows.length, up: rows.filter(r => r[0] === 'up').length, down: rows.filter(r => r[0] === 'down').length }; },
         async all() { return { results: [] }; }
       };

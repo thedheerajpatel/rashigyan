@@ -2212,7 +2212,7 @@ function kpChatPage(L) {
             <button type="button" class="is-on" data-chat-detail="simple" style="padding:4px 9px;font-size:.68rem">Simple</button>
             <button type="button" data-chat-detail="pro" style="padding:4px 9px;font-size:.68rem">Pro</button>
           </div>
-          <a class="at-consult-mini" href="${pathFor(L.lang, '/contact/')}" id="kpc-consult-top">${regional ? regional.text.consult : (L.lang === 'hg' ? 'Call / Book' : 'Consult')}</a>
+          <a class="at-consult-mini" href="https://wa.me/917978048835?text=Namaste%20Dheeraj%20ji%2C%20mujhe%20personal%20consultation%20chahiye." target="_blank" rel="noopener noreferrer" id="kpc-consult-top">${regional ? regional.text.consult : (L.lang === 'hg' ? 'Call / Book' : 'Consult')}</a>
           <button class="btn btn--line btn--sm" type="button" id="kpc-new-chat">${ch.newChat}</button>
         </div>
       </div>
@@ -2285,6 +2285,9 @@ ${ctaBand(L.lang)}
 function simplePage(L, copy, pathKey) {
   const items = [['/', L.t.homeLabel], [pathKey, copy.crumb]];
   const body = fmt(copy.body, { brand: L.t.brand, url: SITE.url, email: SITE.email });
+  const waBlock = pathKey === '/contact/'
+    ? `<div class="note-box" style="margin-top:16px"><strong>${{ en: 'WhatsApp Consultation', hg: 'WhatsApp Consultation', hi: 'WhatsApp परामर्श', or: 'WhatsApp ପରାମର୍ଶ' }[L.lang] || 'WhatsApp Consultation'}:</strong> <a href="https://wa.me/917978048835?text=Namaste%20Dheeraj%20ji%2C%20mujhe%20personal%20consultation%20chahiye." target="_blank" rel="noopener noreferrer"><strong>+91 79780 48835</strong></a></div>`
+    : '';
   const content = `
 <section class="page-head">
   <div class="wrap">
@@ -2295,7 +2298,7 @@ function simplePage(L, copy, pathKey) {
   </div>
 </section>
 <section class="section--tight">
-  <div class="wrap prose">${body}</div>
+  <div class="wrap prose">${body}${waBlock}</div>
 </section>`;
   return page({
     title: copy.title,

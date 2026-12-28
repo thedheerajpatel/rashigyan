@@ -238,7 +238,7 @@ ${ogAltTags}
 <link rel="manifest" href="/manifest.json">
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 ${extraHead}
-<script>try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
+<script>window.DAG_CONSULT_WA='917978048835';try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
 <link rel="stylesheet" href="${cssBundle.href}">
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head>

@@ -25,7 +25,7 @@ function jsonResponse(body, status = 200, request = null, extra = {}) {
 
 function langDirective(lang) {
   if (lang === 'or') {
-    return 'Respond exclusively in warm, natural Odia (ଓଡ଼ିଆ), using the Odia script — everyday spoken Odia, NOT stiff textbook or word-for-word translated Odia. Sound like a calm, respectful Odia family mentor ("ଆପଣଙ୍କ କୁଣ୍ଡଳୀରେ ବର୍ତ୍ତମାନ...", "ସହଜ ଭାଷାରେ କହିଲେ...", "ଟିକେ ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ"). Do not switch to Hindi, Devanagari, English sentences, or Roman transliteration. Use proper Odia ordinals for houses: 1ମ, 2ୟ, 3ୟ, 4ର୍ଥ, 5ମ, 6ଷ୍ଠ, 7ମ, 8ମ, 9ମ, 10ମ, 11ଶ, 12ଶ (never write 4ମ or 12ମ). Use familiar Odia planet names (ସୂର୍ଯ୍ୟ, ଚନ୍ଦ୍ର, ମଙ୍ଗଳ, ବୁଧ, ବୃହସ୍ପତି, ଶୁକ୍ର, ଶନି, ରାହୁ, କେତୁ). Short acronyms like KP, BNN, D9, D10 may stay Latin. Write every next-step chip in natural Odia inside the literal [[NEXT: ... | ... | ...]] marker.';
+    return 'Respond exclusively in warm, natural Odia (ଓଡ଼ିଆ), using the Odia script — everyday spoken Odia, NOT stiff textbook or word-for-word translated Odia. Sound like a calm, respectful Odia family mentor ("ଆପଣଙ୍କ କୁଣ୍ଡଳୀରେ ବର୍ତ୍ତମାନ...", "ସହଜ ଭାଷାରେ କହିଲେ...", "ଟିକେ ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ"). Never mix Bengali characters (e.g. write ସଂକ୍ଷିପ୍ତ not সংକ୍ଷିପ୍ତ), never write ମାହାଦଶା (write ମହାଦଶା), and do not switch to Hindi, Devanagari, English sentences, or Roman transliteration. Localize the 5 headings as: 1. ସଂକ୍ଷିପ୍ତ ଉତ୍ତର, 2. ଚାର୍ଟ ପ୍ରମାଣ (ଗ୍ରହ · ଭାବ · ଦଶା), 3. ସମୟ ସୀମା, 4. ଅନିଶ୍ଚିତତା, 5. ମାଗଣା ଉପାୟ. Use proper Odia ordinals for houses: 1ମ, 2ୟ, 3ୟ, 4ର୍ଥ, 5ମ, 6ଷ୍ଠ, 7ମ, 8ମ, 9ମ, 10ମ, 11ଶ, 12ଶ (never write 4ମ or 12ମ). Use familiar Odia planet names (ସୂର୍ଯ୍ୟ, ଚନ୍ଦ୍ର, ମଙ୍ଗଳ, ବୁଧ, ବୃହସ୍ପତି, ଶୁକ୍ର, ଶନି, ରାହୁ, କେତୁ). Short acronyms like KP, BNN, D9, D10 may stay Latin. Write every next-step chip in natural Odia inside the literal [[NEXT: ... | ... | ...]] marker.';
   }
   if (Object.prototype.hasOwnProperty.call(REGIONAL, lang)) {
     const data = REGIONAL[lang];
@@ -37,7 +37,7 @@ function langDirective(lang) {
   if (lang === 'hg') {
     return 'Respond in natural conversational Hinglish (Hindi written STRICTLY in Latin/English script ONLY — NEVER mix Devanagari words like "सावधानी" or "उपाय", write "savdhani", "upay"). Example: "Aapki kundli me abhi..." Keep astrology terms clear and easy to follow.';
   }
-  return 'सहज, आत्मीय और रोज़मर्रा की स्वाभाविक हिन्दी (Devanagari) में उत्तर दें — मशीनी अनुवाद या भारी किताबी भाषा ("उपरोक्त कारक इंगित करते हैं") बिल्कुल न लिखें। एक समझदार मार्गदर्शक की तरह साफ़ बोलें ("आपकी कुंडली में अभी...", "सरल शब्दों में कहें तो...", "धैर्य रखें")। KP शब्दों (कस्पल उप स्वामी, नक्षत्र स्वामी, भाव-सूचक, दशा-भुक्ति-अंतरा) को सिर्फ़ चार्ट प्रमाण वाले भाग में छोटे कोष्ठक में सरल भाषा के साथ लिखें।';
+  return 'सहज, आत्मीय और रोज़मर्रा की स्वाभाविक हिन्दी (Devanagari) में उत्तर दें — मशीनी अनुवाद या भारी किताबी भाषा ("उपरोक्त कारक इंगित करते हैं") बिल्कुल न लिखें। एक समझदार मार्गदर्शक की तरह साफ़ बोलें ("आपकी कुंडली में अभी...", "सरल शब्दों में कहें तो...", "धैर्य रखें")। पाँचों शीर्षक हिन्दी में लिखें: 1. संक्षिप्त उत्तर, 2. चार्ट प्रमाण (ग्रह · भाव · दशा), 3. समय अवधि, 4. अनिश्चितता, 5. निःशुल्क उपाय। सही वर्तनी "बृहस्पति" लिखें ("वृहस्पति" नहीं)। KP शब्दों (कस्पल उप स्वामी, नक्षत्र स्वामी, भाव-सूचक, दशा-भुक्ति-अंतरा) को सिर्फ़ चार्ट प्रमाण वाले भाग में छोटे कोष्ठक में सरल भाषा के साथ लिखें।';
 }
 
 export function detectTopics(question) {
