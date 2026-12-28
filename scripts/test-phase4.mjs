@@ -23,7 +23,7 @@ const htmlFiles = [];
     else if (f.name.endsWith('.html')) htmlFiles.push(p);
   }
 })(DIST);
-assert.equal(htmlFiles.length, 640, `Expected 640 HTML pages (160 x 4 langs), got ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 644, `Expected 644 HTML pages (161 x 4 langs), got ${htmlFiles.length}`);
 
 // 2. Zero blocking dag_lang redirect anywhere in dist/
 const blockingRedirects = [];
@@ -32,7 +32,7 @@ for (const f of htmlFiles) {
   if (/dag_lang[\s\S]{0,200}location\.replace/.test(html)) blockingRedirects.push(path.relative(DIST, f));
 }
 assert.equal(blockingRedirects.length, 0, `Blocking dag_lang redirect found in: ${blockingRedirects.slice(0, 5).join(', ')}`);
-console.log('✓ 640 pages built; zero blocking dag_lang <head> redirects');
+console.log('✓ 644 pages built; zero blocking dag_lang <head> redirects');
 
 // 3. Verify 4 languages: hreflang, html lang, 3 primary hero actions (Kundli, Ask AI, Milan), light/dark theme support
 const LANG_META = [

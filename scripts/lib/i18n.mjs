@@ -13,7 +13,7 @@ export const COMMON = {
     footerAbout: 'धीरज एस्ट्रो गुरु – सटीक KP ज्योतिष (प्लैसिडस कस्प, उप-स्वामी), वैदिक कुंडली, पंचांग और ग्राउंडेड AI मार्गदर्शन, आपकी भाषा में।',
     footerCols: [
       ['मुख्य सेवाएँ', [['/kp-chat/', 'AI गुरु चैट'], ['/kp/', 'कुंडली रिपोर्ट'], ['/numerology/', 'अंक ज्योतिष · मोबाइल · घड़ी'], ['/tarot/', '3-कार्ड टैरो रीडिंग'], ['/vastu/', '8-दिशा वास्तु चेकर'], ['/sadesati/', 'शनि साढ़े साती व ढैया'], ['/kundli/', 'कुंडली कैलकुलेटर'], ['/milan/', 'कुंडली मिलान'], ['/panchang/', 'आज का पंचांग'], ['/rashifal/', 'आज का राशिफल']]],
-      ['ब्रांड व नियम', [['/nakshatra/', '27 नक्षत्र'], ['/numerology/compatibility/', 'मूलांक लव मैच (1–9)'], ['/numerology/mobile-number/5/', 'मोबाइल नंबर गाइड (1–9)'], ['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
+      ['ब्रांड व नियम', [['/accuracy/', 'सटीकता व जाँच'], ['/nakshatra/', '27 नक्षत्र'], ['/numerology/compatibility/', 'मूलांक लव मैच (1–9)'], ['/numerology/mobile-number/5/', 'मोबाइल नंबर गाइड (1–9)'], ['/about/', 'हमारे बारे में'], ['/contact/', 'संपर्क'], ['/privacy-policy/', 'गोपनीयता नीति'], ['/terms/', 'नियम'], ['/disclaimer/', 'अस्वीकरण']]]
     ],
     copyright: 'सभी अधिकार सुरक्षित',
     footerNote: 'ज्योतिषीय जानकारी मार्गदर्शन के लिए है, चिकित्सा या कानूनी सलाह नहीं।',
@@ -94,7 +94,7 @@ export const COMMON = {
     footerAbout: 'Dheeraj Astro Guru – Precision KP Astrology (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang & Grounded AI Q&A in plain language.',
     footerCols: [
       ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology · Mobile & Watch'], ['/tarot/', '3-Card Tarot Reading'], ['/vastu/', '8-Direction Vastu Checker'], ['/sadesati/', 'Shani Sade Sati & Dhaiya'], ['/kundli/', 'Kundli Calculator'], ['/milan/', 'Kundli Milan'], ['/panchang/', "Today's Panchang"], ['/rashifal/', "Today's Rashifal"]]],
-      ['Brand & Legal', [['/nakshatra/', '27 Nakshatras'], ['/numerology/compatibility/', 'Mulank Love Match (81)'], ['/numerology/mobile-number/5/', 'Mobile Number Guides (1–9)'], ['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
+      ['Brand & Legal', [['/accuracy/', 'Accuracy & Tests'], ['/nakshatra/', '27 Nakshatras'], ['/numerology/compatibility/', 'Mulank Love Match (81)'], ['/numerology/mobile-number/5/', 'Mobile Number Guides (1–9)'], ['/about/', 'About Us'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
     footerNote: 'Astrological information is for guidance only, not medical or legal advice.',
@@ -175,7 +175,7 @@ export const COMMON = {
     footerAbout: 'Dheeraj Astro Guru – Sateek KP Jyotish (Placidus cusps, Sub-Lords), Vedic Kundli, Panchang aur Grounded AI guidance, simple Hinglish me.',
     footerCols: [
       ['Core Tools', [['/kp-chat/', 'AI Guru Chat'], ['/kp/', 'Full Report'], ['/numerology/', 'Numerology · Mobile & Watch'], ['/tarot/', '3-Card Tarot Reading'], ['/vastu/', '8-Direction Vastu Checker'], ['/sadesati/', 'Shani Sade Sati & Dhaiya'], ['/kundli/', 'Kundli banayein'], ['/milan/', 'Kundli Milan'], ['/panchang/', 'Aaj ka Panchang'], ['/rashifal/', 'Aaj ka Rashifal']]],
-      ['Brand & Info', [['/nakshatra/', '27 Nakshatras'], ['/numerology/compatibility/', 'Mulank Love Match (81)'], ['/numerology/mobile-number/5/', 'Mobile Number Guides (1–9)'], ['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
+      ['Brand & Info', [['/accuracy/', 'Accuracy & Tests'], ['/nakshatra/', '27 Nakshatras'], ['/numerology/compatibility/', 'Mulank Love Match (81)'], ['/numerology/mobile-number/5/', 'Mobile Number Guides (1–9)'], ['/about/', 'Hamare baare me'], ['/contact/', 'Contact'], ['/privacy-policy/', 'Privacy Policy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer']]]
     ],
     copyright: 'All rights reserved',
     footerNote: 'Jyotish jaankari sirf guidance ke liye hai, medical ya legal advice nahi.',
@@ -260,7 +260,7 @@ for (const [code, data] of Object.entries(REGIONAL)) {
       footerAbout: 'ଧୀରଜ ଆଷ୍ଟ୍ରୋ ଗୁରୁ — ସଠିକ KP ଜ୍ୟୋତିଷ, ବୈଦିକ କୁଣ୍ଡଳୀ, ପଞ୍ଚାଙ୍ଗ ଓ ସହଜ AI ମାର୍ଗଦର୍ଶନ ଓଡ଼ିଆରେ।',
       footerCols: [
         ['ମୁଖ୍ୟ ସେବା', [['/kp-chat/', 'AI ଗୁରୁ ଚାଟ୍'], ['/kp/', 'KP ରିପୋର୍ଟ'], ['/numerology/', 'ଅଙ୍କ ଜ୍ୟୋତିଷ'], ['/tarot/', 'ଟ୍ୟାରୋ'], ['/vastu/', 'ବାସ୍ତୁ'], ['/sadesati/', 'ସାଢ଼େ ସାତୀ'], ['/kundli/', 'ଜନ୍ମ କୁଣ୍ଡଳୀ'], ['/milan/', 'କୁଣ୍ଡଳୀ ମିଳନ'], ['/panchang/', 'ଆଜିର ପଞ୍ଚାଙ୍ଗ'], ['/rashifal/', 'ଆଜିର ରାଶିଫଳ']]],
-        ['ସୂଚନା ଓ ନିୟମ', [['/nakshatra/', '27 ନକ୍ଷତ୍ର'], ['/about/', 'ଆମ ବିଷୟରେ'], ['/contact/', 'ଯୋଗାଯୋଗ'], ['/privacy-policy/', 'ଗୋପନୀୟତା ନୀତି'], ['/terms/', 'ନିୟମ'], ['/disclaimer/', 'ଅସ୍ୱୀକାର']]]
+        ['ସୂଚନା ଓ ନିୟମ', [['/accuracy/', 'ସଠିକତା ଓ ଯାଞ୍ଚ'], ['/nakshatra/', '27 ନକ୍ଷତ୍ର'], ['/about/', 'ଆମ ବିଷୟରେ'], ['/contact/', 'ଯୋଗାଯୋଗ'], ['/privacy-policy/', 'ଗୋପନୀୟତା ନୀତି'], ['/terms/', 'ନିୟମ'], ['/disclaimer/', 'ଅସ୍ୱୀକାର']]]
       ],
       copyright: text.copyright, footerNote: text.disclaimer,
       share: { label: 'ଏହି ପୃଷ୍ଠା ସେୟାର କରନ୍ତୁ', whatsapp: 'WhatsApp', copy: 'ଲିଙ୍କ୍ କପି କରନ୍ତୁ', copied: 'ଲିଙ୍କ୍ କପି ହେଲା ✓' },

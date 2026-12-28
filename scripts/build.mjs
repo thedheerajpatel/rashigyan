@@ -25,6 +25,7 @@ import CHART_AUDIT_I18N from '../assets/js/chart-audit-i18n.js';
 import KP_REPORT from '../assets/js/kp-report.js';
 import { NAKSHATRAS, MOBILE_TOTALS } from './lib/seo-batch3.mjs';
 import { nakshatraHubPage, nakshatraDetailPage, sadeSatiRashiPage, mobileTotalPage, compatHubPage, compatPairPage, tarotPage, vastuPage } from './lib/seo-pages.mjs';
+import { accuracyPage } from './lib/accuracy-page.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../assets/js/astro.js');
@@ -2369,7 +2370,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
-const CACHE = 'dag-v20';
+const CACHE = 'dag-v21';
 const SHELL = [
   '/',
   '/kundli/',
@@ -2453,6 +2454,7 @@ function sitemap() {
     ['/panchang/', '0.9', 'daily'],
     ['/kp/', '0.9', 'monthly'],
     ['/kp-chat/', '0.95', 'monthly'],
+    ['/accuracy/', '0.75', 'monthly'],
     ['/about/', '0.4', 'monthly'],
     ['/contact/', '0.4', 'monthly'],
     ['/privacy-policy/', '0.3', 'yearly'],
@@ -2521,6 +2523,7 @@ function build() {
     write(`${base}panchang/index.html`, panchangPage(L));
     write(`${base}kp/index.html`, kpPage(L));
     write(`${base}kp-chat/index.html`, kpChatPage(L));
+    write(`${base}accuracy/index.html`, accuracyPage(L, { A, ROOT, page, breadcrumbs, breadcrumbLd, ctaBand }));
     write(`${base}about/index.html`, simplePage(L, L.copy.about, '/about/'));
     write(`${base}contact/index.html`, simplePage(L, L.copy.contact, '/contact/'));
     write(`${base}privacy-policy/index.html`, simplePage(L, L.copy.privacy, '/privacy-policy/'));

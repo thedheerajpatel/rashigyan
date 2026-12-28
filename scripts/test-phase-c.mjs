@@ -25,7 +25,7 @@ const htmlFiles = [];
     else if (f.name.endsWith('.html')) htmlFiles.push(p);
   }
 })(DIST);
-assert.equal(htmlFiles.length, 640);
+assert.equal(htmlFiles.length, 644);
 
 const badPatterns = [
   ['Gochar Gochar', /Gochar\s*(?:<[^>]+>\s*)*Gochar/i],
@@ -40,7 +40,7 @@ for (const f of htmlFiles) {
     assert.ok(!re.test(html), `${path.relative(DIST, f)} still contains "${label}"`);
   }
 }
-console.log('✓ All 640 built HTML pages clean: 0 "Gochar Gochar", 0 "BTR ±10 min", 0 "Six Core Systems", 0 "exact timing", 0 "100% Private"');
+console.log('✓ All 644 built HTML pages clean: 0 "Gochar Gochar", 0 "BTR ±10 min", 0 "Six Core Systems", 0 "exact timing", 0 "100% Private"');
 
 // 2. Aries ratings on 2026-12-27 are documented & differentiated (not all identical!)
 const aries27 = RT.dailyForTransit(0, '2026-12-27', 'en');

@@ -47,7 +47,7 @@ check('2000-01-01 चन्द्र स्वाती नक्षत्र', 
 console.log('बिल्ड आउटपुट:');
 const htmlFiles = [];
 (function walk(dir) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) htmlFiles.push(p); } })(DIST);
-check('640 HTML पेज बने (4 भाषाएँ: en + hg + hi + or)', htmlFiles.length === 640, String(htmlFiles.length));
+check('644 HTML पेज बने (4 भाषाएँ: en + hg + hi + or)', htmlFiles.length === 644, String(htmlFiles.length));
 for (const removed of ['en', 'mr', 'gu', 'bn']) {
   check(`हटाया गया फ़ोल्डर मौजूद नहीं: ${removed}/`, !fs.existsSync(path.join(DIST, removed)));
 }
@@ -164,7 +164,7 @@ const ogOk = rel => {
 check('OG/Twitter इमेज PNG 1200×630 (en/hg) + मेटा टैग', ogOk('og-image-en.png') && ogOk('og-image-hinglish.png') && enHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-en.png"`) && enHome.includes('property="og:image:width" content="1200"') && enHome.includes('property="og:image:height" content="630"') && enHome.includes('property="og:image:alt"') && enHome.includes(`name="twitter:image" content="${ORIGIN}/assets/og-image-en.png"`) && hgHome.includes(`property="og:image" content="${ORIGIN}/assets/og-image-hinglish.png"`));
 check('नेव टॉगल का स्थानीयकृत aria-label', enHome.includes('aria-label="Open or close menu"') && hgHome.includes('aria-label="Menu kholein ya band karein"'));
 check('sitemap में मुख्य टूल URL (चारों भाषाएँ, कोई /en/ नहीं)', ['/panchang/', '/hinglish/panchang/', '/hi/panchang/', '/or/panchang/', '/milan/', '/hinglish/milan/', '/numerology/', '/hinglish/numerology/', '/sadesati/', '/hinglish/sadesati/', '/kp/', '/hinglish/kp/', '/kp-chat/', '/hinglish/kp-chat/', '/hi/kp-chat/', '/or/kp-chat/'].every(p => sitemap.includes(`${ORIGIN}${p}<`)) && !sitemap.includes(`${ORIGIN}/en/`), ORIGIN);
-check('sitemap में 636 URL (404 को छोड़कर 159×4)', (sitemap.match(/<loc>/g) || []).length === 636, String((sitemap.match(/<loc>/g) || []).length));
+check('sitemap में 640 URL (404 को छोड़कर 160×4)', (sitemap.match(/<loc>/g) || []).length === 640, String((sitemap.match(/<loc>/g) || []).length));
 const redirectsFile = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8');
 check('_redirects: legacy /en व mr/gu/bn 301 रीडायरेक्ट नियम (or अब पूर्ण साइट)', ['/en / 301', '/en/* /:splat 301', '/mr /kp-chat/?replyLang=mr 301', '/gu /kp-chat/?replyLang=gu 301', '/bn /kp-chat/?replyLang=bn 301'].every(r => redirectsFile.includes(r)) && !redirectsFile.includes('/or /kp-chat/'), redirectsFile);
 const hdrFile = fs.readFileSync(path.join(DIST, '_headers'), 'utf8');
