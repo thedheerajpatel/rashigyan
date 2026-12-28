@@ -60,9 +60,45 @@
     ['Chhatrapati Sambhajinagar, Maharashtra, India', ['औरंगाबाद', 'aurangabad', 'sambhajinagar'], 19.8762, 75.3433, 'Asia/Kolkata'],
     ['Kolhapur, Maharashtra, India', ['कोल्हापुर', 'kolhapur'], 16.7050, 74.2433, 'Asia/Kolkata'],
     ['Thane, Maharashtra, India', ['ठाणे', 'thane'], 19.2183, 72.9781, 'Asia/Kolkata'],
-    ['Bhubaneswar, Odisha, India', ['भुवनेश्वर', 'ଭୁବନେଶ୍ୱର', 'ଭୁବନେଶ୍ବର', 'bhubaneswar'], 20.2961, 85.8245, 'Asia/Kolkata'],
-    ['Cuttack, Odisha, India', ['कटक', 'କଟକ', 'cuttack'], 20.4625, 85.8830, 'Asia/Kolkata'],
+    ['Bhubaneswar, Odisha, India', ['भुवनेश्वर', 'ଭୁବନେଶ୍ୱର', 'ଭୁବନେଶ୍ବର', 'bhubaneswar', 'bbsr'], 20.2961, 85.8245, 'Asia/Kolkata'],
+    ['Cuttack, Odisha, India', ['कटक', 'କଟକ', 'cuttack', 'katak'], 20.4625, 85.8830, 'Asia/Kolkata'],
     ['Puri, Odisha, India', ['पुरी', 'ପୁରୀ', 'puri'], 19.8135, 85.8312, 'Asia/Kolkata'],
+    ['Angul, Odisha, India', ['अंगुल', 'ଅନୁଗୋଳ', 'angul', 'anugul'], 20.8409, 85.1019, 'Asia/Kolkata'],
+    ['Balangir, Odisha, India', ['बलांगीर', 'ବଲାଙ୍ଗୀର', 'ବଲାଙ୍ଗିର', 'balangir', 'bolangir'], 20.7234, 83.4832, 'Asia/Kolkata'],
+    ['Balasore, Odisha, India', ['बालासोर', 'ବାଲେଶ୍ୱର', 'ବାଲେଶ୍ବର', 'balasore', 'baleswar'], 21.4942, 86.9329, 'Asia/Kolkata'],
+    ['Bargarh, Odisha, India', ['बरगढ़', 'ବରଗଡ଼', 'bargarh'], 21.3312, 83.6268, 'Asia/Kolkata'],
+    ['Bhadrak, Odisha, India', ['भद्रक', 'ଭଦ୍ରକ', 'bhadrak'], 21.0560, 86.5025, 'Asia/Kolkata'],
+    ['Boudh, Odisha, India', ['बौध', 'ବୌଦ୍ଧ', 'boudh', 'baudh'], 20.8400, 84.3200, 'Asia/Kolkata'],
+    ['Deogarh, Odisha, India', ['देवगढ़', 'ଦେବଗଡ଼', 'deogarh', 'debagarh'], 21.5383, 84.7334, 'Asia/Kolkata'],
+    ['Dhenkanal, Odisha, India', ['ढेंकनाल', 'ଢେଙ୍କାନାଳ', 'dhenkanal'], 20.6664, 85.6025, 'Asia/Kolkata'],
+    ['Paralakhemundi, Gajapati, Odisha, India', ['पारलाखेमुंडी', 'ଗଜପତି', 'ପାରଳାଖେମୁଣ୍ଡି', 'paralakhemundi', 'gajapati'], 18.7833, 84.1000, 'Asia/Kolkata'],
+    ['Chhatrapur, Ganjam, Odisha, India', ['छत्रपुर', 'ଗଞ୍ଜାମ', 'ଛତ୍ରପୁର', 'chhatrapur', 'ganjam'], 19.3557, 84.9836, 'Asia/Kolkata'],
+    ['Jagatsinghpur, Odisha, India', ['जगतसिंहपुर', 'ଜଗତସିଂହପୁର', 'jagatsinghpur', 'jagatsinghapur'], 20.2588, 86.1669, 'Asia/Kolkata'],
+    ['Jajpur, Odisha, India', ['जाजपुर', 'ଯାଜପୁର', 'jajpur'], 20.8436, 86.3375, 'Asia/Kolkata'],
+    ['Jharsuguda, Odisha, India', ['झारसुगुड़ा', 'ଝାରସୁଗୁଡ଼ା', 'jharsuguda'], 21.8569, 84.0080, 'Asia/Kolkata'],
+    ['Bhawanipatna, Kalahandi, Odisha, India', ['भवानीपटना', 'କଳାହାଣ୍ଡି', 'ଭବାନୀପାଟଣା', 'bhawanipatna', 'kalahandi'], 19.9074, 83.1642, 'Asia/Kolkata'],
+    ['Phulbani, Kandhamal, Odisha, India', ['फुलबानी', 'କନ୍ଧମାଳ', 'ଫୁଲବାଣୀ', 'phulbani', 'kandhamal'], 20.4700, 84.2300, 'Asia/Kolkata'],
+    ['Kendrapara, Odisha, India', ['केंद्रापड़ा', 'କେନ୍ଦ୍ରାପଡ଼ା', 'kendrapara'], 20.5056, 86.4239, 'Asia/Kolkata'],
+    ['Kendujhar, Odisha, India', ['क्योंझर', 'କେନ୍ଦୁଝର', 'kendujhar', 'keonjhar'], 21.6288, 85.5786, 'Asia/Kolkata'],
+    ['Khordha, Odisha, India', ['खोर्धा', 'ଖୋର୍ଦ୍ଧା', 'khordha', 'khurda'], 20.1837, 85.6177, 'Asia/Kolkata'],
+    ['Koraput, Odisha, India', ['कोरापुट', 'କୋରାପୁଟ', 'koraput'], 18.8143, 82.7118, 'Asia/Kolkata'],
+    ['Malkangiri, Odisha, India', ['मलकानगिरी', 'ମାଲକାନଗିରି', 'malkangiri'], 18.3477, 81.8929, 'Asia/Kolkata'],
+    ['Baripada, Mayurbhanj, Odisha, India', ['बारीपदा', 'ମୟୂରଭଞ୍ଜ', 'ବାରିପଦା', 'baripada', 'mayurbhanj'], 21.9318, 86.7419, 'Asia/Kolkata'],
+    ['Nabarangpur, Odisha, India', ['नवरंगपुर', 'ନବରଙ୍ଗପୁର', 'nabarangpur', 'nowrangpur'], 19.2319, 82.5516, 'Asia/Kolkata'],
+    ['Nayagarh, Odisha, India', ['नयागढ़', 'ନୟାଗଡ଼', 'nayagarh'], 20.1287, 85.0970, 'Asia/Kolkata'],
+    ['Nuapada, Odisha, India', ['नुआपाड़ा', 'ନୂଆପଡ଼ା', 'nuapada'], 20.2105, 82.6841, 'Asia/Kolkata'],
+    ['Rayagada, Odisha, India', ['रायगड़ा', 'ରାୟଗଡ଼ା', 'rayagada'], 19.1717, 83.4147, 'Asia/Kolkata'],
+    ['Sambalpur, Odisha, India', ['संबलपुर', 'ସମ୍ବଲପୁର', 'sambalpur'], 21.4685, 83.9793, 'Asia/Kolkata'],
+    ['Sonepur, Subarnapur, Odisha, India', ['सोनपुर', 'ସୁବର୍ଣ୍ଣପୁର', 'ସୋନପୁର', 'sonepur', 'subarnapur'], 20.8415, 83.9184, 'Asia/Kolkata'],
+    ['Sundargarh, Odisha, India', ['सुंदरगढ़', 'ସୁନ୍ଦରଗଡ଼', 'sundargarh'], 22.1205, 84.0370, 'Asia/Kolkata'],
+    ['Rourkela, Sundargarh, Odisha, India', ['राउरकेला', 'ରାଉରକେଲା', 'rourkela'], 22.1200, 84.5400, 'Asia/Kolkata'],
+    ['Berhampur, Ganjam, Odisha, India', ['बेरहामपुर', 'ବ୍ରହ୍ମପୁର', 'berhampur', 'brahmapur'], 19.3200, 84.7800, 'Asia/Kolkata'],
+    ['Jeypore, Koraput, Odisha, India', ['जेपोर', 'ଜୟପୁର', 'jeypore'], 18.8600, 82.5700, 'Asia/Kolkata'],
+    ['Paradip, Jagatsinghpur, Odisha, India', ['पारादीप', 'ପାରାଦୀପ', 'paradip', 'paradeep'], 20.3100, 86.6100, 'Asia/Kolkata'],
+    ['Talcher, Angul, Odisha, India', ['तालचेर', 'ତାଳଚେର', 'talcher'], 20.9500, 85.2300, 'Asia/Kolkata'],
+    ['Titlagarh, Balangir, Odisha, India', ['टिटलागढ़', 'ଟିଟଲାଗଡ଼', 'titlagarh'], 20.2900, 83.1500, 'Asia/Kolkata'],
+    ['Rairangpur, Mayurbhanj, Odisha, India', ['रायरंगपुर', 'ରାଇରଙ୍ଗପୁର', 'rairangpur'], 22.2700, 86.1700, 'Asia/Kolkata'],
+    ['Barbil, Kendujhar, Odisha, India', ['बड़बिल', 'ବଡ଼ବିଲ', 'barbil'], 22.1200, 85.4000, 'Asia/Kolkata'],
     ['Muzaffarpur, Bihar, India', ['मुजफ्फरपुर', 'muzaffarpur'], 26.1197, 85.3910, 'Asia/Kolkata'],
     ['Bhagalpur, Bihar, India', ['भागलपुर', 'bhagalpur'], 25.2425, 86.9842, 'Asia/Kolkata'],
     ['Darbhanga, Bihar, India', ['दरभंगा', 'darbhanga'], 26.1542, 85.8918, 'Asia/Kolkata'],
@@ -131,7 +167,7 @@
     var s = String(q || '').toLowerCase().trim();
     if (s.length < 2) return [];
     var out = [];
-    for (var i = 0; i < OFFLINE_PLACES.length && out.length < 6; i++) {
+    for (var i = 0; i < OFFLINE_PLACES.length && out.length < 8; i++) {
       var row = OFFLINE_PLACES[i];
       var hit = row[0].toLowerCase().indexOf(s) !== -1;
       if (!hit) {
@@ -278,6 +314,13 @@
     var activeIdx = -1;
     var timer = null;
     var reqSeq = 0;
+    var lang = (typeof document !== 'undefined' && document.body && document.body.getAttribute && document.body.getAttribute('data-lang')) || 'en';
+    var MSG = {
+      en: { searching: 'Searching villages, districts & cities…', empty: 'No place found — try adding district or state (e.g. "Pipili, Puri, Odisha").' },
+      hg: { searching: 'Gaon, district aur city search ho raha hai…', empty: 'Koi jagah nahi mili — district ya state saath likhein (jaise "Pipili, Puri, Odisha").' },
+      hi: { searching: 'गाँव, ज़िला व शहर खोज रहे हैं…', empty: 'स्थान नहीं मिला — ज़िला या राज्य जोड़कर लिखें (जैसे "Pipili, Puri, Odisha")।' },
+      or: { searching: 'ଗାଁ, ଜିଲ୍ଲା ଓ ସହର ଖୋଜାଯାଉଛି…', empty: 'ସ୍ଥାନ ମିଳିଲା ନାହିଁ — ଜିଲ୍ଲା କିମ୍ବା ରାଜ୍ୟ ଯୋଡ଼ି ଲେଖନ୍ତୁ (ଯେପରି "Pipili, Puri, Odisha")।' }
+    }[lang] || { searching: 'Searching villages, districts & cities…', empty: 'No place found — try adding district or state (e.g. "Pipili, Puri, Odisha").' };
 
     function closeMenu() {
       menu.hidden = true;
@@ -301,11 +344,20 @@
       }
     }
 
-    function renderMenu(list) {
+    function statusRow(text, cls) {
+      var div = document.createElement('div');
+      div.className = 'place-status' + (cls ? ' ' + cls : '');
+      div.setAttribute('role', 'status');
+      div.textContent = text;
+      return div;
+    }
+
+    function renderMenu(list, opts) {
+      var o = opts || {};
       items = list || [];
       activeIdx = -1;
       menu.innerHTML = '';
-      if (!items.length) { closeMenu(); return; }
+      if (!items.length && !o.searching && !o.empty) { closeMenu(); return; }
       items.forEach(function (it, idx) {
         var btn = document.createElement('button');
         btn.type = 'button';
@@ -327,6 +379,8 @@
         btn.addEventListener('click', function () { pickItem(it); });
         menu.appendChild(btn);
       });
+      if (o.searching) menu.appendChild(statusRow(MSG.searching, 'is-loading'));
+      else if (!items.length && o.empty) menu.appendChild(statusRow(MSG.empty, 'is-empty'));
       menu.hidden = false;
       inputEl.setAttribute('aria-expanded', 'true');
     }
@@ -340,8 +394,8 @@
         seen[k] = true;
         out.push(it);
       }
-      (remoteList || []).forEach(add);
       (localList || []).forEach(add);
+      (remoteList || []).forEach(add);
       return out.slice(0, 8);
     }
 
@@ -354,19 +408,19 @@
         updateMeta(meta, null);
       }
       var q = inputEl.value.trim();
-      if (q.length < 2) { closeMenu(); return; }
+      if (q.length < 2) { clearTimeout(timer); closeMenu(); return; }
       var local = matchOfflineList(q);
-      if (local.length) renderMenu(local);
+      renderMenu(local, { searching: true });
       clearTimeout(timer);
-      if (q.length < 3) return;
       var mySeq = ++reqSeq;
       timer = setTimeout(function () {
         fetchPlaces(q).then(function (remote) {
           if (mySeq !== reqSeq) return;
-          if (document.activeElement !== inputEl && !menu.matches(':hover')) return;
-          renderMenu(mergePlaces(local, remote));
+          if (document.activeElement && document.activeElement !== inputEl && !(menu.matches && menu.matches(':hover'))) return;
+          var merged = mergePlaces(local, remote);
+          renderMenu(merged, { empty: !merged.length });
         });
-      }, 260);
+      }, 160);
     });
 
     inputEl.addEventListener('keydown', function (e) {

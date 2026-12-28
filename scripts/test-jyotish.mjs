@@ -203,6 +203,7 @@ function mkEl(id, extra) {
 function runClient({ lang, pathname, search = '', pageScript, els, redirect = '' }) {
   const historyUrls = [];
   const alerts = [];
+  const copied = [];
   const win = { Astro: A };
   const doc = {
     body: { getAttribute: k => (k === 'data-lang' ? lang : null) },
@@ -212,12 +213,12 @@ function runClient({ lang, pathname, search = '', pageScript, els, redirect = ''
   };
   const loc = { pathname, search, origin: 'https://dheerajastroguru.pages.dev' };
   const hist = { replaceState: (s, t, u) => historyUrls.push(u) };
-  const nav = { clipboard: { writeText: () => Promise.resolve() } };
+  const nav = { clipboard: { writeText: t => { copied.push(String(t)); return Promise.resolve(); } } };
   const code = [SRC.kundliI18n, SRC.toolsI18n, SRC.jyotish, SRC.places, SRC.common, pageScript].join('\n;\n');
   new Function('window', 'self', 'document', 'location', 'alert', 'history', 'navigator', 'setTimeout', 'module', 'exports', code)(
     win, win, doc, loc, m => alerts.push(String(m)), hist, nav, setTimeout, undefined, undefined
   );
-  return { win, els, historyUrls, alerts };
+  return { win, els, historyUrls, alerts, copied };
 }
 const noUndef = s => !/undefined|NaN|\{[a-zA-Z]+\}/.test(s);
 const isHidden = r => r.hidden === false;
@@ -288,7 +289,7 @@ for (const { lang, prefix } of LANGS) {
       check('मंगल दोष 2 कार्ड (हाँ/नहीं)', (mangal.match(/mangal-card /g) || []).length === 2 && (mangal.match(/is-yes|is-no/g) || []).length === 2);
       check('नोट्स सूची या "कोई दोष नहीं"', notes.includes('notes-list') || notes.includes(M.noDosha), notes.slice(0, 100));
       check('कोई undefined/NaN नहीं', noUndef(score + kootas + mangal + notes), ((score + kootas + mangal + notes).match(/undefined|NaN|\{[a-zA-Z]+\}/g) || []).slice(0, 6).join(','));
-      check('URL में दोनों विवरण, प्रीफ़िक्स सही', historyUrls[0].startsWith(`${urlBase}/milan/?bd=1994-06-12&bt=06%3A30&bc=`) && historyUrls[0].includes('&gd=1996-08-25&gt=11%3A15&gc=') && historyUrls[0].includes('&bn=Rahul') && historyUrls[0].includes('&gn=Priya'), historyUrls[0]);
+      check('URL में बिना सहमति जन्म विवरण नहीं (Privacy-safe)', historyUrls.length === 0 || historyUrls[0] === `${urlBase}/milan/`, String(historyUrls[0] || 'clean'));
       // रीसेट
       els['ml-reset']._handlers.click();
       check('रीसेट → परिणाम छिपा, URL साफ़', els['milan-result'].hidden === true && historyUrls[historyUrls.length - 1] === `${urlBase}/milan/`, historyUrls[historyUrls.length - 1]);
@@ -444,24 +445,31 @@ for (const { lang, prefix } of LANGS) {
   check('KP report handoff preserves seconds, settings and zero coordinates', reportUrl.pathname === '/kp-chat/' && reportUrl.searchParams.get('report') === '1' && reportUrl.searchParams.get('bt') === '09:12:47' && reportUrl.searchParams.get('ayanamsa') === 'old' && reportUrl.searchParams.get('nodeMode') === 'true' && reportUrl.searchParams.get('lat') === '0' && reportUrl.searchParams.get('lon') === '0' && reportUrl.searchParams.get('tz') === 'UTC' && !aiUrl.searchParams.has('report'));
 }
 {
-  const ids = ['milan-form', 'milan-result', 'ml-score', 'ml-kootas', 'ml-mangal', 'ml-notes'];
+  const ids = ['milan-form', 'milan-result', 'ml-score', 'ml-kootas', 'ml-mangal', 'ml-notes', 'ml-share', 'ml-copied', 'ml-wa-inc'];
   for (const prefix of ['b', 'g']) for (const field of ['date', 'time', 'city', 'name']) ids.push('ml-' + prefix + '-' + field);
   const els = Object.fromEntries(ids.map(id => [id, mkEl(id)]));
+  els['ml-wa-inc'].checked = false;
   for (const prefix of ['b', 'g']) {
     els['ml-' + prefix + '-date'].value = '2000-02-03';
     els['ml-' + prefix + '-time'].value = prefix === 'b' ? '09:12:47' : '09:12:13';
     els['ml-' + prefix + '-city'].value = 'Delhi';
   }
-  const { historyUrls, alerts } = runClient({ lang: 'en', pathname: '/en/milan/', pageScript: SRC.milan, els });
+  const { historyUrls, alerts, copied } = runClient({ lang: 'en', pathname: '/en/milan/', pageScript: SRC.milan, els });
   const compute = A.compute, computeAll = A.computeAll, seconds = [];
   try {
     A.compute = input => { seconds.push(input.second); return compute(input); };
     A.computeAll = input => { seconds.push(input.second); return computeAll(input); };
     els['milan-form']._handlers.submit({ preventDefault() {} });
   } finally { A.compute = compute; A.computeAll = computeAll; }
-  const params = new URL(historyUrls.at(-1)).searchParams;
-  check('Matching seconds reach both calculation APIs and share URL', alerts.length === 0 &&
-    JSON.stringify(seconds) === '[47,47,13,13]' && params.get('bt') === '09:12:47' && params.get('gt') === '09:12:13');
+  els['ml-share']._handlers.click();
+  const cleanShare = copied.at(-1) || '';
+  els['ml-wa-inc'].checked = true;
+  els['ml-share']._handlers.click();
+  const optInShare = copied.at(-1) || '';
+  const params = new URL(optInShare).searchParams;
+  check('Matching seconds reach both calculation APIs; share URL strips birth details by default and keeps seconds when opted in', alerts.length === 0 &&
+    historyUrls.length === 0 && !cleanShare.includes('2000-02-03') &&
+    JSON.stringify(seconds) === '[47,47,13,13]' && params.get('bt') === '09:12:47' && params.get('gt') === '09:12:13', cleanShare + ' | ' + optInShare);
 }
 
 /* ---- क्वेरी-आधारित ऑटो-रन व डिफ़ॉल्ट (आज) ---- */

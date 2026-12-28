@@ -61,8 +61,28 @@
       hg: 'City aur timezone check ho raha hai…',
       or: 'ସହର ଓ ସମୟ ମଣ୍ଡଳ ଯାଞ୍ଚ ହେଉଛି…'
     }[lang] || 'Checking city & timezone…';
-    function showPlaceError() {
-        var messages = {
+    function showPlaceError(errCode) {
+        var byCode = {
+          ambiguous: {
+            hi: 'यह स्थानीय समय DST बदलाव के कारण दो बार आता है। कृपया सटीक समय की पुष्टि करें।',
+            en: 'This local time occurred twice due to DST change. Please confirm the exact clock time.',
+            hg: 'Ye local time DST shift ki wajah se 2 baar aata hai. Exact time verify karein.',
+            or: 'DST ପରିବର୍ତ୍ତନ ଯୋଗୁଁ ଏହି ସ୍ଥାନୀୟ ସମୟ ଦୁଇଥର ଆସିଥାଏ। ସଠିକ୍ ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ।'
+          },
+          nonexistent: {
+            hi: 'DST बदलाव के कारण यह स्थानीय समय उस दिन मौजूद नहीं था। कृपया समय जाँचें।',
+            en: 'This local time was skipped due to DST change on that date. Please check the time.',
+            hg: 'DST shift ki wajah se ye local time us date par exist nahi karta. Time check karein.',
+            or: 'DST ପରିବର୍ତ୍ତନ ଯୋଗୁଁ ସେହି ଦିନ ଏହି ସ୍ଥାନୀୟ ସମୟ ନଥିଲା। ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ।'
+          },
+          place: {
+            hi: 'यह स्थान सूची में नहीं मिला। ज़िला या राज्य जोड़कर लिखें (जैसे "Pipili, Puri, Odisha") और सुझाव चुनें।',
+            en: 'Place not found — try adding district or state (e.g. "Pipili, Puri, Odisha") and pick a suggestion.',
+            hg: 'Ye jagah nahi mili — district ya state saath likhein (jaise "Pipili, Puri, Odisha") aur list se chunein.',
+            or: 'ଏହି ସ୍ଥାନ ମିଳିଲା ନାହିଁ — ଜିଲ୍ଲା କିମ୍ବା ରାଜ୍ୟ ଯୋଡ଼ି ଲେଖନ୍ତୁ (ଯେପରି "Pipili, Puri, Odisha") ଓ ତାଲିକାରୁ ବାଛନ୍ତୁ।'
+          }
+        };
+        var fallback = {
           hi: 'शहर सूची से चुनें और तारीख/समय जाँचें। टाइमज़ोन या दोहराए/छूटे स्थानीय समय की पुष्टि नहीं हुई।',
           en: 'Select a city from the suggestions and check date/time. Timezone or repeated/skipped local time could not be verified.',
           hg: 'City suggestions se chunein aur date/time check karein. Timezone ya repeated/skipped local time verify nahi hua.',
@@ -71,8 +91,10 @@
           gu: 'યાદીમાંથી શહેર પસંદ કરો અને તારીખ તથા સમય તપાસો. સમય ક્ષેત્ર અથવા સ્થાનિક સમયની ખાતરી થઈ નથી.',
           bn: 'তালিকা থেকে শহর বাছুন এবং তারিখ ও সময় যাচাই করুন। সময় অঞ্চল বা স্থানীয় সময় নিশ্চিত করা যায়নি।'
         };
-        var msg = messages[lang] || messages.en;
+        var group = byCode[errCode];
+        var msg = (group && group[lang]) || (group && group.en) || fallback[lang] || fallback.en;
         setBusy(inputEl, false);
+        if (typeof window !== 'undefined' && window.dagTrack) window.dagTrack('error');
         var renderedInline = showStatus(inputEl, msg, 'error', function () { resolvePlace(inputEl, dateStr, timeStr, cb); });
         if (!renderedInline && typeof alert === 'function') alert(msg);
     }
@@ -82,13 +104,13 @@
       window.PlacePicker.resolveCb(inputEl, dateStr, timeStr, function (place, error) {
         setBusy(inputEl, false);
         if (error === 'stale') return;
-        if (!place) { showPlaceError(); return; }
+        if (!place) { showPlaceError(error); return; }
         showStatus(inputEl, '', '');
         cb(place);
       });
       return;
     }
-    showPlaceError();
+    showPlaceError('place');
   }
 
   function fmt(str, vars) {

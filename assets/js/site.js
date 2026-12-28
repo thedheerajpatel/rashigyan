@@ -151,6 +151,33 @@
     window.KpExtra.startLiveSky(liveEl, bodyLang);
   }
 
+  // Anonymous daily funnel step counter (zero PII, zero birth data, zero query strings)
+  var _trackedOnce = {};
+  var _TRACK_STEPS = { form_started: 1, chart_created: 1, question_asked: 1, error: 1 };
+  window.dagTrack = function (step) {
+    if (!_TRACK_STEPS[step] || typeof fetch !== 'function') return;
+    if (step === 'form_started') {
+      if (_trackedOnce[step]) return;
+      _trackedOnce[step] = 1;
+    }
+    try {
+      fetch('/api/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step: step, lang: bodyLang }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  };
+  var _formIds = ['hq-birth-form', 'kundli-form', 'kpc-birth-form', 'kpc-horary-form', 'milan-form'];
+  for (var _fi = 0; _fi < _formIds.length; _fi++) {
+    var _fEl = document.getElementById(_formIds[_fi]);
+    if (_fEl && _fEl.addEventListener) {
+      _fEl.addEventListener('input', function () { window.dagTrack('form_started'); }, { once: true });
+      _fEl.addEventListener('change', function () { window.dagTrack('form_started'); }, { once: true });
+    }
+  }
+
   // होम पेज: 1-Action Birth Form → Personal Dashboard (Today · Current Dasha · Next 3 Dates · Ask a Question)
   var hqFormWrap = document.getElementById('hq-form-wrap');
   var hqBirthForm = document.getElementById('hq-birth-form');
@@ -169,14 +196,16 @@
   var dashAskInput = document.getElementById('dash-ask-input');
   var dashKundliLink = document.getElementById('dash-kundli-link');
   var dashMilanLink = document.getElementById('dash-milan-link');
+  var dashWaShare = document.getElementById('dash-wa-share');
+  var dashWaInc = document.getElementById('dash-wa-inc');
   var hqPrefix = { en: '', hg: '/hinglish', hi: '/hi', or: '/or' }[bodyLang] || '';
 
   var UI_TXT = {
-    en: { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Please enter a valid birth date (and time, or tick "Don\'t know birth time").', resolving: 'Checking city & timezone…', badCity: 'Could not verify city. Please select a suggested city.', noTimeDasha: 'Birth time unknown — showing Moon sign & Nakshatra trend only (Lagna/house dasha omitted).', noDates: 'Next transitions appear once birth time is set.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Patience Needed', ynMix: 'Mixed — Check Carefully', askWhy: 'Ask Guru Ji Why →', badNum: 'Enter a number from 1 to 249.', badMob: 'Enter a valid 10-digit mobile number.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' },
-    hg: { active: 'Active:', match: 'Rashifal se match', moonOnly: 'Moon sign se', enterDob: 'Sahi birth date bharein (time na ho to checkbox tick karein).', resolving: 'City aur timezone check ho raha hai…', badCity: 'City verify nahi hui. List se city chunein.', noTimeDasha: 'Birth time nahi diya gaya — sirf Moon sign aur Nakshatra trend dikh raha hai (Lagna/house omitted).', noDates: 'Exact transition dates ke liye birth time daalein.', until: 'tak', todayNote: 'Lucky', starts: 'shuru', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Thoda Patience', ynMix: 'Mixed — Dhyan Se Dekhein', askWhy: 'Guru Ji Se Puchein →', badNum: '1 se 249 ke beech number daalein.', badMob: 'Sahi 10-digit mobile number daalein.', fullNum: 'Poora Analysis →', rounds: 'Rounds: ' },
-    hi: { active: 'सक्रिय:', match: 'राशिफल अनुसार', moonOnly: 'चन्द्र राशि से', enterDob: 'कृपया जन्म तिथि भरें (समय न हो तो चेकबॉक्स चुनें)।', resolving: 'शहर व समय-क्षेत्र की जाँच हो रही है…', badCity: 'शहर सत्यापित नहीं हुआ। सुझाव सूची से शहर चुनें।', noTimeDasha: 'जन्म समय नहीं दिया गया — केवल चन्द्र राशि व नक्षत्र दिखाया गया है (लग्न/भाव नहीं)।', noDates: 'अगली सटीक तिथियों के लिए जन्म समय भरें।', until: 'तक', todayNote: 'शुभ', starts: 'प्रारंभ', ynPos: 'सकारात्मक संकेत (हाँ)', ynDelay: 'विलंब — धैर्य रखें', ynMix: 'मिश्रित संकेत', askWhy: 'कारण पूछें →', badNum: '1 से 249 के बीच संख्या भरें।', badMob: 'सही 10 अंकों का मोबाइल नंबर भरें।', fullNum: 'पूरा विश्लेषण →', rounds: 'माला: ' },
-    or: { active: 'ସକ୍ରିୟ:', match: 'ରାଶିଫଳ ଅନୁସାରେ', moonOnly: 'ଚନ୍ଦ୍ର ରାଶିରୁ', enterDob: 'ଦୟାକରି ଜନ୍ମ ତାରିଖ ଦିଅନ୍ତୁ (ସମୟ ନଥିଲେ ଚେକ୍‌ବକ୍ସ ବାଛନ୍ତୁ)।', resolving: 'ସହର ଓ ସମୟ-କ୍ଷେତ୍ର ଯାଞ୍ଚ ହେଉଛି…', badCity: 'ସହର ଚିହ୍ନଟ ହେଲା ନାହିଁ। ତାଲିକାରୁ ବାଛନ୍ତୁ।', noTimeDasha: 'ଜନ୍ମ ସମୟ ନାହିଁ — କେବଳ ଚନ୍ଦ୍ର ରାଶି ଓ ନକ୍ଷତ୍ର ଦେଖାଯାଉଛି (ଲଗ୍ନ/ଭାବ ନୁହେଁ)।', noDates: 'ଆଗାମୀ ତାରିଖ ପାଇଁ ଜନ୍ମ ସମୟ ଦିଅନ୍ତୁ।', until: 'ପର୍ଯ୍ୟନ୍ତ', todayNote: 'ଶୁଭ', starts: 'ଆରମ୍ଭ', ynPos: 'ସକାରାତ୍ମକ ସଙ୍କେତ (ହଁ)', ynDelay: 'ବିଳମ୍ବ — ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ', ynMix: 'ମିଶ୍ରିତ ସଙ୍କେତ', askWhy: 'କାରଣ ପଚାରନ୍ତୁ →', badNum: '1 ରୁ 249 ମଧ୍ୟରେ ସଂଖ୍ୟା ଦିଅନ୍ତୁ।', badMob: 'ସଠିକ୍ 10 ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ।', fullNum: 'ପୂର୍ଣ୍ଣ ବିଶ୍ଳେଷଣ →', rounds: 'ମାଳା: ' }
-  }[bodyLang] || { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Enter birth date.', resolving: 'Checking city…', badCity: 'Could not verify city.', noTimeDasha: 'Birth time unknown.', noDates: 'Add birth time for dates.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'YES', ynDelay: 'Delay', ynMix: 'Mixed', askWhy: 'Ask Why →', badNum: 'Enter 1–249.', badMob: 'Enter 10 digits.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' };
+    en: { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Please enter a valid birth date (and time, or tick "Don\'t know birth time").', resolving: 'Checking city & timezone…', badCity: 'Place not found — try adding district or state (e.g. "Pipili, Puri, Odisha").', dstAmb: 'This local time occurred twice (DST shift). Please confirm the exact clock time.', dstSkip: 'This local time was skipped (DST shift). Please check the clock time.', noTimeDasha: 'Birth time unknown — showing Moon sign & Nakshatra trend only (Lagna/house dasha omitted).', noDates: 'Next transitions appear once birth time is set.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Patience Needed', ynMix: 'Mixed — Check Carefully', askWhy: 'Ask Guru Ji Why →', badNum: 'Enter a number from 1 to 249.', badMob: 'Enter a valid 10-digit mobile number.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' },
+    hg: { active: 'Active:', match: 'Rashifal se match', moonOnly: 'Moon sign se', enterDob: 'Sahi birth date bharein (time na ho to checkbox tick karein).', resolving: 'City aur timezone check ho raha hai…', badCity: 'Ye jagah nahi mili — district ya state saath likhein (jaise "Pipili, Puri, Odisha").', dstAmb: 'Ye local time DST shift ki wajah se 2 baar aata hai. Exact time verify karein.', dstSkip: 'Ye local time DST shift me skip hua tha. Time check karein.', noTimeDasha: 'Birth time nahi diya gaya — sirf Moon sign aur Nakshatra trend dikh raha hai (Lagna/house omitted).', noDates: 'Exact transition dates ke liye birth time daalein.', until: 'tak', todayNote: 'Lucky', starts: 'shuru', ynPos: 'Positive Signal (YES)', ynDelay: 'Delay — Thoda Patience', ynMix: 'Mixed — Dhyan Se Dekhein', askWhy: 'Guru Ji Se Puchein →', badNum: '1 se 249 ke beech number daalein.', badMob: 'Sahi 10-digit mobile number daalein.', fullNum: 'Poora Analysis →', rounds: 'Rounds: ' },
+    hi: { active: 'सक्रिय:', match: 'राशिफल अनुसार', moonOnly: 'चन्द्र राशि से', enterDob: 'कृपया जन्म तिथि भरें (समय न हो तो चेकबॉक्स चुनें)।', resolving: 'शहर व समय-क्षेत्र की जाँच हो रही है…', badCity: 'स्थान नहीं मिला — ज़िला या राज्य जोड़कर लिखें (जैसे "Pipili, Puri, Odisha")।', dstAmb: 'DST बदलाव के कारण यह स्थानीय समय दो बार आता है। सटीक समय जाँचें।', dstSkip: 'DST बदलाव के कारण यह स्थानीय समय उस दिन मौजूद नहीं था। समय जाँचें।', noTimeDasha: 'जन्म समय नहीं दिया गया — केवल चन्द्र राशि व नक्षत्र दिखाया गया है (लग्न/भाव नहीं)।', noDates: 'अगली सटीक तिथियों के लिए जन्म समय भरें।', until: 'तक', todayNote: 'शुभ', starts: 'प्रारंभ', ynPos: 'सकारात्मक संकेत (हाँ)', ynDelay: 'विलंब — धैर्य रखें', ynMix: 'मिश्रित संकेत', askWhy: 'कारण पूछें →', badNum: '1 से 249 के बीच संख्या भरें।', badMob: 'सही 10 अंकों का मोबाइल नंबर भरें।', fullNum: 'पूरा विश्लेषण →', rounds: 'माला: ' },
+    or: { active: 'ସକ୍ରିୟ:', match: 'ରାଶିଫଳ ଅନୁସାରେ', moonOnly: 'ଚନ୍ଦ୍ର ରାଶିରୁ', enterDob: 'ଦୟାକରି ଜନ୍ମ ତାରିଖ ଦିଅନ୍ତୁ (ସମୟ ନଥିଲେ ଚେକ୍‌ବକ୍ସ ବାଛନ୍ତୁ)।', resolving: 'ସହର ଓ ସମୟ-କ୍ଷେତ୍ର ଯାଞ୍ଚ ହେଉଛି…', badCity: 'ସ୍ଥାନ ମିଳିଲା ନାହିଁ — ଜିଲ୍ଲା କିମ୍ବା ରାଜ୍ୟ ଯୋଡ଼ି ଲେଖନ୍ତୁ (ଯେପରି "Pipili, Puri, Odisha")।', dstAmb: 'DST ପରିବର୍ତ୍ତନ ଯୋଗୁଁ ଏହି ସମୟ ଦୁଇଥର ଆସିଥାଏ। ସଠିକ୍ ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ।', dstSkip: 'DST ପରିବର୍ତ୍ତନ ଯୋଗୁଁ ଏହି ସମୟ ନଥିଲା। ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ।', noTimeDasha: 'ଜନ୍ମ ସମୟ ନାହିଁ — କେବଳ ଚନ୍ଦ୍ର ରାଶି ଓ ନକ୍ଷତ୍ର ଦେଖାଯାଉଛି (ଲଗ୍ନ/ଭାବ ନୁହେଁ)।', noDates: 'ଆଗାମୀ ତାରିଖ ପାଇଁ ଜନ୍ମ ସମୟ ଦିଅନ୍ତୁ।', until: 'ପର୍ଯ୍ୟନ୍ତ', todayNote: 'ଶୁଭ', starts: 'ଆରମ୍ଭ', ynPos: 'ସକାରାତ୍ମକ ସଙ୍କେତ (ହଁ)', ynDelay: 'ବିଳମ୍ବ — ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ', ynMix: 'ମିଶ୍ରିତ ସଙ୍କେତ', askWhy: 'କାରଣ ପଚାରନ୍ତୁ →', badNum: '1 ରୁ 249 ମଧ୍ୟରେ ସଂଖ୍ୟା ଦିଅନ୍ତୁ।', badMob: 'ସଠିକ୍ 10 ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ।', fullNum: 'ପୂର୍ଣ୍ଣ ବିଶ୍ଳେଷଣ →', rounds: 'ମାଳା: ' }
+  }[bodyLang] || { active: 'Active:', match: 'Matches Rashifal', moonOnly: 'From Moon sign', enterDob: 'Enter birth date.', resolving: 'Checking city…', badCity: 'Place not found.', dstAmb: 'Ambiguous DST time.', dstSkip: 'Skipped DST time.', noTimeDasha: 'Birth time unknown.', noDates: 'Add birth time for dates.', until: 'until', todayNote: 'Lucky', starts: 'starts', ynPos: 'YES', ynDelay: 'Delay', ynMix: 'Mixed', askWhy: 'Ask Why →', badNum: 'Enter 1–249.', badMob: 'Enter 10 digits.', fullNum: 'Full Analysis →', rounds: 'Rounds: ' };
   var SIGN_NAMES = {
     en: ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
     hg: ['Mesh','Vrishabh','Mithun','Kark','Singh','Kanya','Tula','Vrishchik','Dhanu','Makar','Kumbh','Meen'],
@@ -226,8 +255,9 @@
     if (dashName) dashName.textContent = prof.name || prof.date;
     if (dashMeta) dashMeta.textContent = prof.date + ' · ' + (prof.noTime ? 'No time' : (prof.time || '12:00').slice(0, 5)) + ' · ' + String(prof.city || '').split(',')[0];
     var qStr = buildBirthQuery(prof).toString();
-    if (dashKundliLink) dashKundliLink.setAttribute('href', hqPrefix + '/kundli/?' + qStr);
-    if (dashMilanLink) dashMilanLink.setAttribute('href', hqPrefix + '/milan/?bd=' + encodeURIComponent(prof.date) + '&bt=' + encodeURIComponent((prof.time || '12:00').slice(0, 5)) + '&bc=' + encodeURIComponent(prof.city || '') + '&bn=' + encodeURIComponent(prof.name || ''));
+    // Clean URLs (no birth details leaked in links — SharedBirth prefills Kundli & Milan locally on this device)
+    if (dashKundliLink) dashKundliLink.setAttribute('href', hqPrefix + '/kundli/');
+    if (dashMilanLink) dashMilanLink.setAttribute('href', hqPrefix + '/milan/');
 
     // Today card (real transit via RashifalTransit + Astro)
     try {
@@ -257,7 +287,7 @@
           var cm = dsh.currentMaha, cb = dsh.currentBhukti, ca = dsh.currentAntara;
           if (dashDasha) {
             dashDasha.innerHTML = '<strong>' + escHtml(PL_CAP[cm.lord] + ' / ' + PL_CAP[cb.lord] + ' / ' + PL_CAP[ca.lord]) + '</strong>' +
-              '<small class="muted">Antara ' + escHtml(UI_TXT.until) + ' ' + escHtml(ca.end) + ' · Bhukti ' + escHtml(cb.end) + '</small>';
+              '<small class="muted dash-dasha-sub">Antara ' + escHtml(UI_TXT.until) + ' ' + escHtml(ca.end) + ' · Bhukti ' + escHtml(cb.end) + '</small>';
           }
           var nextEvents = [];
           (dsh.antaras || []).forEach(function (a) {
@@ -282,6 +312,19 @@
     }
   }
 
+  if (dashWaShare && dashWaShare.addEventListener) {
+    dashWaShare.addEventListener('click', function () {
+      var inc = !!(dashWaInc && dashWaInc.checked);
+      var todayTxt = dashToday ? String(dashToday.textContent || '').trim() : '';
+      var lines = ['Dheeraj Astro Guru — Daily Summary'];
+      if (todayTxt) lines.push(todayTxt);
+      if (inc && lastDashProfile) {
+        lines.push((lastDashProfile.name ? lastDashProfile.name + ' · ' : '') + lastDashProfile.date + ' ' + (lastDashProfile.noTime ? 'No time' : (lastDashProfile.time || '12:00').slice(0, 5)) + (lastDashProfile.city ? ' · ' + lastDashProfile.city : ''));
+      }
+      lines.push('https://dheerajastroguru.pages.dev' + hqPrefix + '/');
+      if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    });
+  }
   if (dashEditBtn) {
     dashEditBtn.addEventListener('click', function () {
       if (hqFormWrap) { hqFormWrap.open = true; if (hqFormWrap.scrollIntoView) hqFormWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -308,14 +351,20 @@
       if (window.PlacePicker && window.PlacePicker.resolveCb && hqCity) {
         setHqStatus(UI_TXT.resolving, 'is-loading');
         if (submitBtn) submitBtn.disabled = true;
-        window.PlacePicker.resolveCb(hqCity, dob, bt, function (place) {
+        window.PlacePicker.resolveCb(hqCity, dob, bt, function (place, errCode) {
           if (submitBtn) submitBtn.disabled = false;
-          if (!place) { setHqStatus(UI_TXT.badCity, 'is-error'); return; }
+          if (!place) {
+            var em = errCode === 'ambiguous' ? UI_TXT.dstAmb : (errCode === 'nonexistent' ? UI_TXT.dstSkip : UI_TXT.badCity);
+            setHqStatus(em, 'is-error');
+            window.dagTrack('error');
+            return;
+          }
           setHqStatus('', '');
           var prof = { name: name, date: dob, time: bt, noTime: noTime, city: place.label || hqCity.value || '', lat: place.lat, lon: place.lon, tz: place.tz || '', tzOffset: place.tzOffset };
           if (window.SharedBirth && window.SharedBirth.save) window.SharedBirth.save(prof);
           refreshActivePill();
           renderPersonalDashboard(prof, true);
+          window.dagTrack('chart_created');
           if (dashEl && dashEl.scrollIntoView) dashEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       } else {
@@ -353,7 +402,8 @@
     var list = getVaultList();
     var shared = window.SharedBirth && window.SharedBirth.load ? window.SharedBirth.load() : null;
     var span = activePill.querySelector('span');
-    var c = list.length ? list[0] : (shared && shared.date ? { name: shared.name || 'Saved', dob: shared.date } : null);
+    var nonDemo = list.find ? list.find(function (x) { return x && !/demo chart/i.test(String(x.name || '')); }) : null;
+    var c = (shared && shared.date) ? { name: shared.name || 'Saved', dob: shared.date } : (nonDemo || null);
     if (c && span) {
       span.innerHTML = escHtml(UI_TXT.active) + ' <b>' + String(c.name || 'Saved').replace(/</g, '&lt;') + '</b> · ' + String(c.dob || '') + (c.tag ? ' · ' + String(c.tag).replace(/</g, '&lt;') : '');
     }

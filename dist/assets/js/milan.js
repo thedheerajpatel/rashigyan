@@ -18,16 +18,32 @@
     cardBtn: document.getElementById('ml-card-btn'),
     aiBox: document.getElementById('ml-ai-box'),
     aiBody: document.getElementById('ml-ai-body'),
-    aiWa: document.getElementById('ml-ai-wa')
+    aiWa: document.getElementById('ml-ai-wa'),
+    waShare: document.getElementById('ml-wa-share'),
+    waInc: document.getElementById('ml-wa-inc')
   };
   var lastMilan = null;
 
+  ['b', 'g'].forEach(function (k) {
+    var nt = document.getElementById('ml-' + k + '-no-time');
+    var ti = document.getElementById('ml-' + k + '-time');
+    if (nt && ti && nt.addEventListener) {
+      nt.addEventListener('change', function () {
+        ti.disabled = !!nt.checked;
+        if (ti.style) ti.style.opacity = nt.checked ? '0.45' : '1';
+      });
+    }
+  });
+
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
   function setVal(id, v) { var e = document.getElementById(id); if (e && v) e.value = v; }
+  function isChecked(id) { var e = document.getElementById(id); return !!(e && e.checked); }
 
   // एक व्यक्ति की चन्द्र स्थिति + मंगल दोष (लग्न व चन्द्र दोनों से)
   function person(prefix, cb) {
-    var dateStr = val(prefix + '-date'), timeStr = val(prefix + '-time');
+    var noTime = isChecked(prefix + '-no-time');
+    var dateStr = val(prefix + '-date');
+    var timeStr = noTime ? '12:00' : val(prefix + '-time');
     var d = U.parseIso(dateStr);
     var t = U.parseTime(timeStr);
     if (!d || !t) { cb(null); return; }
@@ -42,11 +58,16 @@
       cb({
         name: val(prefix + '-name'),
         date: dateStr,
+        time: noTime ? '' : timeStr,
+        noTime: noTime,
+        city: place.label || val(prefix + '-city'),
         moonLon: chart.moon, moonRashi: chart.moonRashi, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada,
-        lagnaRashi: all.lagnaRashi,
-        venusHouse: venus ? venus.house : null,
+        lagnaRashi: noTime ? null : all.lagnaRashi,
+        venusHouse: (venus && !noTime) ? venus.house : null,
         venusRashi: venus ? venus.rashi : null,
-        marsDosha: !!all.marsDosha, marsHouse: all.planets[2].house, marsMoonHouse: all.marsFromMoonHouse,
+        marsDosha: noTime ? false : !!all.marsDosha,
+        marsHouse: noTime ? null : all.planets[2].house,
+        marsMoonHouse: all.marsFromMoonHouse,
         mulank: num ? num.mulank : null, bhagyank: num ? num.bhagyank : null,
         activeDasha: activeMaha
       });
@@ -113,11 +134,12 @@
   }
 
   function mangalHtml(boy, girl) {
+    var ntLbl = U.lang === 'hi' ? 'जन्म समय अज्ञात (केवल चन्द्र)' : (U.lang === 'hg' ? 'Time unknown (sirf Moon)' : (U.lang === 'or' ? 'ଜନ୍ମ ସମୟ ନାହିଁ (କେବଳ ଚନ୍ଦ୍ର)' : 'Birth time unknown (Moon-only)'));
     function card(who, s) {
       return '<div class="mangal-card ' + (s.marsDosha ? 'is-yes' : 'is-no') + '">' +
         '<div><span class="eyebrow" style="margin:0">' + who + (s.name ? ' · ' + U.esc(s.name) : '') + '</span>' +
-        '<strong>' + (s.marsDosha ? M.mangalYes : M.mangalNo) + '</strong></div>' +
-        '<span class="muted small">' + M.fromLagna + ' ' + s.marsHouse + ' · ' + M.fromMoon + ' ' + s.marsMoonHouse + '</span></div>';
+        '<strong>' + (s.noTime ? U.esc(ntLbl) : (s.marsDosha ? M.mangalYes : M.mangalNo)) + '</strong></div>' +
+        '<span class="muted small">' + (s.noTime ? (M.fromMoon + ' ' + s.marsMoonHouse) : (M.fromLagna + ' ' + s.marsHouse + ' · ' + M.fromMoon + ' ' + s.marsMoonHouse)) + '</span></div>';
     }
     return card(M.boyLabel, boy) + card(M.girlLabel, girl);
   }
@@ -148,7 +170,7 @@
         if (els.mangal) els.mangal.innerHTML = mangalHtml(boy, girl);
         if (els.notes) els.notes.innerHTML = notesHtml(r, boy, girl);
         if (els.result) els.result.hidden = false;
-        U.setUrl('/milan/', params());
+        if (window.dagTrack) window.dagTrack('chart_created');
         if (scroll && els.result && els.result.scrollIntoView) els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -161,7 +183,39 @@
 
   if (els.share) {
     els.share.addEventListener('click', function () {
-      U.share(els.share, els.copied, '/milan/', params());
+      var inc = !!(els.waInc && els.waInc.checked);
+      U.share(els.share, els.copied, '/milan/', inc ? params() : {});
+    });
+  }
+  function buildMilanWaText(lm, includeAi) {
+    var inc = !!(els.waInc && els.waInc.checked);
+    var cleanUrl = 'https://dheerajastroguru.pages.dev' + (U.PREFIX || '') + '/milan/';
+    var verdict = M.verdicts[lm.r.verdict] || (lm.r.percent + '% Match');
+    var lines = ['Dheeraj Astro Guru — Kundli Milan: ' + lm.r.total + '/36 (' + verdict + ')'];
+    if (inc) {
+      var bInfo = (lm.boy.name || M.boyLabel) + ' (' + lm.boy.date + (lm.boy.noTime ? ', no time' : (lm.boy.time ? ' ' + lm.boy.time : '')) + (lm.boy.city ? ', ' + lm.boy.city : '') + ')';
+      var gInfo = (lm.girl.name || M.girlLabel) + ' (' + lm.girl.date + (lm.girl.noTime ? ', no time' : (lm.girl.time ? ' ' + lm.girl.time : '')) + (lm.girl.city ? ', ' + lm.girl.city : '') + ')';
+      lines.push(bInfo + ' × ' + gInfo);
+    } else {
+      lines.push(M.boyLabel + ': ' + K.rashis[lm.boy.moonRashi] + ' · ' + M.girlLabel + ': ' + K.rashis[lm.girl.moonRashi]);
+    }
+    if (includeAi && lm.aiText) {
+      var txt = String(lm.aiText || '').replace(/\*\*/g, '');
+      if (!inc) {
+        [lm.boy.name, lm.girl.name, lm.boy.date, lm.girl.date, lm.boy.city, lm.girl.city].forEach(function (v) {
+          var s = String(v || '').trim();
+          if (s && s.length >= 2) txt = txt.split(s).join('');
+        });
+      }
+      lines.push('', txt.slice(0, 1200));
+    }
+    lines.push('', inc ? U.url('/milan/', params()) : cleanUrl);
+    return lines.join('\n');
+  }
+  if (els.waShare && els.waShare.addEventListener) {
+    els.waShare.addEventListener('click', function () {
+      if (!lastMilan) return;
+      if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(buildMilanWaText(lastMilan, false)), '_blank', 'noopener');
     });
   }
   if (els.reset) {
@@ -279,10 +333,7 @@
   if (els.aiWa && els.aiWa.addEventListener) {
     els.aiWa.addEventListener('click', function () {
       if (!lastMilan) return;
-      var plain = 'Dheeraj Astro Guru Couple Report (' + lastMilan.r.total + '/36)\n\n' +
-        String(lastMilan.aiText || '').replace(/\*\*/g, '').slice(0, 1400) + '\n\n' +
-        (typeof location !== 'undefined' ? location.href : 'https://dheerajastroguru.pages.dev/milan/');
-      if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(plain), '_blank', 'noopener');
+      if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(buildMilanWaText(lastMilan, true)), '_blank', 'noopener');
     });
   }
 

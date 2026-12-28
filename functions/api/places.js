@@ -86,10 +86,12 @@ function normalizeNominatim(list) {
     const lat = Number(item.lat), lon = Number(item.lon);
     if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
     const a = item.address || {};
-    const name = a.city || a.town || a.village || a.suburb || a.county || item.name || '';
+    const name = a.city || a.town || a.village || a.suburb || a.hamlet || a.county || item.name || '';
+    const dist = a.state_district || a.county || '';
     const state = a.state || a.region || '';
     const country = a.country || '';
-    const parts = [name, state, country].filter(Boolean);
+    const rawParts = [name, dist, state, country].filter(Boolean);
+    const parts = rawParts.filter((x, i) => rawParts.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i);
     const label = parts.length ? parts.join(', ') : String(item.display_name || '').split(',').slice(0, 3).join(',').trim();
     const dedupeKey = `${label.toLowerCase()}|${lat.toFixed(2)}|${lon.toFixed(2)}`;
     if (seen.has(dedupeKey)) continue;

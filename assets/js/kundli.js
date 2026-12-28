@@ -113,6 +113,8 @@
 
     var simpleEl = document.getElementById('k-simple');
     var kpChatLink = base + PREFIX + '/kp-chat/';
+    var waShareLbl = lang === 'hi' ? '📲 WhatsApp पर शेयर करें' : (lang === 'hg' ? '📲 WhatsApp par Share' : (lang === 'or' ? '📲 WhatsApp ରେ ସେୟାର କରନ୍ତୁ' : '📲 Share on WhatsApp'));
+    var waIncLbl = lang === 'hi' ? 'जन्म विवरण शामिल करें' : (lang === 'hg' ? 'Birth details include karein' : (lang === 'or' ? 'ଜନ୍ମ ତଥ୍ୟ ଯୋଡ଼ନ୍ତୁ' : 'Include birth details'));
     if (simpleEl && I.simpleDesc) {
       simpleEl.innerHTML =
         '<h2 class="k-simple__title">' + (I.simpleTitle || 'Your Chart in Plain Words') + '</h2>' +
@@ -126,7 +128,32 @@
           dEnd: fmtDate(res.currentDasha.end)
         }) + '</p>' +
         '<p class="k-simple__habit">' + (I.simpleHabit || '') + '</p>' +
-        '<div class="k-simple__actions"><a class="btn btn--gold btn--sm" href="' + kpChatLink + '">' + (I.simpleAsk || I.gemLink) + '</a></div>';
+        '<div class="k-simple__actions">' +
+          '<a class="btn btn--gold btn--sm" href="' + kpChatLink + '">' + (I.simpleAsk || I.gemLink) + '</a>' +
+          '<button type="button" class="btn btn--line btn--sm" id="k-wa-share">' + waShareLbl + '</button>' +
+        '</div>' +
+        '<label class="dag-wa-opt"><input type="checkbox" id="k-wa-inc"><span>' + waIncLbl + '</span></label>';
+      var kWaBtn = document.getElementById('k-wa-share');
+      if (kWaBtn && kWaBtn.addEventListener) {
+        kWaBtn.addEventListener('click', function () {
+          var incEl = document.getElementById('k-wa-inc');
+          var inc = !!(incEl && incEl.checked);
+          var lines = [
+            'Dheeraj Astro Guru — Kundli Summary',
+            I.labels.asc + ': ' + rashiName(res.ascRashi),
+            I.labels.moon + ': ' + rashiName(res.moonRashi) + ' (' + nakName(res.moonNakshatra) + ')',
+            I.labels.dasha + ': ' + lordName(res.currentDasha.lord)
+          ];
+          if (inc) {
+            var dobVal = (form.year.value || '') + '-' + String(form.month.value || '').padStart(2, '0') + '-' + String(form.day.value || '').padStart(2, '0');
+            var btVal = String(form.hour.value || '').padStart(2, '0') + ':' + String(form.minute.value || '').padStart(2, '0');
+            var cVal = form.city ? String(form.city.value || '').trim() : '';
+            lines.push((name ? name + ' · ' : '') + dobVal + ' ' + btVal + (cVal ? ' · ' + cVal : ''));
+          }
+          lines.push('https://dheerajastroguru.pages.dev' + PREFIX + '/kundli/');
+          if (window.open) window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+        });
+      }
     }
 
     document.getElementById('k-basic').innerHTML =
@@ -217,19 +244,33 @@
         // NB: don't use form.name – on a real HTMLFormElement that's the form's own name string, not the input.
         var nameEl = document.getElementById('k-name');
         render(res, nameEl ? nameEl.value.trim() : '');
+        if (window.dagTrack) window.dagTrack('chart_created');
         document.getElementById('kundli-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
+        if (window.dagTrack) window.dagTrack('error');
         alert(I.errCalc);
       }
     }
     if (typeof window !== 'undefined' && window.PlacePicker && window.PlacePicker.resolveCb) {
       if (form.setAttribute) form.setAttribute('aria-busy', 'true');
-      window.PlacePicker.resolveCb(form.city, dateIso, timeStr, function (place) {
+      window.PlacePicker.resolveCb(form.city, dateIso, timeStr, function (place, errCode) {
         if (form.setAttribute) form.setAttribute('aria-busy', 'false');
-        if (!place) { alert(I.errCalc); return; }
+        if (!place) {
+          if (window.dagTrack) window.dagTrack('error');
+          var reasonMsg = errCode === 'ambiguous'
+            ? (lang === 'hi' ? 'DST बदलाव के कारण यह समय दो बार आया — कृपया समय जाँचें।' : 'Ambiguous DST time — please verify birth time.')
+            : (errCode === 'nonexistent'
+              ? (lang === 'hi' ? 'DST बदलाव के कारण यह समय उस दिन छूटा हुआ था।' : 'Skipped DST time — please verify birth time.')
+              : (lang === 'hi' ? 'स्थान नहीं मिला — ज़िला/राज्य जोड़कर लिखें (जैसे "Pipili, Puri, Odisha") और सुझाव चुनें।'
+                : (lang === 'or' ? 'ସ୍ଥାନ ମିଳିଲା ନାହିଁ — ଜିଲ୍ଲା/ରାଜ୍ୟ ଯୋଡ଼ି ଲେଖନ୍ତୁ (ଯେପରି "Pipili, Puri, Odisha")।'
+                  : 'Place not found — try adding district or state (e.g. "Pipili, Puri, Odisha") and pick from suggestions.')));
+          alert(reasonMsg || I.errCalc);
+          return;
+        }
         calcWith(place.lat, place.lon, place.tzOffset);
       });
     } else {
+      if (window.dagTrack) window.dagTrack('error');
       alert(I.errCalc);
     }
   });

@@ -57,6 +57,9 @@
     mapVal('ml-b-name', p.name);
     mapVal('ml-b-date', p.date);
     if (p.time) mapVal('ml-b-time', p.time.slice(0, 5));
+    var bnt = doc.getElementById('ml-b-no-time');
+    var bti = doc.getElementById('ml-b-time');
+    if (bnt) { bnt.checked = !!p.noTime; if (bti) bti.disabled = !!p.noTime; }
     setCityMeta(doc.getElementById('ml-b-city'), p);
     mapVal('nm-date', p.date);
     mapVal('nm-name', p.name);
@@ -275,18 +278,20 @@
     var mlForm = doc.getElementById('milan-form');
     if (mlForm) {
       var bn = doc.getElementById('ml-b-name'), bd = doc.getElementById('ml-b-date'),
-        bt = doc.getElementById('ml-b-time'), bc = doc.getElementById('ml-b-city');
+        bt = doc.getElementById('ml-b-time'), bnt2 = doc.getElementById('ml-b-no-time'), bc = doc.getElementById('ml-b-city');
       if (p && !hasParam(['bd', 'gd'])) {
         if (bn && p.name && !bn.value) bn.value = p.name;
         if (bd && p.date && !bd.value) bd.value = p.date;
         if (bt && p.time && !bt.value) bt.value = p.time.slice(0, 5);
+        if (bnt2 && p.noTime) { bnt2.checked = true; if (bt) bt.disabled = true; }
         if (bc && p.city && !bc.value) setCityMeta(bc, p);
       }
       if (mlForm.addEventListener) {
         mlForm.addEventListener('submit', function () {
           if (bd && bd.value) {
             save(Object.assign({
-              name: bn ? bn.value : '', date: bd.value, time: bt ? bt.value : '', city: bc ? bc.value : ''
+              name: bn ? bn.value : '', date: bd.value, time: bt ? bt.value : '',
+              noTime: !!(bnt2 && bnt2.checked), city: bc ? bc.value : ''
             }, readCityCoords(bc)));
           }
         });

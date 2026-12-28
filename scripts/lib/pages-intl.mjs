@@ -387,7 +387,7 @@ export const PAGES_EN = {
   <li>For kundli calculation complaints, include your birth date/time/place (optional – think before sharing personal details).</li>
   <li>For advertising or collaboration proposals, write a clear subject line.</li>
 </ul>
-<p class="note-box"><strong>Please note:</strong> We do not currently provide personal astrological consultation by phone or chat. If you wish to speak to an astrologer, approach a reputed service and stay cautious before making any payment.</p>
+<p class="note-box"><strong>Please note:</strong> For personal consultation enquiries you may message our official WhatsApp number shown below. Never share passwords, government IDs, or bank details, and verify carefully before making any payment.</p>
 `
   },
 
@@ -403,7 +403,7 @@ export const PAGES_EN = {
 <ul>
   <li><strong>Birthplace search (/api/places):</strong> City queries you type are sent via Cloudflare to Photon (Komoot), Nominatim (OpenStreetMap), and Open-Meteo solely to resolve latitude, longitude and IANA timezone.</li>
   <li><strong>AI Chat & Couple Report (/api/kp-chat, /api/milan-ai):</strong> Only after you tick the consent checkbox and send a message, your computed chart data (birth date, time, coordinates/UTC), question, and optional context are sent via Cloudflare to Google Gemini API (or Cloudflare Workers AI fallback) to generate the reply. Do not enter passwords, government IDs, or sensitive medical/legal records.</li>
-  <li><strong>Anonymous feedback & rate limiting:</strong> Optional 👍/👎 votes are stored in Cloudflare D1 without birth data. To prevent abuse, only a SHA-256 hash of the IP address is stored temporarily in rate-limit window counters (raw IP addresses are not stored).</li>
+  <li><strong>Anonymous feedback, funnel counters & rate limiting:</strong> Optional 👍/👎 votes and daily aggregate step counts only (<code>form_started</code>, <code>chart_created</code>, <code>question_asked</code>, <code>error</code> plus language code) are stored in Cloudflare D1 with no name, birth details, question text, device ID, or IP address so we can spot where users drop off. To prevent abuse, only a SHA-256 hash of the IP address is stored temporarily in rate-limit window counters (raw IP addresses are not stored).</li>
 </ul>
 <h2>2. Cookies and advertising</h2>
 <p>We may use third-party advertising networks (such as Google AdSense) to display ads. Third-party vendors, including Google, may use cookies to show ads based on your interests. You can turn off personalised ads through Google's <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">Ads Settings</a> or opt out at <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a>.</p>
@@ -863,7 +863,7 @@ export const PAGES_HG = {
   <li>Kundli calculation se judi complaint ho to birth date/time/place likhein (optional – personal details share karne se pehle sochein).</li>
   <li>Advertising ya collaboration proposal ke liye clear subject likhein.</li>
 </ul>
-<p class="note-box"><strong>Dhyan dein:</strong> Hum filhal phone ya chat par kisi bhi tarah ki personal astrological consultation nahi dete. Kisi astrologer se baat karne ke liye kisi reputed service se contact karein aur payment se pehle savdhani rakhein.</p>
+<p class="note-box"><strong>Dhyan dein:</strong> Personal consultation ke liye aap neeche diye gaye official WhatsApp number par message kar sakte hain. Kabhi bhi password, ID number ya bank details share na karein, aur kisi payment se pehle dhyan se verify karein.</p>
 `
   },
 
@@ -879,7 +879,7 @@ export const PAGES_HG = {
 <ul>
   <li><strong>Birthplace search (/api/places):</strong> City search queries Cloudflare ke through Photon (Komoot), Nominatim (OpenStreetMap) aur Open-Meteo ko lat/lon aur IANA timezone ke liye jaati hain.</li>
   <li><strong>AI Chat & Couple Report (/api/kp-chat, /api/milan-ai):</strong> Jab aap consent checkbox tick karke sawal bhejte hain, tab aapka calculated chart data (birth date, time, lat/lon/UTC), sawal aur optional context Cloudflare ke through Google Gemini API (ya Workers AI fallback) ko reply banane ke liye bheja jata hai. Passwords, IDs ya sensitive medical/legal records na likhein.</li>
-  <li><strong>Anonymous feedback & rate limiting:</strong> Optional 👍/👎 votes bina birth data ke Cloudflare D1 me save hote hain. Abuse rokne ke liye sirf IP address ka SHA-256 hash temporary rate-limit counter me rakha jata hai (raw IP save nahi hota).</li>
+  <li><strong>Anonymous feedback, funnel counters & rate limiting:</strong> Optional 👍/👎 votes aur sirf daily aggregate step counts (<code>form_started</code>, <code>chart_created</code>, <code>question_asked</code>, <code>error</code> aur language code) bina naam, birth details, sawal, device ID ya IP ke Cloudflare D1 me ginte hain taki drop-off samajh sakein. Abuse rokne ke liye sirf IP address ka SHA-256 hash temporary rate-limit counter me rakha jata hai (raw IP save nahi hota).</li>
 </ul>
 <h2>2. Cookies aur advertising</h2>
 <p>Hum ads dikhane ke liye third-party advertising networks (jaise Google AdSense) use kar sakte hain. Google samet third-party vendors aapki interest ke hisaab se ads dikhane ke liye cookies use kar sakte hain. Aap Google ki <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">Ads Settings</a> se personalised ads band kar sakte hain ya <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a> par opt-out kar sakte hain.</p>

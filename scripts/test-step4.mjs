@@ -71,7 +71,7 @@ console.log(`✓ Zero fake ratings, reviews, user counts, or 99%/100% accuracy c
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 assert.ok(pkg.scripts.predeploy.includes('pnpm test') && pkg.scripts.test.includes('test-step4.mjs'), 'package.json deploy gate must run test-step4.mjs');
 const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
-assert.ok(wf.includes('test-step4.mjs') && wf.includes('23 suites'), 'pages.yml must run all 23 suites');
+assert.ok(wf.includes('test-step4.mjs') && /(?:2[3-9]|[3-9]\d+) suites/.test(wf), 'pages.yml must run all 23+ suites');
 const sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
 assert.match(sw, /const CACHE = 'dag-v(?:2[1-9]|[3-9]\d+)';/, 'dist/sw.js must be dag-v21+');
 console.log('✓ predeploy gate, CI 23-suite workflow & SW dag-v21+ verified');

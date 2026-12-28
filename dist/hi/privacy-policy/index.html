@@ -41,7 +41,7 @@
 <link rel="preload" href="/assets/fonts/iJWKBXyXfDDVXbnBrXyw023e.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>window.DAG_CONSULT_WA='917978048835';try{var _t=localStorage.getItem('dag_theme');if(_t==='light'||_t==='ivory'||_t==='sapphire')_t='daylight';else if(_t==='dark')_t='obsidian';if(_t!=='daylight'&&_t!=='evening'&&_t!=='obsidian'){_t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'obsidian':'daylight';}document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','daylight');}</script>
-<link rel="stylesheet" href="/assets/css/bundle.css?v=c94f6315">
+<link rel="stylesheet" href="/assets/css/bundle.css?v=dc5a67e2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"धीरज एस्ट्रो गुरु","url":"https://dheerajastroguru.pages.dev","logo":"https://dheerajastroguru.pages.dev/favicon.svg","email":"hello@dheerajastroguru.com"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"धीरज एस्ट्रो गुरु","url":"https://dheerajastroguru.pages.dev/hi/","inLanguage":"hi-IN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"होम","item":"https://dheerajastroguru.pages.dev/hi/"},{"@type":"ListItem","position":2,"name":"गोपनीयता नीति","item":"https://dheerajastroguru.pages.dev/hi/privacy-policy/"}]}</script>
@@ -117,7 +117,7 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/hi/">होम</a></li><li><span aria-current="page">गोपनीयता नीति</span></li></ol></nav>
     <h1>गोपनीयता नीति</h1>
     <p class="lead">धीरज एस्ट्रो गुरु आपकी निजता का सम्मान करता है। जानें हम कौन-सा डेटा लेते हैं और कैसे उपयोग करते हैं।</p>
-    <p class="muted" style="font-size:.82rem;margin-top:8px">अंतिम अद्यतन: 28 दिसम्बर 2026</p>
+    <p class="muted" style="font-size:.82rem;margin-top:8px">अंतिम अद्यतन: 29 दिसम्बर 2026</p>
   </div>
 </section>
 <section class="section--tight">
@@ -128,7 +128,7 @@
 <ul>
   <li><strong>जन्म स्थान खोज (/api/places):</strong> जब आप कोई शहर खोजते हैं, तो वह क्वेरी अक्षांश/देशांतर और टाइमज़ोन निकालने के लिए Cloudflare के माध्यम से Photon (Komoot), Nominatim (OpenStreetMap) और Open-Meteo को भेजी जाती है।</li>
   <li><strong>AI चैट व मिलान रिपोर्ट (/api/kp-chat, /api/milan-ai):</strong> जब आप सहमति बॉक्स टिक करके प्रश्न पूछते हैं, तो आपका गणना किया गया चार्ट (जन्म तिथि, समय, निर्देशांक/UTC), प्रश्न और वैकल्पिक संदर्भ Cloudflare से होते हुए Google Gemini API (या फ़ॉलबैक में Cloudflare Workers AI) को केवल उत्तर बनाने के लिए भेजा जाता है। कृपया पासवर्ड, पहचान पत्र संख्या या संवेदनशील निजी दस्तावेज़ न लिखें।</li>
-  <li><strong>गुमनाम फ़ीडबैक व रेट लिमिटिंग:</strong> 👍/👎 फ़ीडबैक बिना जन्म विवरण के Cloudflare D1 में सहेजा जाता है। दुरुपयोग रोकने के लिए IP पते का केवल SHA-256 हैश अस्थायी विंडो काउंटर के लिए रखा जाता है (कच्चा IP सहेजा नहीं जाता)।</li>
+  <li><strong>गुमनाम फ़ीडबैक, फ़नल काउंटर व रेट लिमिटिंग:</strong> 👍/👎 फ़ीडबैक और केवल 4 गुमनाम दैनिक स्टेप काउंटर (<code>form_started</code>, <code>chart_created</code>, <code>question_asked</code>, <code>error</code> तथा भाषा कोड) बिना नाम, जन्म विवरण, प्रश्न, डिवाइस ID या IP के Cloudflare D1 में गिने जाते हैं ताकि ड्रॉप-ऑफ़ सुधारा जा सके। दुरुपयोग रोकने के लिए IP पते का केवल SHA-256 हैश अस्थायी विंडो काउंटर के लिए रखा जाता है (कच्चा IP सहेजा नहीं जाता)।</li>
 </ul>
 <h2>2. कुकीज़ और विज्ञापन</h2>
 <p>हम विज्ञापन दिखाने के लिए थर्ड-पार्टी विज्ञापन नेटवर्क (जैसे Google AdSense) का उपयोग कर सकते हैं। Google सहित थर्ड-पार्टी विक्रेता आपकी रुचि के अनुसार विज्ञापन दिखाने के लिए कुकीज़ का उपयोग कर सकते हैं। आप Google के <a href="https://adssettings.google.com/" rel="nofollow noopener" target="_blank">विज्ञापन सेटिंग्स</a> से व्यक्तिगत विज्ञापन बंद कर सकते हैं या <a href="https://www.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a> पर opt-out कर सकते हैं।</p>
@@ -212,7 +212,7 @@
   <button type="button" data-cmd-open aria-label="खोजें"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>खोजें</span></button>
 </nav>
 <a class="dag-fab" href="/hi/kp-chat/" aria-label="AI गुरु चैट" title="AI गुरु चैट"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/></svg></a>
-<script src="/assets/js/shared-birth.js?v=b432d0f3" defer></script>
-<script src="/assets/js/site.js?v=c2b5b431" defer></script>
+<script src="/assets/js/shared-birth.js?v=500d834c" defer></script>
+<script src="/assets/js/site.js?v=3c951657" defer></script>
 </body>
 </html>

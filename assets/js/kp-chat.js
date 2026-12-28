@@ -138,6 +138,7 @@
     requestId: 0,
     chartLoadId: 0,
     requestController: null,
+    progressTimer: null,
     userScrolledUp: false
   };
   function clearReport() {
@@ -719,8 +720,8 @@
     } else if (dashEl) {
       dashEl.hidden = true;
     }
-    if (chartDrawerEl && window.innerWidth && window.innerWidth < 960) {
-      chartDrawerEl.open = false;
+    if (chartDrawerEl && window.innerWidth) {
+      chartDrawerEl.open = window.innerWidth >= 960;
     }
   }
 
@@ -822,7 +823,15 @@
     try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
   }
 
+  function stopWaitProgress() {
+    if (state.progressTimer && typeof clearInterval === 'function') {
+      clearInterval(state.progressTimer);
+    }
+    state.progressTimer = null;
+  }
+
   function resetConversation(skipClear) {
+    stopWaitProgress();
     state.requestId++;
     if (state.requestController) state.requestController.abort();
     state.requestController = null;
@@ -939,6 +948,7 @@
         resetConversation(true);
         updateRestoreBanner();
         if (workspace) workspace.hidden = false;
+        if (window.dagTrack) window.dagTrack('chart_created');
         U.setUrl('/kp-chat/', state.urlParams);
         if (E && E.SavedCharts) {
           E.SavedCharts.save({
@@ -999,6 +1009,7 @@
         resetConversation(true);
         updateRestoreBanner();
         if (workspace) workspace.hidden = false;
+        if (window.dagTrack) window.dagTrack('chart_created');
         U.setUrl('/kp-chat/', state.urlParams);
       } catch (e) {
         alert(L.errCalc);
@@ -1021,17 +1032,54 @@
     });
   }
 
+  var EVID_SUMMARY = {
+    en: 'Chart Evidence (Planet · House · Dasha)',
+    hg: 'Chart Proof Dekhein (Grah · Bhav · Dasha)',
+    hi: 'चार्ट प्रमाण देखें (ग्रह · भाव · दशा)',
+    or: 'ଚାର୍ଟ ପ୍ରମାଣ ଦେଖନ୍ତୁ (ଗ୍ରହ · ଭାବ · ଦଶା)'
+  };
+  var WAIT_STEPS = {
+    en: ['Reading your chart & active dasha…', 'Checking planets, houses & limits…', 'Drafting plain-language guidance…', 'Still waiting — almost ready…'],
+    hg: ['Aapka chart aur dasha padh rahe hain…', 'Planets, houses aur limits check ho rahe hain…', 'Simple bhasha me jawab ban raha hai…', 'Bas thoda aur samay — taiyaar ho raha hai…'],
+    hi: ['आपका चार्ट और दशा पढ़ रहे हैं…', 'ग्रह, भाव और सीमाएँ जाँच रहे हैं…', 'सरल भाषा में उत्तर तैयार हो रहा है…', 'थोड़ी प्रतीक्षा और — लगभग तैयार…'],
+    or: ['ଆପଣଙ୍କ ଚାର୍ଟ ଓ ଦଶା ପଢ଼ାଯାଉଛି…', 'ଗ୍ରହ, ଭାବ ଓ ସୀମା ଯାଞ୍ଚ ହେଉଛି…', 'ସରଳ ଭାଷାରେ ଉତ୍ତର ତିଆରି ହେଉଛି…', 'ଆଉ ଟିକିଏ ଅପେକ୍ଷା — ପ୍ରାୟ ପ୍ରସ୍ତୁତ…']
+  };
+
   function renderFormattedBody(container, text) {
     var lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    var target = container;
     var list = null;
+    var inEvidence = false;
+    var evHeadRe = /^(?:#{1,4}\s*)?(?:\*\*)?\s*2[.)]\s*(?:\*\*)?\s*(?:Chart\s*Evidence|Chart\s*Proof|Technical\s*(?:KP|Vedic|Proof|Evidence)|चार्ट\s*प्रमाण|ग्रह\s*प्रमाण|ଚାର୍ଟ\s*ପ୍ରମାଣ|ପ୍ରମାଣ)/i;
+    var nextSecRe = /^(?:#{1,4}\s*)?(?:\*\*)?\s*[345][.)]\s*/;
     lines.forEach(function (raw) {
       var line = raw.trim();
       if (!line) { list = null; return; }
+      if (!inEvidence && evHeadRe.test(line)) {
+        list = null;
+        inEvidence = true;
+        var det = document.createElement('details');
+        det.className = 'kpc-evidence';
+        var sum = document.createElement('summary');
+        sum.textContent = EVID_SUMMARY[getReplyLang()] || EVID_SUMMARY[lang] || EVID_SUMMARY.en;
+        var evBody = document.createElement('div');
+        evBody.className = 'kpc-evidence__body';
+        det.appendChild(sum);
+        det.appendChild(evBody);
+        container.appendChild(det);
+        target = evBody;
+        return;
+      }
+      if (inEvidence && nextSecRe.test(line)) {
+        inEvidence = false;
+        list = null;
+        target = container;
+      }
       var bullet = /^[-*•]\s+(.*)$/.exec(line);
       if (bullet) {
         if (!list) {
           list = document.createElement('ul');
-          container.appendChild(list);
+          target.appendChild(list);
         }
         var li = document.createElement('li');
         appendInlineText(li, bullet[1]);
@@ -1043,12 +1091,12 @@
       if (hMatch) {
         var h4 = document.createElement('h4');
         appendInlineText(h4, hMatch[1]);
-        container.appendChild(h4);
+        target.appendChild(h4);
         return;
       }
       var p = document.createElement('p');
       appendInlineText(p, line);
-      container.appendChild(p);
+      target.appendChild(p);
     });
   }
 
@@ -1102,6 +1150,7 @@
         dots.innerHTML = '<i></i><i></i><i></i>';
         body.appendChild(dots);
         var pTxt = document.createElement('span');
+        pTxt.className = 'kpc-progress-step';
         pTxt.textContent = text;
         body.appendChild(pTxt);
       } else {
@@ -1240,8 +1289,21 @@
       if (waBtn.addEventListener) {
         waBtn.addEventListener('click', function () {
           var chartMeta = state.chartPayload && state.chartPayload.meta ? state.chartPayload.meta : {};
-          var head = 'Dheeraj Astro Guru Report' + (chartMeta.name ? ' — ' + chartMeta.name : '') + (chartMeta.date ? ' (' + chartMeta.date + ')' : '') + '\n\n';
-          var plain = head + String(displayText || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '').slice(0, 1600) + '\n\nhttps://dheerajastroguru.pages.dev';
+          var incEl = document.getElementById('kpc-wa-inc');
+          var inc = !!(incEl && incEl.checked);
+          var head = 'Dheeraj Astro Guru';
+          if (inc) {
+            head += (chartMeta.name ? ' — ' + chartMeta.name : '') + (chartMeta.date ? ' (' + chartMeta.date + (chartMeta.city ? ', ' + String(chartMeta.city).split('(')[0].trim() : '') + ')' : '');
+          }
+          var plainBody = String(displayText || '').replace(/\*\*/g, '').replace(/^#{1,4}\s+/gm, '');
+          if (!inc) {
+            [chartMeta.name, chartMeta.date, chartMeta.city ? String(chartMeta.city).split('(')[0].trim() : ''].forEach(function (v) {
+              var s = String(v || '').trim();
+              if (s && s.length >= 2) plainBody = plainBody.split(s).join('');
+            });
+          }
+          var waPageUrl = 'https://dheerajastroguru.pages.dev' + (U.PREFIX || '') + '/kp-chat/';
+          var plain = head + '\n\n' + plainBody.slice(0, 1600) + '\n\n' + waPageUrl;
           var waUrl = 'https://wa.me/?text=' + encodeURIComponent(plain);
           if (window.open) window.open(waUrl, '_blank', 'noopener');
         });
@@ -1357,7 +1419,21 @@
     if (inputEl) { inputEl.value = ''; if (inputEl.style) inputEl.style.height = ''; }
 
     addMessage('user', q, false);
-    var pendingEl = addMessage('ai', L.sending, true);
+    var pLang = getReplyLang();
+    var pSteps = WAIT_STEPS[pLang] || WAIT_STEPS[lang] || WAIT_STEPS.en;
+    var pendingEl = addMessage('ai', pSteps[0] || L.sending, true);
+    stopWaitProgress();
+    if (typeof setInterval === 'function') {
+      var startMs = Date.now();
+      state.progressTimer = setInterval(function () {
+        if (requestId !== state.requestId) { stopWaitProgress(); return; }
+        var sec = (Date.now() - startMs) / 1000;
+        var idx = sec >= 14 ? 3 : (sec >= 7 ? 2 : (sec >= 3 ? 1 : 0));
+        var lbl = pendingEl.querySelector ? pendingEl.querySelector('.kpc-progress-step') : null;
+        if (lbl) lbl.textContent = pSteps[idx];
+      }, 1000);
+    }
+    if (window.dagTrack) window.dagTrack('question_asked');
 
     try {
       var headers = { 'Content-Type': 'application/json' };
@@ -1415,13 +1491,16 @@
       saveChatHistory();
     } catch (err) {
       if (requestId !== state.requestId) return;
+      stopWaitProgress();
       pendingEl.remove();
+      if (window.dagTrack) window.dagTrack('error');
       if (inputEl && !inputEl.value) inputEl.value = q;
       if (timedOut) { setError(L.errTimeout, q); return; }
       setError((err && err.message) ? (err.message.indexOf(L.errStaticApi) === 0 || err.message.indexOf(L.errMissingKey) === 0 ? err.message : L.errGeneric + err.message) : L.errGeneric, q);
     } finally {
       clearTimeout(timeout);
       if (requestId === state.requestId) {
+        stopWaitProgress();
         state.requestController = null;
         state.busy = false;
         if (sendBtn) sendBtn.disabled = false;

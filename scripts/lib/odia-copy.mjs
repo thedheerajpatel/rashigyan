@@ -97,7 +97,7 @@ export const PAGES_OR = {
     ...PAGES_EN.privacy,
     crumb: 'ଗୋପନୀୟତା ନୀତି',
     h1: 'ଗୋପନୀୟତା ନୀତି (Privacy Policy)',
-    desc: OR_T.privacy + ' ' + OR_NOTICE
+    desc: OR_T.privacy + ' କେବଳ ଅନାମ ଦୈନିକ ଷ୍ଟେପ୍ ଗଣନା (form_started, chart_created, question_asked, error) — କୌଣସି ଜନ୍ମ ତଥ୍ୟ କିମ୍ବା IP ନୁହେଁ। ' + OR_NOTICE
   },
   terms: { ...PAGES_EN.terms, crumb: 'ନିୟମ ଓ ସର୍ତ୍ତ', h1: 'ନିୟମ ଓ ସର୍ତ୍ତ (Terms)' },
   disclaimer: { ...PAGES_EN.disclaimer, crumb: 'ଅସ୍ୱୀକାର', h1: 'ଅସ୍ୱୀକାର (Disclaimer)', desc: OR_T.disclaimer },

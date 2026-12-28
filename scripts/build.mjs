@@ -395,8 +395,8 @@ function homePage(L) {
               <input id="hq-time" type="time" step="1" required value="10:30">
             </div>
             <div class="field field--full" style="margin-top:-4px">
-              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--ink-2);margin:0">
-                <input id="hq-no-time" type="checkbox" style="width:auto;margin:0">
+              <label class="hq-no-time-row" for="hq-no-time">
+                <input id="hq-no-time" type="checkbox">
                 <span>${qfLabels.noTime}</span>
               </label>
             </div>
@@ -445,7 +445,9 @@ function homePage(L) {
           <div class="dag-dash__links">
             <a href="/kundli/" id="dash-kundli-link">${qfLabels.dashKundli}</a>
             <a href="/milan/" id="dash-milan-link">${qfLabels.dashMilan}</a>
+            <button type="button" class="btn btn--line btn--sm dag-dash__wa" id="dash-wa-share">${{ en: '📲 WhatsApp', hg: '📲 WhatsApp', hi: '📲 WhatsApp', or: '📲 WhatsApp' }[L.lang] || '📲 WhatsApp'}</button>
           </div>
+          <label class="dag-wa-opt"><input type="checkbox" id="dash-wa-inc"><span>${{ en: 'Include birth details when sharing', hg: 'Share me birth details include karein', hi: 'शेयर में जन्म विवरण शामिल करें', or: 'ସେୟାରରେ ଜନ୍ମ ତଥ୍ୟ ଯୋଡ଼ନ୍ତୁ' }[L.lang] || 'Include birth details when sharing'}</span></label>
         </article>
       </div>
     </section>
@@ -1438,6 +1440,12 @@ function milanPage(L) {
             <label for="${p}-time">${l.time}</label>
             <input id="${p}-time" type="time" step="1" required>
           </div>
+          <div class="field field--full" style="margin-top:-4px">
+            <label class="hq-no-time-row" for="${p}-no-time">
+              <input id="${p}-no-time" type="checkbox">
+              <span>${{ en: "Don't know birth time (use 12:00 Moon-only)", hg: 'Birth time nahi pata (12:00 Moon-only)', hi: 'जन्म समय नहीं पता (12:00 केवल चन्द्र)', or: 'ଜନ୍ମ ସମୟ ଜଣା ନାହିଁ (12:00 କେବଳ ଚନ୍ଦ୍ର)' }[L.lang] || "Don't know birth time"}</span>
+            </label>
+          </div>
           <div class="field field--full">
             <label for="${p}-city">${l.city}</label>
             <input id="${p}-city" type="text" list="cities" placeholder="${l.cityPh}" value="${defCity}" autocomplete="off">
@@ -1490,8 +1498,10 @@ function milanPage(L) {
       </label>
       <button class="btn btn--gold btn--sm" type="button" id="ml-ai-btn">${L.lang === 'hi' ? '✦ AI कपल व लव रिपोर्ट' : (L.lang === 'hg' ? '✦ AI Couple & Love Report' : '✦ AI Couple & Love Report')}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-card-btn">${L.lang === 'hi' ? '🖼️ मैच कार्ड (PNG)' : '🖼️ Share Match Card'}</button>
+      <button class="btn btn--line btn--sm" type="button" id="ml-wa-share">${{ en: '📲 Share on WhatsApp', hg: '📲 WhatsApp Share', hi: '📲 WhatsApp शेयर', or: '📲 WhatsApp ସେୟାର' }[L.lang] || '📲 Share on WhatsApp'}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-share">${r.share}</button>
       <button class="btn btn--line btn--sm" type="button" id="ml-reset">${r.reset}</button>
+      <label class="dag-wa-opt" style="flex-basis:100%"><input type="checkbox" id="ml-wa-inc"><span>${{ en: 'Include names & birth details when sharing', hg: 'Share me naam aur birth details include karein', hi: 'शेयर में नाम व जन्म विवरण शामिल करें', or: 'ସେୟାରରେ ନାମ ଓ ଜନ୍ମ ତଥ୍ୟ ଯୋଡ଼ନ୍ତୁ' }[L.lang] || 'Include names & birth details when sharing'}</span></label>
       <span class="copy-status" id="ml-copied" role="status"></span>
     </div>
     <div class="card" id="ml-ai-box" hidden style="margin-bottom:18px;border-top:3px solid var(--gold)">
@@ -2184,7 +2194,7 @@ function kpChatPage(L) {
         <p class="form-note">${audit.privacy}</p>
         <p id="kpc-export-status" role="status" hidden></p>
       </details>
-      <details class="kpc-mobile-chart" id="kpc-chart-drawer" open>
+      <details class="kpc-mobile-chart" id="kpc-chart-drawer">
         <summary>${regional ? regional.text.chartToggle : (L.lang === 'hi' ? 'चार्ट व मुख्य बातें देखें / छिपाएँ' : (L.lang === 'hg' ? 'Chart & Key Details Dekhein / Chhupayein' : 'Show / Hide Chart & Key Details'))}</summary>
         <div class="chip-row" id="kpc-summary-chips"></div>
         <div class="kpc-chart-wrap" id="kpc-chart-svg"></div>
@@ -2258,6 +2268,7 @@ function kpChatPage(L) {
             <option value="bn">বাংলা (Bengali)</option>
           </select>
         </label>
+        <label class="dag-wa-opt" for="kpc-wa-inc" style="margin:0"><input type="checkbox" id="kpc-wa-inc"><span>${{ en: 'Include birth details on WhatsApp', hg: 'WhatsApp me birth details', hi: 'WhatsApp में जन्म विवरण', or: 'WhatsApp ରେ ଜନ୍ମ ତଥ୍ୟ' }[L.lang] || 'Include birth details on WhatsApp'}</span></label>
         <span class="muted">${L.lang === 'hg' ? 'Chart AI server ko sirf chat karne par bheja jata hai · Guidance only' : 'Chart sent to AI server only when chatting · Guidance only'}</span>
       </div>
     </section>
@@ -2373,7 +2384,7 @@ function manifest() {
 
 function serviceWorker() {
   return `// Dheeraj Astro Guru PWA service worker — offline Kundli & Panchang shell
-const CACHE = 'dag-v21';
+const CACHE = 'dag-v22';
 const SHELL = [
   '/',
   '/kundli/',
